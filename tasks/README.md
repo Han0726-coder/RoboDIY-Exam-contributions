@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 120 tasks
+## 122 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -49,6 +49,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [jumper-onto-the-clear-pins](jumper-onto-the-clear-pins-standard/README.md) | Jumper onto the clear pins | electronics | ×1 | how hard the jumper cap grips the pins (1.0-2.5 N) | Yunbei Zhang |
 | [key-card-into-the-holder](key-card-into-the-holder-standard/README.md) | Key card into the holder | home | ×1 | none beyond the scene (in the standard mode the card's pose and the slot's place and lean are found with the cameras and by touch) | Yunbei Zhang |
 | [key-under-the-herb-pot](key-under-the-herb-pot-standard/README.md) | Key under the herb pot | home | ×1 | which of the three herb pots the key is under | Yunbei Zhang |
+| [keyed-cover-off-the-tank](keyed-cover-off-the-tank-standard/README.md) | Keyed cover off the tank | industrial | ×1 | which opposed pair of the four cast pockets is the keyway pair (the x pair or the y pair; all four mouths are identical 44 x 13 mm rectangles and the undercut hides under the outboard edge of the neck) | Yuan Liu |
 | [knobless-lid-onto-the-pot](knobless-lid-onto-the-pot-standard/README.md) | Knobless lid onto the pot | kitchen | ×1 | how hard the water film holds the lid (2.5-4.5 N) | Yunbei Zhang |
 | [lens-off-the-camera-body](lens-off-the-camera-body-standard/README.md) | Lens off the camera body | electronics | ×1 | how hard the lens turns on its bayonet (0.20-0.40 N m); how stiff the release button's spring is (2-4 N/mm) | Yunbei Zhang |
 | [lid-off-the-coolant-tank](lid-off-the-coolant-tank-standard/README.md) | Lid off the coolant tank | industrial | ×1 | how hard the dried coolant holds the lid down (6-12 N) | Yunbei Zhang |
@@ -58,6 +59,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [melon-into-the-fruit-bowl](melon-into-the-fruit-bowl-standard/README.md) | Melon into the fruit bowl | kitchen | ×1 | how heavy the melon is (1.2-2.0 kg) | Yunbei Zhang |
 | [memory-card-into-the-slot](memory-card-into-the-slot-standard/README.md) | Push the memory card into the slot | electronics | ×1 | how deep below the face the slot's click is (1.5-3 mm) | Yunbei Zhang |
 | [mix-and-cover-the-salad](mix-and-cover-the-salad-standard/README.md) | Mix and cover the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
+| [module-off-the-unbolted-base](module-off-the-unbolted-base-standard/README.md) | Plug-in module off its unbolted base | industrial | ×1 | how far the module's side rib sits below its top face, i.e. the rib underside 74-114 mm above the lug cap | Yuan Liu |
 | [muffin-tray-from-the-oven](muffin-tray-from-the-oven-standard/README.md) | Muffin tray from the oven | kitchen | ×1 | how hard the baked-on grease holds the tray on the rack while it slides (6-14 N on top of its friction) | Yunbei Zhang |
 | [nut-into-the-hex-pocket](nut-into-the-hex-pocket-standard/README.md) | Nut into the hex pocket | industrial | ×1 | how the hex pocket is turned (0-60 deg) | Yunbei Zhang |
 | [oil-pan-and-cut-tofu](oil-pan-and-cut-tofu-standard/README.md) | Pan-fried tofu | kitchen | ×3 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
@@ -138,3 +140,4 @@ Tasks authored, counting each author of a task with several.
 | Contributor | Tasks |
 |---|---|
 | Yunbei Zhang | 120 |
+| Yuan Liu | 2 |
