@@ -4,7 +4,7 @@
 |---|---|
 | Setting / robot | Laboratory bench, single fixed-base Franka Panda |
 | Simulator | Isaac Sim 5.1, PhysX at 240 Hz |
-| DIY | Two prints and two tool changes in the reference |
+| DIY | Two prints in the reference, including an optional transfer aid |
 | Hidden property | Working bore radius below the mouth |
 | Author | Han0726-coder |
 
@@ -18,10 +18,12 @@ Leave the tube upright, released and supported in the rack with the marked inner
 The arm must first transfer support to the rack. Wall contact at depth then has to be maintained without pushing the tube out of its seat.
 
 ## 4. Why the stock gripper fails (measured)
-In the original public trial the stock control scored zero during transfer. That trial did not measure cleaning reach. From the platform geometry the fingertip extends about 47 mm beyond the hand face (113 minus 66 mm). The deepest row of each stain is 59–75 mm below the rim. The revised control attempts to seat the tube, then probes with one finger; the verifier records the deepest seated inner-wall contact.
+On public seed 11 the bare fingers placed the tube in the rack. The verifier recorded released support at 71.2 s. The control then tried to reach each of the four stains with one finger. Its deepest recorded contact on the inside of the seated tube was 1.76 mm below the rim, on the mouth. This measurement uses contact points within 0.5 mm of the inner surface and requires the tube to remain seated. The verifier recorded no contact with the cylindrical working wall, which starts 31 mm below the rim. The control cleaned 0/36 cells (0/9 on every patch); success requires 33/36 overall and at least 7/9 on each patch.
+
+The platform geometry gives about 47 mm of fingertip extension beyond the hand face. The deepest target row on each patch lies 59–75 mm below the rim. The 1.76 mm measured above describes this control run. The 47 mm dimension describes the gripper geometry.
 
 ## 5. Tool structure
-Two printed tools, two tool changes. The task accepts any tool geometry that satisfies the physical checks.
+The reference uses two prints and changes tools twice. Its first print assists transfer, which the bare-finger control also completed. Its second print reaches the deep stains. The task accepts any geometry that passes the placement and cleaning checks.
 
 ## 6. Reference solution
 The reference program, designs and operating steps are in the private package.
