@@ -8,7 +8,7 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Leave the tube upright, released and supported in the rack with the marked inner-wall regions clean and the cleaning tool fully withdrawn.
 
-A translucent test tube rests sideways on two supports. An assembled rack stands nearby. Four rust-coloured patches mark its inner wall. The tube and rack positions vary slightly, and the bore below the mouth varies independently. You can locate the wall by touch.
+A translucent test tube rests sideways on two supports. An assembled rack stands nearby. Four rust-coloured patches mark its inner wall. The tube and rack shift between episodes, and the rack can turn slightly. The four stains appear at different angles and depths. Use the cameras to locate them through the glass. The bore below the mouth varies independently. You can locate the wall by touch.
 
 Seat and release the tube in the rack for two seconds before cleaning. Clean at least 90% of the marked area overall and at least 75% of each patch. A cell becomes clean after at least 0.05 seconds of continuous contact with at least 3 mm of tangential or axial travel with a contact force of at least 0.03 N. Peak contact forces are recorded for diagnostics. At the end leave the working tip at least 15 mm above the rim. The rack and tube must stay released, upright within 5 degrees and supported, with at most 2 mm of drift over the last two seconds.
 

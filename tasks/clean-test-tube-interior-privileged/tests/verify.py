@@ -25,6 +25,7 @@ def verify(record_dir):
                  not any(j.get('enabled', True) and not j['declared'] for j in audit['joints_referencing_parts']))
     peak = 0.
     inner_peak = 0.
+    stock_depth = None
     cleaned_t = None
     patch_counts = [0] * 4
     for row in rows:
@@ -33,8 +34,12 @@ def verify(record_dir):
                 continue
             force = sample['impulse_norm_N']
             peak = max(peak, force)
-            if any(abs(np.hypot(x, y) - radius) <= .0015 and .027 <= z <= .063
-                   for x, y, z in sample['local_points_m']):
+            wall_z = [z for x, y, z in sample['local_points_m']
+                      if abs(np.hypot(x, y) - radius) <= .0015 and -.092 <= z <= .064]
+            if wall_z and support_time is not None and sample['t'] >= support_time and sample['other'] == 'tool:T00':
+                depth = seed_spec['tube']['length'] / 2 - min(wall_z)
+                stock_depth = depth if stock_depth is None else max(depth, stock_depth)
+            if wall_z:
                 inner_peak = max(inner_peak, force)
         cleaned = set(row['soil_cleaned_cells'])
         patch_counts = [len(cleaned.intersection(range(9*p, 9*p+9))) for p in range(4)]
@@ -42,9 +47,15 @@ def verify(record_dir):
             sum(patch_counts) >= 36 * TOL['coverage'] and min(patch_counts) >= 9 * TOL['per_patch']):
             cleaned_t = row['t']
     stable = final_t - tail[0]['t'] >= TOL['still_s'] - .035
+    drift = {}
+    tilt = {}
     for name in ('tube', 'rack'):
         positions = np.array([row['parts'][name]['pos'] for row in tail])
-        stable = stable and np.linalg.norm(np.ptp(positions, axis=0)) <= TOL['drift_m']
+        drift[name] = float(np.linalg.norm(np.ptp(positions, axis=0)))
+        quats = np.asarray([row['parts'][name]['quat_wxyz'] for row in tail])
+        cos_tilt = 1 - 2 * (quats[:, 1]**2 + quats[:, 2]**2)
+        tilt[name] = float(np.degrees(np.arccos(np.clip(cos_tilt.min(), -1, 1))))
+        stable = stable and drift[name] <= TOL['drift_m']
     clear = all(row['tcp'][2] >= row['parts']['tube']['pos'][2] + .095 + TOL['clear_m'] for row in tail)
     checks = dict(physics_integrity=integrity, tube_supported=support_time is not None,
                   patches_clean=cleaned_t is not None,
@@ -55,5 +66,9 @@ def verify(record_dir):
              ('done', final_t if success else None)]
     return {'success': bool(success), 'predicates': {k: {'ok': bool(v)} for k,v in checks.items()},
             'stages': [{'name': k, 'ok': v is not None, 't': v} for k,v in times],
-            'metrics': {'patch_counts': patch_counts, 'peak_tube_N': peak, 'peak_inner_N': inner_peak},
+            'metrics': {'patch_counts': patch_counts, 'peak_tube_N': peak, 'peak_inner_N': inner_peak,
+                        'deepest_seated_stock_wall_contact_m': stock_depth,
+                        'final_window_drift_m': drift, 'final_window_tilt_deg': tilt,
+                        'cells_above_required': sum(patch_counts) - 33,
+                        'min_patch_cells_above_required': min(patch_counts) - 7},
             'tolerances': TOL}

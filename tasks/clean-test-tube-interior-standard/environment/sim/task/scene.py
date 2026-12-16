@@ -16,7 +16,7 @@ MAIN_CAM = ((1.25, -.9, 1.65), (.43, .04, .96), 32.)
 PIP_OFF = (.16, -.22, .16)
 PIP_FOCAL = 36.
 LEVEL = 'hard'
-TITLE = 'Place the tube and clean its inner wall'
+TITLE = 'Clean the inside of a test tube'
 GOAL = 'Leave the tube upright, released and supported in the rack with the marked inner-wall regions clean and the cleaning tool fully withdrawn.'
 FOOTER = 'Tube placement and inner-wall cleaning'
 FOOTER_PILOT = FOOTER
@@ -34,11 +34,30 @@ def workspace(spec):
 def public_inventory(open_set=True):
     return [{'id': 'T00', 'name': 'stock fingers', 'stroke_mm': 80., 'printer': {'prints_max': 3, 'time_per_print_s': 60.}}]
 
+def add_backdrop(A, spec):
+    P = "/World/Room"
+    A.box(P + "/Floor", (0.4, 0.0, -0.006), (6.0, 6.0, 0.012), A.mat("LabVinyl", (.62, .66, .64), .55), .001, 3.0)
+    X0 = -1.10
+    A.box(P + "/BackWall", (X0 - 0.06, 0.0, 1.6), (0.12, 6.0, 3.2), A.mat("LabWallBlue", (.62, .72, .80), .85), .002, 2.0)
+    A.box(P + "/SideWall", (0.4, -1.65, 1.6), (6.0, 0.12, 3.2), A.mat("LabWallWhite", (.88, .89, .88), .85), .002, 3.0)
+    cab = A.mat("LabCabinetWhite", (.90, .91, .90), .45); handle = A.mat("LabHandle", (.55, .57, .60), .3, .9)
+    for i, yy in enumerate((-1.0, -0.4, 0.2, 0.8)):
+        A.box(P + f"/WallCab{i}", (X0 + 0.18, yy, 2.05), (0.34, 0.58, 0.70), cab, .006)
+        A.box(P + f"/WallCab{i}/Handle", (X0 + 0.355, yy + 0.22, 1.80), (0.012, 0.012, 0.12), handle, .002)
+    shelf = A.mat("ShelfSteel", (.70, .72, .74), .35, .8)
+    A.box(P + "/ReagentShelf", (X0 + 0.12, 1.30, 1.30), (0.22, 0.70, 0.02), shelf, .003)
+    for i in range(7):
+        col = [(.55, .30, .10), (.85, .85, .80), (.20, .35, .70), (.80, .75, .20)][i % 4]
+        A.prism(P + f"/Bottle{i}", (X0 + 0.12, 1.02 + 0.09 * i, 1.31 + 0.075), 0.032, 0.15, A.mat(f"Bottle{i % 4}", col, .2, opacity=None), 20)
+        A.prism(P + f"/BottleCap{i}", (X0 + 0.12, 1.02 + 0.09 * i, 1.31 + 0.16), 0.016, 0.02, A.mat("BottleCapBlue", (.10, .20, .55), .5), 16)
+
+
 def build_scene(A, spec, backdrop=True):
+    if backdrop:
+        add_backdrop(A, spec)
     bench = A.mat('Bench', (.22, .24, .25), .6)
     steel = A.mat('RackSteel', (.32, .36, .4), .3, .8)
     blue = A.mat('RackBlue', (.06, .25, .52), .45, .3)
-    orange = A.mat('LockKeys', (.85, .33, .05), .5)
     glass = A.mat('TubeGlass', (.65, .85, .9), .3, opacity=.35)
     pm = A.pmat('rack', .55, .45)
     tg = A.pmat('glass', .55, .45)
@@ -47,32 +66,6 @@ def build_scene(A, spec, backdrop=True):
     A.collider_box(S.ROOT+'/Bench/Col', (.25, -.05, .8875), (1.2, 1., .025), A.pmat('bench', .6, .5))
     A.collider_box(S.ROOT+'/Ground', (0., 0., -.025), (20., 20., .05), pm)
     S.add_station(A, spec, base_color=(.9, .9, .88), stripe=(.15, .4, .6), cabinet=True)
-
-    def body(name, pos, mass, quat=None):
-        # New task: rack is one preassembled free gravity body from initialization.
-        # Child geometry transforms are authored once before reset, never at runtime.
-        if name == 'base':
-            root = PARTS['rack']
-            S.rigid(A, root, pos, 0., spec['rack']['assembled_mass_kg'])
-        elif name in ('post_left', 'post_right', 'crossbar'):
-            root = PARTS['rack']+'/'+name
-            prim = UsdGeom.Xform.Define(A.stage, root).GetPrim()
-            x = UsdGeom.Xformable(prim)
-            if name == 'crossbar':
-                local = [0., 0., spec['rack']['crossbar_bottom_above_bench']]
-            else:
-                side = -1 if name == 'post_left' else 1
-                local = [side*spec['rack']['post_pitch']/2, 0., spec['rack']['socket_floor_above_bench']]
-            x.AddTranslateOp().Set(Gf.Vec3d(*local))
-        elif name == 'tube':
-            root = PARTS['tube']
-            S.rigid(A, root, pos, 0., mass)
-            if quat:
-                x = UsdGeom.Xformable(A.stage.GetPrimAtPath(root))
-                x.AddOrientOp().Set(Gf.Quatf(quat[0], Gf.Vec3f(*quat[1:])))
-        else:
-            raise ValueError(name)
-        return root
 
     def box(root, name, center, size, material=blue, physics=pm):
         A.box(root+'/'+name+'Visual', center, size, material, .0002)
@@ -93,51 +86,30 @@ def build_scene(A, spec, backdrop=True):
                     for rr in (rin/math.cos(half),rout):points.append([rr*c,rr*ss,z])
             prim=A.hull(root+'/'+name+'/Seg%02d'%k,points,material);A.make_collider(prim,physics,offset)
 
-    def square_sleeve(root,name,cx,rin0,rin1,rx,ry,z0,z1,material,physics):
-        for side in (-1,1):
-            points=[]
-            for z,rin in ((z0,rin0),(z1,rin1)):
-                for x in (side*rin,side*rx):
-                    for y in (-ry,ry):points.append([cx+x,y,z])
-            q=A.hull(root+'/'+name+'X'+str(side),points,material);A.make_collider(q,physics,offset)
-            points=[]
-            for z,rin in ((z0,rin0),(z1,rin1)):
-                for x in (-rin,rin):
-                    for y in (side*rin,side*ry):points.append([cx+x,y,z])
-            q=A.hull(root+'/'+name+'Y'+str(side),points,material);A.make_collider(q,physics,offset)
-
-    cx, cy = spec['rack']['center_xy']
-    root = body('base', [cx, cy, .9], 4.49)
-    box(root, 'Plate', (0., 0., .005), (.26, .22, .01), steel)
-    # Raised socket collars: a 10-mm plate cannot contain an 18-mm-deep hole.
-    for i,x in enumerate((-.05,.05)):
-        box(root,'SocketFloor'+str(i),(x,0.,.011),(.038,.038,.002),steel)
-        square_sleeve(root,'SocketCore'+str(i),x,.013,.013,.019,.019,.012,.027,steel,pm)
-        square_sleeve(root,'SocketLead'+str(i),x,.013,.015,.019,.019,.027,.030,steel,pm)
+    rack = spec['rack']
+    cx, cy = rack['center_xy']
+    root = PARTS['rack']
+    S.rigid(A, root, [cx, cy, spec['worktop_z']], rack['yaw_deg'], rack['assembled_mass_kg'])
+    box(root, 'Plate', (0., 0., .005), rack['base_size'], steel)
     box(root, 'CupFloor', (0., 0., .012), (.050, .050, .004), steel)
     ring(root, 'Cup', .020, .025, .014, .023, steel, pm)
     tapered_ring(root,'CupLeadIn',.020,.022,.025,.023,.026,steel,pm)
 
-    # Posts start upright on the table. Cross-key holes are modeled as open spaces.
-    for n, x in (('post_left', .29), ('post_right', .65)):
-        root = body(n, [x, -.22, .9004], .15)
-        box(root,'Tenon',(0.,0.,.009),(.02,.02,.018))
-        box(root,'Shaft',(0.,0.,.072),(.032,.032,.108))
-        box(root,'TopPeg',(0.,0.,.136),(.02,.02,.020))
-
-    root = body('crossbar', [.48, -.36, .9084], .18)
-    ring(root, 'TubeOpening', .022, .028, 0., .012, blue, pm)
-    for side in (-1,1):
-        x=side*.05
-        square_sleeve(root,'PegCore'+str(side),x,.013,.013,.020,.025,.003,.012,blue,pm)
-        square_sleeve(root,'PegLead'+str(side),x,.014,.013,.020,.025,0.,.003,blue,pm)
-        box(root,'Arm'+str(side),(side*.0325,0.,.006),(.013,.016,.012))
-    for xx,yy in ((-.025,-.024),(-.025,.024),(.025,.024),(.037,-.058)):
-        box(root,'Foot%d_%d'%(int(xx*1000),int(yy*1000)),(xx,yy,-.004),(.006,.006,.008))
-    box(root,'FrontStandBrace',(.037,-.0415,.002),(.006,.033,.004))
+    guide_z = rack['crossbar_bottom_above_bench']
+    thickness = rack['crossbar_thickness']
+    ring(root, 'TubeOpening', .022, .028, guide_z, guide_z + thickness, blue, pm)
+    for side, name in ((-1, 'Left'), (1, 'Right')):
+        post_x = side * rack['post_pitch'] / 2
+        box(root, name + 'Post', (post_x, 0., (.010 + guide_z) / 2),
+            (.032, .032, guide_z - .010))
+        box(root, name + 'Arm', (side * .037, 0., guide_z + thickness / 2),
+            (.024, .016, thickness))
 
     t = spec['tube']
-    root = body('tube', t['initial_center'], t['mass_kg'], t['initial_quat_wxyz'])
+    root = PARTS['tube']
+    S.rigid(A, root, t['initial_center'], 0., t['mass_kg'])
+    q = t['initial_quat_wxyz']
+    UsdGeom.Xformable(A.stage.GetPrimAtPath(root)).AddOrientOp().Set(Gf.Quatf(q[0], Gf.Vec3f(*q[1:])))
     working_radius = spec['working_bore_radius_m']
     ring(root, 'Wall', working_radius, .017, -.092, .064, glass, tg, n=64)
     tapered_ring(root, 'MouthTransition', working_radius, t['mouth_radius'], .017, .064, .074, glass, tg, n=64)
@@ -163,7 +135,7 @@ def build_scene(A, spec, backdrop=True):
             A.make_collider(collider, pm, offset)
             UsdGeom.Imageable(collider).MakeInvisible()
     soil = A.mat('InnerWallSoil', (.64, .22, .035), .9)
-    for cell in cells(working_radius):
+    for cell in cells(working_radius, spec['cleaning']['stains'], t['length'] / 2):
         path = PARTS['tube']+'/Soil/Cell%02d'%cell['id']
         prim = UsdGeom.Xform.Define(A.stage, path).GetPrim()
         xf = UsdGeom.Xformable(prim)
@@ -222,7 +194,7 @@ def extra_state(env):
     env._tube_contact_buffer = {}
     now = round(float(env.world.current_time), 5)
     if not hasattr(env, '_brush_coverage'):
-        env._brush_coverage = Coverage(env.spec['working_bore_radius_m'])
+        env._brush_coverage = Coverage(env.spec['working_bore_radius_m'], env.spec['cleaning']['stains'], env.spec['tube']['length'] / 2)
         env._placed_since = None
         env._placed_at = None
         env._hidden_soil = set()
@@ -253,7 +225,7 @@ def extra_state(env):
 
 def privileged_observation(env):
     return {'objects': {n: env.part_state(n) for n in PARTS},
-            'fixtures': {'rack': env.spec['rack'], 'tube': env.spec['tube']}}
+            'fixtures': {'rack': env.spec['rack'], 'tube': env.spec['tube'], 'stains': env.spec['cleaning']['stains']}}
 
 def hud(env): return TITLE
 def pip_focus(env): return env.tcp()

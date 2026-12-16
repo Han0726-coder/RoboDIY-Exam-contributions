@@ -7,12 +7,13 @@ are changed by this module. Stationary touching and separated pokes do not count
 import math
 
 
-def cells(radius):
+def cells(radius, stains, rim_z):
     result = []
-    for patch in range(4):
+    for patch, stain in enumerate(stains):
         for da in (-10., 0., 10.):
-            theta = math.radians(patch * 90 + da)
-            for z in (.035, .045, .055):
+            theta = math.radians(stain['angle_deg'] + da)
+            for row in (-.010, 0., .010):
+                z = rim_z - stain['center_depth_m'] + row
                 result.append({'id': len(result), 'patch': patch,
                                'theta': theta,
                                'point': [radius * math.cos(theta), radius * math.sin(theta), z]})
@@ -24,14 +25,15 @@ def inner_wall_points(sample, radius):
         point for point in sample.get('local_points_m', [])
         if len(point) == 3 and all(math.isfinite(float(x)) for x in point)
         and abs(math.hypot(point[0], point[1]) - radius) <= .0015
-        and .027 <= point[2] <= .063
+        and -.092 <= point[2] <= .064
     ]
 
 
 class Coverage:
-    def __init__(self, radius):
+    def __init__(self, radius, stains, rim_z):
         self.radius = radius
-        self.cells = cells(radius)
+        self.cells = cells(radius, stains, rim_z)
+        self.stains = stains
         self.stats = {}
         self.cleaned = set()
         self.early_contacts = 0
@@ -48,7 +50,7 @@ class Coverage:
         tcp = sample['tool_tcp_in_tube_frame_m']
         if len(tcp) != 3 or not all(math.isfinite(float(x)) for x in tcp):
             return
-        points = [p for p in inner_wall_points(sample, self.radius) if math.dist(p, tcp) <= .025]
+        points = inner_wall_points(sample, self.radius)
         if not points:
             return
         if placed_at is None or t < placed_at:
@@ -86,7 +88,7 @@ class Coverage:
             'patches': [
                 {
                     'id': patch,
-                    'tube_frame_angle_deg': 90 * patch,
+                    'tube_frame_angle_deg': self.stains[patch]['angle_deg'],
                     'cleaned_cells': sum(c['id'] in self.cleaned for c in self.cells if c['patch'] == patch),
                     'total_cells': sum(c['patch'] == patch for c in self.cells),
                 }
