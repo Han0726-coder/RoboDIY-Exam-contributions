@@ -1,0 +1,25 @@
+{
+ "task": "robodiy-exam/retrieve-vial-from-spring-rack-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "held clear",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.8,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.85
+  ],
+  "z": [
+   0.9,
+   1.75
+  ]
+ },
+ "platform": "0.4.0"
+}
