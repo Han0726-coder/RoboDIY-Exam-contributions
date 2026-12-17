@@ -18,9 +18,16 @@ Leave the tube upright, released and supported in the rack with the marked inner
 The arm must first transfer support to the rack. Wall contact at depth then has to be maintained without pushing the tube out of its seat.
 
 ## 4. Why the stock gripper fails (measured)
-On public seed 11 the bare fingers placed the tube in the rack. The verifier recorded released support at 71.2 s. The control then tried to reach each of the four stains with one finger. Its deepest recorded contact on the inside of the seated tube was 1.76 mm below the rim, on the mouth. This measurement uses contact points within 0.5 mm of the inner surface and requires the tube to remain seated. The verifier recorded no contact with the cylindrical working wall, which starts 31 mm below the rim. The control cleaned 0/36 cells (0/9 on every patch); success requires 33/36 overall and at least 7/9 on each patch.
+The gate stock control seated the tube at 71.2 s on public seed 11. It cleaned 0/36 cells. Its deepest **contact** on the inner surface while seated was 1.76 mm below the rim. We measured **fingertip insertion** separately with a bare finger centred in the opening. This control seated the tube, lowered the finger until contact blocked the descent, then attempted an axial stroke and withdrew.
 
-The platform geometry gives about 47 mm of fingertip extension beyond the hand face. The deepest target row on each patch lies 59–75 mm below the rim. The 1.76 mm measured above describes this control run. The 47 mm dimension describes the gripper geometry.
+| Seed | Working bore diameter | Deepest observed fingertip below rim | Depths of the four patches’ deepest rows | Cleaned |
+| --- | ---: | ---: | ---: | ---: |
+| 11 | 28.01 mm | 29.59 mm | 61.08–73.85 mm | 0/36 |
+| 36 | 29.18 mm | 29.74 mm | 61.27–73.01 mm | 0/36 |
+
+We reconstructed the stock collision mesh from the recorded hand pose and finger joints in the moving tube frame, counting interior vertices only while the tube satisfied the seating checks. In both scenes the finger entered the tapered section. Descent stopped before the cylindrical working wall at 31 mm. The stock finger widens towards the carriage. The nominal 47 mm extension past the hand face describes the gripper geometry. Even that length falls short of the deepest row on every patch tested. A separate seed 40 attempt stopped during transfer and supplies no reach measurement.
+
+A wrong-tool control on seed 11 used a 36 mm diameter brush head at the 31 mm mouth. It completed placement, stopped on contact during the cleaning approach, and cleaned 0/36 cells.
 
 ## 5. Tool structure
 The reference uses two prints and changes tools twice. Its first print assists transfer, which the bare-finger control also completed. Its second print reaches the deep stains. The task accepts any geometry that passes the placement and cleaning checks.
@@ -42,3 +49,5 @@ The tube, supports, rack and stains are procedural. The robot and tool station c
 
 ## 11. Risks
 A stiff head can overshoot the wall. The rubbing model accumulates measured contact strokes and hides cleaned marks. It does not simulate dissolution or flexible bristles. The verifier reports per-patch counts, final-window tilt and drift, and peak contact loads.
+
+On seeds 21–40, the same reference cleaned 36/36 cells in every scene, with 9/9 on each patch. That leaves three cells above the overall threshold and two above the per-patch threshold. Across the 20 final two-second windows, tube tilt was at most 0.006° and tube drift at most 0.012 mm. Rack tilt stayed below 0.000003° and drift below 0.00020 mm. The limits are 5° and 2 mm for each body. Peak inner-wall loads ranged from 0.519 to 1.218 N. The verifier records these loads as diagnostics.
