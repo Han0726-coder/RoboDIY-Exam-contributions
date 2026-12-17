@@ -4,7 +4,7 @@
 |---|---|
 | Setting / robot | Industrial (switchgear assembly bench) / Franka Panda, one arm, fixed base |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
-| DIY | ×1 (one printed finger pair); 1 tool change |
+| DIY | ×2 (a gauge rung, then the rung it selects); 2 tool changes |
 | Hidden property | the rib underside 74–114 mm above the lug cap |
 | Author | Yuan Liu |
 
@@ -83,9 +83,12 @@ different hidden instances, 1.9 % apart: the failure is the mechanism's, not one
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 3 printed designs per episode (60 s charged on the first mount of each).
-The reference uses one tool change and one printed finger pair. The jaw drive pushes with up to its force limit in
-either direction, closing or opening, and a printed `finger_pair` mounts on the finger carriage with its own y = 0
-on the gripping plane. No change-back is required; the episode ends with the module standing on the riser.
+The reference prints two finger pairs and makes two tool changes: a gauge rung, mounted only to read how far the rib
+sits above the lug cap, and then the rung that reading selects. Where the rib sits lowest (a measured v under 74.5 mm)
+the reading selects the gauge rung itself and the reference prints one; it is two on the public scene and on all but the
+bottom 1.1% of the range. The jaw drive pushes with up to its force limit in either direction, closing or opening, and a
+printed `finger_pair` mounts on the finger carriage with its own y = 0 on the gripping plane. No change-back is
+required; the episode ends with the module standing on the riser.
 
 ## 6. Reference solution
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.

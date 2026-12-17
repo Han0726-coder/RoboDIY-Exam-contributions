@@ -17,8 +17,10 @@ setting = "industrial"
 mode = "privileged"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
-diy = 1                                   # tools the reference solution prints
-tool_changes = 1                          # tool changes in the reference solution
+diy = 2                                   # tools the reference solution prints: the gauge rung and the rung it
+                                          # then selects (at the very bottom of the v range they are the same
+                                          # rung and it prints one; card.md section 5)
+tool_changes = 2                          # tool changes in the reference solution: T00 -> gauge -> selected rung
 stages = ["latch released", "module off the base", "module on the riser", "done"]
 # The dogs' spring preload (8-14 N per dog) also varies per seed but is NOT listed here: it only changes how wrong
 # approaches fail, not what a solution has to do, so card.md section 9 lists it as a parameter that varies. scene.py

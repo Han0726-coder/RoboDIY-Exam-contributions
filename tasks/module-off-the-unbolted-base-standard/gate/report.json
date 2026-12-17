@@ -4,10 +4,10 @@
  "platform": "0.4.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-16T09:57:50",
- "finished": "2026-12-16T10:18:45",
+ "started": "2026-12-16T22:07:27",
+ "finished": "2026-12-16T22:34:07",
  "machine": {
-  "gpu": "NVIDIA GeForce RTX 4090, 575.51.03",
+  "gpu": "NVIDIA L40, 575.51.03",
   "cpu": "AMD EPYC 7713 64-Core Processor",
   "cpus": "30",
   "os": "Linux-6.8.0-59-generic-x86_64-with-glibc2.35",
@@ -46,21 +46,21 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 3.1
+   "trial_minutes": 8.3
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 3.1
+   "trial_minutes": 3.0
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.0
+   "trial_minutes": 1.1
   },
   {
    "label": "blind_ladder",
@@ -74,14 +74,14 @@
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.25,
-   "trial_minutes": 5.6
+   "trial_minutes": 5.7
   },
   {
    "label": "wrong_puller",
    "check": "control wrong_puller.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.8
+   "trial_minutes": 1.9
   },
   {
    "label": "wrong_v",
@@ -91,5 +91,5 @@
    "trial_minutes": 1.9
   }
  ],
- "private_digest": "9349bd81711edec1b621fb9d6c680209b34e015a15e95c138c5a6a4c1015ec88"
+ "private_digest": "eec97407bfd95a88292849324c8ebac8bc8cbed384bd7fd4e4e89d370e1ec7db"
 }
