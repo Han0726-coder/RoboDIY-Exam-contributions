@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/press-bearing-into-covered-housing-standard",
  "ok": true,
- "platform": "0.3.0",
+ "platform": "0.4.0",
  "protocol": "robodiy/0.2",
  "public_seed": 15,
- "started": "2026-12-09T00:18:41",
- "finished": "2026-12-09T01:14:28",
+ "started": "2026-12-17T08:26:57",
+ "finished": "2026-12-17T09:22:59",
  "machine": {
-  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.178.04\nNVIDIA RTX 6000 Ada Generation, 580.178.04",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
   "cpus": "32",
-  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -40,36 +40,36 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 23.4
+   "trial_minutes": 23.0
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 22.3
+   "trial_minutes": 22.6
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 0.9
+   "trial_minutes": 1.0
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 2.4
+   "trial_minutes": 2.5
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.167,
-   "trial_minutes": 6.3
+   "trial_minutes": 6.6
   }
  ],
- "private_digest": "4b15a8b360ea210fc1ed19abfad519248fc5badb98db0fd05d21d65b1e6ae16e"
+ "private_digest": "27e12d3afb38bd9f5aa6d6397ce55839f5c88dcd663144b1cbfd2be686f20bb0"
 }
