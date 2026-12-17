@@ -72,6 +72,13 @@ are the contributor's gate. If a control's evidence looks borderline, run it the
 ~/robodiy-hidden/<name>-standard $ROBODIY_PRIVATE/<name>/controls/<control>.py --designs
 $ROBODIY_PRIVATE/<name>/controls/designs`).
 
+Run the reference on the public scene too (`robodiy grade tasks/<name>-standard
+$ROBODIY_PRIVATE/<name>/solution/program.py --designs $ROBODIY_PRIVATE/<name>/solution/designs`): it must succeed here
+as well. `robodiy review` printed the machine the gate ran on; if yours has the same CPU, run this one on another
+machine. A reference that succeeds on one machine and fails on the other is open loop at the step that failed: ask the
+contributor to check the result of that step from the observation and retry it
+([evaluation](evaluation.md#1-a-valid-task-the-gate)).
+
 If the reference fails, do not merge: tell the contributor how the episode failed (never the seed or its hidden
 values), ask for a fix shown on 20 more seeds of their own, and run the new version on the same hidden scene
 (rerunning `robodiy hidden` reuses the drawn seed). Draw again (`--redraw`) only if the scene itself changed, never to
@@ -84,7 +91,10 @@ if it is still a draft, press Publish first: a draft cannot be merged). Commit t
 (`references/<name>/`) and push. Then run `robodiy index` (it rewrites `tasks/README.md`: the list of tasks and how many
 each contributor has authored), and commit it.
 
-Then run each official model on the task's hidden scene, in both modes (the leaderboard):
+Then run each official model on the task's hidden scene, in both modes (the leaderboard). On each machine that runs
+them, first run the hidden reference there (`robodiy hidden` again: it reuses the seed and only runs the reference);
+if it fails on that machine, run no model on the task there and tell us. Note the machine (CPU, GPU, driver) with the
+results.
 
 ```bash
 for cfg in configs/official/*.yaml; do for mode in standard privileged; do

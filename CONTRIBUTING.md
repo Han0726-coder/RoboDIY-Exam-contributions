@@ -103,6 +103,16 @@ Today's strong agents should rarely solve a good task, but they should get somew
    from the same ranges as yours, so check it on 20 more seeds (`--seeds` takes a list) and tune it until it passes
    them all with a margin. Run each control the same way: it must fail, on every seed you try.
 
+   We also run it on a machine with another CPU, where the physics ends a little differently. Make the reference a
+   closed loop: after every step that can go wrong (a grasp, a placement, a part that has to catch or seat), read the
+   result from `observe()` and retry or correct before going on, as an agent would have to. A reference that replays
+   fixed motions passes on your machine and may fail on ours
+   ([docs/evaluation.md](docs/evaluation.md#1-a-valid-task-the-gate)).
+   If the arm swings or jerks in your video (its inverse kinematics jumped to another arm configuration, often near a
+   wrist joint's stop), set `IK_SMOOTH = True` in `scene.py` ([docs/scene-api.md](docs/scene-api.md)) and keep the
+   reference's wrist turns short of the joint's stops: such a jump is the most common reason a reference passes on one
+   machine and fails on another.
+
 5. **Record and pass the gate.**
 
    ```bash
@@ -159,9 +169,10 @@ Today's strong agents should rarely solve a good task, but they should get somew
 
 9. **Review.** We put your package in our private store and check the evidence with it (`robodiy review`: the package
    must be the one your gate used), read the scene, the verifier and the instruction, watch the video
-   ([docs/review.md](docs/review.md)), and run your reference once on a scene of our own. If it succeeds, we merge the
-   task and the media, and the task appears on the website with your name. Otherwise we tell you how the episode
-   failed (never the scene's values), and you fix the task, run steps 5 to 8 again and send the new package.
+   ([docs/review.md](docs/review.md)), and run your reference on your scene on a machine of ours and once on a scene
+   of our own. If both succeed, we merge the task and the media, and the task appears on the website with your name.
+   Otherwise we tell you how the episode failed (never the scene's values), and you fix the task, run steps 5 to 8
+   again and send the new package.
 
 How long things take on one NVIDIA A10: an episode of the reference about 5 minutes once its tools are printed;
 printing a complex design 5 to 15 minutes the first time (prints are then cached on your machine); `record` about 25

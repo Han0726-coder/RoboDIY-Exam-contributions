@@ -9,7 +9,8 @@ A task is accepted only with evidence that it can be solved with the tools it in
 
 | Check | Requirement |
 |---|---|
-| Reference solution | succeeds on the public scene twice, ending in the same state; the contributor also checks 3 more seeds |
+| Reference solution | succeeds on the public scene twice, ending in the same state; the contributor also checks 20 more seeds |
+| Second machine | the maintainers run the reference on the public scene on a machine with another CPU than the gate's: it succeeds there too |
 | Hidden scene | the maintainers draw the hidden seed and the reference succeeds there too (`robodiy hidden`) |
 | `nop` | doing nothing fails |
 | `stock_only` | the stock fingers fail, for the reason card.md gives |
@@ -19,6 +20,19 @@ The reference solution is judged end to end, by the same verifier as the agents.
 too delicate (a grip that only works in a narrow force window, a contact the simulator resolves erratically), the task
 is changed to give a correct tool a reasonable margin; the bar is not lowered. A task whose correct tool works only by
 luck would score the simulator, not the agent.
+
+The physics runs on the CPU. On one machine an episode repeats exactly; on a machine with another CPU the same program
+ends a little differently, usually by well under a millimetre but now and then enough to tip a part or miss a thread.
+The largest differences come from the arm's inverse kinematics jumping to another arm configuration on one machine and
+not on the other, which jerks the hand by several millimetres (`IK_SMOOTH = True` in the scene prevents most of them).
+So the reference is a closed loop, as an agent's program has to be: after every step that can go wrong (a grasp, a
+placement, a part that has to catch or seat) it reads the result from the robot's observation and retries or corrects
+before it goes on. A reference that only replays fixed motions passes on the contributor's machine and fails on ours;
+such a task is sent back.
+
+Before the official runs on a machine, the maintainers run the hidden reference there (`robodiy hidden`, which reuses
+the drawn seed): it must succeed, or the task is not run on that machine until it is fixed. The results record the
+machine (CPU, GPU, driver) each run came from.
 
 The reference solution is private, and so are the controls (a wrong-tool control is usually the reference with
 another tool) and the records of the gate's episodes. A contributor keeps them in the task's private part
