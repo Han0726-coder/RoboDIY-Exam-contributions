@@ -4,8 +4,8 @@
  "platform": "0.4.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-16T22:44:26",
- "finished": "2026-12-16T23:02:55",
+ "started": "2026-12-17T00:34:15",
+ "finished": "2026-12-17T00:53:43",
  "machine": {
   "gpu": "NVIDIA GeForce RTX 3090, 575.51.03",
   "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
@@ -37,14 +37,14 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 8.1
+   "trial_minutes": 7.4
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 6.1
+   "trial_minutes": 7.5
   },
   {
    "label": "nop",
@@ -58,8 +58,8 @@
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.333,
-   "trial_minutes": 3.0
+   "trial_minutes": 3.3
   }
  ],
- "private_digest": "46139c8645ca272040a94b57530034e2fc576b1024243c1c7e5b7d00be92d5dd"
+ "private_digest": "40644ef14430ba8a844a5efb5cb61e33665397e5632426569b5b026e12b87bfd"
 }
