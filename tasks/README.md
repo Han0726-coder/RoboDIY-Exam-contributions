@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 122 tasks
+## 131 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -33,6 +33,8 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [drawer-without-a-handle](drawer-without-a-handle-standard/README.md) | Open the drawer without a handle | home | ×1 | the drawer's break-away force (12-28 N) | Yunbei Zhang |
 | [drive-out-of-the-bay](drive-out-of-the-bay-standard/README.md) | Drive out of the bay | electronics | ×1 | how hard the sled's latch holds (8-14 N) | Yunbei Zhang |
 | [eject-the-sim-tray](eject-the-sim-tray-standard/README.md) | Eject the SIM tray | electronics | ×1 | how far the eject button must go in before it clicks (0.8-1.6 mm) | Yunbei Zhang |
+| [extract-the-training-staple](extract-the-training-staple-standard/README.md) | Extract the training staple | hospital | ×1 | Which collection tray position is occupied | DwanZhang |
+| [extract-the-wheelchair-hub-circlip](extract-the-wheelchair-hub-circlip-standard/README.md) | Extract the wheelchair hub circlip | hospital | ×1 | Which ring tray position is occupied | DwanZhang |
 | [fetch-remote-despite-the-cat](fetch-remote-despite-the-cat-standard/README.md) | Fetch the remote despite the cat | home | ×1 | when the cat bats the remote back (1-5 s after it first came out, once the tool is clear of it); how deep it bats it back (its centre 110-125 mm behind the front edge) | Yunbei Zhang |
 | [filter-out-of-the-housing](filter-out-of-the-housing-standard/README.md) | Filter out of the housing | industrial | ×1 | how hard the O-ring holds the cartridge (2-4 N) | Yunbei Zhang |
 | [fixture-changeover-shim-and-pin](fixture-changeover-shim-and-pin-standard/README.md) | Fixture changeover: shim and dowel pin | industrial | ×3 | counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe | Yunbei Zhang |
@@ -89,7 +91,11 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [ram-stick-out-of-slot](ram-stick-out-of-slot-standard/README.md) | Take the memory module out of its slot | electronics | ×1 | how far both latch levers must open (12-20 deg); the levers' spring stiffness | Yunbei Zhang |
 | [refit-keyed-control-box](refit-keyed-control-box-standard/README.md) | Refit a control box | electronics | ×2 | paper label spot on the old mounting plate; paper label spot on the new mounting plate; which long wall of the socket has the key rib | Yunbei Zhang |
 | [relay-from-the-sprung-box](relay-from-the-sprung-box-standard/README.md) | Relay from the sprung box | industrial | ×1 | how hard the lid's spring pulls it shut (1.0-1.6 N m at 75 deg) | Yunbei Zhang |
+| [release-the-cpap-elbow](release-the-cpap-elbow-standard/README.md) | Release the CPAP elbow | hospital | ×1 | Which side carries the outlet | DwanZhang |
 | [remote-out-then-tv-on](remote-out-then-tv-on-standard/README.md) | Movie night | home | ×2 | when the cat bats the remote back (1-5 s after it first came out) and how deep (110-125 mm); the power switch: soft (on at 3.2-4.0 N, broken at 9.5-11 N) or stiff (on at 10.5-12 N, broken at 23-26 N) | Yunbei Zhang |
+| [remove-the-prosthetic-foot-shell](remove-the-prosthetic-foot-shell-standard/README.md) | Remove the prosthetic foot shell | hospital | ×1 | Which receiving tray position is occupied | DwanZhang |
+| [remove-the-segmented-vial-crimp](remove-the-segmented-vial-crimp-standard/README.md) | Remove the segmented vial crimp | hospital | ×1 | Which tray carries the receiving post | DwanZhang |
+| [remove-the-service-module](remove-the-service-module-standard/README.md) | Remove the service module | hospital | ×1 | Which end has short latch travel | DwanZhang |
 | [replace-the-blown-blade-fuse](replace-the-blown-blade-fuse-standard/README.md) | Replace the blown blade fuse | electronics | ×1 | the force it takes to pull the blown fuse out (15-35 N) | Yunbei Zhang |
 | [replace-valve-cover-gasket](replace-valve-cover-gasket-standard/README.md) | Replace a valve cover gasket | industrial | ×3 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); groove depth (2.6-3.0 mm); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
 | [reset-button-in-a-pinhole](reset-button-in-a-pinhole-standard/README.md) | Reset the router through the pinhole | electronics | ×1 | how deep the reset button sits in the pinhole (6-14 mm) | Yunbei Zhang |
@@ -99,7 +105,9 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [salad-with-tofu-on-top](salad-with-tofu-on-top-standard/README.md) | Tofu salad | home | ×2 | the tofu's wetness (friction 0.12-0.26) and crush strength (about 8.0-17.3 kPa); the bump: 8-30 s after the tool first touches the salad, toward -x +-20 deg, 40-70 mm | Yunbei Zhang |
 | [sample-prep-with-two-arms](sample-prep-with-two-arms-standard/README.md) | Sample prep with two arms | lab | ×3 | the cap's thread hand (right or left); the cap's friction torque (1.15-1.60 N m) | Yunbei Zhang |
 | [screw-from-behind-the-card](screw-from-behind-the-card-standard/README.md) | Screw from behind the card | electronics | ×1 | how hard the thermal paste holds the screw (0.2-0.6 N) | Yunbei Zhang |
+| [secure-the-wheelchair-cable-adjuster](secure-the-wheelchair-cable-adjuster-standard/README.md) | Secure the wheelchair cable adjuster | hospital | ×1 | Which side carries the holder release handle | DwanZhang |
 | [seedling-from-the-cell-tray](seedling-from-the-cell-tray-standard/README.md) | Seedling from the cell tray | home | ×1 | how hard the marked seedling's roots hold its plug in the cell (3-6 N pushed up from below) | Yunbei Zhang |
+| [separate-the-top-kidney-dish](separate-the-top-kidney-dish-standard/README.md) | Separate the top kidney dish | hospital | ×1 | Which stand location is occupied | DwanZhang |
 | [serve-pizza-under-warming-dome](serve-pizza-under-warming-dome-standard/README.md) | Serve the pizza under a warming dome | kitchen | ×2 | the dome's mass (a light 0.35 kg dome or a heavy cast one, 2.4-3.6 kg); the baking sheet's friction on the pizza (0.15-0.80) | Yunbei Zhang |
 | [set-the-dip-switches](set-the-dip-switches-standard/README.md) | Set the DIP switches | electronics | ×1 | how deep the knobs' tops sit below the top face (2-3 mm); how hard each knob snaps over (detent 1.5-3.5 N) | Yunbei Zhang |
 | [sheet-onto-the-press-pins](sheet-onto-the-press-pins-standard/README.md) | Sheet onto the press pins | industrial | ×1 | how hard the oil film sticks the top sheet (4-6 N) | Yunbei Zhang |
@@ -120,6 +128,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [toast-out-of-the-toaster](toast-out-of-the-toaster-standard/README.md) | Toast out of the toaster | kitchen | ×1 | how hard the guard wires hold the slice (0.8-2.0 N) | Yunbei Zhang |
 | [toast-stuck-in-the-toaster](toast-stuck-in-the-toaster-standard/README.md) | Toast stuck in the toaster | kitchen | ×1 | none beyond the scene (in the standard mode the 5.0-5.8 mm gap beside the slice and its depth in the slot are found with the cameras and by touch) | Yunbei Zhang |
 | [tofu-into-the-pan](tofu-into-the-pan-standard/README.md) | Tofu into the pan | kitchen | ×2 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
+| [transfer-respiratory-y-connector](transfer-respiratory-y-connector-standard/README.md) | Transfer the respiratory Y connector | hospital | ×1 | Which cradle position is occupied | DwanZhang |
 | [tube-from-the-full-rack](tube-from-the-full-rack-standard/README.md) | Take the red-capped tube from the full rack | lab | ×1 | how snugly the red-capped tube sits in its well (1.5-4 N) | Yunbei Zhang |
 | [turn-the-steak-over](turn-the-steak-over-standard/README.md) | Turn the steak over | home | ×1 | none beyond the scene: the skillet's and the steak's places differ | Yunbei Zhang |
 | [tv-remote-under-the-sofa](tv-remote-under-the-sofa-standard/README.md) | TV remote under the sofa | home | ×1 | where the remote lies under the sofa (across a 0.34 m span, 136-150 mm deep, turned 5-15 deg): observe() reports no pose for it until it is out | Yunbei Zhang |
@@ -140,4 +149,5 @@ Tasks authored, counting each author of a task with several.
 | Contributor | Tasks |
 |---|---|
 | Yunbei Zhang | 120 |
+| DwanZhang | 9 |
 | Yuan Liu | 2 |
