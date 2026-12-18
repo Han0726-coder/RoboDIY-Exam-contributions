@@ -87,7 +87,8 @@ pick a seed. `RoboDIY-hidden` is the only copy of the seeds that matters; the ov
 
 ## 4. Merge and official runs
 
-Merge, and merge the task's pull request on the media dataset (Hugging Face; its link is in the GitHub pull request;
+Merge only when the pull request shows the difficulty check passed (GPT-6.2 Astra, five standard runs: at most two
+successes) and `gate/models/` holds all ten official runs. Merge, and merge the task's pull request on the media dataset (Hugging Face; its link is in the GitHub pull request;
 if it is still a draft, press Publish first: a draft cannot be merged). Commit the private part to `RoboDIY-hidden`
 (`references/<name>/`) and push. Then run `robodiy index` (it rewrites `tasks/README.md`: the list of tasks and how many
 each contributor has authored), and commit it.
