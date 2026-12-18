@@ -52,7 +52,7 @@ the gate ran on.
   task also has a plausible wrong-tool control: it is what shows that the task's premise holds.
 - **The private part**: `REFERENCE.md` describes the reference and the controls; the controls' predicates
   (`gate/trials/<control>/result.json`) fail for the reasons the card gives, not by accident (a control that only fails
-  because it dropped the part shows little). The difficulty check in the pull request: GPT-6.2 Astra succeeded once or twice
+  because it dropped the part shows little). The difficulty check in the pull request: GPT-6.2 Astra succeeded at most twice
   in its five standard runs on the public scene (three or more: too easy). Skim the official runs (`gate/models/`; a task without all ten is not merged): a task every
   model solves quickly is too easy; a run that failed for a reason outside the task (the agent could not reach the
   robot) is a platform problem.

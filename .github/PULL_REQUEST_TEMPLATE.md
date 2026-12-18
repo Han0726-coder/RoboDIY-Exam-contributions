@@ -14,7 +14,7 @@ the same command with your package unpacked. -->
 ## Difficulty check
 
 <!-- GPT-6.2 Astra in the standard mode, five runs on the public scene (CONTRIBUTING step 6): paste the five lines of
-`robodiy report jobs/quick/*`. One or two of the five must succeed. -->
+`robodiy report jobs/quick/*`. At most two of the five may succeed. -->
 
 ## Media
 
@@ -38,7 +38,7 @@ Sent on: <date>
 - [ ] Nothing in this pull request reveals the solution: no solution/, controls/ or episode records, and card.md does
       not describe the reference's steps (`robodiy lint` passes).
 - [ ] The scene uses only assets in the platform image; every modelled mechanism is declared.
-- [ ] GPT-6.2 Astra succeeded once or twice in five standard runs on the public scene (the difficulty check above).
+- [ ] GPT-6.2 Astra succeeded at most twice in five standard runs on the public scene (the difficulty check above).
 - [ ] I ran the five official models in both modes on the public scene (`robodiy eval`) and committed `gate/models/`.
 - [ ] I emailed the package of this gate (`robodiy pack`) and kept no copy of it in a public place.
 - [ ] I agree to license the task under its [metadata] license.
