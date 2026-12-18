@@ -11,6 +11,11 @@ templates/, configs/, docs/) go in a separate pull request, after an issue. -->
 and "evidence: ok" at the end, with the ten runs of the official models (`robodiy eval`, required). The maintainers run
 the same command with your package unpacked. -->
 
+## Difficulty check
+
+<!-- GPT-6.2 Astra in the standard mode, three runs on the public scene (CONTRIBUTING step 6): paste the three lines of
+`robodiy report jobs/quick/*`. At least one of the three must fail. -->
+
 ## Media
 
 <!-- The link `robodiy media upload tasks/<name>-standard` printed: the pull request on the media dataset with
@@ -33,6 +38,7 @@ Sent on: <date>
 - [ ] Nothing in this pull request reveals the solution: no solution/, controls/ or episode records, and card.md does
       not describe the reference's steps (`robodiy lint` passes).
 - [ ] The scene uses only assets in the platform image; every modelled mechanism is declared.
+- [ ] GPT-6.2 Astra failed at least once in three standard runs on the public scene (the difficulty check above).
 - [ ] I ran the five official models in both modes on the public scene (`robodiy eval`) and committed `gate/models/`.
 - [ ] I emailed the package of this gate (`robodiy pack`) and kept no copy of it in a public place.
 - [ ] I agree to license the task under its [metadata] license.
