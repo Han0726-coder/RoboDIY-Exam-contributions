@@ -49,6 +49,7 @@ SEALABLE = {"blown_fuse": False, "spare_1": False, "spare_2": False, "spare_3": 
 DECLARED_JOINTS = [ROOT + "/Retention/"]
 HDRI = S.TEX + "/polyhaven/empty_warehouse_01_2k.hdr"
 FAST_CONTACTS = True
+IK_SMOOTH = True                              # a 0.36 rad Lula null-space jump jerked the hand 6 mm down while lifting a spare out of the card (measured)
 
 # ATO blade fuse (metres): head = the plastic body above the box deck; blade block = the two blades' envelope below it
 HEAD = (0.0051, 0.0191, 0.0120)               # thickness (local x), width (local y, the blade-to-blade axis), height
