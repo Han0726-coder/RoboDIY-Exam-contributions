@@ -30,7 +30,7 @@ checks the evidence: the gate passed; the private part is the one the gate used 
 `gate/report.json`); no file of the task changed after the commit that holds the evidence (git); it ran on this
 platform version; every episode was of the public scene, in the right mode; the reference succeeded twice and ended in
 the same state; nothing done and every control failed; the stage names match `[metadata] stages`. If the contributor
-ran the official models (`gate/models/`, optional), each ran once per mode on the public scene, with the configured
+ran the official models (`gate/models/`, required: all ten), each ran once per mode on the public scene, with the configured
 agent, model, version and effort, the default time limits, and a model that answered. It prints one line per episode
 (reward, stages, simulated time, wall time, the predicates that failed), one line per official run, and the machine
 the gate ran on.
@@ -52,7 +52,7 @@ the gate ran on.
   task also has a plausible wrong-tool control: it is what shows that the task's premise holds.
 - **The private part**: `REFERENCE.md` describes the reference and the controls; the controls' predicates
   (`gate/trials/<control>/result.json`) fail for the reasons the card gives, not by accident (a control that only fails
-  because it dropped the part shows little). Skim the official runs if there are any (`gate/models/`): a task every
+  because it dropped the part shows little). Skim the official runs (`gate/models/`; a task without all ten is not merged): a task every
   model solves quickly is too easy; a run that failed for a reason outside the task (the agent could not reach the
   robot) is a platform problem.
 
@@ -91,7 +91,10 @@ if it is still a draft, press Publish first: a draft cannot be merged). Commit t
 (`references/<name>/`) and push. Then run `robodiy index` (it rewrites `tasks/README.md`: the list of tasks and how many
 each contributor has authored), and commit it.
 
-Then run each official model on the task's hidden scene, in both modes (the leaderboard). On each machine that runs
+For now, a contributed task's results are its contributor's ten official runs on the public scene (`gate/models/`):
+we do not run the official models on contributed tasks. The steps below are for the maintainers' own tasks.
+
+Run each official model on the task's hidden scene, in both modes (the leaderboard). On each machine that runs
 them, first run the hidden reference there (`robodiy hidden` again: it reuses the seed and only runs the reference);
 if it fails on that machine, run no model on the task there and tell us. Note the machine (CPU, GPU, driver) with the
 results.

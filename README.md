@@ -135,8 +135,9 @@ stock gripper for a reason a person would recognise, and a printed tool makes it
 3. **Check it.** `robodiy grade` runs your reference solution in an episode. `robodiy check` is the gate: the
    reference succeeds twice, while doing nothing, the stock gripper alone and your other controls (a wrong tool, say)
    all fail. It saves its summary in `gate/report.json` and the episodes' records in the private part.
-4. **Optionally, test the official models.** `robodiy eval` runs each of the five official models on your task, once
-   in each mode, with your own accounts (the same login or keys as above). The maintainers run them on every merged task.
+4. **Run the official models.** `robodiy eval` runs each of the five official models on your task's public scene, once
+   in each mode, with your own accounts (the same login or keys as above). These ten runs are required: they are your
+   task's results.
 5. **Check it, open a pull request and send the private part.** Commit the task, run `robodiy review`, upload the
    video with `robodiy media upload`, open the pull request with the task folders, then email the zip that
    `robodiy pack` makes to yunbeizhang.ml@gmail.com (subject `<name> PR #<number>`).

@@ -8,8 +8,8 @@ templates/, configs/, docs/) go in a separate pull request, after an issue. -->
 ## The gate
 
 <!-- For each task, paste what `robodiy review tasks/<name>-standard` prints after your commit: the gate's episodes
-and "evidence: ok" at the end. The maintainers run the same command with your package unpacked. Runs of the official
-models (`robodiy eval`) are optional. -->
+and "evidence: ok" at the end, with the ten runs of the official models (`robodiy eval`, required). The maintainers run
+the same command with your package unpacked. -->
 
 ## Media
 
@@ -33,5 +33,6 @@ Sent on: <date>
 - [ ] Nothing in this pull request reveals the solution: no solution/, controls/ or episode records, and card.md does
       not describe the reference's steps (`robodiy lint` passes).
 - [ ] The scene uses only assets in the platform image; every modelled mechanism is declared.
+- [ ] I ran the five official models in both modes on the public scene (`robodiy eval`) and committed `gate/models/`.
 - [ ] I emailed the package of this gate (`robodiy pack`) and kept no copy of it in a public place.
 - [ ] I agree to license the task under its [metadata] license.

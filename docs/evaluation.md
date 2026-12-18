@@ -68,8 +68,8 @@ learned judge.
 ## 3. What a report contains
 
 Per model and mode: success rate (public and hidden scene), mean stage progress, the adequate-design rate (TODO), and the
-failure causes (TODO). Contributors who run the official models on a new task (`robodiy eval`) report the same numbers
-once the TODO items exist.
+failure causes (TODO). A contributed task's numbers come from its contributor's ten official runs on the public scene
+(`robodiy eval`, `gate/models/`); they are reported apart from the hidden-scene results of the maintainers' tasks.
 
 ## TODO
 

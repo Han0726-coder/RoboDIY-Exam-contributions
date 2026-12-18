@@ -68,7 +68,7 @@ An infrastructure failure (no record from the robot service, a scene that does n
 |---|---|
 | Harnesses | Codex CLI 0.174.0 (Harbor's `codex` agent) for GPT models; Claude Code 2.1.337 (Harbor's `claude-code` agent) for Claude models |
 | Models | GPT-6.2 Astra, GPT-6 Astra, GPT-6 Luna; Claude Opus 5.5, Claude Sonnet 5.5; all at reasoning effort `high` |
-| Runs | 1 episode per task and mode, run by the maintainers (the leaderboard); a contributor may add runs of the same models (`robodiy eval`, `gate/models/`, optional) |
+| Runs | 1 episode per task and mode: on the hidden scene, run by the maintainers, for the maintainers' tasks; on the public scene, run by the contributor (`robodiy eval`, `gate/models/`, required), for a contributed task |
 | Time | `[agent] timeout_sec` per task |
 | Tokens | at most 50M input and 1M output tokens per run; a run over either is scored 0 (`robodiy report`) |
 | Harbor | 0.28.0, Docker environment, one trial at a time per GPU |

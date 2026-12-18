@@ -125,7 +125,7 @@ Today's strong agents should rarely solve a good task, but they should get somew
    writes its summary to `gate/report.json` (public, with the task) and what every episode showed to
    `private/<name>/gate/trials/` (private).
 
-6. **Test the official models (optional).**
+6. **Run the official models (required).**
 
    ```bash
    robodiy eval $T       # the five official models, each in both modes: ten episodes; writes gate/models/
@@ -133,10 +133,12 @@ Today's strong agents should rarely solve a good task, but they should get somew
 
    The models run in the fixed harnesses of `configs/official/`: GPT-6.2 Astra, GPT-6 Astra and GPT-6 Luna in Codex
    CLI 0.174.0, Claude Opus 5.5 and Claude Sonnet 5.5 in Claude Code 2.1.337, all at high reasoning effort, 90 minutes
-   per episode, with your accounts from step 2. These runs are optional: the maintainers run the official models on
-   every merged task. If you run them, they show how hard the task is, whatever their scores. Runs already in
+   per episode, with your accounts from step 2, on your task's public scene. These ten runs are required: they are your
+   task's results, and we merge a task once `gate/models/` holds all ten. They show how hard the task is, whatever
+   their scores. Runs already in
    `gate/models/` are skipped, so you can stop and resume (`--only gpt-6-luna` runs one model, `--rerun` runs it
-   again). The videos and the agents' logs go to `media/models/`.
+   again). The videos and the agents' logs go to `media/models/`, and `robodiy media upload` puts them on your media
+   pull request with the reference video.
 
 7. **Check it yourself.** Commit the task folders, then review them exactly as we will:
 

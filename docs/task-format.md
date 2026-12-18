@@ -38,7 +38,7 @@ which you write, and `tasks/<name>-privileged/`, which `robodiy sync` derives fr
 │   ├── episode.json               derived    the seed of the episode the verifier expects (the public seed)
 │   └── robodiy.json               derived    runtime config
 └── gate/                          derived    `robodiy check`: report.json, the gate's summary;
-                                              `robodiy eval` (optional): the official models' runs (models/<run>/)
+                                              `robodiy eval` (required): the official models' runs (models/<run>/)
 <name>-privileged/                 derived    the same folder with mode = "privileged" (`robodiy sync`; marked by DERIVED)
 ```
 
@@ -203,7 +203,7 @@ and keep it in their private repository, never in this one.
 reward and stage progress, the platform version, the machine, and `private_digest`, the digest of the private part it
 used. `private/<name>/gate/trials/<episode>/` for each episode it ran (`oracle1`, `oracle2`, `nop`, one per control):
 the verifier's `reward.json` and `result.json` (every predicate and stage), the episode's `final.json` and
-`events.json`, its requests (`api_calls.jsonl.gz`), the agent's log and the timing. `robodiy eval` (optional) adds
+`events.json`, its requests (`api_calls.jsonl.gz`), the agent's log and the timing. `robodiy eval` (required) adds
 `gate/models/<config>-<mode>/` for each official model and mode (the same files of the verifier, plus `run.json`: the
 agent, its version, the model and its settings as Harbor recorded them, the tokens and the cost). Commit `gate/` with
 the task and send the private part (`robodiy pack`): the maintainers check both with `robodiy review` instead of
