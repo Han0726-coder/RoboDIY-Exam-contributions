@@ -127,13 +127,13 @@ Today's strong agents should rarely solve a good task, but they should get somew
 
 6. **Run the official models (required).**
 
-   First the quick difficulty check: run the strongest official model, GPT-6.2 Astra, three times in the standard mode
-   on your scene (about 20 minutes in all). If it succeeds all three times, the task is too easy: make it harder, check
-   it again (step 5), and repeat this check. Put the three results in your pull request.
+   First the difficulty check: run the strongest official model, GPT-6.2 Astra, five times in the standard mode on
+   your scene (about 30 minutes in all). It must succeed once or twice. Three or more successes: the task is too easy;
+   make it harder, check it again (step 5), and repeat this check. Put the five results in your pull request.
 
    ```bash
-   for i in 1 2 3; do robodiy run $T -m openai/gpt-6.2-astra --jobs-dir jobs/quick; done
-   robodiy report jobs/quick/*                    # at least one of the three must fail
+   for i in 1 2 3 4 5; do robodiy run $T -m openai/gpt-6.2-astra --jobs-dir jobs/quick; done
+   robodiy report jobs/quick/*                    # one or two of the five must succeed
    ```
 
    Then the ten official runs:
