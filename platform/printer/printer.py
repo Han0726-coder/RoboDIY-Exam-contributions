@@ -89,6 +89,9 @@ obj.export(sys.argv[2])
 
 def load_design(ddir):
     import trimesh
+    # design.py is run with its cwd set to a scratch directory below, so its path has to be absolute: a relative
+    # design_dir (./print_check.sh designs/<name>, as printer.md documents it) would not resolve there.
+    ddir = Path(ddir).resolve()
     d = json.loads((ddir / "design.json").read_text())
     src = ddir / d.get("source", "design.py")
     if not src.exists():
