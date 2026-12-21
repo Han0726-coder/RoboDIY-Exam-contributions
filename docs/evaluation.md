@@ -9,9 +9,9 @@ A task is accepted only with evidence that it can be solved with the tools it in
 
 | Check | Requirement |
 |---|---|
-| Reference solution | succeeds on the public scene twice, ending in the same state; the contributor also checks 20 more seeds |
+| Reference solution | succeeds on the public scene twice, ending in the same state; on 10 more seeds of the contributor's, at least 6 succeed |
 | Second machine | the maintainers run the reference on the public scene on a machine with another CPU than the gate's: it succeeds there too |
-| Hidden scene | the maintainers draw the hidden seed and the reference succeeds there too (`robodiy hidden`) |
+| Hidden scene | the maintainers draw the hidden seed and the reference succeeds there too (`robodiy hidden`); for a contributed task, for information only for now |
 | `nop` | doing nothing fails |
 | `stock_only` | the stock fingers fail, for the reason card.md gives |
 | `wrong_tool` | a plausible wrong tool fails |

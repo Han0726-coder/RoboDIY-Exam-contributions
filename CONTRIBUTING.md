@@ -99,9 +99,9 @@ Today's strong agents should rarely solve a good task, but they should get somew
    The reference solution is a program `run(api)` that drives the robot through the same requests an agent has. It
    runs in the privileged mode (it may read the poses `observe()` reports); the hidden properties it must find by
    touch, like an agent. `grade` prints the reward and the trial folder: read `verifier/result.json` (every success
-   condition and stage) and watch `verifier/replay.mp4`. We run your reference once more on a scene of our own, drawn
-   from the same ranges as yours, so check it on 20 more seeds (`--seeds` takes a list) and tune it until it passes
-   them all with a margin. Run each control the same way: it must fail, on every seed you try.
+   condition and stage) and watch `verifier/replay.mp4`. Then check it on 10 more seeds (`--seeds` takes a list, as
+   above): it must succeed on at least 6 of the 10. Put the count in your pull request. Run each control the same way:
+   it must fail, on every seed you try.
 
    We also run it on a machine with another CPU, where the physics ends a little differently. Make the reference a
    closed loop: after every step that can go wrong (a grasp, a placement, a part that has to catch or seat), read the
@@ -127,12 +127,12 @@ Today's strong agents should rarely solve a good task, but they should get somew
 
 6. **Run the official models (required).**
 
-   First the difficulty check: run the strongest official model, GPT-6.2 Astra, five times in the standard mode on
-   your scene (about 30 minutes in all). It may succeed at most twice. Three or more successes: the task is too easy;
+   First the difficulty check: run GPT-6 Astra five times in the standard mode on your scene (about 45 minutes in
+   all). It may succeed at most twice. Three or more successes: the task is too easy;
    make it harder, check it again (step 5), and repeat this check. Put the five results in your pull request.
 
    ```bash
-   for i in 1 2 3 4 5; do robodiy run $T -m openai/gpt-6.2-astra --jobs-dir jobs/quick; done
+   for i in 1 2 3 4 5; do robodiy run $T -m openai/gpt-6-astra --jobs-dir jobs/quick; done
    robodiy report jobs/quick/*                    # at most two of the five may succeed
    ```
 

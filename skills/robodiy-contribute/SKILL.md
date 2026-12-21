@@ -65,9 +65,9 @@ Read `result.json` and watch `replay.mp4` in the trial folder it prints (`verifi
 the episode. Fix the reference solution (or the task) until it succeeds. Run each control the same way: it must fail.
 A control that succeeds means the task is not what the card says.
 
-Then check robustness on 20 more seeds (the hidden scene comes from the same ranges, and the reference must pass it
-too): `robodiy grade ... --seeds 21,23,...,59`. Run the wrong-tool control on a few of them as well: it must fail on
-every scene.
+Then check robustness on 10 more seeds: `robodiy grade ... --seeds 21,22,...,30`. The reference must succeed on at
+least 6 of the 10; report the count in the pull request. Run the wrong-tool control on a few of them as well: it must
+fail on every scene.
 Fix the cause of any failure (a press that stops short, a part placed slightly tilted), not the seed.
 
 ## 4. Finish
@@ -75,15 +75,18 @@ Fix the cause of any failure (a press that stops short, a part placed slightly t
 ```bash
 robodiy record $T     # media/oracle.mp4, media/poster.jpg; watch the video
 robodiy check $T      # the gate; writes gate/report.json and the episodes' records in $P/gate/trials/
-robodiy eval $T       # optional: the five official models, each in both modes; writes gate/models/
+for i in 1 2 3 4 5; do robodiy run $T -m openai/gpt-6-astra --jobs-dir jobs/quick; done   # the difficulty check
+robodiy report jobs/quick/*   # at most two of the five may succeed, or the task is too easy
+robodiy eval $T       # required: the five official models, each in both modes; writes gate/models/
 robodiy review $T     # what the maintainers will see: every line must hold
 ```
 
 `robodiy eval` runs GPT-6.2 Astra, GPT-6 Astra and GPT-6 Luna in Codex, and Claude Opus 5.5 and Claude Sonnet 5.5
 in Claude Code, at high effort, each in both modes: ten episodes, with the contributor's own accounts (a `codex login`
 or `OPENAI_API_KEY`; a `claude setup-token` token in `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`). It is long
-(hours): run it detached; it resumes where it stopped. It is optional: the maintainers run the official models on every
-merged task.
+(hours): run it detached; it resumes where it stopped. It is required: these ten runs are the task's results, and a
+task is merged once `gate/models/` holds all ten. Run the difficulty check first (GPT-6 Astra, five standard runs on
+the public scene, about 45 minutes): three or more successes mean the task is too easy; make it harder before `eval`.
 
 Then `robodiy media upload $T` (it opens a pull request with the videos and the agents' logs on RoboDIY Exam's
 media dataset on Hugging Face; the contributor needs `pip install huggingface_hub` and `hf auth login`), and open the

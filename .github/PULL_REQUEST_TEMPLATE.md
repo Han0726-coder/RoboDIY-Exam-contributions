@@ -13,7 +13,7 @@ the same command with your package unpacked. -->
 
 ## Difficulty check
 
-<!-- GPT-6.2 Astra in the standard mode, five runs on the public scene (CONTRIBUTING step 6): paste the five lines of
+<!-- GPT-6 Astra in the standard mode, five runs on the public scene (CONTRIBUTING step 6): paste the five lines of
 `robodiy report jobs/quick/*`. At most two of the five may succeed. -->
 
 ## Media
@@ -31,14 +31,15 @@ Sent on: <date>
 ## Checklist
 
 - [ ] The stock gripper fails for the reason in card.md (the control stock_only.py scores 0).
-- [ ] The reference solution succeeds on the public scene twice, ending in the same state, and on 20 more seeds of mine.
+- [ ] The reference solution succeeds on the public scene twice, ending in the same state, and on at least 6 of 10
+      more seeds of mine (succeeded on __ of 10).
 - [ ] instruction.md states the success conditions with the same numbers as tests/verify.py, and does not name the tool.
 - [ ] instruction.md is written for the standard mode (no coordinates or measured sizes of the objects).
 - [ ] Nothing the agent sees (workspace, observe(), privileged_observation) reveals the solution or a hidden value.
 - [ ] Nothing in this pull request reveals the solution: no solution/, controls/ or episode records, and card.md does
       not describe the reference's steps (`robodiy lint` passes).
 - [ ] The scene uses only assets in the platform image; every modelled mechanism is declared.
-- [ ] GPT-6.2 Astra succeeded at most twice in five standard runs on the public scene (the difficulty check above).
+- [ ] GPT-6 Astra succeeded at most twice in five standard runs on the public scene (the difficulty check above).
 - [ ] I ran the five official models in both modes on the public scene (`robodiy eval`) and committed `gate/models/`.
 - [ ] I emailed the package of this gate (`robodiy pack`) and kept no copy of it in a public place.
 - [ ] I agree to license the task under its [metadata] license.

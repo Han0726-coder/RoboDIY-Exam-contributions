@@ -134,8 +134,9 @@ stock gripper for a reason a person would recognise, and a printed tool makes it
    (kitchen, home, industrial, lab, hospital, electronics, or other).
 3. **Check it.** `robodiy grade` runs your reference solution in an episode. `robodiy check` is the gate: the
    reference succeeds twice, while doing nothing, the stock gripper alone and your other controls (a wrong tool, say)
-   all fail. It saves its summary in `gate/report.json` and the episodes' records in the private part.
-4. **Check the difficulty and run the official models.** First run GPT-6.2 Astra five times in the standard mode on
+   all fail. It saves its summary in `gate/report.json` and the episodes' records in the private part. Run the
+   reference on 10 more seeds too (`--seeds`): it must succeed on at least 6 of them.
+4. **Check the difficulty and run the official models.** First run GPT-6 Astra five times in the standard mode on
    your scene (`robodiy run`): it may succeed at most twice, or the task is too easy. Then `robodiy eval` runs each of
    the five official models on your task's public scene, once in each mode, with your own accounts (the same login or
    keys as above). These ten runs are required: they are your task's results.
