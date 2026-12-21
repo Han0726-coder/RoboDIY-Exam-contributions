@@ -321,13 +321,14 @@ def check(task, jobs_dir=None):
     return report
 
 
-def hidden_cmd(task, overlay_root, redraw=False, seeds_file=None):
+def hidden_cmd(task, overlay_root, redraw=False, seeds_file=None, run_reference=True):
     """The maintainers' run on the hidden scene. The task's hidden seed is drawn once (secret, by the system's random
     source) and kept in the maintainers' private repository (seeds_file, a checkout of RoboDIY-hidden: seeds.json,
     {task: seed}); without seeds_file, in the overlay. Writes overlay copies of the task in both modes whose episode is
     that scene (<overlay>/<name>-standard and <name>-privileged; never in this repository), then runs the reference
     solution there (privileged): it must succeed. The hidden seed is never printed. The controls and every other check
-    are the contributor's gate (gate/)."""
+    are the contributor's gate (gate/). With run_reference False it only writes the overlay copies (for the evaluators,
+    who run the models there; the maintainers check the reference)."""
     root = Path(overlay_root)
     std = root / f"{task.base}-standard"
     store = Path(seeds_file) if seeds_file else None
@@ -347,6 +348,8 @@ def hidden_cmd(task, overlay_root, redraw=False, seeds_file=None):
     for mode in ("standard", "privileged"):                          # the task's current files, the hidden scene
         materialize(task, mode, seed, root / f"{task.base}-{mode}")
     print(f"hidden overlay: {root}/{task.base}-standard and -privileged (keep this folder private)")
+    if not run_reference:
+        return True
     if not (task.reference / "program.py").is_file():
         raise SystemExit(f"{task.base}: no reference at {task.reference}/program.py (the contributor's package, unpacked)")
     rw, trial = run_program(Task(std), task.reference / "program.py", task.reference / "designs", label="hidden-reference")

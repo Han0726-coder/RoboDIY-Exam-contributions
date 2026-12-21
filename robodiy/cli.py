@@ -10,10 +10,11 @@
                                                              gate/report.json and the private gate/trials/
   robodiy pack <task> [--pr N]                               the private part in one zip, to email to the maintainers
   robodiy eval <task> [--only S] [--modes M] [--rerun]       test the official models on the task (both modes,
-                                                             your accounts; optional); writes gate/models/
+                                                             your accounts; required to contribute); writes gate/models/
   robodiy review <task>                                      check the evidence with the unpacked private part
                                                              (maintainers; no simulator)
-  robodiy hidden <task> --overlay <dir> [--seeds F]          the reference on the hidden scene (maintainers)
+  robodiy hidden <task> --overlay <dir> [--seeds F]          the reference on the hidden scene (maintainers); with
+                 [--no-reference]                            --no-reference only the hidden scene's copies (evaluators)
   robodiy record <task>                                      the reference solution's video + poster (media/)
   robodiy media upload <task>                                put media/ (the reference's video and poster, the models'
                                                              videos and logs) on the media dataset: a pull request on Hugging Face
@@ -53,6 +54,8 @@ def main(argv=None):
     p = sp.add_parser("hidden"); p.add_argument("task"); p.add_argument("--overlay", required=True)
     p.add_argument("--redraw", action="store_true", help="draw a new hidden seed (only after the scene itself changed)")
     p.add_argument("--seeds", help="the hidden seeds file (seeds.json of the maintainers' private RoboDIY-hidden checkout)")
+    p.add_argument("--no-reference", action="store_true",
+                   help="only write the hidden scene's copies of the task (to run the models there); do not run the reference")
     p = sp.add_parser("record"); p.add_argument("task")
     p = sp.add_parser("media"); p.add_argument("action", choices=["upload"]); p.add_argument("task")
     p.add_argument("--dataset", default=None, help="the media dataset (default: RoboDIY-Exam/RoboDIY-Exam-media)")
@@ -113,7 +116,7 @@ def main(argv=None):
         sys.exit(1 if probs else 0)
     elif a.cmd == "hidden":
         from .run import hidden_cmd
-        sys.exit(0 if hidden_cmd(Task(a.task), a.overlay, a.redraw, a.seeds) else 1)
+        sys.exit(0 if hidden_cmd(Task(a.task), a.overlay, a.redraw, a.seeds, run_reference=not a.no_reference) else 1)
     elif a.cmd == "record":
         from .run import record_cmd
         record_cmd(Task(a.task))
