@@ -8,7 +8,8 @@ repository; `robodiy pack` sends it to the maintainers with the reference): for 
 contributor's package unpacked, runs `robodiy review <task>` (no GPU, seconds): the evidence is complete and current (no
 file of the task changed in git after the evidence was committed), of this platform version and matches the package
 (digest); every episode was of the public scene in the right mode; the reference succeeded twice in the same final
-state; nothing done and every control failed. The official models' runs (`robodiy eval`, gate/models/) are optional.
+state; nothing done and every control failed. The official models' runs (`robodiy eval`, gate/models/) are checked when
+present; a contributed task needs all ten before it is merged (CONTRIBUTING step 6).
 """
 import gzip
 import hashlib
@@ -214,11 +215,11 @@ def review(task):
                      + ("all predicates hold" if not failed else "failed: " + ", ".join(failed)))
     if len(finals) == 2 and finals.get("oracle1") != finals.get("oracle2"):
         probs.append("the reference's two episodes ended in different states")
-    if (root / "models").is_dir():                   # the official models' runs: optional (the maintainers run them later)
+    if (root / "models").is_dir():                   # the official models' runs (required to merge a contributed task)
         rp, rl = review_models(task, root)
         probs += rp
     else:
-        rp, rl = [], ["the official models on this task: not run yet (optional)"]
+        rp, rl = [], ["the official models on this task: not run yet (required before a contributed task is merged)"]
     m = rep.get("machine") or {}
     lines += rl
     lines.insert(0, f"gate of {rep.get('task')} on {rep.get('finished')}: platform {rep.get('platform')}, GPU {m.get('gpu')}, "
