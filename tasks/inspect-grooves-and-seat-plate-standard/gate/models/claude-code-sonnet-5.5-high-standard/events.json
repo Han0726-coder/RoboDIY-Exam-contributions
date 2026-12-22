@@ -1,0 +1,382 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_probe"
+ },
+ {
+  "t": 8.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_probe",
+  "name": "probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/probe/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_probe",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.79167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_probe"
+ },
+ {
+  "t": 23.99167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.01,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [],
+  "remaining_mm": 29.39
+ },
+ {
+  "t": 31.475,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 38.49,
+  "stopped_by": "force",
+  "lag_mm": 0.67,
+  "held": [],
+  "remaining_mm": 29.36
+ },
+ {
+  "t": 39.225,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.33,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 28.55
+ },
+ {
+  "t": 47.04167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 60.55,
+  "stopped_by": "force",
+  "lag_mm": 0.73,
+  "held": [],
+  "remaining_mm": 27.92
+ },
+ {
+  "t": 54.825,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 48.96,
+  "stopped_by": "force",
+  "lag_mm": 0.07,
+  "held": [],
+  "remaining_mm": 28.28
+ },
+ {
+  "t": 62.825,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.3,
+  "stopped_by": "force",
+  "lag_mm": 0.06,
+  "held": [],
+  "remaining_mm": 25.3
+ },
+ {
+  "t": 71.125,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 7.84,
+  "stopped_by": "force",
+  "lag_mm": 0.11,
+  "held": [],
+  "remaining_mm": 27.67
+ },
+ {
+  "t": 79.34167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.47,
+  "stopped_by": "force",
+  "lag_mm": 0.28,
+  "held": [],
+  "remaining_mm": 28.48
+ },
+ {
+  "t": 94.99167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.94,
+  "stopped_by": "force",
+  "lag_mm": 0.34,
+  "held": [],
+  "remaining_mm": 27.06
+ },
+ {
+  "t": 110.59167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 39.94,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [],
+  "remaining_mm": 27.37
+ },
+ {
+  "t": 126.05834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.8,
+  "stopped_by": "force",
+  "lag_mm": 0.11,
+  "held": [],
+  "remaining_mm": 29.32
+ },
+ {
+  "t": 141.70834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.35,
+  "stopped_by": "force",
+  "lag_mm": 0.44,
+  "held": [],
+  "remaining_mm": 27.17
+ },
+ {
+  "t": 157.24167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 28.76,
+  "stopped_by": "force",
+  "lag_mm": 0.59,
+  "held": [],
+  "remaining_mm": 27.3
+ },
+ {
+  "t": 271.94168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_probe",
+  "to_tool": "T00"
+ },
+ {
+  "t": 280.19168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 281.19168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_probe",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 284.99168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 294.10835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 125.12,
+  "stopped_by": "force",
+  "lag_mm": 0.7,
+  "held": [],
+  "remaining_mm": 12.36
+ },
+ {
+  "t": 306.57502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.06,
+  "stopped_by": "force",
+  "lag_mm": 0.22,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 29.45
+ },
+ {
+  "t": 308.44168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 6.1,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 29.43
+ },
+ {
+  "t": 310.34168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 28.42,
+  "stopped_by": "force",
+  "lag_mm": 0.51,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 29.38
+ },
+ {
+  "t": 312.20835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 14.76,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 29.47
+ },
+ {
+  "t": 314.07502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 14.25,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 29.42
+ },
+ {
+  "t": 315.97502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.73,
+  "stopped_by": "force",
+  "lag_mm": 0.59,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 29.42
+ },
+ {
+  "t": 317.84168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 6.47,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 29.42
+ },
+ {
+  "t": 319.74168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.53,
+  "stopped_by": "force",
+  "lag_mm": 0.59,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 29.42
+ },
+ {
+  "t": 321.64168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.31,
+  "stopped_by": "force",
+  "lag_mm": 0.57,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 29.42
+ },
+ {
+  "t": 323.54168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.48,
+  "stopped_by": "force",
+  "lag_mm": 0.55,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 29.41
+ },
+ {
+  "t": 326.67502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.39,
+  "stopped_by": "force",
+  "lag_mm": 0.31,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 11.43
+ }
+]

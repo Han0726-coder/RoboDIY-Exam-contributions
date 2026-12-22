@@ -1,0 +1,51 @@
+{
+ "probe": {
+  "id": "D:probe",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 29.207,
+   "mass_kg": 0.0295,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     75.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    13.116
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     6.2e-06,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     4.646e-06,
+     0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     5.613e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 136.8
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

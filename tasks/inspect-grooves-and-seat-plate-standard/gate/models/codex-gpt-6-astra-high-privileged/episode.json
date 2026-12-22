@@ -1,0 +1,24 @@
+{
+ "reward": 1.0,
+ "success": 1,
+ "stage_progress": 1.0,
+ "privileged": 1,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 353.2083,
+ "n_actions": 773,
+ "n_looks": 1,
+ "prints": 2,
+ "tool_swaps": 2,
+ "wall_s": 728.7,
+ "stages_ok": [
+  "one groove inspected",
+  "both grooves inspected",
+  "plate lifted",
+  "correct pallet seated",
+  "done"
+ ],
+ "mode": "privileged",
+ "seed": "public",
+ "ended_by": "agent"
+}

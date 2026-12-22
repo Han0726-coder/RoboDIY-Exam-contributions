@@ -1,0 +1,483 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_probe"
+ },
+ {
+  "t": 8.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_probe",
+  "name": "probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/probe/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_probe",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.09167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_probe"
+ },
+ {
+  "t": 25.45833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.35,
+  "stopped_by": "force",
+  "lag_mm": 0.31,
+  "held": [],
+  "remaining_mm": 15.49
+ },
+ {
+  "t": 30.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 33.49,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 7.49
+ },
+ {
+  "t": 36.84167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 53.99,
+  "stopped_by": "force",
+  "lag_mm": 0.36,
+  "held": [],
+  "remaining_mm": 7.49
+ },
+ {
+  "t": 48.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 33.63,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 7.49
+ },
+ {
+  "t": 56.725,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 28.97,
+  "stopped_by": "force",
+  "lag_mm": 0.11,
+  "held": [],
+  "remaining_mm": 6.08
+ },
+ {
+  "t": 63.875,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.96,
+  "stopped_by": "force",
+  "lag_mm": 0.41,
+  "held": [],
+  "remaining_mm": 6.37
+ },
+ {
+  "t": 70.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.26,
+  "stopped_by": "force",
+  "lag_mm": 1.37,
+  "held": [],
+  "remaining_mm": 8.46
+ },
+ {
+  "t": 82.575,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.65,
+  "stopped_by": "force",
+  "lag_mm": 0.2,
+  "held": [],
+  "remaining_mm": 6.18
+ },
+ {
+  "t": 89.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.46,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 6.32
+ },
+ {
+  "t": 101.20834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.7,
+  "stopped_by": "force",
+  "lag_mm": 0.39,
+  "held": [],
+  "remaining_mm": 8.36
+ },
+ {
+  "t": 109.77501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 56.2,
+  "stopped_by": "force",
+  "lag_mm": 0.41,
+  "held": [],
+  "remaining_mm": 7.54
+ },
+ {
+  "t": 118.37501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.39,
+  "stopped_by": "force",
+  "lag_mm": 0.17,
+  "held": [],
+  "remaining_mm": 6.92
+ },
+ {
+  "t": 126.32501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.88,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 7.28
+ },
+ {
+  "t": 133.60834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 89.58,
+  "stopped_by": "force",
+  "lag_mm": 0.45,
+  "held": [],
+  "remaining_mm": 4.53
+ },
+ {
+  "t": 142.30834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 29.27,
+  "stopped_by": "force",
+  "lag_mm": 0.33,
+  "held": [],
+  "remaining_mm": 6.68
+ },
+ {
+  "t": 147.99167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_probe",
+  "to_tool": "D_deep_probe"
+ },
+ {
+  "t": 157.02501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 158.02501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_deep_probe",
+  "name": "deep_probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/deep_probe/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 158.02501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_probe",
+  "to_tool": "D_deep_probe",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 162.79168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_deep_probe"
+ },
+ {
+  "t": 180.59168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 34.37,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [],
+  "remaining_mm": 4.29
+ },
+ {
+  "t": 213.29168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_deep_probe",
+  "to_tool": "D_gripper"
+ },
+ {
+  "t": 223.54168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 224.54168,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_gripper",
+  "name": "gripper",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/gripper/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 224.54168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_deep_probe",
+  "to_tool": "D_gripper",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 229.64168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_gripper"
+ },
+ {
+  "t": 243.60835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 34.56,
+  "stopped_by": "force",
+  "lag_mm": 0.58,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 3.48
+ },
+ {
+  "t": 249.49168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_gripper",
+  "to_tool": "D_deep_probe"
+ },
+ {
+  "t": 261.00835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 262.00835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_gripper",
+  "to_tool": "D_deep_probe",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 266.44168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_deep_probe"
+ },
+ {
+  "t": 298.60835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 67.55,
+  "stopped_by": "force",
+  "lag_mm": 0.37,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 7.74
+ },
+ {
+  "t": 299.24168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.82,
+  "stopped_by": "force",
+  "lag_mm": 0.07,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 7.51
+ },
+ {
+  "t": 300.05835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.44,
+  "stopped_by": "force",
+  "lag_mm": 0.15,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 45.82
+ },
+ {
+  "t": 307.57502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.81,
+  "stopped_by": "force",
+  "lag_mm": 0.01,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 0.49
+ },
+ {
+  "t": 307.57502,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_deep_probe",
+  "to_tool": "D_gripper"
+ },
+ {
+  "t": 318.47502,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.06,
+   0.6,
+   1.06
+  ]
+ },
+ {
+  "t": 319.47502,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_deep_probe",
+  "to_tool": "D_gripper",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 324.57502,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_gripper"
+ },
+ {
+  "t": 373.87502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 46.42,
+  "stopped_by": "force",
+  "lag_mm": 0.52,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 93.81
+ },
+ {
+  "t": 385.65835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 93.23,
+  "stopped_by": "force",
+  "lag_mm": 0.51,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 48.58
+ }
+]

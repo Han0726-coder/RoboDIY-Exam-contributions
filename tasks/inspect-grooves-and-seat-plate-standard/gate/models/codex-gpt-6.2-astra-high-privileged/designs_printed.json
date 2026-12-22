@@ -1,0 +1,102 @@
+{
+ "groove_probe": {
+  "id": "D:groove_probe",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 10.331,
+   "mass_kg": 0.0104,
+   "bbox_mm": [
+    [
+     -16.0,
+     -21.0,
+     0.0
+    ],
+    [
+     16.0,
+     21.0,
+     60.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    6.933
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.051e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     1.549e-06,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.921e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 61.3
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "plate_fingers": {
+  "id": "D:plate_fingers",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 66.066,
+   "mass_kg": 0.0799,
+   "bbox_mm": [
+    [
+     -11.0,
+     0.0,
+     0.0
+    ],
+    [
+     11.0,
+     16.5,
+     182.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    8.25,
+    91.0
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000222474,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.000223885,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     5.038e-06
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 284.3,
+   "grip_force_limit_N_per_jaw": 23.1,
+   "reach_below_carriage_mm": 182.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "success": false,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "record": {
+   "ok": true
+  },
+  "inspection": {
+   "ok": false,
+   "sites_per_row": [
+    1,
+    0
+   ],
+   "ticks_required": 29
+  },
+  "lift_after_inspection": {
+   "ok": false,
+   "first_lift_s": 99.70001
+  },
+  "protected": {
+   "ok": false,
+   "peak_median_N": 446.309
+  },
+  "registered": {
+   "ok": false,
+   "required_pallet": 5,
+   "pin_errors_m": [
+    0.5058151453981922,
+    0.5526732774094202
+   ],
+   "height_error_m": 0.11499997615814206,
+   "tilt_deg": 179.9693925520712
+  },
+  "released_and_still": {
+   "ok": false,
+   "duration_s": 0.0
+  }
+ },
+ "tolerances": {
+  "radius_m": 0.0045,
+  "floor_tol_m": 0.001,
+  "normal_fraction": 0.9,
+  "min_N": 0.25,
+  "max_N": 12.0,
+  "sample_hz": 240,
+  "nest_xy_m": 0.003,
+  "nest_z_m": 0.0015,
+  "dwell_s": 0.12,
+  "min_sites": 12,
+  "min_row": 6,
+  "lift_m": 0.025,
+  "pin_m": 0.0012,
+  "height_m": 0.003,
+  "tilt_deg": 3.0,
+  "sustained_N": 60.0,
+  "window_samples": 3,
+  "still_s": 1.0,
+  "linear_m_s": 0.01,
+  "angular_rad_s": 0.1
+ },
+ "stages": [
+  {
+   "name": "one groove inspected",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "both grooves inspected",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "plate lifted",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "correct pallet seated",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ]
+}

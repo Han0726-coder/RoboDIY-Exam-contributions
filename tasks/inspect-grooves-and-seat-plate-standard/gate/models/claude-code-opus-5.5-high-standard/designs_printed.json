@@ -1,0 +1,53 @@
+{
+ "probe_fingers": {
+  "id": "D:probe_fingers",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 21.547,
+   "mass_kg": 0.0261,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     180.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    4.124,
+    71.262
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     4.9885e-05,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     5.0387e-05,
+     5.79e-07
+    ],
+    [
+     -0.0,
+     5.79e-07,
+     8.72e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 106.2,
+   "grip_force_limit_N_per_jaw": 23.3,
+   "reach_below_carriage_mm": 180.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}
