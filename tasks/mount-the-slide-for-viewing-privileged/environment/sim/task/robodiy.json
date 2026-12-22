@@ -1,0 +1,32 @@
+{
+ "task": "robodiy-exam/mount-the-slide-for-viewing-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 1800.0,
+ "max_prints": 5,
+ "stages": [
+  "lid off the dish",
+  "slide in the jig",
+  "cap in the tray",
+  "coverslip on the slide",
+  "slide on the stage",
+  "slide under the clips at the stop",
+  "lid back on the dish",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}

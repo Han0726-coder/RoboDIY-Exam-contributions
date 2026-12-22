@@ -37,11 +37,18 @@ no learned judge.
 - Every task comes in two modes with the same scene and success conditions. **Standard**: the agent senses the world
   like a robot does (cameras, depth images, wrist force/torque, touch). **Privileged**: it also gets the exact poses and
   sizes of the objects. In both, what the instruction says is hidden is never reported.
-- When the agent finishes or its 90 minutes are up, the robot service writes the episode's record, and the task's
-  verifier judges it in a separate container with no network. The score is 1 if every success condition holds; the
-  fraction of the task's stages done is reported next to it.
+- When the agent finishes or its time is up (90 minutes; 120 in the long tasks), the robot service writes the episode's
+  record, and the task's verifier judges it in a separate container with no network. The score is 1 if every success
+  condition holds; the fraction of the task's stages done is reported next to it.
 
 The full rules are in [docs/protocol.md](docs/protocol.md).
+
+## Tasks
+
+68 tasks in kitchens, homes, workshops, labs, electronics and hospitals: [the list](tasks/README.md),
+[the videos](https://robodiy-exam.github.io/#catalog). 42 of them need one printed tool, 16 need two to four, and ten
+long ones need five to seven. Servicing a control panel, for example, takes a driver bit, a vacuum cup, a fuse puller,
+a cell pick, a stylus, slim fingers and a long pin.
 
 ## Results
 
@@ -130,7 +137,7 @@ stock gripper for a reason a person would recognise, and a printed tool makes it
 2. **Build it.** `robodiy new tasks/<name>-standard --setting <setting>` starts the folder from the template (the
    scene, the instruction, the verifier) and its private part, `private/<name>/` (the reference solution and the
    controls that must fail; it never goes on GitHub). The name is four or
-   five words joined by dashes that say what is done (`ball-bearing-press-fit`); the setting is where it happens
+   five words joined by dashes that say what is done (`repair-the-failed-server-node`); the setting is where it happens
    (kitchen, home, industrial, lab, hospital, electronics, or other).
 3. **Check it.** `robodiy grade` runs your reference solution in an episode. `robodiy check` is the gate: the
    reference succeeds twice, while doing nothing, the stock gripper alone and your other controls (a wrong tool, say)

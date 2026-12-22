@@ -17,10 +17,10 @@ REFERENCE_TEMPLATE = REPO / "templates" / "reference"
 EMAIL = "yunbeizhang.ml@gmail.com"          # where a contributor sends the packed reference (`robodiy pack`)
 # where a task happens; "other" (with [metadata] setting_other naming it) until the maintainers add a new one
 SETTINGS = ("kitchen", "home", "industrial", "lab", "hospital", "electronics", "other")
-# a task's name: four or five lowercase words joined by dashes, saying what is done (ball-bearing-press-fit)
+# a task's name: four or five lowercase words joined by dashes, saying what is done (repair-the-failed-server-node)
 NAME_RULE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+){3,4}$")
 NAME_HELP = ("a task's name is four or five lowercase words joined by dashes that say what is done, "
-             "for example ball-bearing-press-fit or book-from-packed-shelf")
+             "for example repair-the-failed-server-node or book-from-packed-shelf")
 MODES = ("standard", "privileged")         # interactive mode: sensors only / plus exact poses and sizes
 REQUIRED_META = {
     "title": str, "setting": str, "mode": str, "simulator": str, "robot": str, "diy": int, "tool_changes": int,
@@ -83,7 +83,7 @@ class Task:
 
     @property
     def base(self):
-        """The task's name without its mode suffix (ball-bearing-press-fit for ball-bearing-press-fit-standard)."""
+        """The task's name without its mode suffix (repair-the-failed-server-node for repair-the-failed-server-node-standard)."""
         for m in MODES:
             if self.slug.endswith("-" + m):
                 return self.slug[: -len(m) - 1]

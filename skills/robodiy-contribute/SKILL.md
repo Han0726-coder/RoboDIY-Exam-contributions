@@ -31,7 +31,7 @@ Ask for, or infer and confirm:
 robodiy new tasks/<name>-standard --setting <setting> --title "<Title>"
 ```
 
-`<name>`: four or five lowercase words joined by dashes that say what is done (`ball-bearing-press-fit`,
+`<name>`: four or five lowercase words joined by dashes that say what is done (`repair-the-failed-server-node`,
 `book-from-packed-shelf`); `robodiy new` and `robodiy lint` check it.
 
 ## 2. Write, in this order

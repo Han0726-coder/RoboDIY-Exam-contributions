@@ -1,0 +1,32 @@
+{
+ "task": "robodiy-exam/make-the-breakfast-tray-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 2000.0,
+ "max_prints": 6,
+ "stages": [
+  "lid off the teapot",
+  "infuser in the drip bowl",
+  "lid back on the teapot",
+  "toast on the plate",
+  "egg in the egg cup",
+  "cap in the bin",
+  "spoon on the tray",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   1.05
+  ],
+  "y": [
+   -0.8,
+   0.85
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}

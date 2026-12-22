@@ -70,7 +70,7 @@ Today's strong agents should rarely solve a good task, but they should get somew
    robodiy new tasks/<name>-standard --setting <setting> --title "<Title>"
    ```
 
-   The name is four or five lowercase words joined by dashes that say what is done (`ball-bearing-press-fit`,
+   The name is four or five lowercase words joined by dashes that say what is done (`repair-the-failed-server-node`,
    `book-from-packed-shelf`), and no other task uses it. The setting is where the task happens: kitchen, home,
    industrial (a factory or workshop), lab, hospital or electronics; for anywhere else, use `other` and name it in
    `setting_other` (say so in the pull request, and we may add it to the list).

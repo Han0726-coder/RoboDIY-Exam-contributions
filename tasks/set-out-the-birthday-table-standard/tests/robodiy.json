@@ -1,0 +1,30 @@
+{
+ "task": "robodiy-exam/set-out-the-birthday-table-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 1800.0,
+ "max_prints": 5,
+ "stages": [
+  "cover on the mat",
+  "ring in the sink tray",
+  "candle in the holder",
+  "cork on the saucer",
+  "muffin tray on the door",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   1.05
+  ],
+  "y": [
+   -0.8,
+   0.85
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}

@@ -1,0 +1,35 @@
+{
+ "task": "robodiy-exam/prepare-the-digestion-run-privileged",
+ "mode": "privileged",
+ "public_seed": 13,
+ "sim_budget_s": 2000.0,
+ "max_prints": 5,
+ "stages": [
+  "lid screws loosened",
+  "used stir bar out of the vessel",
+  "used stir bar in the wash tray",
+  "clean stir bar in the vessel",
+  "sample tube out of the rack",
+  "cap unscrewed",
+  "cap in the green tray",
+  "open tube in the holder ring",
+  "lid closed",
+  "screws tight",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.85
+  ],
+  "z": [
+   0.86,
+   1.61
+  ]
+ },
+ "platform": "0.4.0"
+}

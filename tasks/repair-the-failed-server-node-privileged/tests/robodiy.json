@@ -1,0 +1,33 @@
+{
+ "task": "robodiy-exam/repair-the-failed-server-node-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 1800.0,
+ "max_prints": 5,
+ "stages": [
+  "cable unplugged",
+  "cover off",
+  "failed stick released",
+  "failed stick in the bin",
+  "new stick latched",
+  "jumper on pins 2-3",
+  "cover screwed down",
+  "cable plugged in",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.775,
+   1.53
+  ]
+ },
+ "platform": "0.4.0"
+}

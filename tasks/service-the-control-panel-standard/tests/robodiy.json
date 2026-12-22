@@ -1,0 +1,36 @@
+{
+ "task": "robodiy-exam/service-the-control-panel-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 2000.0,
+ "max_prints": 7,
+ "stages": [
+  "screws loosened",
+  "lid off",
+  "blown fuse in the bin",
+  "new fuse seated",
+  "old cell in the tray",
+  "new cell seated",
+  "address set",
+  "connector in",
+  "controller started",
+  "lid closed",
+  "screws tight",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.775,
+   1.53
+  ]
+ },
+ "platform": "0.4.0"
+}

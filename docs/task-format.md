@@ -101,8 +101,8 @@ otherwise. RoboDIY Exam reads `[metadata]`:
 | `stages` | the stage names of `verify.py`, in order |
 | `hidden_property` | what changes from scene to scene and can only be found by touch |
 | `public_seed` | the seed of the public scene (the maintainers keep one hidden seed) |
-| `sim_budget_s` | simulated seconds per episode (900) |
-| `max_prints` | optional: prints per episode (3); a task whose reference needs a fourth printed tool may raise it to 4 |
+| `sim_budget_s` | simulated seconds per episode (900; up to 2000 for a long task) |
+| `max_prints` | optional: prints per episode (3); a task whose reference prints more tools raises it to that number (the longest tasks: 7) |
 | `arms` | optional: 2 for a two-arm task (its scene sets `BIMANUAL`); the agent then also gets `use_arm` |
 | `workspace_bounds` | as `scene.workspace(spec)` |
 | `authors`, `license` | names as they should be credited; the task's licence (CC-BY-4.0) |
@@ -111,7 +111,7 @@ otherwise. RoboDIY Exam reads `[metadata]`:
 
 `[agent] timeout_sec` is the agent's time budget; `robodiy sync` writes it into the instruction's time-limit section.
 `[task] name` is `robodiy-exam/<folder name>`. A task's `<name>` is four or five lowercase words joined by dashes that
-say what is done (`ball-bearing-press-fit`, `book-from-packed-shelf`): it is how everyone refers to the task.
+say what is done (`repair-the-failed-server-node`, `book-from-packed-shelf`): it is how everyone refers to the task.
 
 ## instruction.md
 

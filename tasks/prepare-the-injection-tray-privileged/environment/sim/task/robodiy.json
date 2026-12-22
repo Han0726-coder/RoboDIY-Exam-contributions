@@ -1,0 +1,33 @@
+{
+ "task": "robodiy-exam/prepare-the-injection-tray-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 1800.0,
+ "max_prints": 5,
+ "stages": [
+  "drawer open",
+  "marked vial in the decapping block",
+  "cap in the sharps bin",
+  "lid off the jar",
+  "swab in the kidney dish",
+  "lid back on the jar",
+  "open vial in the tray's ring",
+  "drawer shut",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.85
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}
