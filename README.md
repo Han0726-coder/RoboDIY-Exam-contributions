@@ -52,17 +52,23 @@ a cell pick, a stylus, slim fingers and a long pin.
 
 ## Results
 
-From our pilot on 19 tasks (an earlier version of the protocol, in which the agent wrote a program that was graded
-offline):
+So far, on the 25 tasks that all five official agents have finished (high reasoning effort, one run per task and mode):
 
-| Agent | Success |
-|---|---|
-| Codex + GPT-6 Astra (high reasoning) | 46% |
-| Codex + GPT-6 Luna (extra-high reasoning) | 7% |
+| Agent | Standard | Privileged |
+|---|---|---|
+| Codex + GPT-6.2 Astra | 56% | 80% |
+| Claude Code + Opus 5.5 | 40% | 64% |
+| Codex + GPT-6 Astra | 32% | 80% |
+| Claude Code + Sonnet 5.5 | 16% | 36% |
+| Codex + GPT-6 Luna | 8% | 28% |
 
-More printed tools meant lower success: Astra solved 54% of runs that needed one tool, 43% that needed two and 30% that
-needed three. Results under the current interactive protocol, for the five official models, will be posted on the
-[website](https://robodiy-exam.github.io) as tasks are added.
+The standard mode is the headline number. The privileged mode, which also gives the agent every object's exact pose and
+size, shows how much of the difficulty is perception: over all five agents, success rises from 30% to 58%. The ten long
+tasks are not in the table yet; in first tries by GPT-6 Astra, Opus 5.5 and Sonnet 5.5, 2 of 30 runs succeeded.
+
+The evaluation continues (337 of 680 runs are done), so the numbers will change. Our tasks are graded on hidden scenes,
+contributed tasks on their public scene. Tasks are chosen to be hard for the two GPT Astra models, which lowers their numbers
+against the other agents.
 
 ## Requirements
 
