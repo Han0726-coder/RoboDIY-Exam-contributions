@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 120 tasks
+## 121 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -46,6 +46,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [gpu-out-of-the-slot](gpu-out-of-the-slot-standard/README.md) | GPU out of the slot | electronics | ×1 | how hard the slot grips the graphics card once its latch is pressed (12-20 N) | Yunbei Zhang |
 | [hold-bolt-and-tighten-nut](hold-bolt-and-tighten-nut-standard/README.md) | Hold the bolt and tighten the nut | industrial | ×1 | which way the nut tightens (thread hand); how hard it turns (0.06-0.12 N m) | Yunbei Zhang |
 | [infuser-out-of-the-teapot](infuser-out-of-the-teapot-standard/README.md) | Infuser out of the teapot | kitchen | ×1 | how hard the wet leaves stick the infuser down (1.5-3.5 N) | Yunbei Zhang |
+| [inspect-grooves-and-seat-plate](inspect-grooves-and-seat-plate-standard/README.md) | Inspect grooves and seat plate | industrial | ×1 | height of each of the twelve contact steps beneath the opaque couplant | Cheng Wan |
 | [jumper-onto-the-clear-pins](jumper-onto-the-clear-pins-standard/README.md) | Jumper onto the clear pins | electronics | ×1 | how hard the jumper cap grips the pins (1.0-2.5 N) | Yunbei Zhang |
 | [key-card-into-the-holder](key-card-into-the-holder-standard/README.md) | Key card into the holder | home | ×1 | none beyond the scene (in the standard mode the card's pose and the slot's place and lean are found with the cameras and by touch) | Yunbei Zhang |
 | [key-under-the-herb-pot](key-under-the-herb-pot-standard/README.md) | Key under the herb pot | home | ×1 | which of the three herb pots the key is under | Yunbei Zhang |
@@ -138,3 +139,4 @@ Tasks authored, counting each author of a task with several.
 | Contributor | Tasks |
 |---|---|
 | Yunbei Zhang | 120 |
+| Cheng Wan | 1 |
