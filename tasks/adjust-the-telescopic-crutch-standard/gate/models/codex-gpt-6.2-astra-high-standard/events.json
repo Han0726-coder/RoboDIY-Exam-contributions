@@ -1,0 +1,235 @@
+[
+ {
+  "t": 19.09167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_jaws"
+ },
+ {
+  "t": 26.49167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 27.49167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_crutch_jaws",
+  "name": "crutch_jaws",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/crutch_jaws/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 27.49167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_jaws",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 31.15833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_jaws"
+ },
+ {
+  "t": 67.175,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_jaws",
+  "to_tool": "D_load_support"
+ },
+ {
+  "t": 73.825,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0204,
+   -0.5931,
+   1.2928
+  ]
+ },
+ {
+  "t": 75.85834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_jaws",
+  "to_tool": "D_load_support"
+ },
+ {
+  "t": 80.40834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.032,
+   -0.5881,
+   1.3048
+  ]
+ },
+ {
+  "t": 120.40834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.069,
+  "duration_s": 1.34
+ },
+ {
+  "t": 142.57501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.818,
+  "duration_s": 4.77
+ },
+ {
+  "t": 149.12501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.83,
+  "duration_s": 1.04
+ },
+ {
+  "t": 152.97501,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.1775415794655631,
+   0.04609771523240268,
+   1.1450157521754374
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.02
+    ],
+    [
+     false,
+     0.02
+    ],
+    [
+     false,
+     0.02
+    ],
+    [
+     false,
+     0.02
+    ]
+   ],
+   "target": [
+    0.1775,
+    0.0461,
+    1.145
+   ],
+   "quat": [
+    0.0,
+    0.9537,
+    -0.0,
+    0.3007
+   ],
+   "cmd": [
+    0.127,
+    -0.638,
+    0.472,
+    -3.042,
+    2.838,
+    3.311,
+    -1.48
+   ]
+  }
+ },
+ {
+  "t": 154.17501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.563,
+  "duration_s": 3.2
+ },
+ {
+  "t": 169.29168,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.717,
+  "duration_s": 0.9
+ },
+ {
+  "t": 181.87501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.302,
+  "duration_s": 2.88
+ },
+ {
+  "t": 207.70834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 0.0,
+  "stopped_by": "tracking_lag",
+  "lag_mm": 28.21,
+  "held": [],
+  "remaining_mm": 31.26
+ },
+ {
+  "t": 214.29168,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.506,
+  "duration_s": 5.63
+ },
+ {
+  "t": 220.00834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.4271070532381935,
+   0.17081122094956158,
+   1.1720383664845726
+  ]
+ },
+ {
+  "t": 220.34168,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 5.308,
+  "duration_s": 6.64
+ },
+ {
+  "t": 228.12501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.38,
+  "duration_s": 2.98
+ }
+]

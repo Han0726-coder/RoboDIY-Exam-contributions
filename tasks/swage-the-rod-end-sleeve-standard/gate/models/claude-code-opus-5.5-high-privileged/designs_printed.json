@@ -1,0 +1,51 @@
+{
+ "die": {
+  "id": "D:die",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 117.491,
+   "mass_kg": 0.1187,
+   "bbox_mm": [
+    [
+     -27.0,
+     -27.0,
+     0.0
+    ],
+    [
+     27.0,
+     27.0,
+     58.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    27.583
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.6319e-05,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     5.6319e-05,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     4.7867e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 490.0
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

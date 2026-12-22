@@ -1,0 +1,70 @@
+{
+ "success": false,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "third_notch": {
+   "ok": true
+  },
+  "unloading": {
+   "ok": false,
+   "curves": []
+  },
+  "released_and_still": {
+   "ok": true
+  }
+ },
+ "stages": [
+  {
+   "name": "third_notch",
+   "ok": true,
+   "t": 32.82501
+  },
+  {
+   "name": "first_curve",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "second_curve",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "third_curve",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ],
+ "tolerances": {
+  "hz": 240,
+  "cycles": 3,
+  "hold_s": 0.8,
+  "free_s": 0.12,
+  "still_s": 1.0,
+  "notch_mm": 2.5,
+  "notch_error_mm": 0.25,
+  "tip_N": 1.0,
+  "quiet_N": 0.01,
+  "open_rack_mm": -6.1,
+  "open_gap_mm": 2.1,
+  "band_samples": 3,
+  "fractions": [
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8
+  ],
+  "speed_m_s": 0.005,
+  "spin_rad_s": 0.1
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "task": "robodiy-exam/swage-the-rod-end-sleeve-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "first segment swaged",
+  "five segments swaged",
+  "proof weight up",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.78
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.795,
+   1.406
+  ]
+ },
+ "platform": "0.4.0"
+}

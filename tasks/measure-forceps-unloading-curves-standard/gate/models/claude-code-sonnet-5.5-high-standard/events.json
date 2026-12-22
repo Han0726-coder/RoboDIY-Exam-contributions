@@ -1,0 +1,198 @@
+[
+ {
+  "t": 24.325,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.13,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 1.4
+ },
+ {
+  "t": 36.09167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_peg1"
+ },
+ {
+  "t": 43.70834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 44.70834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_peg1",
+  "name": "peg1",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/peg1/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 44.70834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_peg1",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 48.825,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_peg1"
+ },
+ {
+  "t": 140.10834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_peg1",
+  "to_tool": "D_peg2"
+ },
+ {
+  "t": 147.70834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 148.70834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_peg2",
+  "name": "peg2",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/peg2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 148.70834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_peg1",
+  "to_tool": "D_peg2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 153.75834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_peg2"
+ },
+ {
+  "t": 200.97501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_peg2",
+  "to_tool": "T00"
+ },
+ {
+  "t": 209.44168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 210.44168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_peg2",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 214.04168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 237.94168,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.646,
+  "duration_s": 3.31
+ },
+ {
+  "t": 244.99168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_peg2"
+ },
+ {
+  "t": 252.30835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 253.30835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_peg2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 258.35835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_peg2"
+ },
+ {
+  "t": 277.07501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 34.34,
+  "stopped_by": "force",
+  "lag_mm": 0.38,
+  "held": [],
+  "remaining_mm": 3.76
+ }
+]

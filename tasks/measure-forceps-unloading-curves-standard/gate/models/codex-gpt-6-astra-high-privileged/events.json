@@ -1,0 +1,443 @@
+[
+ {
+  "t": 6.74167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 106.4,
+  "stopped_by": "force",
+  "lag_mm": 0.92,
+  "held": [],
+  "remaining_mm": 5.95
+ },
+ {
+  "t": 14.55833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_guide"
+ },
+ {
+  "t": 21.975,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 22.975,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_guide",
+  "name": "guide",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/guide/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 22.975,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_guide",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 26.875,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_guide"
+ },
+ {
+  "t": 72.45834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_guide",
+  "to_tool": "D_groove"
+ },
+ {
+  "t": 80.04167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 81.04167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_groove",
+  "name": "groove",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/groove/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 81.04167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_guide",
+  "to_tool": "D_groove",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 84.94167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_groove"
+ },
+ {
+  "t": 90.375,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.449,
+  "duration_s": 4.31
+ },
+ {
+  "t": 112.89167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 79.75,
+  "stopped_by": "force",
+  "lag_mm": 0.25,
+  "held": [],
+  "remaining_mm": 2.77
+ },
+ {
+  "t": 117.24167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_groove",
+  "to_tool": "D_separator"
+ },
+ {
+  "t": 124.75834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 125.75834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_separator",
+  "name": "separator",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/separator/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 125.75834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_groove",
+  "to_tool": "D_separator",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 129.65834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_separator"
+ },
+ {
+  "t": 160.04168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.02,
+  "stopped_by": "force",
+  "lag_mm": 0.32,
+  "held": [],
+  "remaining_mm": 1.55
+ },
+ {
+  "t": 187.04168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_separator",
+  "to_tool": "D_guide"
+ },
+ {
+  "t": 194.42501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 195.42501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_separator",
+  "to_tool": "D_guide",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 199.32501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_guide"
+ },
+ {
+  "t": 217.25834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_guide",
+  "to_tool": "D_separator"
+ },
+ {
+  "t": 224.85835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 225.85835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_guide",
+  "to_tool": "D_separator",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 229.75835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_separator"
+ },
+ {
+  "t": 250.60835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_separator",
+  "to_tool": "T00"
+ },
+ {
+  "t": 258.20835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 259.20835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_separator",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 263.00835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 273.45835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.06,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [],
+  "remaining_mm": 2.59
+ },
+ {
+  "t": 283.10835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_guide"
+ },
+ {
+  "t": 291.10835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 292.10835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_guide",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 296.00835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_guide"
+ },
+ {
+  "t": 296.00835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_guide",
+  "to_tool": "D_separator"
+ },
+ {
+  "t": 300.05835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 301.05835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_guide",
+  "to_tool": "D_separator",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 304.95835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_separator"
+ },
+ {
+  "t": 318.25835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_separator",
+  "to_tool": "D_guide"
+ },
+ {
+  "t": 325.92502,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 326.92502,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_separator",
+  "to_tool": "D_guide",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 330.82502,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_guide"
+ },
+ {
+  "t": 353.67502,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_guide",
+  "to_tool": "D_separator"
+ },
+ {
+  "t": 361.27502,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 362.27502,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_guide",
+  "to_tool": "D_separator",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 366.17502,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_separator"
+ }
+]

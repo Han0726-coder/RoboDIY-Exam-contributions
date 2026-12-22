@@ -1,0 +1,70 @@
+# A RoboDIY Exam task (interactive mode). You write this folder, <name>-standard; `robodiy sync` derives its twin
+# <name>-privileged (the same task, where observe() also reports exact object poses and sizes). Harbor reads [task],
+# [agent], [environment], [verifier]; [metadata] is RoboDIY Exam's own. Replace every <...>; docs/task-format.md explains
+# each field.
+schema_version = "1.4"
+artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
+
+[task]
+name = "robodiy-exam/loosen-screw-under-the-ledge-privileged"
+description = "Turn a hex-head screw in a bracket plate one full turn in its loosening direction; a steel ledge is cantilevered 38 mm above the screw head, so no driver can be used on the screw's own axis: the hand needs 113 mm of height there. How far the ledge reaches past the screw, and how wide the channel from its edge across to the wall is, are not reported and decide what will fit."
+keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
+
+[metadata]
+title = "Loosen the screw under the ledge"
+setting = "industrial"
+# setting_other = ""                    # only with setting = "other": where it happens (a greenhouse, a ship's galley)
+mode = "privileged"                         # standard (sensors only) | privileged (the derived twin)
+simulator = "isaac-sim-5.1"
+robot = "Franka Panda, one arm, fixed base"
+diy = 2                                   # tools the reference solution prints: a short feeler, then one rung
+tool_changes = 2                          # tool changes in the reference solution
+stages = ["driver under the ledge", "socket on the flats", "screw turned one full turn", "done"]
+hidden_property = ["how far the ledge reaches past the screw (55-83 mm), which sets the shortest driver arm that clears its corner", "how wide the channel is from the ledge's near edge across to the wall (155-175 mm), which sets the longest arm the fixture allows"]
+# Not hidden, and reported as channel.arm_ceiling_mm: past a 132 mm arm the robot cannot hold the run-in pose at
+# all. channel.arm_window_mm reports the lesser of the fixture's upper bound and that one, so the window stays a
+# guarantee. The robot's bound is the binding one on 96 of 202 seeds and no stop can measure it, so leaving it
+# unpublished would make those seeds unsolvable from what the task reports -- which is what round eighteen
+# measured: 9 of 20 held-out seeds failed on an arm the window itself had called admissible.
+public_seed = 11                          # the task's scene in this repository
+sim_budget_s = 900                        # simulated seconds per episode
+# max_prints = 3                          # prints per episode; 4 only if the reference needs a fourth tool
+# arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
+workspace_bounds = { x = [-0.35, 0.95], y = [-0.75, 0.85], z = [0.70, 1.46] }   # as the scene's workspace(spec)
+authors = ["Yuan Liu"]
+license = "CC-BY-4.0"
+expert_time_estimate_hours = 3.0
+protocol = "robodiy/0.2"
+
+[agent]
+timeout_sec = 5400.0                      # the agent's time budget (wall clock; prints at the station count)
+network_mode = "allowlist"
+allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com"]
+
+[environment]
+build_timeout_sec = 3600.0
+cpus = 8                                  # the printer's collision decomposition uses 8 threads (./print_check.sh)
+memory_mb = 8192
+storage_mb = 20480
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[verifier.environment]
+build_timeout_sec = 3600.0
+cpus = 2
+memory_mb = 8192
+
+# when the agent's time is up (or it finished): stop what it left running, then let the robot service end the episode,
+# write its record and render the video by replaying the episode (ROBODIY_VIDEO=0: no video)
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 60
+
+[[verifier.collect]]
+service = "sim"
+command = "/opt/conda/envs/behavior/bin/python /opt/robodiy/runtime/finalize.py --data /data"
+timeout_sec = 3000

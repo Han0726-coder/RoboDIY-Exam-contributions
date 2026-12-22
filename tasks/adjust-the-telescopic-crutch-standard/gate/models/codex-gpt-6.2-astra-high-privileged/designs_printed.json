@@ -1,0 +1,53 @@
+{
+ "crutch_jaws": {
+  "id": "D:crutch_jaws",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 51.67,
+   "mass_kg": 0.0625,
+   "bbox_mm": [
+    [
+     -47.0,
+     0.0,
+     0.0
+    ],
+    [
+     44.0,
+     29.0,
+     57.0
+    ]
+   ],
+   "com_mm": [
+    5.081,
+    14.189,
+    22.79
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.8564e-05,
+     7.209e-06,
+     -5.571e-06
+    ],
+    [
+     7.209e-06,
+     6.4897e-05,
+     1.563e-06
+    ],
+    [
+     -5.571e-06,
+     1.563e-06,
+     5.4666e-05
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 226.7,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 57.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

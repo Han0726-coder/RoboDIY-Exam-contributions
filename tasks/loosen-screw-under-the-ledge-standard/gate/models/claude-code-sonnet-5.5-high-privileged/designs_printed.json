@@ -1,0 +1,100 @@
+{
+ "wrench": {
+  "id": "D:wrench",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 30.909,
+   "mass_kg": 0.0312,
+   "bbox_mm": [
+    [
+     -15.0,
+     -106.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     121.2
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    -5.467,
+    59.016
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     6.6044e-05,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     5.5207e-05,
+     1.0407e-05
+    ],
+    [
+     -0.0,
+     1.0407e-05,
+     1.2436e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 143.6
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "wrench2": {
+  "id": "D:wrench2",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 31.192,
+   "mass_kg": 0.0315,
+   "bbox_mm": [
+    [
+     -15.0,
+     -106.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     121.3
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    -5.872,
+    59.57
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     6.7909e-05,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     5.627e-05,
+     1.1179e-05
+    ],
+    [
+     -0.0,
+     1.1179e-05,
+     1.3247e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 144.8
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

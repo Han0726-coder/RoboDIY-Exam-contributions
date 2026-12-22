@@ -1,0 +1,27 @@
+{
+ "task": "robodiy-exam/loosen-screw-under-the-ledge-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "driver under the ledge",
+  "socket on the flats",
+  "screw turned one full turn",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.95
+  ],
+  "y": [
+   -0.75,
+   0.85
+  ],
+  "z": [
+   0.7,
+   1.46
+  ]
+ },
+ "platform": "0.4.0"
+}

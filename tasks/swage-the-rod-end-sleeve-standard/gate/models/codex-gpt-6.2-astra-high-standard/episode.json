@@ -1,0 +1,21 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.5,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 649.1584,
+ "n_actions": 553,
+ "n_looks": 91,
+ "prints": 2,
+ "tool_swaps": 2,
+ "wall_s": 5299.1,
+ "stages_ok": [
+  "first segment swaged",
+  "five segments swaged"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}

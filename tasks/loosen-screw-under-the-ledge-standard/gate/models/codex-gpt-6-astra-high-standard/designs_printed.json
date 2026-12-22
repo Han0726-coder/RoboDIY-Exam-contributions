@@ -1,0 +1,151 @@
+{
+ "probe": {
+  "id": "D:probe",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 13.068,
+   "mass_kg": 0.0132,
+   "bbox_mm": [
+    [
+     -16.0,
+     -21.0,
+     0.0
+    ],
+    [
+     16.0,
+     21.0,
+     145.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    30.762
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.5767e-05,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     2.5265e-05,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.923e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 72.3
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "offset_wrench": {
+  "id": "D:offset_wrench",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 19.786,
+   "mass_kg": 0.02,
+   "bbox_mm": [
+    [
+     -129.5,
+     -21.0,
+     0.0
+    ],
+    [
+     16.0,
+     21.0,
+     66.2
+    ]
+   ],
+   "com_mm": [
+    -10.682,
+    -0.0,
+    27.068
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.3877e-05,
+     0.0,
+     8.097e-06
+    ],
+    [
+     0.0,
+     2.9871e-05,
+     -0.0
+    ],
+    [
+     8.097e-06,
+     -0.0,
+     1.867e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 99.1
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "offset_jaws": {
+  "id": "D:offset_jaws",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 11.639,
+   "mass_kg": 0.0141,
+   "bbox_mm": [
+    [
+     -128.0,
+     0.0,
+     0.0
+    ],
+    [
+     10.0,
+     18.0,
+     70.2
+    ]
+   ],
+   "com_mm": [
+    -11.596,
+    5.351,
+    37.606
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     8.631e-06,
+     -3.11e-07,
+     5.127e-06
+    ],
+    [
+     -3.11e-07,
+     2.0589e-05,
+     4.24e-07
+    ],
+    [
+     5.127e-06,
+     4.24e-07,
+     1.233e-05
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 66.6,
+   "grip_force_limit_N_per_jaw": 60.9,
+   "reach_below_carriage_mm": 70.2
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

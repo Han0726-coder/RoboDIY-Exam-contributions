@@ -1,0 +1,120 @@
+{
+ "success": false,
+ "predicates": {
+  "screw_loosened": {
+   "ok": false,
+   "loosened_deg": 0.0,
+   "peak_deg": 0.0,
+   "needed_deg": 360.0,
+   "hand": "left",
+   "note": "signed by the scene module so that positive is this seed's loosening direction; the thread has no pitch, so the screw turns in place and removal is not judged"
+  },
+  "turned_by_the_tool": {
+   "ok": false,
+   "credited_deg": 0.0,
+   "uncredited_deg": 0.0,
+   "needed_deg": 360.0,
+   "note": "only rotation that advanced while a tool bore on the flats above 0.5 N is credited. A screw spun by anything else, or by a tool that had already let go, does not count"
+  },
+  "not_wound_back": {
+   "ok": true,
+   "worst_reverse_run_deg": -0.0,
+   "cap_deg": 20.0,
+   "note": "the longest unbroken run in the tightening direction. Small reversals are the seat's own stop and the tool re-indexing; a large one means the count was padded"
+  },
+  "ledge_undamaged": {
+   "ok": false,
+   "median_0p1s_max_N": 412.31,
+   "cap_N": 120.0,
+   "at": {
+    "t": 537.10003,
+    "pair": "ledge|tool:D_side_wrench_v2"
+   },
+   "raw_single_row_max_N_diagnostic_only": 683.6
+  },
+  "wall_undamaged": {
+   "ok": true,
+   "median_0p1s_max_N": 7.79,
+   "cap_N": 120.0,
+   "at": {
+    "t": 13.3,
+    "pair": "tool:T00|wall"
+   },
+   "raw_single_row_max_N_diagnostic_only": 50.51,
+   "note": "the channel's far side. It bounds how long the arm may be, so a solver that printed too long an arm leans on it while sweeping"
+  },
+  "plate_undamaged": {
+   "ok": true,
+   "median_0p1s_max_N": 62.77,
+   "cap_N": 120.0,
+   "at": {
+    "t": 527.83336,
+    "pair": "plate|tool:D_side_wrench_v2"
+   },
+   "raw_single_row_max_N_diagnostic_only": 66.61
+  },
+  "released": {
+   "ok": true,
+   "tool_contacts": []
+  },
+  "still": {
+   "ok": true,
+   "angvel_rps": 0.0
+  },
+  "held_released_and_still": {
+   "ok": false,
+   "window_s": 1.0,
+   "first_violation": {
+    "t": 678.33337,
+    "contacts": [],
+    "loosened_deg": 0.0
+   }
+  },
+  "physics_integrity": {
+   "ok": true,
+   "screw": {
+    "kinematic": false,
+    "gravity_disabled": false,
+    "rigid_body_enabled": true
+   },
+   "undeclared_joints_on_parts": [],
+   "pose_writes": 0,
+   "note": "the thread is the one declared joint: a revolute joint with a friction torque and a stop at the seat, no axial travel"
+  }
+ },
+ "stages": [
+  {
+   "name": "driver under the ledge",
+   "ok": true,
+   "t": 30.8
+  },
+  {
+   "name": "socket on the flats",
+   "ok": true,
+   "t": 525.16669
+  },
+  {
+   "name": "screw turned one full turn",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ],
+ "tolerances": {
+  "rotation_deg": 360.0,
+  "ledge_force_N": 120.0,
+  "plate_force_N": 120.0,
+  "force_window_s": 0.1,
+  "wall_force_N": 120.0,
+  "still_ang_rps": 0.1,
+  "hold_s": 1.0,
+  "engaged_force_N": 0.5,
+  "under_ledge_mm": 2.0,
+  "seated_frac_of_head": 0.5,
+  "backdrive_deg": 20.0
+ }
+}

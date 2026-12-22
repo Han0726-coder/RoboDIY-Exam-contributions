@@ -1,0 +1,13 @@
+[
+ {
+  "t": 7.40833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.09,
+  "stopped_by": "force",
+  "lag_mm": 0.49,
+  "held": [],
+  "remaining_mm": 21.37
+ }
+]

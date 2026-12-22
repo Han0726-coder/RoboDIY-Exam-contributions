@@ -1,0 +1,220 @@
+[
+ {
+  "t": 6.24167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.14,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 1.07
+ },
+ {
+  "t": 104.80834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_die"
+ },
+ {
+  "t": 111.54167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   0.023057760484516632,
+   -0.5532795299589635,
+   1.5894008092224599
+  ]
+ },
+ {
+  "t": 111.67501,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   0.013221184448409305,
+   -0.5617079056993597,
+   1.5816957284786084
+  ]
+ },
+ {
+  "t": 117.79167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 118.79167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_die",
+  "name": "die",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/die/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 118.79167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_die",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 122.92501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_die"
+ },
+ {
+  "t": 128.52501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_die",
+  "to_tool": "T00"
+ },
+ {
+  "t": 131.97501,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   0.036200338040161484,
+   -0.5064252836317362,
+   1.6220024827771964
+  ]
+ },
+ {
+  "t": 132.04167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   0.042031347072060174,
+   -0.5060099927071041,
+   1.6213756358904017
+  ]
+ },
+ {
+  "t": 139.25834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 140.25834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_die",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 144.05834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 167.39168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.58,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [
+   "seg0",
+   "seg5",
+   "sleeve"
+  ],
+  "remaining_mm": 0.56
+ },
+ {
+  "t": 187.45834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.25,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [
+   "seg2",
+   "seg5"
+  ],
+  "remaining_mm": 41.75
+ },
+ {
+  "t": 191.99168,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.6800031113624573,
+   0.06499016970396042,
+   1.4533964554786682
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     1.197
+    ],
+    [
+     false,
+     1.197
+    ],
+    [
+     false,
+     1.197
+    ],
+    [
+     false,
+     1.197
+    ]
+   ],
+   "target": [
+    0.68,
+    0.065,
+    1.4534
+   ],
+   "quat": [
+    -0.0,
+    1.0,
+    0.0,
+    0.0004
+   ],
+   "cmd": [
+    0.469,
+    0.762,
+    -1.029,
+    -0.596,
+    0.702,
+    1.161,
+    0.702
+   ]
+  }
+ }
+]

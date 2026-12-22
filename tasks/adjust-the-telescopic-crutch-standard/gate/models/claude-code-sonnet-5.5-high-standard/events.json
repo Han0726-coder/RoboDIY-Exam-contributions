@@ -1,0 +1,570 @@
+[
+ {
+  "t": 6.64167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.82,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [],
+  "remaining_mm": 10.8
+ },
+ {
+  "t": 7.44167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.92,
+  "stopped_by": "force",
+  "lag_mm": 0.11,
+  "held": [],
+  "remaining_mm": 10.61
+ },
+ {
+  "t": 28.975,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_yoke"
+ },
+ {
+  "t": 37.725,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 38.725,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_crutch_yoke",
+  "name": "crutch_yoke",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/crutch_yoke/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 38.725,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_yoke",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 42.59167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_yoke"
+ },
+ {
+  "t": 74.625,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.4,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [
+   "pinA",
+   "pinB",
+   "shaft"
+  ],
+  "remaining_mm": 14.96
+ },
+ {
+  "t": 79.00834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_yoke",
+  "to_tool": "D_crutch_yoke2"
+ },
+ {
+  "t": 86.24167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 87.24167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_crutch_yoke2",
+  "name": "crutch_yoke2",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/crutch_yoke2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 87.24167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_yoke",
+  "to_tool": "D_crutch_yoke2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 91.10834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_yoke2"
+ },
+ {
+  "t": 117.47501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_yoke2",
+  "to_tool": "T00"
+ },
+ {
+  "t": 124.77501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 125.77501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_yoke2",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 129.57501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 145.14167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_vgrip"
+ },
+ {
+  "t": 152.47501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 153.47501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_crutch_vgrip",
+  "name": "crutch_vgrip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/crutch_vgrip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 153.47501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_vgrip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 157.34167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_vgrip"
+ },
+ {
+  "t": 174.44168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.41,
+  "stopped_by": "force",
+  "lag_mm": 0.11,
+  "held": [
+   "pinA",
+   "pinB",
+   "shaft"
+  ],
+  "remaining_mm": 25.29
+ },
+ {
+  "t": 175.55834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 36.44,
+  "stopped_by": "force",
+  "lag_mm": 0.42,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 18.86
+ },
+ {
+  "t": 175.97501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.21,
+  "stopped_by": "force",
+  "lag_mm": 0.33,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 18.87
+ },
+ {
+  "t": 176.45834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 50.01,
+  "stopped_by": "force",
+  "lag_mm": 0.67,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 18.79
+ },
+ {
+  "t": 199.55834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 47.87,
+  "stopped_by": "force",
+  "lag_mm": 0.84,
+  "held": [
+   "pinA",
+   "pinB",
+   "shaft"
+  ],
+  "remaining_mm": 18.83
+ },
+ {
+  "t": 200.00834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 52.43,
+  "stopped_by": "force",
+  "lag_mm": 0.51,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 18.82
+ },
+ {
+  "t": 200.62501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 93.23,
+  "stopped_by": "force",
+  "lag_mm": 1.62,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 18.63
+ },
+ {
+  "t": 201.24168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 95.75,
+  "stopped_by": "force",
+  "lag_mm": 1.64,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 18.63
+ },
+ {
+  "t": 201.92501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 129.86,
+  "stopped_by": "force",
+  "lag_mm": 2.21,
+  "held": [
+   "pinA",
+   "pinB",
+   "shaft"
+  ],
+  "remaining_mm": 18.59
+ },
+ {
+  "t": 206.62501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.95,
+  "stopped_by": "force",
+  "lag_mm": 0.41,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 18.07
+ },
+ {
+  "t": 208.20834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 47.67,
+  "stopped_by": "force",
+  "lag_mm": 0.93,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 3.97
+ },
+ {
+  "t": 208.59168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 73.99,
+  "stopped_by": "force",
+  "lag_mm": 0.89,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 3.93
+ },
+ {
+  "t": 209.04168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 98.03,
+  "stopped_by": "force",
+  "lag_mm": 1.71,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 3.77
+ },
+ {
+  "t": 254.60835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_vgrip",
+  "to_tool": "T00"
+ },
+ {
+  "t": 261.87501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 262.87501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_vgrip",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 266.67501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 289.65835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_vgrip"
+ },
+ {
+  "t": 296.92502,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 297.92502,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_vgrip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 301.79168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_vgrip"
+ },
+ {
+  "t": 312.40835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.64,
+  "stopped_by": "force",
+  "lag_mm": 0.28,
+  "held": [],
+  "remaining_mm": 662.95
+ },
+ {
+  "t": 327.80835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 69.85,
+  "stopped_by": "force",
+  "lag_mm": 0.01,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 25.11
+ },
+ {
+  "t": 328.09168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 79.7,
+  "stopped_by": "force",
+  "lag_mm": 0.15,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 25.1
+ },
+ {
+  "t": 328.37502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 86.44,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 25.09
+ },
+ {
+  "t": 446.85836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.24,
+  "stopped_by": "force",
+  "lag_mm": 1.05,
+  "held": [],
+  "remaining_mm": 61.56
+ },
+ {
+  "t": 448.84169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.34,
+  "stopped_by": "force",
+  "lag_mm": 0.81,
+  "held": [],
+  "remaining_mm": 62.01
+ },
+ {
+  "t": 450.79169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.93,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [],
+  "remaining_mm": 62.49
+ },
+ {
+  "t": 452.77502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.33,
+  "stopped_by": "force",
+  "lag_mm": 0.53,
+  "held": [],
+  "remaining_mm": 62.77
+ }
+]

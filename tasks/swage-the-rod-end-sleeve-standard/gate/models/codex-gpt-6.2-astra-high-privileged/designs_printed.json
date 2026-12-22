@@ -1,0 +1,53 @@
+{
+ "split_hex": {
+  "id": "D:split_hex",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 21.086,
+   "mass_kg": 0.0255,
+   "bbox_mm": [
+    [
+     -16.0,
+     0.0,
+     0.0
+    ],
+    [
+     16.0,
+     19.0,
+     53.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    11.817,
+    27.398
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     8.105e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     9.771e-06,
+     5.4e-08
+    ],
+    [
+     -0.0,
+     5.4e-08,
+     2.952e-06
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 104.3,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 53.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "reward": 1.0,
+ "success": 1,
+ "stage_progress": 1.0,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 565.1417,
+ "n_actions": 664,
+ "n_looks": 30,
+ "prints": 2,
+ "tool_swaps": 3,
+ "wall_s": 1342.1,
+ "stages_ok": [
+  "driver under the ledge",
+  "socket on the flats",
+  "screw turned one full turn",
+  "done"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}

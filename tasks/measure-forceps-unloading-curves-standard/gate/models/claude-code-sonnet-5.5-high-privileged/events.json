@@ -1,0 +1,24 @@
+[
+ {
+  "t": 7.95833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 75.98,
+  "stopped_by": "force",
+  "lag_mm": 0.24,
+  "held": [],
+  "remaining_mm": 7.39
+ },
+ {
+  "t": 105.50001,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 77.5,
+  "stopped_by": "force",
+  "lag_mm": 1.01,
+  "held": [],
+  "remaining_mm": 8.01
+ }
+]

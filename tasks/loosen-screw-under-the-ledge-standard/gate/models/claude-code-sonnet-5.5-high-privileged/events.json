@@ -1,0 +1,183 @@
+[
+ {
+  "t": 5.975,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 79.74,
+  "stopped_by": "force",
+  "lag_mm": 0.27,
+  "held": [],
+  "remaining_mm": 1.37
+ },
+ {
+  "t": 7.675,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 50.54,
+  "stopped_by": "force",
+  "lag_mm": 1.36,
+  "held": [],
+  "remaining_mm": 38.62
+ },
+ {
+  "t": 7.99167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.38,
+  "stopped_by": "force",
+  "lag_mm": 0.38,
+  "held": [],
+  "remaining_mm": 38.57
+ },
+ {
+  "t": 14.975,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 55.14,
+  "stopped_by": "force",
+  "lag_mm": 1.45,
+  "held": [],
+  "remaining_mm": 148.94
+ },
+ {
+  "t": 19.925,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 184.16,
+  "stopped_by": "force",
+  "lag_mm": 0.47,
+  "held": [],
+  "remaining_mm": 60.73
+ },
+ {
+  "t": 21.975,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_wrench"
+ },
+ {
+  "t": 29.70833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 30.70833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_wrench",
+  "name": "wrench",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/wrench/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 30.70833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_wrench",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 35.39167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_wrench"
+ },
+ {
+  "t": 52.375,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 7.48,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [],
+  "remaining_mm": 2.19
+ },
+ {
+  "t": 59.69167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_wrench",
+  "to_tool": "D_wrench2"
+ },
+ {
+  "t": 68.025,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 69.025,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_wrench2",
+  "name": "wrench2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/wrench2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 69.025,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_wrench",
+  "to_tool": "D_wrench2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 73.70834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_wrench2"
+ },
+ {
+  "t": 81.60834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 105.81,
+  "stopped_by": "force",
+  "lag_mm": 0.74,
+  "held": [],
+  "remaining_mm": 49.93
+ },
+ {
+  "t": 177.15834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.817,
+  "duration_s": 1.02
+ }
+]

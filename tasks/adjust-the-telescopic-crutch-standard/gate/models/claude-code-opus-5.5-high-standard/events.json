@@ -1,0 +1,210 @@
+[
+ {
+  "t": 10.34167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.1,
+  "stopped_by": "force",
+  "lag_mm": 0.48,
+  "held": [],
+  "remaining_mm": 40.77
+ },
+ {
+  "t": 43.49167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_vgrip"
+ },
+ {
+  "t": 52.49167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 53.49167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_vgrip",
+  "name": "vgrip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/vgrip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 53.49167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_vgrip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 57.39167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_vgrip"
+ },
+ {
+  "t": 65.85834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 1005.09,
+  "stopped_by": "force",
+  "lag_mm": 9.46,
+  "held": [],
+  "remaining_mm": 42.18
+ },
+ {
+  "t": 99.82501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_vgrip",
+  "to_tool": "D_vgrip2"
+ },
+ {
+  "t": 107.07501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 108.07501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_vgrip2",
+  "name": "vgrip2",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/vgrip2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 108.07501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_vgrip",
+  "to_tool": "D_vgrip2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 111.97501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_vgrip2"
+ },
+ {
+  "t": 126.64167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.9,
+  "stopped_by": "force",
+  "lag_mm": 0.65,
+  "held": [],
+  "remaining_mm": 28.86
+ },
+ {
+  "t": 131.89167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 40.2,
+  "stopped_by": "force",
+  "lag_mm": 0.44,
+  "held": [],
+  "remaining_mm": 28.76
+ },
+ {
+  "t": 139.80834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 100.76,
+  "stopped_by": "force",
+  "lag_mm": 0.85,
+  "held": [],
+  "remaining_mm": 18.83
+ },
+ {
+  "t": 146.69167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_vgrip2",
+  "to_tool": "D_vgrip"
+ },
+ {
+  "t": 153.60834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 154.60834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_vgrip2",
+  "to_tool": "D_vgrip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 158.50834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_vgrip"
+ },
+ {
+  "t": 168.44168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 51.15,
+  "stopped_by": "force",
+  "lag_mm": 0.32,
+  "held": [],
+  "remaining_mm": 30.96
+ },
+ {
+  "t": 172.75834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.99,
+  "stopped_by": "force",
+  "lag_mm": 0.47,
+  "held": [],
+  "remaining_mm": 30.92
+ }
+]

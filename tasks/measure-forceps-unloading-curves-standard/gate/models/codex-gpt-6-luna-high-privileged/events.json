@@ -1,0 +1,236 @@
+[
+ {
+  "t": 14.99167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 119.91,
+  "stopped_by": "force",
+  "lag_mm": 1.15,
+  "held": [],
+  "remaining_mm": 8.4
+ },
+ {
+  "t": 59.85834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_ring_spreader"
+ },
+ {
+  "t": 67.94167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 68.94167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_ring_spreader",
+  "name": "ring_spreader",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/ring_spreader/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 68.94167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_ring_spreader",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 72.775,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_ring_spreader"
+ },
+ {
+  "t": 112.22501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.38,
+  "stopped_by": "force",
+  "lag_mm": 0.54,
+  "held": [],
+  "remaining_mm": 6.55
+ },
+ {
+  "t": 117.79167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_ring_spreader",
+  "to_tool": "T00"
+ },
+ {
+  "t": 125.55834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 126.55834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_ring_spreader",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 130.35834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 164.65834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_ring_spreader"
+ },
+ {
+  "t": 172.77501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 173.77501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_ring_spreader",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 177.60834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_ring_spreader"
+ },
+ {
+  "t": 209.92501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 29.07,
+  "stopped_by": "force",
+  "lag_mm": 0.37,
+  "held": [],
+  "remaining_mm": 1.96
+ },
+ {
+  "t": 215.60834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_ring_spreader",
+  "to_tool": "T00"
+ },
+ {
+  "t": 223.72501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 224.72501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_ring_spreader",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 228.52501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 342.69168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_ring_spreader_v2"
+ },
+ {
+  "t": 350.60835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 351.60835,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_ring_spreader_v2",
+  "name": "ring_spreader_v2",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/ring_spreader_v2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 351.60835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_ring_spreader_v2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 355.44169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_ring_spreader_v2"
+ }
+]

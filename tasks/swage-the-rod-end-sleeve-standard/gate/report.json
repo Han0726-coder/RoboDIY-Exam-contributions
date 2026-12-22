@@ -1,0 +1,75 @@
+{
+ "task": "robodiy-exam/swage-the-rod-end-sleeve-standard",
+ "ok": true,
+ "platform": "0.4.0",
+ "protocol": "robodiy/0.2",
+ "public_seed": 11,
+ "started": "2026-12-21T03:33:59",
+ "finished": "2026-12-21T03:48:26",
+ "machine": {
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER, 575.51.03",
+  "cpu": "AMD EPYC 7B13 64-Core Processor",
+  "cpus": "61",
+  "os": "Linux-6.8.0-59-generic-x86_64-with-glibc2.35",
+  "harbor": "0.28.0"
+ },
+ "checks": {
+  "lint": {
+   "ok": true
+  },
+  "reference solution (privileged): succeeds twice, same final state": {
+   "ok": true
+  },
+  "nothing done (Harbor nop, standard): fails": {
+   "ok": true
+  },
+  "stages of verify.py = [metadata] stages": {
+   "ok": true
+  },
+  "control stock_only.py (privileged): fails": {
+   "ok": true
+  },
+  "control wrong_tool.py (privileged): fails": {
+   "ok": true
+  }
+ },
+ "lint": [],
+ "trials": [
+  {
+   "label": "oracle1",
+   "check": "reference solution (privileged): succeeds twice, same final state",
+   "reward": 1.0,
+   "stage_progress": 1.0,
+   "trial_minutes": 2.6
+  },
+  {
+   "label": "oracle2",
+   "check": "reference solution (privileged): succeeds twice, same final state",
+   "reward": 1.0,
+   "stage_progress": 1.0,
+   "trial_minutes": 2.6
+  },
+  {
+   "label": "nop",
+   "check": "nothing done (Harbor nop, standard): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 1.1
+  },
+  {
+   "label": "stock_only",
+   "check": "control stock_only.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 3.7
+  },
+  {
+   "label": "wrong_tool",
+   "check": "control wrong_tool.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 4.1
+  }
+ ],
+ "private_digest": "be078aec6266c2c9e8b4cfaa690d8e2edc7fa20932c638aed59209e90d8fdbbc"
+}

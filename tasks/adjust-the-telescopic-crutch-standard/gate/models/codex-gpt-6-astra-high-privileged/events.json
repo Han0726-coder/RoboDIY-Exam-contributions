@@ -1,0 +1,281 @@
+[
+ {
+  "t": 11.55833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_dual"
+ },
+ {
+  "t": 18.975,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 19.975,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_crutch_dual",
+  "name": "crutch_dual",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/crutch_dual/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 19.975,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_dual",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 24.15833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_dual"
+ },
+ {
+  "t": 32.775,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.961,
+  "duration_s": 1.2
+ },
+ {
+  "t": 38.575,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_dual",
+  "to_tool": "T00"
+ },
+ {
+  "t": 39.175,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.936,
+  "duration_s": 1.17
+ },
+ {
+  "t": 42.75834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 43.75834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_dual",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 47.55834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 47.55834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_balanced"
+ },
+ {
+  "t": 51.50834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 52.50834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_crutch_balanced",
+  "name": "crutch_balanced",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/crutch_balanced/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 52.50834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_balanced",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 56.70834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_balanced"
+ },
+ {
+  "t": 77.925,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_balanced",
+  "to_tool": "D_crutch_press"
+ },
+ {
+  "t": 85.34167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 86.34167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_crutch_press",
+  "name": "crutch_press",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/crutch_press/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 86.34167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_balanced",
+  "to_tool": "D_crutch_press",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 90.54167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_press"
+ },
+ {
+  "t": 102.87501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 49.45,
+  "stopped_by": "force",
+  "lag_mm": 1.55,
+  "held": [
+   "pinA",
+   "pinB"
+  ],
+  "remaining_mm": 3.47
+ },
+ {
+  "t": 154.67501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_press",
+  "to_tool": "D_crutch_balanced"
+ },
+ {
+  "t": 162.02501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 163.02501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_press",
+  "to_tool": "D_crutch_balanced",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 167.22501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_balanced"
+ },
+ {
+  "t": 191.60834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_balanced",
+  "to_tool": "D_crutch_press"
+ },
+ {
+  "t": 198.95834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 199.95834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_balanced",
+  "to_tool": "D_crutch_press",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 204.15834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_press"
+ }
+]

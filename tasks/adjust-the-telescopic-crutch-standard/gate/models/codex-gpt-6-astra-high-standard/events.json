@@ -1,0 +1,161 @@
+[
+ {
+  "t": 3.225,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_grip"
+ },
+ {
+  "t": 9.44167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 10.44167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_crutch_grip",
+  "name": "crutch_grip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/crutch_grip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 10.44167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_grip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.50833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_grip"
+ },
+ {
+  "t": 48.675,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_grip",
+  "to_tool": "D_crutch_strong"
+ },
+ {
+  "t": 55.60834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   0.044,
+   -0.5881,
+   1.3495
+  ]
+ },
+ {
+  "t": 59.64167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_grip",
+  "to_tool": "D_crutch_strong"
+ },
+ {
+  "t": 66.20834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   0.0685,
+   -0.5633,
+   1.3545
+  ]
+ },
+ {
+  "t": 71.275,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_grip",
+  "to_tool": "D_crutch_strong"
+ },
+ {
+  "t": 75.825,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   0.0519,
+   -0.5647,
+   1.3553
+  ]
+ },
+ {
+  "t": 120.29167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_grip",
+  "to_tool": "T00"
+ },
+ {
+  "t": 126.85834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   0.0437,
+   -0.5887,
+   1.3492
+  ]
+ },
+ {
+  "t": 171.62501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 104.77,
+  "stopped_by": "force",
+  "lag_mm": 4.28,
+  "held": [],
+  "remaining_mm": 6.15
+ },
+ {
+  "t": 201.92501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_grip",
+  "to_tool": "D_crutch_strong"
+ },
+ {
+  "t": 208.09168,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0107,
+   -0.6059,
+   1.3395
+  ]
+ }
+]

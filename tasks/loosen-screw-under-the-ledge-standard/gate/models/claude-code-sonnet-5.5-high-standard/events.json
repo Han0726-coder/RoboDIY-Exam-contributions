@@ -1,0 +1,500 @@
+[
+ {
+  "t": 6.35833,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.7321988525681821,
+   0.009998099134458397,
+   1.0607547087993738
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.11
+    ],
+    [
+     false,
+     0.11
+    ],
+    [
+     false,
+     0.11
+    ],
+    [
+     false,
+     0.11
+    ]
+   ],
+   "target": [
+    0.7322,
+    0.01,
+    1.0608
+   ],
+   "quat": [
+    -0.0,
+    0.9558,
+    -0.0001,
+    -0.2939
+   ],
+   "cmd": [
+    0.009,
+    1.168,
+    0.011,
+    -0.468,
+    -0.002,
+    1.076,
+    0.802
+   ]
+  }
+ },
+ {
+  "t": 6.49167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.7117246647222942,
+   0.010696425952911377,
+   1.0051403778989525
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.092
+    ],
+    [
+     false,
+     0.092
+    ],
+    [
+     false,
+     0.092
+    ],
+    [
+     false,
+     0.092
+    ]
+   ],
+   "target": [
+    0.7117,
+    0.0107,
+    1.0051
+   ],
+   "quat": [
+    0.0001,
+    0.9307,
+    0.0002,
+    -0.3658
+   ],
+   "cmd": [
+    0.01,
+    1.195,
+    0.011,
+    -0.564,
+    0.002,
+    1.019,
+    0.803
+   ]
+  }
+ },
+ {
+  "t": 15.40833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 91.79,
+  "stopped_by": "force",
+  "lag_mm": 1.14,
+  "held": [],
+  "remaining_mm": 23.77
+ },
+ {
+  "t": 20.00833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 47.75,
+  "stopped_by": "force",
+  "lag_mm": 1.25,
+  "held": [],
+  "remaining_mm": 175.48
+ },
+ {
+  "t": 28.475,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 74.01,
+  "stopped_by": "force",
+  "lag_mm": 0.99,
+  "held": [],
+  "remaining_mm": 71.86
+ },
+ {
+  "t": 30.875,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_feeler"
+ },
+ {
+  "t": 38.575,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 39.575,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_feeler",
+  "name": "feeler",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/feeler/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 39.575,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_feeler",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 44.09167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_feeler"
+ },
+ {
+  "t": 53.65834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.8001302727686763,
+   0.022986551818493295,
+   1.0840959815410358
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     3.044
+    ],
+    [
+     true,
+     2.771
+    ],
+    [
+     true,
+     2.763
+    ],
+    [
+     true,
+     2.771
+    ]
+   ],
+   "target": [
+    0.8001,
+    0.023,
+    1.0841
+   ],
+   "quat": [
+    -0.0,
+    0.9977,
+    0.0681,
+    0.0
+   ],
+   "cmd": [
+    -2.878,
+    -1.241,
+    2.289,
+    -0.521,
+    0.793,
+    1.6,
+    0.526
+   ]
+  }
+ },
+ {
+  "t": 53.65834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.001544409871781641,
+   0.617270874365529,
+   0.9715249777458735
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.343
+    ],
+    [
+     true,
+     2.104
+    ],
+    [
+     true,
+     2.343
+    ],
+    [
+     true,
+     2.104
+    ]
+   ],
+   "target": [
+    0.0015,
+    0.6173,
+    0.9715
+   ],
+   "quat": [
+    0.0029,
+    0.715,
+    0.6991,
+    -0.003
+   ],
+   "cmd": [
+    -2.878,
+    -1.241,
+    2.289,
+    -0.521,
+    0.793,
+    1.6,
+    0.526
+   ]
+  }
+ },
+ {
+  "t": 57.70834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.006630760602448537,
+   0.6152344930978384,
+   0.9750198209137692
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     1.963
+    ],
+    [
+     true,
+     1.862
+    ],
+    [
+     true,
+     1.963
+    ],
+    [
+     true,
+     1.862
+    ]
+   ],
+   "target": [
+    -0.0066,
+    0.6152,
+    0.975
+   ],
+   "quat": [
+    -0.0045,
+    0.7082,
+    0.706,
+    0.0045
+   ],
+   "cmd": [
+    0.0,
+    -0.45,
+    0.0,
+    -2.25,
+    0.0,
+    1.85,
+    0.785
+   ]
+  }
+ },
+ {
+  "t": 135.15834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_feeler",
+  "to_tool": "T00"
+ },
+ {
+  "t": 139.65834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 140.65834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_feeler",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 144.45834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 148.55834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "T00"
+ },
+ {
+  "t": 155.57501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 156.57501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 160.37501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 177.55834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_feeler2"
+ },
+ {
+  "t": 184.57501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 185.57501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_feeler2",
+  "name": "feeler2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/feeler2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 185.57501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_feeler2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 189.77501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_feeler2"
+ },
+ {
+  "t": 228.42501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 49.94,
+  "stopped_by": "force",
+  "lag_mm": 0.89,
+  "held": [],
+  "remaining_mm": 66.98
+ },
+ {
+  "t": 228.94168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.04,
+  "stopped_by": "force",
+  "lag_mm": 0.03,
+  "held": [],
+  "remaining_mm": 101.69
+ },
+ {
+  "t": 246.29168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.49,
+  "stopped_by": "force",
+  "lag_mm": 0.06,
+  "held": [],
+  "remaining_mm": 8.29
+ },
+ {
+  "t": 262.84168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.11,
+  "stopped_by": "force",
+  "lag_mm": 0.34,
+  "held": [],
+  "remaining_mm": 4.74
+ }
+]

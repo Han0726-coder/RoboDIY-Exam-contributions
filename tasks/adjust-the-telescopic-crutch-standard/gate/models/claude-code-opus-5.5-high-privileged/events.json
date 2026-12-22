@@ -1,0 +1,98 @@
+[
+ {
+  "t": 19.425,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_legpush"
+ },
+ {
+  "t": 27.00833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 28.00833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_legpush",
+  "name": "legpush",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/legpush/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 28.00833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_legpush",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 32.04167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_legpush"
+ },
+ {
+  "t": 61.225,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_legpush",
+  "to_tool": "D_legwedge"
+ },
+ {
+  "t": 68.725,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 69.725,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_legwedge",
+  "name": "legwedge",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/legwedge/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 69.725,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_legpush",
+  "to_tool": "D_legwedge",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 73.625,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_legwedge"
+ }
+]

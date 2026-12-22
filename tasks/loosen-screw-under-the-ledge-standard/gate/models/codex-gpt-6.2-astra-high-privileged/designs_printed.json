@@ -1,0 +1,51 @@
+{
+ "offset_box": {
+  "id": "D:offset_box",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 36.969,
+   "mass_kg": 0.0373,
+   "bbox_mm": [
+    [
+     -124.0,
+     -21.0,
+     0.0
+    ],
+    [
+     16.0,
+     21.0,
+     58.0
+    ]
+   ],
+   "com_mm": [
+    -21.212,
+    0.0,
+    33.175
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.9129e-05,
+     -0.0,
+     1.7285e-05
+    ],
+    [
+     -0.0,
+     6.5936e-05,
+     0.0
+    ],
+    [
+     1.7285e-05,
+     0.0,
+     5.0794e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 167.9
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

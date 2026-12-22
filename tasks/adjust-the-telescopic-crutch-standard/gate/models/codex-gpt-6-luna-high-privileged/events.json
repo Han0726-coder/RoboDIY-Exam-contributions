@@ -1,0 +1,169 @@
+[
+ {
+  "t": 23.275,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_pusher"
+ },
+ {
+  "t": 30.54167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 31.54167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_crutch_pusher",
+  "name": "crutch_pusher",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/crutch_pusher/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 31.54167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_pusher",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 35.25834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_pusher"
+ },
+ {
+  "t": 36.05834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.153,
+  "duration_s": 1.44
+ },
+ {
+  "t": 37.54167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.858,
+  "duration_s": 1.07
+ },
+ {
+  "t": 41.70834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_pusher",
+  "to_tool": "T00"
+ },
+ {
+  "t": 42.30834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 1.371,
+  "duration_s": 1.71
+ },
+ {
+  "t": 44.90834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.06,
+  "duration_s": 0.5
+ },
+ {
+  "t": 45.45834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.274,
+  "duration_s": 0.5
+ },
+ {
+  "t": 46.00834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0074,
+   -0.6361,
+   1.161
+  ]
+ },
+ {
+  "t": 61.425,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.97,
+  "duration_s": 3.71
+ },
+ {
+  "t": 65.175,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.007310065978526704,
+   -0.6360980195972242,
+   1.1609928770426452
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     3.328
+    ],
+    [
+     true,
+     3.237
+    ],
+    [
+     true,
+     3.328
+    ],
+    [
+     true,
+     3.237
+    ]
+   ],
+   "target": [
+    -0.0073,
+    -0.6361,
+    1.161
+   ],
+   "quat": [
+    0.1054,
+    0.6814,
+    -0.7174,
+    0.1001
+   ],
+   "cmd": [
+    0.81,
+    -1.458,
+    -1.499,
+    -1.267,
+    -1.317,
+    1.221,
+    -1.75
+   ]
+  }
+ }
+]

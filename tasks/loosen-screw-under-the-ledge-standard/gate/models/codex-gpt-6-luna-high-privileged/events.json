@@ -1,0 +1,1001 @@
+[
+ {
+  "t": 10.175,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.8086672495249727,
+   0.019429397009491107,
+   0.9925482825515385
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.034
+    ],
+    [
+     false,
+     0.004
+    ],
+    [
+     false,
+     0.034
+    ],
+    [
+     false,
+     0.004
+    ]
+   ],
+   "target": [
+    0.8087,
+    0.0194,
+    0.9925
+   ],
+   "quat": [
+    -0.0,
+    1.0,
+    0.0,
+    0.0007
+   ],
+   "cmd": [
+    0.02,
+    1.306,
+    0.015,
+    -0.467,
+    -0.015,
+    1.78,
+    0.812
+   ]
+  }
+ },
+ {
+  "t": 13.55833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 50.51,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [],
+  "remaining_mm": 79.65
+ },
+ {
+  "t": 15.49167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.8008004875602984,
+   0.10921686360472327,
+   0.990596397587737
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.05
+    ],
+    [
+     false,
+     0.05
+    ],
+    [
+     false,
+     0.05
+    ],
+    [
+     false,
+     0.05
+    ]
+   ],
+   "target": [
+    0.8008,
+    0.1092,
+    0.9906
+   ],
+   "quat": [
+    -0.0,
+    1.0,
+    0.0001,
+    0.0001
+   ],
+   "cmd": [
+    0.125,
+    1.303,
+    0.031,
+    -0.481,
+    -0.03,
+    1.79,
+    0.924
+   ]
+  }
+ },
+ {
+  "t": 33.475,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.92,
+  "stopped_by": "force",
+  "lag_mm": 0.2,
+  "held": [],
+  "remaining_mm": 4.36
+ },
+ {
+  "t": 52.69167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.6,
+  "stopped_by": "force",
+  "lag_mm": 0.24,
+  "held": [],
+  "remaining_mm": 4.36
+ },
+ {
+  "t": 52.69167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_side_wrench"
+ },
+ {
+  "t": 61.60834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 62.60834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_side_wrench",
+  "name": "side_wrench",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/side_wrench/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 62.60834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_side_wrench",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 66.40834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_side_wrench"
+ },
+ {
+  "t": 89.35834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench",
+  "to_tool": "D_side_wrench_v2"
+ },
+ {
+  "t": 96.92501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 97.92501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_side_wrench_v2",
+  "name": "side_wrench_v2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/side_wrench_v2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 97.92501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench",
+  "to_tool": "D_side_wrench_v2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 101.72501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_side_wrench_v2"
+ },
+ {
+  "t": 141.52501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 23.79,
+  "stopped_by": "force",
+  "lag_mm": 0.06,
+  "held": [],
+  "remaining_mm": 49.99
+ },
+ {
+  "t": 144.37501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench_v2",
+  "to_tool": "D_side_wrench_long"
+ },
+ {
+  "t": 152.39167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 153.39167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_side_wrench_long",
+  "name": "side_wrench_long",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/side_wrench_long/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 153.39167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench_v2",
+  "to_tool": "D_side_wrench_long",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 157.25834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_side_wrench_long"
+ },
+ {
+  "t": 175.90834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.202,
+  "duration_s": 1.5
+ },
+ {
+  "t": 177.55834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench_long",
+  "to_tool": "T00"
+ },
+ {
+  "t": 177.55834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 1.331,
+  "duration_s": 1.66
+ },
+ {
+  "t": 183.49168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 184.49168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench_long",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 188.29168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 188.29168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_side_wrench_long"
+ },
+ {
+  "t": 192.47501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 193.47501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_side_wrench_long",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 197.75834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_side_wrench_long"
+ },
+ {
+  "t": 227.57501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench_long",
+  "to_tool": "T00"
+ },
+ {
+  "t": 232.40835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 233.40835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench_long",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 237.20835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 237.20835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_side_wrench_long"
+ },
+ {
+  "t": 241.39168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 242.39168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_side_wrench_long",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 246.35835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_side_wrench_long"
+ },
+ {
+  "t": 273.75835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench_long",
+  "to_tool": "T00"
+ },
+ {
+  "t": 273.75835,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.553,
+  "duration_s": 0.69
+ },
+ {
+  "t": 277.79168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 278.79168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench_long",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 282.59168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 342.35835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 21.73,
+  "stopped_by": "force",
+  "lag_mm": 0.37,
+  "held": [],
+  "remaining_mm": 58.66
+ },
+ {
+  "t": 350.09168,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.4589949829077465,
+   -0.01586489874809699,
+   0.9152634657661982
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.551
+    ],
+    [
+     false,
+     0.551
+    ],
+    [
+     false,
+     0.551
+    ],
+    [
+     false,
+     0.551
+    ]
+   ],
+   "target": [
+    0.459,
+    -0.0159,
+    0.9153
+   ],
+   "quat": [
+    -0.0432,
+    0.7914,
+    0.0563,
+    0.6072
+   ],
+   "cmd": [
+    -0.65,
+    0.393,
+    0.549,
+    -2.48,
+    2.873,
+    2.197,
+    -2.471
+   ]
+  }
+ },
+ {
+  "t": 350.19168,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.45887267226734085,
+   -0.015661421698175273,
+   0.9154889568519067
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.547
+    ],
+    [
+     false,
+     0.547
+    ],
+    [
+     false,
+     0.547
+    ],
+    [
+     false,
+     0.547
+    ]
+   ],
+   "target": [
+    0.4589,
+    -0.0157,
+    0.9155
+   ],
+   "quat": [
+    -0.0427,
+    0.7914,
+    0.0556,
+    0.6073
+   ],
+   "cmd": [
+    -0.65,
+    0.391,
+    0.55,
+    -2.481,
+    2.877,
+    2.196,
+    -2.472
+   ]
+  }
+ },
+ {
+  "t": 350.45835,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.4589140709481645,
+   -0.01599981384170741,
+   0.9154136910234145
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.553
+    ],
+    [
+     false,
+     0.554
+    ],
+    [
+     false,
+     0.553
+    ],
+    [
+     false,
+     0.554
+    ]
+   ],
+   "target": [
+    0.4589,
+    -0.016,
+    0.9154
+   ],
+   "quat": [
+    -0.0448,
+    0.7912,
+    0.0584,
+    0.6071
+   ],
+   "cmd": [
+    -0.65,
+    0.391,
+    0.55,
+    -2.481,
+    2.877,
+    2.196,
+    -2.472
+   ]
+  }
+ },
+ {
+  "t": 364.55835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 21.6,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 58.58
+ },
+ {
+  "t": 372.74169,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 5.685,
+  "duration_s": 7.11
+ },
+ {
+  "t": 382.67502,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.46027278150725603,
+   -0.006783360384952633,
+   0.9405730905653948
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.149
+    ],
+    [
+     false,
+     0.149
+    ],
+    [
+     false,
+     0.149
+    ],
+    [
+     false,
+     0.149
+    ]
+   ],
+   "target": [
+    0.4603,
+    -0.0068,
+    0.9406
+   ],
+   "quat": [
+    0.0001,
+    0.866,
+    -0.0002,
+    0.5
+   ],
+   "cmd": [
+    1.57,
+    -1.321,
+    -1.875,
+    -2.466,
+    -2.852,
+    2.352,
+    2.392
+   ]
+  }
+ },
+ {
+  "t": 383.17502,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.46027354462524656,
+   -0.006787233696037347,
+   0.9407533240558
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.15
+    ],
+    [
+     false,
+     0.15
+    ],
+    [
+     false,
+     0.15
+    ],
+    [
+     false,
+     0.15
+    ]
+   ],
+   "target": [
+    0.4603,
+    -0.0068,
+    0.9408
+   ],
+   "quat": [
+    0.0001,
+    0.866,
+    -0.0002,
+    0.5
+   ],
+   "cmd": [
+    1.57,
+    -1.321,
+    -1.875,
+    -2.466,
+    -2.852,
+    2.352,
+    2.392
+   ]
+  }
+ },
+ {
+  "t": 397.14169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.69,
+  "stopped_by": "force",
+  "lag_mm": 0.27,
+  "held": [],
+  "remaining_mm": 23.4
+ },
+ {
+  "t": 404.59169,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 5.523,
+  "duration_s": 6.9
+ },
+ {
+  "t": 423.45836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.64,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 58.58
+ },
+ {
+  "t": 423.45836,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_side_wrench_v2"
+ },
+ {
+  "t": 425.05836,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 2.614,
+  "duration_s": 3.27
+ },
+ {
+  "t": 434.84169,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 435.84169,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_side_wrench_v2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 439.64169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_side_wrench_v2"
+ },
+ {
+  "t": 478.04169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.12,
+  "stopped_by": "force",
+  "lag_mm": 0.43,
+  "held": [],
+  "remaining_mm": 49.97
+ },
+ {
+  "t": 525.42503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.66,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [],
+  "remaining_mm": 11.58
+ },
+ {
+  "t": 529.17503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 14.05,
+  "stopped_by": "force",
+  "lag_mm": 0.43,
+  "held": [],
+  "remaining_mm": 6.74
+ },
+ {
+  "t": 564.5417,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 23.78,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 47.41
+ },
+ {
+  "t": 618.67503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 6.63,
+  "stopped_by": "force",
+  "lag_mm": 0.29,
+  "held": [],
+  "remaining_mm": 11.44
+ },
+ {
+  "t": 618.92503,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench_v2",
+  "to_tool": "T00"
+ },
+ {
+  "t": 627.90837,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 628.90837,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_side_wrench_v2",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 632.70837,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 648.62503,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.34119317938717086,
+   0.17019233673740633,
+   1.0669196280655342
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.265
+    ],
+    [
+     false,
+     0.265
+    ],
+    [
+     false,
+     0.265
+    ],
+    [
+     false,
+     0.265
+    ]
+   ],
+   "target": [
+    0.3412,
+    0.1702,
+    1.0669
+   ],
+   "quat": [
+    -0.1573,
+    0.7666,
+    0.2051,
+    0.5879
+   ],
+   "cmd": [
+    -0.735,
+    -1.421,
+    1.558,
+    -2.818,
+    2.857,
+    2.223,
+    -0.76
+   ]
+  }
+ },
+ {
+  "t": 676.1417,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 0.0,
+  "stopped_by": "tracking_lag",
+  "lag_mm": 25.27,
+  "held": [],
+  "remaining_mm": 60.21
+ }
+]

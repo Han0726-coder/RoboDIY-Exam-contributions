@@ -6,10 +6,11 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 121 tasks
+## 125 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
+| [adjust-the-telescopic-crutch](adjust-the-telescopic-crutch-standard/README.md) | Adjust the telescopic crutch | hospital | ×1 | Axial spring preload on the end plate | Yuan Liu |
 | [assemble-keyed-control-box](assemble-keyed-control-box-standard/README.md) | Assemble a control box | electronics | ×2 | paper label spot on the mounting plate; which long wall of the socket has the key rib | Yunbei Zhang |
 | [ball-bearing-press-fit](ball-bearing-press-fit-standard/README.md) | Ball bearing press-fit | industrial | ×2 | press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face) | Yunbei Zhang |
 | [beaker-onto-the-hot-plate](beaker-onto-the-hot-plate-standard/README.md) | Beaker onto the hot plate | lab | ×1 | how full, so how heavy, the beaker is (1.6-2.2 kg) | Yunbei Zhang |
@@ -56,6 +57,8 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [lift-the-dewar-lid](lift-the-dewar-lid-standard/README.md) | Lift the dewar lid | lab | ×1 | how heavy the lid is (0.6-1.0 kg); how hard its seal holds it down (6-14 N more) | Yunbei Zhang |
 | [loosen-nut-in-counterbore](loosen-nut-in-counterbore-standard/README.md) | Loosen the nut in the counterbore | industrial | ×1 | which way the nut loosens (its thread hand); the nut's friction torque (0.15-0.35 N m) | Yunbei Zhang |
 | [loosen-recessed-hex-bolt](loosen-recessed-hex-bolt-standard/README.md) | Loosen a recessed hex bolt | industrial | ×3 | hex size (10, 13 or 17 mm across flats); thread hand (right or left); thread friction torque (1.8-3.5 N m) | Yunbei Zhang |
+| [loosen-screw-under-the-ledge](loosen-screw-under-the-ledge-standard/README.md) | Loosen the screw under the ledge | industrial | ×2 | how far the ledge reaches past the screw (55-83 mm), which sets the shortest driver arm that clears its corner; how wide the channel is from the ledge's near edge across to the wall (155-175 mm), which sets the longest arm the fixture allows | Yuan Liu |
+| [measure-forceps-unloading-curves](measure-forceps-unloading-curves-standard/README.md) | Measure forceps unloading curves | lab | ×1 | Lateral spring stiffness of the handles | Yuan Liu |
 | [melon-into-the-fruit-bowl](melon-into-the-fruit-bowl-standard/README.md) | Melon into the fruit bowl | kitchen | ×1 | how heavy the melon is (1.2-2.0 kg) | Yunbei Zhang |
 | [memory-card-into-the-slot](memory-card-into-the-slot-standard/README.md) | Push the memory card into the slot | electronics | ×1 | how deep below the face the slot's click is (1.5-3 mm) | Yunbei Zhang |
 | [mix-and-cover-the-salad](mix-and-cover-the-salad-standard/README.md) | Mix and cover the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
@@ -112,6 +115,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [stockpot-into-the-sink](stockpot-into-the-sink-standard/README.md) | Stockpot into the sink | kitchen | ×1 | the full pot's mass (5.0-5.8 kg); what one handle's rivets hold (40-47 N) | Yunbei Zhang |
 | [stockpot-onto-the-trivet](stockpot-onto-the-trivet-standard/README.md) | Stockpot onto the trivet | kitchen | ×1 | the full pot's mass (5.0-5.8 kg); what one handle's rivets hold (40-47 N) | Yunbei Zhang |
 | [stopper-out-of-the-flask](stopper-out-of-the-flask-standard/README.md) | Stopper out of the flask | lab | ×1 | how hard the stopper sticks (0.6-0.9 N m) | Yunbei Zhang |
+| [swage-the-rod-end-sleeve](swage-the-rod-end-sleeve-standard/README.md) | Swage the rod end sleeve | industrial | ×1 | the sleeve's bore radius (8.6-9.4 mm: the forming stroke); each wall segment's breakaway force (4.3-4.9 N, drawn one by one) | Yuan Liu |
 | [swap-the-coin-cell](swap-the-coin-cell-standard/README.md) | Swap the coin cell | electronics | ×1 | how hard the holder's spring clip presses a cell (8-14 N) | Yunbei Zhang |
 | [swap-the-flashlight-battery](swap-the-flashlight-battery-standard/README.md) | Swap the flashlight battery | electronics | ×1 | how hard the corrosion holds the dead cell (1.5-4.0 N) | Yunbei Zhang |
 | [swap-the-worn-keycap](swap-the-worn-keycap-standard/README.md) | Swap the worn keycap | electronics | ×1 | how hard the stem holds the worn keycap (2.5-4.5 N); how hard the new keycap must be pressed on (4-8 N) | Yunbei Zhang |
@@ -139,4 +143,5 @@ Tasks authored, counting each author of a task with several.
 | Contributor | Tasks |
 |---|---|
 | Yunbei Zhang | 120 |
+| Yuan Liu | 4 |
 | Cheng Wan | 1 |

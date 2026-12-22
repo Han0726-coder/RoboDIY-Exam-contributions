@@ -1,0 +1,105 @@
+[
+ {
+  "t": 4.675,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 256.11,
+  "stopped_by": "force",
+  "lag_mm": 2.6,
+  "held": [],
+  "remaining_mm": 7.09
+ },
+ {
+  "t": 6.10833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.35,
+  "stopped_by": "force",
+  "lag_mm": 0.29,
+  "held": [],
+  "remaining_mm": 3.38
+ },
+ {
+  "t": 18.375,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 49.46,
+  "stopped_by": "force",
+  "lag_mm": 0.65,
+  "held": [],
+  "remaining_mm": 2.18
+ },
+ {
+  "t": 26.125,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 42.03,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [],
+  "remaining_mm": 2.02
+ },
+ {
+  "t": 36.89167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_wedge"
+ },
+ {
+  "t": 44.84167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 45.84167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_wedge",
+  "name": "wedge",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/wedge/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 45.84167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_wedge",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 49.675,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_wedge"
+ },
+ {
+  "t": 55.94167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.07,
+  "stopped_by": "force",
+  "lag_mm": 0.61,
+  "held": [],
+  "remaining_mm": 7.51
+ }
+]

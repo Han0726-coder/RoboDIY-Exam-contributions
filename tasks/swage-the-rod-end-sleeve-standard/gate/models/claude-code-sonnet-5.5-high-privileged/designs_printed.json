@@ -1,0 +1,51 @@
+{
+ "hexdie": {
+  "id": "D:hexdie",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 68.352,
+   "mass_kg": 0.069,
+   "bbox_mm": [
+    [
+     -24.0,
+     -24.0,
+     0.0
+    ],
+    [
+     24.0,
+     24.0,
+     52.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    0.0,
+    23.362
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.7418e-05,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     2.7418e-05,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     2.1523e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 293.4
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

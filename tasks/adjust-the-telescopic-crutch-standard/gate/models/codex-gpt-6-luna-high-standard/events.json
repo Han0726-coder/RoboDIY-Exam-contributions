@@ -1,0 +1,328 @@
+[
+ {
+  "t": 5.04167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.607603714835908,
+   0.2800169787554599,
+   1.5276251421510325
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.412
+    ],
+    [
+     false,
+     0.412
+    ],
+    [
+     false,
+     0.412
+    ],
+    [
+     false,
+     0.412
+    ]
+   ],
+   "target": [
+    0.6076,
+    0.28,
+    1.5276
+   ],
+   "quat": [
+    -0.0,
+    1.0,
+    0.0001,
+    0.0083
+   ],
+   "cmd": [
+    0.269,
+    0.615,
+    0.376,
+    -0.613,
+    -0.237,
+    1.218,
+    1.281
+   ]
+  }
+ },
+ {
+  "t": 123.70834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 36.42,
+  "stopped_by": "force",
+  "lag_mm": 0.57,
+  "held": [],
+  "remaining_mm": 33.89
+ },
+ {
+  "t": 139.30834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_press"
+ },
+ {
+  "t": 146.75834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 147.75834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_crutch_press",
+  "name": "crutch_press",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/crutch_press/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 147.75834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_press",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 152.15834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_press"
+ },
+ {
+  "t": 256.57501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.57,
+  "stopped_by": "force",
+  "lag_mm": 0.4,
+  "held": [],
+  "remaining_mm": 17.03
+ },
+ {
+  "t": 312.40835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 2.46,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 111.36
+ },
+ {
+  "t": 376.65835,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.5928038929644117,
+   0.2681361907764067,
+   1.5474799301911624
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.593
+    ],
+    [
+     false,
+     0.593
+    ],
+    [
+     true,
+     0.895
+    ],
+    [
+     true,
+     0.895
+    ]
+   ],
+   "target": [
+    0.5928,
+    0.2681,
+    1.5475
+   ],
+   "quat": [
+    -0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "cmd": [
+    0.226,
+    0.679,
+    0.604,
+    -0.464,
+    -0.415,
+    1.089,
+    1.303
+   ]
+  }
+ },
+ {
+  "t": 376.65835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_press",
+  "to_tool": "T00"
+ },
+ {
+  "t": 385.59169,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 386.59169,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_crutch_press",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 390.39169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 471.92502,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_press"
+ },
+ {
+  "t": 478.94169,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 479.94169,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_crutch_press",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 484.34169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_crutch_press"
+ },
+ {
+  "t": 568.10836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.63,
+  "stopped_by": "force",
+  "lag_mm": 0.34,
+  "held": [],
+  "remaining_mm": 18.51
+ },
+ {
+  "t": 573.8417,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.03,
+  "stopped_by": "force",
+  "lag_mm": 0.07,
+  "held": [],
+  "remaining_mm": 101.34
+ },
+ {
+  "t": 644.15837,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.5795444266224086,
+   0.27939509846917987,
+   1.5573877152981521
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.082
+    ],
+    [
+     false,
+     0.082
+    ],
+    [
+     false,
+     0.082
+    ],
+    [
+     false,
+     0.082
+    ]
+   ],
+   "target": [
+    0.5795,
+    0.2794,
+    1.5574
+   ],
+   "quat": [
+    0.0,
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "cmd": [
+    0.413,
+    0.626,
+    0.102,
+    -0.467,
+    -0.067,
+    1.097,
+    1.25
+   ]
+  }
+ }
+]

@@ -1,0 +1,51 @@
+{
+ "hex_swage": {
+  "id": "D:hex_swage",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 75.444,
+   "mass_kg": 0.0762,
+   "bbox_mm": [
+    [
+     -23.0,
+     -21.0,
+     0.0
+    ],
+    [
+     23.0,
+     21.0,
+     70.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    31.635
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     4.1503e-05,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     4.1295e-05,
+     0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     2.0533e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 321.8
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

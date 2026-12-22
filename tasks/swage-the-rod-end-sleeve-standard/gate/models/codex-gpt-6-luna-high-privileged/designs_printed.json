@@ -1,0 +1,61 @@
+{
+ "hex_swage": {
+  "id": "D:hex_swage",
+  "printable": false,
+  "failed_checks": [
+   "printer failed: ges/trimesh/base.py\", line 2003, in fill_holes\n    return repair.fill_holes(self)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/robodiy/printer-venv/lib/python3.12/site-packages/trimesh/repair.py\", line 246, in fill_holes\n    holes = nx.cycle_basis(nx.from_edgelist(boundary))\n            ^^^^^^^^^^^^^^\n  File \"/opt/robodiy/printer-venv/lib/python3.12/site-packages/trimesh/exceptions.py\", line 35, in __getattribute__\n    raise exc_type(*exc_args)\nModuleNotFoundError: No module named 'networkx'\n"
+  ],
+  "properties": null,
+  "mount": null,
+  "material": null
+ },
+ "hex_swage_stl": {
+  "id": "D:hex_swage_stl",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 62.924,
+   "mass_kg": 0.0636,
+   "bbox_mm": [
+    [
+     -22.0,
+     -22.0,
+     0.0
+    ],
+    [
+     22.0,
+     22.0,
+     50.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    -0.0,
+    23.863
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.2432e-05,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     2.2402e-05,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.7925e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 271.7
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

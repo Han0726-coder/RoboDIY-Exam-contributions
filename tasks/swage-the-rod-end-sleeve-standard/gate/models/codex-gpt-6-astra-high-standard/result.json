@@ -1,0 +1,157 @@
+{
+ "success": true,
+ "predicates": {
+  "swaged": {
+   "ok": true,
+   "t": 42.13334,
+   "at_end": 6,
+   "pressed_mm": {
+    "seg0": 3.702,
+    "seg1": 3.328,
+    "seg2": 2.777,
+    "seg3": 3.337,
+    "seg4": 4.186,
+    "seg5": 3.783
+   }
+  },
+  "proof_load_up": {
+   "ok": true,
+   "ring_lift_mm": 112.42,
+   "rod_slip_mm": 0.7,
+   "rod_tilt_deg": 1.972,
+   "max_lift_mm": 113.03
+  },
+  "still": {
+   "ok": true,
+   "lin_mps": 0.0012,
+   "ang_rps": 0.08404
+  },
+  "proof_hold_1s": {
+   "ok": true,
+   "window_s": 1.0,
+   "first_violation": null
+  },
+  "physics_integrity": {
+   "ok": true,
+   "parts": {
+    "sleeve": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "rod": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "ring": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "seg0": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "seg1": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "seg2": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "seg3": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "seg4": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "seg5": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    }
+   },
+   "joints": [
+    {
+     "path": "/World/Cell/Mech/Seg0/Slide",
+     "enabled": true,
+     "declared": true,
+     "kind": "task_mechanism"
+    },
+    {
+     "path": "/World/Cell/Mech/Seg1/Slide",
+     "enabled": true,
+     "declared": true,
+     "kind": "task_mechanism"
+    },
+    {
+     "path": "/World/Cell/Mech/Seg2/Slide",
+     "enabled": true,
+     "declared": true,
+     "kind": "task_mechanism"
+    },
+    {
+     "path": "/World/Cell/Mech/Seg3/Slide",
+     "enabled": true,
+     "declared": true,
+     "kind": "task_mechanism"
+    },
+    {
+     "path": "/World/Cell/Mech/Seg4/Slide",
+     "enabled": true,
+     "declared": true,
+     "kind": "task_mechanism"
+    },
+    {
+     "path": "/World/Cell/Mech/Seg5/Slide",
+     "enabled": true,
+     "declared": true,
+     "kind": "task_mechanism"
+    }
+   ],
+   "swaged_count_monotone": true
+  }
+ },
+ "stages": [
+  {
+   "name": "first segment swaged",
+   "ok": true,
+   "t": 42.13334
+  },
+  {
+   "name": "five segments swaged",
+   "ok": true,
+   "t": 42.13334
+  },
+  {
+   "name": "proof weight up",
+   "ok": true,
+   "t": 81.46667
+  },
+  {
+   "name": "done",
+   "ok": true,
+   "t": 130.23334
+  }
+ ],
+ "tolerances": {
+  "lift_mm": 60.0,
+  "slip_mm": 2.0,
+  "tilt_deg": 15.0,
+  "n_formed": 5,
+  "n_seg": 6,
+  "still_lin_mps": 0.01,
+  "creep_mm": 1.0,
+  "hold_s": 1.0
+ },
+ "final_time_s": 130.23334
+}

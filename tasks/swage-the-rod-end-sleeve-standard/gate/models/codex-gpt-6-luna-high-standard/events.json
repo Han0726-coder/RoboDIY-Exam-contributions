@@ -1,0 +1,436 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_six_swage"
+ },
+ {
+  "t": 5.15833,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   0.00013819042636908918,
+   -0.554248656307737,
+   1.5894002584677926
+  ]
+ },
+ {
+  "t": 5.19167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.008973153364658357,
+   -0.5572835354614257,
+   1.5780855028320313
+  ]
+ },
+ {
+  "t": 5.425,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 1.455,
+  "duration_s": 1.82
+ },
+ {
+  "t": 7.40833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 8.40833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_six_swage",
+  "name": "six_swage",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/six_swage/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.40833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_six_swage",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 12.20833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_six_swage"
+ },
+ {
+  "t": 34.075,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_six_swage",
+  "to_tool": "D_six_swage_v2"
+ },
+ {
+  "t": 37.59167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.0018202643511841532,
+   -0.5569807953880843,
+   1.5870010924718756
+  ]
+ },
+ {
+  "t": 37.65834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.08772181382670069,
+   -0.5514969744492437,
+   1.5839231744847917
+  ]
+ },
+ {
+  "t": 43.475,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 44.475,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_six_swage_v2",
+  "name": "six_swage_v2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/six_swage_v2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 44.475,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_six_swage",
+  "to_tool": "D_six_swage_v2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 48.275,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_six_swage_v2"
+ },
+ {
+  "t": 71.94167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 13.28,
+  "stopped_by": "force",
+  "lag_mm": 0.25,
+  "held": [],
+  "remaining_mm": 6.56
+ },
+ {
+  "t": 73.20834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 106.53,
+  "stopped_by": "force",
+  "lag_mm": 2.62,
+  "held": [
+   "sleeve"
+  ],
+  "remaining_mm": 5.06
+ },
+ {
+  "t": 77.30834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_six_swage_v2",
+  "to_tool": "T00"
+ },
+ {
+  "t": 80.825,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.001817708465077561,
+   -0.5569720745036636,
+   1.5870004721669329
+  ]
+ },
+ {
+  "t": 80.85834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   0.0007123924970626819,
+   -0.5661484112548828,
+   1.5685710712890626
+  ]
+ },
+ {
+  "t": 86.975,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 87.975,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_six_swage_v2",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 91.775,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 125.89167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_six_swage"
+ },
+ {
+  "t": 130.77501,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.0018188227165487625,
+   -0.5569759639736026,
+   1.5894003841847177
+  ]
+ },
+ {
+  "t": 130.80834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   0.008208078348898602,
+   -0.5653631104874843,
+   1.561706036790809
+  ]
+ },
+ {
+  "t": 136.79167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 137.79167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_six_swage",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 141.59167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_six_swage"
+ },
+ {
+  "t": 169.69168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 4.44,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 8.35
+ },
+ {
+  "t": 171.26668,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 0,
+  "pressed_mm": 2.365,
+  "joint": "/World/Cell/Mech/Seg0/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6929 N/m",
+  "bears_N": 4.8,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 171.26668,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 2,
+  "pressed_mm": 2.572,
+  "joint": "/World/Cell/Mech/Seg2/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6729 N/m",
+  "bears_N": 4.7,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 171.26668,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 3,
+  "pressed_mm": 2.297,
+  "joint": "/World/Cell/Mech/Seg3/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6757 N/m",
+  "bears_N": 4.7,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 171.26668,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 4,
+  "pressed_mm": 2.453,
+  "joint": "/World/Cell/Mech/Seg4/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6157 N/m",
+  "bears_N": 4.3,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 171.26668,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 5,
+  "pressed_mm": 2.494,
+  "joint": "/World/Cell/Mech/Seg5/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6714 N/m",
+  "bears_N": 4.7,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 171.33334,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 1,
+  "pressed_mm": 2.302,
+  "joint": "/World/Cell/Mech/Seg1/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6186 N/m",
+  "bears_N": 4.3,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 178.47501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_six_swage",
+  "to_tool": "T00"
+ },
+ {
+  "t": 181.99168,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.0018183316418024509,
+   -0.556971885325015,
+   1.5870007593451472
+  ]
+ },
+ {
+  "t": 182.02501,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   0.0007911922812461839,
+   -0.5661755413818359,
+   1.5681803547363282
+  ]
+ },
+ {
+  "t": 188.14168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 189.14168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_six_swage",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 192.94168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 238.73335,
+  "frame": 0,
+  "kind": "lifted",
+  "phase": "program",
+  "ring_lift_mm": 60.7,
+  "label": "the proof weight is up"
+ }
+]

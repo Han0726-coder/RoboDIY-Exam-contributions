@@ -1,0 +1,53 @@
+{
+ "crutch_pusher": {
+  "id": "D:crutch_pusher",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 46.352,
+   "mass_kg": 0.0468,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     173.0,
+     16.0,
+     50.0
+    ]
+   ],
+   "com_mm": [
+    72.199,
+    6.922,
+    34.497
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     4.861e-06,
+     -2.64e-07,
+     -8.46e-06
+    ],
+    [
+     -2.64e-07,
+     0.00015067,
+     -4.9e-08
+    ],
+    [
+     -8.46e-06,
+     -4.9e-08,
+     0.000147325
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 205.4,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 50.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

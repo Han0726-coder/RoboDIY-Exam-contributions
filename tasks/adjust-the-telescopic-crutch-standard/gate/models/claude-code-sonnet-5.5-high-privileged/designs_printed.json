@@ -1,0 +1,53 @@
+{
+ "crutch1": {
+  "id": "D:crutch1",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 69.394,
+   "mass_kg": 0.084,
+   "bbox_mm": [
+    [
+     -68.0,
+     0.0,
+     0.0
+    ],
+    [
+     16.0,
+     29.0,
+     70.0
+    ]
+   ],
+   "com_mm": [
+    -17.625,
+    18.647,
+    34.4
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     4.1929e-05,
+     9.401e-06,
+     8.88e-07
+    ],
+    [
+     9.401e-06,
+     8.2319e-05,
+     -4.35e-07
+    ],
+    [
+     8.88e-07,
+     -4.35e-07,
+     5.5867e-05
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 297.6,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 70.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

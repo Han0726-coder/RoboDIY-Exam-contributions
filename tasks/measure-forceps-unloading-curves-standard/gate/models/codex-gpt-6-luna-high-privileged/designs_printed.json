@@ -1,0 +1,104 @@
+{
+ "ring_spreader": {
+  "id": "D:ring_spreader",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 5.264,
+   "mass_kg": 0.0053,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     61.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    4.588,
+    25.809
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.812e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     1.818e-06,
+     9.7e-08
+    ],
+    [
+     -0.0,
+     9.7e-08,
+     1.14e-07
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 41.1,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 61.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ },
+ "ring_spreader_v2": {
+  "id": "D:ring_spreader_v2",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 5.6,
+   "mass_kg": 0.0057,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     61.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    4.823,
+    27.74
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.15e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     2.151e-06,
+     5.6e-08
+    ],
+    [
+     -0.0,
+     5.6e-08,
+     1.22e-07
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 42.4,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 61.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

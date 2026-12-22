@@ -1,0 +1,104 @@
+{
+ "legpush": {
+  "id": "D:legpush",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 59.212,
+   "mass_kg": 0.0716,
+   "bbox_mm": [
+    [
+     -36.0,
+     0.0,
+     0.0
+    ],
+    [
+     48.0,
+     28.0,
+     77.0
+    ]
+   ],
+   "com_mm": [
+    5.773,
+    12.702,
+    38.767
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.943e-05,
+     2.855e-06,
+     -2.593e-06
+    ],
+    [
+     2.855e-06,
+     5.4538e-05,
+     -7.73e-07
+    ],
+    [
+     -2.593e-06,
+     -7.73e-07,
+     4.5194e-05
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 256.8,
+   "grip_force_limit_N_per_jaw": 60.0,
+   "reach_below_carriage_mm": 77.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ },
+ "legwedge": {
+  "id": "D:legwedge",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 69.377,
+   "mass_kg": 0.0839,
+   "bbox_mm": [
+    [
+     -28.25,
+     0.0,
+     0.0
+    ],
+    [
+     36.0,
+     36.0,
+     87.0
+    ]
+   ],
+   "com_mm": [
+    7.702,
+    16.259,
+    43.508
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     3.5333e-05,
+     1.418e-06,
+     -9.759e-06
+    ],
+    [
+     1.418e-06,
+     5.4761e-05,
+     -2.022e-06
+    ],
+    [
+     -9.759e-06,
+     -2.022e-06,
+     3.5843e-05
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 297.5,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 87.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

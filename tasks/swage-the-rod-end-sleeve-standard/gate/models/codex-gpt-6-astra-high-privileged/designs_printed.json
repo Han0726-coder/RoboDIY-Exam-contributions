@@ -1,0 +1,53 @@
+{
+ "hex_swage": {
+  "id": "D:hex_swage",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 28.475,
+   "mass_kg": 0.0345,
+   "bbox_mm": [
+    [
+     -19.0,
+     0.0,
+     0.0
+    ],
+    [
+     19.0,
+     24.0,
+     63.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    14.624,
+    38.653
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.3052e-05,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.0,
+     1.5238e-05,
+     4.58e-07
+    ],
+    [
+     0.0,
+     4.58e-07,
+     4.628e-06
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 133.9,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 63.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

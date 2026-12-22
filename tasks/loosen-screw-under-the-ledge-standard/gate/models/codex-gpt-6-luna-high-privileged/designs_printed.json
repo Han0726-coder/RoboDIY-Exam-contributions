@@ -1,0 +1,149 @@
+{
+ "side_wrench": {
+  "id": "D:side_wrench",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 10.41,
+   "mass_kg": 0.0105,
+   "bbox_mm": [
+    [
+     -67.5,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     43.0
+    ]
+   ],
+   "com_mm": [
+    -7.487,
+    4.658,
+    16.704
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     3.752e-06,
+     7.1e-08,
+     1.901e-06
+    ],
+    [
+     7.1e-08,
+     6.206e-06,
+     -5.28e-07
+    ],
+    [
+     1.901e-06,
+     -5.28e-07,
+     4.33e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 61.6
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "side_wrench_v2": {
+  "id": "D:side_wrench_v2",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 9.332,
+   "mass_kg": 0.0094,
+   "bbox_mm": [
+    [
+     -67.5,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     41.0
+    ]
+   ],
+   "com_mm": [
+    -4.487,
+    4.396,
+    13.787
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.954e-06,
+     3.2e-08,
+     1.105e-06
+    ],
+    [
+     3.2e-08,
+     4.211e-06,
+     -4.58e-07
+    ],
+    [
+     1.105e-06,
+     -4.58e-07,
+     3.087e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 57.3
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "side_wrench_long": {
+  "id": "D:side_wrench_long",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 9.892,
+   "mass_kg": 0.01,
+   "bbox_mm": [
+    [
+     -102.5,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     41.0
+    ]
+   ],
+   "com_mm": [
+    -9.371,
+    4.6,
+    15.271
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     3.331e-06,
+     1.29e-07,
+     2.309e-06
+    ],
+    [
+     1.29e-07,
+     8.532e-06,
+     -5.09e-07
+    ],
+    [
+     2.309e-06,
+     -5.09e-07,
+     7.052e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 59.6
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

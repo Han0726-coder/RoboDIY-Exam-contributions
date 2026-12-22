@@ -1,0 +1,63 @@
+{
+ "success": false,
+ "stages": [
+  {
+   "name": "both buttons depressed",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "shaft extended",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "both buttons engaged",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ],
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "sequence": {
+   "ok": false,
+   "peak_mm": 0.0
+  },
+  "under_load": {
+   "ok": false,
+   "extension_mm": 0.0,
+   "buttons_mm": [
+    -0.0,
+    0.0
+   ]
+  },
+  "released": {
+   "ok": true
+  },
+  "still": {
+   "ok": true,
+   "span_s": 1.0
+  }
+ },
+ "tolerances": {
+  "press_mm": 4.0,
+  "unlock_travel_mm": 2.0,
+  "extension_mm": [
+   23.6,
+   26.4
+  ],
+  "button_mm": 0.45,
+  "follower_mm": 0.45,
+  "hold_s": 1.0,
+  "speed_mps": 0.01,
+  "spin_rps": 0.1,
+  "contact_N": 0.005
+ }
+}
