@@ -168,8 +168,10 @@ run. The second is the sharper of the two: its socket is *right*, and it still c
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 3 printed designs per episode (60 s charged on the first mount of each). The
-reference uses one tool change and one printed design. A `finger_pair` mounts on the finger carriage with its own
-y = 0 on the gripping plane; a `flange_tool` mounts rigidly on the wrist flange. No change-back is required.
+reference uses two printed designs and two tool changes, as the header row says: a short feeler to measure with, then
+one rung of the wrench ladder, the feeler handed back before the rung is printed. A `finger_pair` mounts on the finger
+carriage with its own y = 0 on the gripping plane; a `flange_tool` mounts rigidly on the wrist flange. No change-back
+is required.
 
 ## 6. Reference solution
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
