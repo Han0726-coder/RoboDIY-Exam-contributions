@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 68 tasks
+## 70 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -25,6 +25,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [hold-bolt-and-tighten-nut](hold-bolt-and-tighten-nut-standard/README.md) | Hold the bolt and tighten the nut | industrial | ×1 | which way the nut tightens (thread hand); how hard it turns (0.06-0.12 N m) | Yunbei Zhang |
 | [inspect-grooves-and-seat-plate](inspect-grooves-and-seat-plate-standard/README.md) | Inspect grooves and seat plate | industrial | ×1 | height of each of the twelve contact steps beneath the opaque couplant | Cheng Wan |
 | [key-card-into-the-holder](key-card-into-the-holder-standard/README.md) | Key card into the holder | home | ×1 | none beyond the scene (in the standard mode the card's pose and the slot's place and lean are found with the cameras and by touch) | Yunbei Zhang |
+| [keyed-cover-off-the-tank](keyed-cover-off-the-tank-standard/README.md) | Keyed cover off the tank | industrial | ×1 | which opposed pair of the four cast pockets is the keyway pair (the x pair or the y pair; all four mouths are identical 44 x 13 mm rectangles and the undercut hides under the outboard edge of the neck) | Yuan Liu |
 | [lens-off-the-camera-body](lens-off-the-camera-body-standard/README.md) | Lens off the camera body | electronics | ×1 | how hard the lens turns on its bayonet (0.20-0.40 N m); how stiff the release button's spring is (2-4 N/mm) | Yunbei Zhang |
 | [loosen-recessed-hex-bolt](loosen-recessed-hex-bolt-standard/README.md) | Loosen a recessed hex bolt | industrial | ×3 | hex size (10, 13 or 17 mm across flats); thread hand (right or left); thread friction torque (1.8-3.5 N m) | Yunbei Zhang |
 | [loosen-screw-under-the-ledge](loosen-screw-under-the-ledge-standard/README.md) | Loosen the screw under the ledge | industrial | ×2 | how far the ledge reaches past the screw (55-83 mm), which sets the shortest driver arm that clears its corner; how wide the channel is from the ledge's near edge across to the wall (155-175 mm), which sets the longest arm the fixture allows | Yuan Liu |
@@ -32,6 +33,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [measure-forceps-unloading-curves](measure-forceps-unloading-curves-standard/README.md) | Measure forceps unloading curves | lab | ×1 | Lateral spring stiffness of the handles | Yuan Liu |
 | [memory-card-into-the-slot](memory-card-into-the-slot-standard/README.md) | Push the memory card into the slot | electronics | ×1 | how deep below the face the slot's click is (1.5-3 mm) | Yunbei Zhang |
 | [mix-and-cover-the-salad](mix-and-cover-the-salad-standard/README.md) | Mix and cover the salad | home | ×1 | when the declared bump comes (8-30 s after the tool first touches the salad); from which side (+-x, +-20 deg); how far it pushes the bowl (40-70 mm) | Yunbei Zhang |
+| [module-off-the-unbolted-base](module-off-the-unbolted-base-standard/README.md) | Plug-in module off its unbolted base | industrial | ×2 | how far the module's side rib sits below its top face, i.e. the rib underside 74-114 mm above the lug cap | Yuan Liu |
 | [mount-the-slide-for-viewing](mount-the-slide-for-viewing-standard/README.md) | Microscope preparation: vial, coverslip, slide and stage | lab | ×5 | how hard the lid sticks on the dish (27-30 N); how hard the vial's cap holds (30-45 N); how hard the stage clips press | Yunbei Zhang |
 | [muffin-tray-from-the-oven](muffin-tray-from-the-oven-standard/README.md) | Muffin tray from the oven | kitchen | ×1 | how hard the baked-on grease holds the tray on the rack while it slides (6-14 N on top of its friction) | Yunbei Zhang |
 | [oil-pan-and-cut-tofu](oil-pan-and-cut-tofu-standard/README.md) | Pan-fried tofu | kitchen | ×3 | the tofu's wetness (friction 0.11-0.24); its crush strength (about 7.0-15.0 kPa; a wetter block is weaker) | Yunbei Zhang |
@@ -86,5 +88,5 @@ Tasks authored, counting each author of a task with several.
 | Contributor | Tasks |
 |---|---|
 | Yunbei Zhang | 63 |
-| Yuan Liu | 4 |
+| Yuan Liu | 6 |
 | Cheng Wan | 1 |
