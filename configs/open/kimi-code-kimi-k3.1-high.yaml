@@ -1,0 +1,22 @@
+# RoboDIY Exam configuration (protocol robodiy/0.2): Kimi Code 2.10.2 + Kimi K3.1 on Amazon Bedrock, effort high, no web tools.
+# Credentials: export AWS_BEARER_TOKEN_BEDROCK=... (an Amazon Bedrock API key for us-west-2).
+# One task, from the repository root:  PYTHONPATH=. harbor run -c configs/open/kimi-code-kimi-k3.1-high.yaml -p tasks/<name>-standard
+# The same: robodiy run tasks/<name>-standard -m bedrock/global.moonshotai.kimi-k3.1
+schema_version: 2
+job_name: kimi-code-kimi-k3.1-high
+jobs_dir: jobs
+n_samples: 1
+n_concurrent_trials: 1
+timeout_multiplier: 1.0
+environment:
+  type: docker
+  delete: true
+agents:
+  - import_path: agents.kimi_code_agent:KimiCode
+    model_name: bedrock/global.moonshotai.kimi-k3.1
+    extra_allowed_hosts: ["bedrock-runtime.us-west-2.amazonaws.com"]
+    kwargs:
+      version: "2.10.2"
+      reasoning_effort: high
+datasets:
+  - path: tasks

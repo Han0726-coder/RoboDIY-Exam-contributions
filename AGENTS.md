@@ -18,6 +18,7 @@ follow `skills/robodiy-contribute/SKILL.md`.
 | The `robodiy` command | `robodiy/` (`cli.py`; `lint.py` holds every static rule; `evidence.py` the review; `models.py` running models, `robodiy run` and `robodiy eval`) |
 | Official configurations (Codex + GPT, Claude Code + Claude; effort high) | `configs/official/` |
 | Gemini configurations (Antigravity CLI, no web search; effort high) | `configs/gemini/`, `agents/antigravity_agent.py` |
+| Open models on Amazon Bedrock (Kimi Code, no web tools; effort high) | `configs/open/`, `agents/kimi_code_agent.py` |
 
 ## Invariants
 

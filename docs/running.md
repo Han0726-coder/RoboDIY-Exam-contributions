@@ -36,6 +36,22 @@ does not stop it), and the CLI knows the context window of Gemini Robotics-ER 2 
 `robodiy run` also lets the agent's container reach Google's API, which the tasks' allowlist does not name. An Antigravity
 login does not work here: it needs a browser. Harbor's `cost_usd` can be wrong for these models; count tokens instead.
 
+## Open models
+
+```bash
+export AWS_BEARER_TOKEN_BEDROCK=...           # an Amazon Bedrock API key for us-west-2
+robodiy run tasks/<name>-standard -m bedrock/global.moonshotai.kimi-k3.1
+robodiy run tasks/<name>-standard -m bedrock/mistral.mistral-large-3-675b-instruct
+robodiy run tasks/<name>-standard -m bedrock/qwen.qwen3-vl-235b-a22b
+```
+
+Kimi K3.1, Mistral Large 3 and Qwen3-VL-235B run on Amazon Bedrock, all three in Kimi Code 2.10.2 (`configs/open/`), through
+[agents/kimi_code_agent.py](../agents/kimi_code_agent.py). Kimi K3.1 runs at high reasoning effort and keeps its reasoning from
+step to step; the two others do not reason. The CLI's web search and web fetch are off, as they are for the other models. The
+agent's container gets the Bedrock key and nothing else of the AWS account.
+
+## What one trial does
+
 One trial of a task: Harbor builds the agent's container and the task's robot service (`sim`, on the GPU), runs the
 agent until it finishes or its time is up, then the robot service ends the episode and writes its record, which the
 task's verifier judges. `jobs/<job>/<trial>/` holds the agent's logs (`agent/`), what it left in `/app/output/`
@@ -56,7 +72,7 @@ Anything Harbor can run is a valid entrant, as long as it works through the task
 
 | You bring | Command |
 |---|---|
-| a GPT, Claude or Gemini model | `robodiy run -m openai/<model>`, `-m anthropic/<model>` or `-m gemini/<model>` (the pinned Codex, Claude Code or Antigravity CLI; `--version`, `--effort` to change them) |
+| a GPT, Claude or Gemini model, or one of the three open models | `robodiy run -m openai/<model>`, `-m anthropic/<model>`, `-m gemini/<model>` or `-m bedrock/<model>` (the pinned Codex, Claude Code, Antigravity CLI or Kimi Code; `--version`, `--effort` to change them) |
 | another model | `robodiy run -m <provider>/<model> --harness terminus-2` (Terminus-2 calls any model LiteLLM can) |
 | a harness or method | a Harbor agent class: `robodiy run -m <model> --harness my_package.my_agent:MyAgent`; [agents/example_agent.py](../agents/example_agent.py) is a small one |
 | one task | `robodiy run tasks/<name>-standard -m ...` |

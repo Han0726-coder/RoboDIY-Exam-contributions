@@ -2,7 +2,8 @@
 
 `robodiy run [<task folder or tasks/>] -m <provider/model>`: any model on any task. The harness follows the provider
 and is pinned: openai/* runs in Codex CLI 0.174.0, anthropic/* in Claude Code 2.1.337, gemini/* in Antigravity CLI
-1.6.2 (agents/antigravity_agent.py), all at high reasoning effort. `--harness`, `--version` and `--effort` change that;
+1.6.2 (agents/antigravity_agent.py), and three open models on Amazon Bedrock, bedrock/*, in Kimi Code 2.10.2
+(agents/kimi_code_agent.py), all at high reasoning effort. `--harness`, `--version` and `--effort` change that;
 `--harness` also takes any other Harbor agent (terminus-2, ...) or your own agent class (module:Class).
 
 `robodiy eval <task>`: a contributor tests the official models (configs/official/*.yaml) on their task, once in each
@@ -12,8 +13,8 @@ timing), committed with the task; its video and the agent's logs go to media/mod
 dataset (`robodiy media upload`).
 
 Accounts: for Codex, a ChatGPT login on this machine (`codex login`) or OPENAI_API_KEY; for Claude Code, a token from
-`claude setup-token` in CLAUDE_CODE_OAUTH_TOKEN, or ANTHROPIC_API_KEY; for Antigravity CLI, GEMINI_API_KEY. Nothing else
-needs setting up.
+`claude setup-token` in CLAUDE_CODE_OAUTH_TOKEN, or ANTHROPIC_API_KEY; for Antigravity CLI, GEMINI_API_KEY; for Kimi Code,
+AWS_BEARER_TOKEN_BEDROCK. Nothing else needs setting up.
 """
 import gzip
 import json
@@ -28,18 +29,22 @@ from .task import MODES, REPO, platform_version
 
 OFFICIAL = REPO / "configs" / "official"
 ANTIGRAVITY = "agents.antigravity_agent:AntigravityCli"
+KIMI = "agents.kimi_code_agent:KimiCode"
 HARNESSES = {"openai": ("codex", "0.174.0"), "anthropic": ("claude-code", "2.1.337"),
-             "gemini": (ANTIGRAVITY, "1.6.2")}                                           # provider: pinned harness
-ALIAS = {"antigravity-cli": ANTIGRAVITY}   # Harbor's own agent leaves the web search on
-HOSTS = {ANTIGRAVITY: ["generativelanguage.googleapis.com"]}     # beyond the tasks' allowlist (OpenAI, Anthropic)
+             "gemini": (ANTIGRAVITY, "1.6.2"), "bedrock": (KIMI, "2.10.2")}              # provider: pinned harness
+ALIAS = {"antigravity-cli": ANTIGRAVITY, "kimi-code": KIMI}      # Harbor's own agents leave the web tools on
+HOSTS = {ANTIGRAVITY: ["generativelanguage.googleapis.com"],     # beyond the tasks' allowlist (OpenAI, Anthropic)
+         KIMI: ["bedrock-runtime.us-west-2.amazonaws.com"]}
 EFFORT = "high"
 MODELS = "models"                       # gate/models/<config>-<mode>/ and media/models/<config>-<mode>/
 KEEP = ("reward.json", "episode.json", "result.json", "final.json", "events.json", "designs_printed.json", "video.json")
 NEEDS = {"codex": "log in once with `codex login` (a ChatGPT account), or export OPENAI_API_KEY",
          "claude-code": "export CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`), or ANTHROPIC_API_KEY",
-         ANTIGRAVITY: "export GEMINI_API_KEY (a key with billing from https://aistudio.google.com/app/api-keys)"}
+         ANTIGRAVITY: "export GEMINI_API_KEY (a key with billing from https://aistudio.google.com/app/api-keys)",
+         KIMI: "export AWS_BEARER_TOKEN_BEDROCK (an Amazon Bedrock API key for us-west-2)"}
 SECRET = re.compile(r"(sk-ant-[A-Za-z0-9_\-]{8,}|sk-[A-Za-z0-9_\-]{20,}|hf_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}"
-                    r"|github_pat_[A-Za-z0-9_]{20,}|AIza[A-Za-z0-9_\-]{30,}|AQ\.[A-Za-z0-9_\-]{20,})")
+                    r"|github_pat_[A-Za-z0-9_]{20,}|AIza[A-Za-z0-9_\-]{30,}|AQ\.[A-Za-z0-9_\-]{20,}"
+                    r"|ABSK[A-Za-z0-9+/=]{20,}|bedrock-api-key-[A-Za-z0-9+/=_\-]{20,})")
 
 
 def official_configs():
@@ -88,6 +93,8 @@ def credentials(harness):
         return {} if os.environ.get("ANTHROPIC_API_KEY") else None
     if harness == ANTIGRAVITY:
         return {} if os.environ.get("GEMINI_API_KEY") else None
+    if harness == KIMI:
+        return {} if os.environ.get("AWS_BEARER_TOKEN_BEDROCK") else None
     return {}
 
 

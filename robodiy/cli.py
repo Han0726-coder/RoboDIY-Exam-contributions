@@ -19,8 +19,9 @@
   robodiy media upload <task>                                put media/ (the reference's video and poster, the models'
                                                              videos and logs) on the media dataset: a pull request on Hugging Face
   robodiy run [<tasks>] -m <provider/model> [--harness H]    run a model (Codex 0.174.0 for openai/*, Claude Code 2.1.337
-                                                             for anthropic/*, Antigravity CLI 1.6.2 for gemini/*, effort
-                                                             high, unless you choose otherwise)
+                                                             for anthropic/*, Antigravity CLI 1.6.2 for gemini/*, Kimi
+                                                             Code 2.10.2 for bedrock/*, effort high, unless you choose
+                                                             otherwise)
   robodiy index                                              tasks/README.md: the tasks and their contributors (maintainers)
   robodiy report <job dir>... [--json F]                     results table from Harbor job folders
   robodiy platform build [isaac51|agent]                     build the platform images
@@ -61,7 +62,7 @@ def main(argv=None):
     p = sp.add_parser("media"); p.add_argument("action", choices=["upload"]); p.add_argument("task")
     p.add_argument("--dataset", default=None, help="the media dataset (default: RoboDIY-Exam/RoboDIY-Exam-media)")
     p = sp.add_parser("run"); p.add_argument("path", nargs="?", default="tasks"); p.add_argument("-m", "--model", required=True)
-    p.add_argument("--harness", help="a Harbor agent or module:Class (default: codex for openai/*, claude-code for anthropic/*, antigravity-cli for gemini/*)")
+    p.add_argument("--harness", help="a Harbor agent or module:Class (default: codex for openai/*, claude-code for anthropic/*, antigravity-cli for gemini/*, kimi-code for bedrock/*)")
     p.add_argument("--version", help="the harness version (default: the pinned one)"); p.add_argument("--effort", default="high")
     p.add_argument("--jobs-dir"); p.add_argument("--job-name")
     p = sp.add_parser("index")
