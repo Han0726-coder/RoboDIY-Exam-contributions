@@ -52,21 +52,21 @@ a cell pick, a stylus, slim fingers and a long pin.
 
 ## Results
 
-So far, on the 25 tasks that all five official agents have finished (high reasoning effort, one run per task and mode):
+So far, on the 27 tasks that all five official agents have finished (high reasoning effort, one run per task and mode):
 
 | Agent | Standard | Privileged |
 |---|---|---|
-| Codex + GPT-6.2 Astra | 56% | 80% |
-| Claude Code + Opus 5.5 | 40% | 64% |
-| Codex + GPT-6 Astra | 32% | 80% |
-| Claude Code + Sonnet 5.5 | 16% | 36% |
-| Codex + GPT-6 Luna | 8% | 28% |
+| Codex + GPT-6.2 Astra | 52% | 78% |
+| Claude Code + Opus 5.5 | 44% | 63% |
+| Codex + GPT-6 Astra | 37% | 78% |
+| Claude Code + Sonnet 5.5 | 22% | 37% |
+| Codex + GPT-6 Luna | 7% | 26% |
 
 The standard mode is the headline number. The privileged mode, which also gives the agent every object's exact pose and
-size, shows how much of the difficulty is perception: over all five agents, success rises from 30% to 58%. The ten long
+size, shows how much of the difficulty is perception: over all five agents, success rises from 33% to 56%. The ten long
 tasks are not in the table yet; in first tries by GPT-6 Astra, Opus 5.5 and Sonnet 5.5, 2 of 30 runs succeeded.
 
-The evaluation continues (337 of 680 runs are done), so the numbers will change. Our tasks are graded on hidden scenes,
+The evaluation continues (399 of 680 runs are done), so the numbers will change. Our tasks are graded on hidden scenes,
 contributed tasks on their public scene. Tasks are chosen to be hard for the two GPT Astra models, which lowers their numbers
 against the other agents.
 
