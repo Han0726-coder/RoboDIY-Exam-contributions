@@ -74,8 +74,9 @@ An infrastructure failure (no record from the robot service, a scene that does n
 | Harbor | 0.28.0, Docker environment, one trial at a time per GPU |
 | Images | `robodiy-isaac51` and `robodiy-agent` built from `platform/` at the version in `platform/VERSION` |
 
-Gemini models run under the same rules in Antigravity CLI 1.6.2 at effort `high` (`configs/gemini/`); they are not among the
-five models a contributor runs.
+Other models run under the same rules: Gemini models in Antigravity CLI 1.6.2 at effort `high` (`configs/gemini/`), and
+Kimi K3.1 (effort `high`), Mistral Large 3 and Qwen3-VL-235B in Kimi Code 2.10.2 on Amazon Bedrock (`configs/open/`). They
+are not among the five models a contributor runs.
 
 The configurations are in [`configs/official/`](../configs/official/). The headline numbers are the success rate
 (mean `reward` over tasks) in each mode; stage progress is reported next to them.

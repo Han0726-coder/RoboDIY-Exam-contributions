@@ -79,7 +79,8 @@ against the other agents.
   houses: `robodiy platform data behavior <dir>` downloads that dataset once, then `export ROBODIY_BEHAVIOR_DATA=<dir>`).
 - Python 3.11 or newer, and [Harbor](https://github.com/laude-institute/harbor) 0.28.0.
 - To run models: for GPT models, a ChatGPT login or an OpenAI API key; for Claude models, a Claude subscription token
-  (`claude setup-token`) or an Anthropic API key; for Gemini models, a Gemini API key with billing.
+  (`claude setup-token`) or an Anthropic API key; for Gemini models, a Gemini API key with billing; for the open models,
+  an Amazon Bedrock API key.
 
 ## Installation
 
@@ -116,7 +117,9 @@ robodiy run tasks/<name>-standard -m openai/gpt-6-luna             # one task, o
 ```
 
 Gemini models run in Antigravity CLI 1.6.2, also at high effort ([`configs/gemini/`](configs/gemini/)):
-`export GEMINI_API_KEY=...`, then `robodiy run -m gemini/gemini-4-carbon`.
+`export GEMINI_API_KEY=...`, then `robodiy run -m gemini/gemini-4-carbon`. Kimi K3.1, Mistral Large 3 and Qwen3-VL-235B
+run in Kimi Code 2.10.2 on Amazon Bedrock ([`configs/open/`](configs/open/)): `export AWS_BEARER_TOKEN_BEDROCK=...`, then
+`robodiy run -m bedrock/global.moonshotai.kimi-k3.1`.
 
 `--version` and `--effort` change the harness's settings, and `--harness` picks another one: any Harbor agent
 (`--harness terminus-2 -m <provider>/<model>` works with any model LiteLLM can call), or your own harness or method as a
