@@ -1,0 +1,53 @@
+{
+ "rib_lifter": {
+  "id": "D:rib_lifter",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 65.333,
+   "mass_kg": 0.066,
+   "bbox_mm": [
+    [
+     -22.0,
+     0.0,
+     0.0
+    ],
+    [
+     22.0,
+     32.0,
+     192.0
+    ]
+   ],
+   "com_mm": [
+    0.741,
+    24.69,
+    87.615
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000196278,
+     7.95e-07,
+     -3.91e-07
+    ],
+    [
+     7.95e-07,
+     0.00020134,
+     -7.102e-06
+    ],
+    [
+     -3.91e-07,
+     -7.102e-06,
+     1.3821e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 281.3,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 192.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

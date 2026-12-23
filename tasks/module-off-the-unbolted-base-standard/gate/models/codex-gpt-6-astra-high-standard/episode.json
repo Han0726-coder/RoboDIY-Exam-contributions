@@ -1,0 +1,23 @@
+{
+ "reward": 1.0,
+ "success": 1,
+ "stage_progress": 1.0,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 573.3084,
+ "n_actions": 467,
+ "n_looks": 66,
+ "prints": 3,
+ "tool_swaps": 4,
+ "wall_s": 3771.5,
+ "stages_ok": [
+  "latch released",
+  "module off the base",
+  "module on the riser",
+  "done"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}

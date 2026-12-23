@@ -1,0 +1,27 @@
+{
+ "task": "robodiy-exam/keyed-cover-off-the-tank-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "cover out of the rebate",
+  "cover clear of the tank",
+  "cover on the mat",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.775,
+   1.45
+  ]
+ },
+ "platform": "0.4.0"
+}

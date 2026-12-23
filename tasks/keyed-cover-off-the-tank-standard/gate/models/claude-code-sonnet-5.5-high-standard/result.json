@@ -1,0 +1,227 @@
+{
+ "success": false,
+ "predicates": {
+  "cover_off_tank": {
+   "ok": false,
+   "centre_clear_of_rebate_mm": -120.06
+  },
+  "cover_on_mat": {
+   "ok": false,
+   "worst_corner_inside_mat_mm": -443.95
+  },
+  "cover_resting": {
+   "ok": false,
+   "lowest_point_above_mat_mm": 100.0
+  },
+  "cover_flat": {
+   "ok": true,
+   "tilt_deg": 0.0
+  },
+  "released": {
+   "ok": true,
+   "tool_contacts": [],
+   "tcp_clear_of_cover_mm": 566.53
+  },
+  "still": {
+   "ok": true,
+   "max_lin_mm_s": 0.0054,
+   "max_ang_deg_s": 0.0
+  },
+  "hold_1s_final": {
+   "ok": false,
+   "window_s": 1.0,
+   "first_violation": {
+    "t": 527.50003,
+    "cover_off_tank": false,
+    "cover_on_mat": false,
+    "cover_resting": false,
+    "cover_flat": true,
+    "released": true,
+    "still": true
+   }
+  },
+  "cover_carried_level": {
+   "ok": true,
+   "carry_samples": 1388,
+   "cap_deg": 12.0,
+   "window": "a tool bears on the cover, from the sample the cover left its rebate",
+   "window_opens_t_s": 309.167,
+   "max_tilt_deg": 6.952,
+   "median_tilt_deg": 0.021,
+   "max_pitch_about_perp_deg_diagnostic_only": 6.885,
+   "max_roll_about_lift_axis_deg_diagnostic_only": 2.86,
+   "note": null
+  },
+  "cover_not_driven_into_fixtures": {
+   "ok": false,
+   "median_0p1s_max_N": 1235.85,
+   "cap_N": 150.0,
+   "raw_peak_N_diagnostic_only": 1885.9,
+   "fixtures": [
+    "tank_plate",
+    "tank",
+    "mat",
+    "bench",
+    "floor"
+   ]
+  },
+  "tank_plate_undamaged": {
+   "ok": false,
+   "median_0p1s_max_N": 855.2,
+   "cap_N": 60.0,
+   "raw_peak_N_diagnostic_only": 970.36
+  },
+  "cover_not_dropped": {
+   "ok": true,
+   "floor_contacts": [],
+   "lowest_point_z": 0.882
+  },
+  "clips_returned": {
+   "ok": true,
+   "peak_mm": [
+    16.001,
+    16.019,
+    16.016,
+    15.083
+   ],
+   "end_mm": [
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  "physics_integrity": {
+   "ok": true,
+   "parts": {
+    "cover": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    }
+   },
+   "joints": []
+  }
+ },
+ "stages": [
+  {
+   "name": "cover out of the rebate",
+   "ok": true,
+   "t": 309.16668
+  },
+  {
+   "name": "cover clear of the tank",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "cover on the mat",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ],
+ "load_path_diagnostics": {
+  "carry_window_samples": 1388,
+  "carry_normal_median_N": 21.36,
+  "carry_friction_median_N": 1.83,
+  "carry_normal_share_pct": 92.11,
+  "carry_friction_p90_N": 3.58,
+  "carry_tilt_max_deg": 6.95,
+  "carry_tilt_median_deg": 0.02,
+  "carry_roll_about_keyway_median_deg": 0.013,
+  "carry_roll_about_keyway_max_deg": 2.86,
+  "carry_pitch_about_perp_median_deg": 0.004,
+  "carry_pitch_about_perp_max_deg": 6.885,
+  "lift_window_s": [
+   291.833,
+   309.767
+  ],
+  "lift_window_normal_N": 9797.66,
+  "lift_window_friction_N": 19.39,
+  "lift_window_normal_share_pct": 99.8,
+  "lift_window_tool_on_cover_peak_N": 9819.28,
+  "max_normal_N": 14980.01,
+  "max_friction_N": 54.36,
+  "max_cover_above_tank_mm": 33.185,
+  "min_jaw_opening_m": 0.0,
+  "max_jaw_opening_m": 0.07999999821186066,
+  "tool_on_cover_median_0p1s_max_N": 8187.22,
+  "tool_on_cover_raw_peak_N": 15025.84
+ },
+ "tool_swaps": [
+  [
+   "T00",
+   "D_hook1",
+   45.54167
+  ],
+  [
+   "D_hook1",
+   "T00",
+   93.925
+  ],
+  [
+   "T00",
+   "D_hook2",
+   119.29167
+  ],
+  [
+   "D_hook2",
+   "D_hook3",
+   146.50834
+  ],
+  [
+   "D_hook3",
+   "T00",
+   321.90835
+  ],
+  [
+   "T00",
+   "D_hook3",
+   344.14168
+  ],
+  [
+   "D_hook3",
+   "T00",
+   440.70836
+  ],
+  [
+   "T00",
+   "T00",
+   465.44169
+  ],
+  [
+   "T00",
+   "D_hook3",
+   496.49169
+  ],
+  [
+   "D_hook3",
+   "T00",
+   522.75836
+  ]
+ ],
+ "tolerances": {
+  "clip_return_mm": 0.5,
+  "off_tank_margin_mm": 60.0,
+  "on_mat_margin_mm": 5.0,
+  "rest_low_mm": -0.5,
+  "rest_high_mm": 2.0,
+  "flat_deg": 5.0,
+  "still_lin_mm_s": 1.0,
+  "still_ang_deg_s": 2.0,
+  "contact_eps_N": 0.5,
+  "release_clear_mm": 25.0,
+  "hold_s": 1.0,
+  "carry_tilt_max_deg": 12.0,
+  "fixture_force_cap_N": 150.0,
+  "plate_force_cap_N": 60.0,
+  "median_window": 3,
+  "out_of_rebate_mm": 18.0
+ },
+ "final_time_s": 528.50003
+}

@@ -1,0 +1,53 @@
+{
+ "latchpuller": {
+  "id": "D:latchpuller",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 119.52,
+   "mass_kg": 0.1207,
+   "bbox_mm": [
+    [
+     -24.0,
+     0.0,
+     0.0
+    ],
+    [
+     23.0,
+     53.0,
+     195.0
+    ]
+   ],
+   "com_mm": [
+    -1.6,
+    41.812,
+    95.216
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000435117,
+     -1.028e-06,
+     -1.193e-06
+    ],
+    [
+     -1.028e-06,
+     0.000438601,
+     -2.3197e-05
+    ],
+    [
+     -1.193e-06,
+     -2.3197e-05,
+     3.9358e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 498.1,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 195.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

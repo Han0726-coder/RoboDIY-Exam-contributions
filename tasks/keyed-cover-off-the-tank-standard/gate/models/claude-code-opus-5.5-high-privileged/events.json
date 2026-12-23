@@ -1,0 +1,237 @@
+[
+ {
+  "t": 5.175,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hookpush"
+ },
+ {
+  "t": 13.20833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 14.20833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hookpush",
+  "name": "hookpush",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/hookpush/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 14.20833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hookpush",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 18.10833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hookpush"
+ },
+ {
+  "t": 31.10833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.87,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 0.66
+ },
+ {
+  "t": 31.39167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.16,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 1.32
+ },
+ {
+  "t": 31.675,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.5,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 1.94
+ },
+ {
+  "t": 31.95834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.97,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 2.6
+ },
+ {
+  "t": 32.24167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.58,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 3.21
+ },
+ {
+  "t": 32.525,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.9,
+  "stopped_by": "force",
+  "lag_mm": 0.07,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 3.81
+ },
+ {
+  "t": 32.80834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.55,
+  "stopped_by": "force",
+  "lag_mm": 0.07,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 4.71
+ },
+ {
+  "t": 33.09167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.6,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 5.62
+ },
+ {
+  "t": 60.85834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hookpush",
+  "to_tool": "D_hookblade"
+ },
+ {
+  "t": 69.09167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 70.09167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hookblade",
+  "name": "hookblade",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/hookblade/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 70.09167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_hookpush",
+  "to_tool": "D_hookblade",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 73.99167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hookblade"
+ },
+ {
+  "t": 84.55834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.02,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 9.12
+ },
+ {
+  "t": 97.65834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.38,
+  "stopped_by": "force",
+  "lag_mm": 0.11,
+  "held": [],
+  "remaining_mm": 9.13
+ },
+ {
+  "t": 144.34167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.59,
+  "stopped_by": "force",
+  "lag_mm": 1.09,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 1.15
+ }
+]

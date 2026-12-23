@@ -1,0 +1,220 @@
+[
+ {
+  "t": 2.70833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_keyfork"
+ },
+ {
+  "t": 10.775,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 11.775,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_keyfork",
+  "name": "keyfork",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/keyfork/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 11.775,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_keyfork",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 15.80833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_keyfork"
+ },
+ {
+  "t": 27.725,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.08,
+  "stopped_by": "force",
+  "lag_mm": 0.28,
+  "held": [],
+  "remaining_mm": 15.77
+ },
+ {
+  "t": 29.20833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.09,
+  "stopped_by": "force",
+  "lag_mm": 0.41,
+  "held": [],
+  "remaining_mm": 1.63
+ },
+ {
+  "t": 52.05834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 64.12,
+  "stopped_by": "force",
+  "lag_mm": 0.82,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 5.5
+ },
+ {
+  "t": 52.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 86.51,
+  "stopped_by": "force",
+  "lag_mm": 0.22,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 5.79
+ },
+ {
+  "t": 69.675,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 207.4,
+  "stopped_by": "force",
+  "lag_mm": 2.88,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 3.77
+ },
+ {
+  "t": 69.95834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 85.02,
+  "stopped_by": "force",
+  "lag_mm": 1.75,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 4.76
+ },
+ {
+  "t": 74.44167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_keyfork",
+  "to_tool": "D_keyfork2"
+ },
+ {
+  "t": 83.00834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 84.00834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_keyfork2",
+  "name": "keyfork2",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/keyfork2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 84.00834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_keyfork",
+  "to_tool": "D_keyfork2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 88.04167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_keyfork2"
+ },
+ {
+  "t": 110.50834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_keyfork2",
+  "to_tool": "D_keyfork3"
+ },
+ {
+  "t": 119.07501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 120.07501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_keyfork3",
+  "name": "keyfork3",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/keyfork3/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 120.07501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_keyfork2",
+  "to_tool": "D_keyfork3",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 124.07501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_keyfork3"
+ }
+]

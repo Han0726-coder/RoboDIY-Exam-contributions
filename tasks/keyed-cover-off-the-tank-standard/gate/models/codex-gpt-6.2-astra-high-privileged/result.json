@@ -1,0 +1,174 @@
+{
+ "success": true,
+ "predicates": {
+  "cover_off_tank": {
+   "ok": true,
+   "centre_clear_of_rebate_mm": 308.71
+  },
+  "cover_on_mat": {
+   "ok": true,
+   "worst_corner_inside_mat_mm": 20.58
+  },
+  "cover_resting": {
+   "ok": true,
+   "lowest_point_above_mat_mm": -0.0
+  },
+  "cover_flat": {
+   "ok": true,
+   "tilt_deg": 0.0
+  },
+  "released": {
+   "ok": true,
+   "tool_contacts": [],
+   "tcp_clear_of_cover_mm": 124.81
+  },
+  "still": {
+   "ok": true,
+   "max_lin_mm_s": 0.0102,
+   "max_ang_deg_s": 0.0
+  },
+  "hold_1s_final": {
+   "ok": true,
+   "window_s": 1.0,
+   "first_violation": null
+  },
+  "cover_carried_level": {
+   "ok": true,
+   "carry_samples": 586,
+   "cap_deg": 12.0,
+   "window": "a tool bears on the cover, from the sample the cover left its rebate",
+   "window_opens_t_s": 33.7,
+   "max_tilt_deg": 0.545,
+   "median_tilt_deg": 0.367,
+   "max_pitch_about_perp_deg_diagnostic_only": 0.321,
+   "max_roll_about_lift_axis_deg_diagnostic_only": 0.533,
+   "note": null
+  },
+  "cover_not_driven_into_fixtures": {
+   "ok": true,
+   "median_0p1s_max_N": 19.7,
+   "cap_N": 150.0,
+   "raw_peak_N_diagnostic_only": 26.35,
+   "fixtures": [
+    "tank_plate",
+    "tank",
+    "mat",
+    "bench",
+    "floor"
+   ]
+  },
+  "tank_plate_undamaged": {
+   "ok": true,
+   "median_0p1s_max_N": 10.28,
+   "cap_N": 60.0,
+   "raw_peak_N_diagnostic_only": 61.78
+  },
+  "cover_not_dropped": {
+   "ok": true,
+   "floor_contacts": [],
+   "lowest_point_z": 0.782
+  },
+  "clips_returned": {
+   "ok": true,
+   "peak_mm": [
+    12.366,
+    13.417,
+    13.267,
+    12.297
+   ],
+   "end_mm": [
+    -0.0,
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  "physics_integrity": {
+   "ok": true,
+   "parts": {
+    "cover": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    }
+   },
+   "joints": []
+  }
+ },
+ "stages": [
+  {
+   "name": "cover out of the rebate",
+   "ok": true,
+   "t": 33.7
+  },
+  {
+   "name": "cover clear of the tank",
+   "ok": true,
+   "t": 41.03334
+  },
+  {
+   "name": "cover on the mat",
+   "ok": true,
+   "t": 52.0
+  },
+  {
+   "name": "done",
+   "ok": true,
+   "t": 62.66667
+  }
+ ],
+ "load_path_diagnostics": {
+  "carry_window_samples": 586,
+  "carry_normal_median_N": 19.41,
+  "carry_friction_median_N": 0.06,
+  "carry_normal_share_pct": 99.69,
+  "carry_friction_p90_N": 0.12,
+  "carry_tilt_max_deg": 0.55,
+  "carry_tilt_median_deg": 0.37,
+  "carry_roll_about_keyway_median_deg": 0.313,
+  "carry_roll_about_keyway_max_deg": 0.533,
+  "carry_pitch_about_perp_median_deg": 0.162,
+  "carry_pitch_about_perp_max_deg": 0.321,
+  "lift_window_s": [
+   31.5,
+   36.833
+  ],
+  "lift_window_normal_N": 32.29,
+  "lift_window_friction_N": 0.63,
+  "lift_window_normal_share_pct": 98.09,
+  "lift_window_tool_on_cover_peak_N": 39.63,
+  "max_normal_N": 33.13,
+  "max_friction_N": 0.63,
+  "max_cover_above_tank_mm": 71.587,
+  "min_jaw_opening_m": 0.04686044901609421,
+  "max_jaw_opening_m": 0.07999999821186066,
+  "tool_on_cover_median_0p1s_max_N": 30.55,
+  "tool_on_cover_raw_peak_N": 41.33
+ },
+ "tool_swaps": [
+  [
+   "T00",
+   "D_spreader",
+   10.975
+  ]
+ ],
+ "tolerances": {
+  "clip_return_mm": 0.5,
+  "off_tank_margin_mm": 60.0,
+  "on_mat_margin_mm": 5.0,
+  "rest_low_mm": -0.5,
+  "rest_high_mm": 2.0,
+  "flat_deg": 5.0,
+  "still_lin_mm_s": 1.0,
+  "still_ang_deg_s": 2.0,
+  "contact_eps_N": 0.5,
+  "release_clear_mm": 25.0,
+  "hold_s": 1.0,
+  "carry_tilt_max_deg": 12.0,
+  "fixture_force_cap_N": 150.0,
+  "plate_force_cap_N": 60.0,
+  "median_window": 3,
+  "out_of_rebate_mm": 18.0
+ },
+ "final_time_s": 62.66667
+}

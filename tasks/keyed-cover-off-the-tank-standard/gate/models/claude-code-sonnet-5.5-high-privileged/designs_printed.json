@@ -1,0 +1,53 @@
+{
+ "chook": {
+  "id": "D:chook",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 62.396,
+   "mass_kg": 0.063,
+   "bbox_mm": [
+    [
+     -109.0,
+     0.0,
+     0.0
+    ],
+    [
+     109.0,
+     123.5,
+     61.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    85.423,
+    26.904
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.00010664,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.000164764,
+     -7.882e-06
+    ],
+    [
+     -0.0,
+     -7.882e-06,
+     0.000262708
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 269.6,
+   "grip_force_limit_N_per_jaw": 68.9,
+   "reach_below_carriage_mm": 61.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

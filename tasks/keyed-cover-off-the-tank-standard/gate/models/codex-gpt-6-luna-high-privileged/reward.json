@@ -1,0 +1,14 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.0,
+ "privileged": 1,
+ "public_seed": 1,
+ "ended_by_agent": 0,
+ "sim_time_s": 468.425,
+ "n_actions": 82,
+ "n_looks": 7,
+ "prints": 2,
+ "tool_swaps": 3,
+ "wall_s": 1416.0
+}

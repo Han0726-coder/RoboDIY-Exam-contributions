@@ -1,0 +1,85 @@
+[
+ {
+  "t": 15.95833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hookbar"
+ },
+ {
+  "t": 24.70833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 25.70833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hookbar",
+  "name": "hookbar",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/hookbar/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 25.70833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hookbar",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 29.50833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hookbar"
+ },
+ {
+  "t": 39.54167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.38,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 4.22
+ },
+ {
+  "t": 53.825,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 43.99,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 4.11
+ },
+ {
+  "t": 81.50834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 7.28,
+  "stopped_by": "force",
+  "lag_mm": 2.29,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 5.5
+ }
+]

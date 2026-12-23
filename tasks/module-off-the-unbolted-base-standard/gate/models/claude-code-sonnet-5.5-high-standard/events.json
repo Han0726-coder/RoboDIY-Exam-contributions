@@ -1,0 +1,258 @@
+[
+ {
+  "t": 1.90833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hook1"
+ },
+ {
+  "t": 8.75833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 9.75833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hook1",
+  "name": "hook1",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/hook1/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.75833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hook1",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.425,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hook1"
+ },
+ {
+  "t": 54.04167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hook1",
+  "to_tool": "D_hook2"
+ },
+ {
+  "t": 61.20834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0217,
+   0.4921,
+   1.1888
+  ]
+ },
+ {
+  "t": 62.00834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.338,
+  "duration_s": 1.67
+ },
+ {
+  "t": 63.825,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hook1",
+  "to_tool": "T00"
+ },
+ {
+  "t": 71.475,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0529,
+   0.5094,
+   1.2172
+  ]
+ },
+ {
+  "t": 75.575,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hook1",
+  "to_tool": "T00"
+ },
+ {
+  "t": 82.64167,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.022,
+   0.4879,
+   1.186
+  ]
+ },
+ {
+  "t": 84.44167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hook1",
+  "to_tool": "T00"
+ },
+ {
+  "t": 85.04167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.53,
+  "duration_s": 0.66
+ },
+ {
+  "t": 89.64167,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0232,
+   0.5101,
+   1.216
+  ]
+ },
+ {
+  "t": 91.44167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hook1",
+  "to_tool": "T00"
+ },
+ {
+  "t": 92.04167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.48,
+  "duration_s": 0.6
+ },
+ {
+  "t": 96.15834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0291,
+   0.5103,
+   1.2156
+  ]
+ },
+ {
+  "t": 97.95834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hook1",
+  "to_tool": "T00"
+ },
+ {
+  "t": 98.55834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.477,
+  "duration_s": 0.6
+ },
+ {
+  "t": 102.67501,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0301,
+   0.5103,
+   1.2157
+  ]
+ },
+ {
+  "t": 103.47501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.002,
+  "duration_s": 1.25
+ },
+ {
+  "t": 109.59167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hook1",
+  "to_tool": "D_hook2"
+ },
+ {
+  "t": 113.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 114.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hook2",
+  "name": "hook2",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/hook2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 114.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_hook1",
+  "to_tool": "D_hook2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 118.12501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hook2"
+ }
+]

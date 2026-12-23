@@ -1,0 +1,104 @@
+{
+ "hook1": {
+  "id": "D:hook1",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 56.345,
+   "mass_kg": 0.0569,
+   "bbox_mm": [
+    [
+     -27.0,
+     0.0,
+     0.0
+    ],
+    [
+     27.0,
+     30.0,
+     200.0
+    ]
+   ],
+   "com_mm": [
+    0.692,
+    24.522,
+    98.737
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000237772,
+     3.36e-07,
+     -4.373e-06
+    ],
+    [
+     3.36e-07,
+     0.000248368,
+     -7.966e-06
+    ],
+    [
+     -4.373e-06,
+     -7.966e-06,
+     1.608e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 245.4,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 200.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ },
+ "hook2": {
+  "id": "D:hook2",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 62.442,
+   "mass_kg": 0.0631,
+   "bbox_mm": [
+    [
+     -27.0,
+     0.0,
+     0.0
+    ],
+    [
+     27.0,
+     30.0,
+     211.0
+    ]
+   ],
+   "com_mm": [
+    0.571,
+    24.465,
+    108.283
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000290986,
+     3.38e-07,
+     -4.126e-06
+    ],
+    [
+     3.38e-07,
+     0.000303004,
+     -7.784e-06
+    ],
+    [
+     -4.126e-06,
+     -7.784e-06,
+     1.769e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 269.8,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 211.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

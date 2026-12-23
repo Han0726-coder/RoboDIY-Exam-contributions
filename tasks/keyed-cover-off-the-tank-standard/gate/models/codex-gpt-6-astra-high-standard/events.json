@@ -1,0 +1,255 @@
+[
+ {
+  "t": 2.09167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_key_lifter"
+ },
+ {
+  "t": 9.64167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 10.64167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_key_lifter",
+  "name": "key_lifter",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/key_lifter/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 10.64167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_key_lifter",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 15.04167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_key_lifter"
+ },
+ {
+  "t": 25.59167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.09,
+  "stopped_by": "force",
+  "lag_mm": 0.72,
+  "held": [],
+  "remaining_mm": 2.65
+ },
+ {
+  "t": 26.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 37.36,
+  "stopped_by": "force",
+  "lag_mm": 1.26,
+  "held": [],
+  "remaining_mm": 2.97
+ },
+ {
+  "t": 31.39167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 63.48,
+  "stopped_by": "force",
+  "lag_mm": 1.76,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 6.87
+ },
+ {
+  "t": 32.675,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 39.89,
+  "stopped_by": "force",
+  "lag_mm": 2.17,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 5.73
+ },
+ {
+  "t": 38.24167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_key_lifter",
+  "to_tool": "D_low_toe_lifter"
+ },
+ {
+  "t": 47.24167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 48.24167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_low_toe_lifter",
+  "name": "low_toe_lifter",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/low_toe_lifter/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 48.24167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_key_lifter",
+  "to_tool": "D_low_toe_lifter",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 52.64167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_low_toe_lifter"
+ },
+ {
+  "t": 62.04167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 60.59,
+  "stopped_by": "force",
+  "lag_mm": 0.6,
+  "held": [],
+  "remaining_mm": 9.06
+ },
+ {
+  "t": 65.525,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_low_toe_lifter",
+  "to_tool": "D_retracting_lifter"
+ },
+ {
+  "t": 74.525,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 75.525,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_retracting_lifter",
+  "name": "retracting_lifter",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/retracting_lifter/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 75.525,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_low_toe_lifter",
+  "to_tool": "D_retracting_lifter",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 79.89167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_retracting_lifter"
+ },
+ {
+  "t": 89.25834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.6,
+  "stopped_by": "force",
+  "lag_mm": 0.45,
+  "held": [],
+  "remaining_mm": 9.51
+ },
+ {
+  "t": 95.275,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 51.11,
+  "stopped_by": "force",
+  "lag_mm": 0.57,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 5.98
+ },
+ {
+  "t": 98.09167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 55.3,
+  "stopped_by": "force",
+  "lag_mm": 1.45,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 11.0
+ },
+ {
+  "t": 136.12501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.4,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [
+   "cover"
+  ],
+  "remaining_mm": 0.73
+ }
+]

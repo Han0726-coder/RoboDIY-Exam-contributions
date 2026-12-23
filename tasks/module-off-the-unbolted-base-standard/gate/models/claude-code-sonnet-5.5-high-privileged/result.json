@@ -1,0 +1,132 @@
+{
+ "success": false,
+ "predicates": {
+  "locks_returned": {
+   "ok": true,
+   "peak_mm": [
+    7.6,
+    7.6
+   ],
+   "end_mm": [
+    0.0001,
+    -0.0002
+   ]
+  },
+  "module_off_base": {
+   "ok": false,
+   "footprint_gap_mm": 121.96,
+   "base_contacts": [
+    "module|socket_base_lock"
+   ]
+  },
+  "module_on_mat": {
+   "ok": false,
+   "bearing_above_riser_mm": -55.0,
+   "offset_from_riser_axis_mm": [
+    107.1,
+    67.43
+   ],
+   "standing_square": false
+  },
+  "module_upright": {
+   "ok": false,
+   "tilt_deg": 90.0
+  },
+  "base_undisturbed": {
+   "ok": false,
+   "max_rise_mm": 44.747,
+   "max_shift_mm": 196.894,
+   "max_tilt_deg": 90.002,
+   "note": "trajectory predicate over the whole episode: the reaction member must never leave the bench"
+  },
+  "latch_worked": {
+   "ok": false,
+   "lift_at_lip_mm": 0.049,
+   "max_lift_while_latch_still_touching_mm": 0.03,
+   "t_last_latch_contact": 84.067,
+   "needed_mm": 1.5,
+   "max_lift_while_base_seated_mm": 0.03,
+   "max_cam_mm": 0.7,
+   "end_cam_mm": [
+    0.0,
+    0.0
+   ],
+   "module_max_lift_mm": 14.344,
+   "note": "POSITIVE evidence that the module's lip was raised past the detent's overlap WHILE a dog's nose was still touching it and the reaction member was still seated.  max_lift_while_base_seated_mm is kept as a DIAGNOSTIC only: in a successful carry it is the carry height and certifies almost nothing.  A sideways escape is blocked by the pocket walls: the module has +-4 mm of x play and the lip and nose share the same 8 mm x band, so the lip cannot be sheared clear of the nose without lifting."
+  },
+  "released": {
+   "ok": true,
+   "contacts": []
+  },
+  "still": {
+   "ok": true,
+   "module_lin_mps": 0.0,
+   "module_ang_rps": 1e-05,
+   "base_lin_mps": 3e-05,
+   "base_ang_rps": 1e-05
+  },
+  "held_released_and_still": {
+   "ok": false,
+   "window_s": 1.0,
+   "first_bad": {
+    "t": 117.73334,
+    "contacts": []
+   }
+  },
+  "never_dropped": {
+   "ok": false,
+   "bench_or_floor_contacts": [
+    "bench|module"
+   ],
+   "lowest_underside_z": 0.895
+  },
+  "physics_integrity": {
+   "ok": true,
+   "module": {
+    "kinematic": false,
+    "gravity_disabled": false,
+    "rigid_body_enabled": true
+   },
+   "undeclared_joints_on_parts": [],
+   "pose_writes": 0,
+   "note": "the socket base is a declared scene mechanism (floating-base articulation): dynamic, gravity on, jointed only to its dogs and transport locks, never attached to the world"
+  }
+ },
+ "stages": [
+  {
+   "name": "latch released",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "module off the base",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "module on the riser",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ],
+ "tolerances": {
+  "lock_return_mm": 0.5,
+  "mat_seat_mm": 1.5,
+  "mat_centred_mm": 10.0,
+  "upright_deg": 10.0,
+  "clear_mm": 40.0,
+  "base_rise_mm": 2.0,
+  "base_shift_mm": 5.0,
+  "base_tilt_deg": 2.0,
+  "latch_overlap_mm": 1.5,
+  "still_lin_mps": 0.01,
+  "still_ang_rps": 0.1,
+  "hold_s": 1.0,
+  "drop_mm": 25.0
+ }
+}

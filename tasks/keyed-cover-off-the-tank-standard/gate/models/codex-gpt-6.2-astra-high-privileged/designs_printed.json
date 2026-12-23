@@ -1,0 +1,53 @@
+{
+ "spreader": {
+  "id": "D:spreader",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 50.224,
+   "mass_kg": 0.0507,
+   "bbox_mm": [
+    [
+     -124.9,
+     0.0,
+     0.0
+    ],
+    [
+     124.9,
+     55.0,
+     76.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    42.443,
+    21.375
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.0511e-05,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.000276373,
+     -4.3e-06
+    ],
+    [
+     -0.0,
+     -4.3e-06,
+     0.000273185
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 220.9,
+   "grip_force_limit_N_per_jaw": 55.3,
+   "reach_below_carriage_mm": 76.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

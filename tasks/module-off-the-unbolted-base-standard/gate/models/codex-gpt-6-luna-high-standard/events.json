@@ -1,0 +1,46 @@
+[
+ {
+  "t": 9.10833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 93.56,
+  "stopped_by": "force",
+  "lag_mm": 0.92,
+  "held": [],
+  "remaining_mm": 58.32
+ },
+ {
+  "t": 13.80833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 75.11,
+  "stopped_by": "force",
+  "lag_mm": 1.05,
+  "held": [],
+  "remaining_mm": 138.28
+ },
+ {
+  "t": 32.925,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 4.46,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 41.15
+ },
+ {
+  "t": 53.525,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 156.4,
+  "stopped_by": "force",
+  "lag_mm": 11.47,
+  "held": [],
+  "remaining_mm": 165.9
+ }
+]

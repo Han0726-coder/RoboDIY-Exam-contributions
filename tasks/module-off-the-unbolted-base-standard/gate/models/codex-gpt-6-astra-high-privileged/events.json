@@ -1,0 +1,150 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_extractor"
+ },
+ {
+  "t": 7.85833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_extractor",
+  "name": "extractor",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/extractor/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_extractor",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.025,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_extractor"
+ },
+ {
+  "t": 24.325,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.36,
+  "stopped_by": "force",
+  "lag_mm": 0.11,
+  "held": [],
+  "remaining_mm": 0.8
+ },
+ {
+  "t": 32.70834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_extractor",
+  "to_tool": "D_extractor2"
+ },
+ {
+  "t": 40.19167,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.063,
+   0.4962,
+   1.2114
+  ]
+ },
+ {
+  "t": 40.99167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.895,
+  "duration_s": 1.12
+ },
+ {
+  "t": 45.325,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_extractor",
+  "to_tool": "D_extractor2"
+ },
+ {
+  "t": 50.175,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 51.175,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_extractor2",
+  "name": "extractor2",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/extractor2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 51.175,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_extractor",
+  "to_tool": "D_extractor2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 55.34167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_extractor2"
+ },
+ {
+  "t": 88.425,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.98,
+  "stopped_by": "force",
+  "lag_mm": 0.24,
+  "held": [
+   "module"
+  ],
+  "remaining_mm": 0.45
+ }
+]

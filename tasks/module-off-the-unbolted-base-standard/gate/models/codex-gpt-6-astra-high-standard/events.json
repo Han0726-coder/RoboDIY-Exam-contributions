@@ -1,0 +1,397 @@
+[
+ {
+  "t": 2.925,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.221,
+  "duration_s": 2.78
+ },
+ {
+  "t": 8.10833,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.6916736530283789,
+   0.004476450255698856,
+   1.0903393606130178
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.941
+    ],
+    [
+     true,
+     2.941
+    ],
+    [
+     true,
+     2.941
+    ],
+    [
+     true,
+     2.941
+    ]
+   ],
+   "target": [
+    0.6917,
+    0.0045,
+    1.0903
+   ],
+   "quat": [
+    -0.0126,
+    0.9037,
+    -0.0267,
+    -0.4272
+   ],
+   "cmd": [
+    2.79,
+    -1.335,
+    -2.138,
+    -0.685,
+    -0.711,
+    0.901,
+    1.137
+   ]
+  }
+ },
+ {
+  "t": 11.50833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lug_wedge"
+ },
+ {
+  "t": 18.325,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 19.325,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lug_wedge",
+  "name": "lug_wedge",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/lug_wedge/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 19.325,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lug_wedge",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 23.125,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lug_wedge"
+ },
+ {
+  "t": 35.44167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.56,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [],
+  "remaining_mm": 1.02
+ },
+ {
+  "t": 53.59167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_lug_wedge",
+  "to_tool": "D_shallow_cradle"
+ },
+ {
+  "t": 60.325,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0177,
+   0.5001,
+   1.1978
+  ]
+ },
+ {
+  "t": 60.325,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.002,
+  "duration_s": 1.25
+ },
+ {
+  "t": 62.54167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_lug_wedge",
+  "to_tool": "D_shallow_cradle"
+ },
+ {
+  "t": 67.575,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 68.575,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_shallow_cradle",
+  "name": "shallow_cradle",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/shallow_cradle/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 68.575,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_lug_wedge",
+  "to_tool": "D_shallow_cradle",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 72.375,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_shallow_cradle"
+ },
+ {
+  "t": 91.725,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.9,
+  "stopped_by": "force",
+  "lag_mm": 1.11,
+  "held": [],
+  "remaining_mm": 39.6
+ },
+ {
+  "t": 121.29167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_shallow_cradle",
+  "to_tool": "D_pivot_cradle"
+ },
+ {
+  "t": 128.02501,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0144,
+   0.5047,
+   1.2043
+  ]
+ },
+ {
+  "t": 128.02501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.001,
+  "duration_s": 1.25
+ },
+ {
+  "t": 129.44167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_shallow_cradle",
+  "to_tool": "D_pivot_cradle"
+ },
+ {
+  "t": 134.47501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 135.47501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pivot_cradle",
+  "name": "pivot_cradle",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/pivot_cradle/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 135.47501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_shallow_cradle",
+  "to_tool": "D_pivot_cradle",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 139.27501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pivot_cradle"
+ },
+ {
+  "t": 164.47501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.37,
+  "stopped_by": "force",
+  "lag_mm": 0.17,
+  "held": [],
+  "remaining_mm": 0.66
+ },
+ {
+  "t": 196.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.57,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [
+   "module"
+  ],
+  "remaining_mm": 0.65
+ },
+ {
+  "t": 197.19168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.81,
+  "stopped_by": "force",
+  "lag_mm": 0.04,
+  "held": [
+   "module"
+  ],
+  "remaining_mm": 0.27
+ },
+ {
+  "t": 203.97501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.63,
+  "stopped_by": "force",
+  "lag_mm": 0.28,
+  "held": [
+   "module"
+  ],
+  "remaining_mm": 0.82
+ },
+ {
+  "t": 260.62501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.12,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [
+   "module"
+  ],
+  "remaining_mm": 0.64
+ },
+ {
+  "t": 271.40835,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.966,
+  "duration_s": 3.71
+ },
+ {
+  "t": 286.39168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pivot_cradle",
+  "to_tool": "T00"
+ },
+ {
+  "t": 291.42502,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 292.42502,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pivot_cradle",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 296.22502,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 379.79169,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.245,
+  "duration_s": 4.06
+ }
+]
