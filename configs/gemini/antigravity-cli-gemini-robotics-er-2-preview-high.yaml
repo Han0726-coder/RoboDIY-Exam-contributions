@@ -1,0 +1,23 @@
+# RoboDIY Exam configuration (protocol robodiy/0.2): Antigravity CLI 1.6.2 + Gemini Robotics-ER 2, effort high, no web search.
+# (preview; the agent class gives the CLI its context window, 131,072 tokens)
+# Credentials: export GEMINI_API_KEY=... (a key with billing from Google AI Studio).
+# One task, from the repository root:  PYTHONPATH=. harbor run -c configs/gemini/antigravity-cli-gemini-robotics-er-2-preview-high.yaml -p tasks/<name>-standard
+# The same: robodiy run tasks/<name>-standard -m gemini/gemini-robotics-er-2-preview
+schema_version: 2
+job_name: antigravity-cli-gemini-robotics-er-2-preview-high
+jobs_dir: jobs
+n_samples: 1
+n_concurrent_trials: 1
+timeout_multiplier: 1.0
+environment:
+  type: docker
+  delete: true
+agents:
+  - import_path: agents.antigravity_agent:AntigravityCli
+    model_name: gemini/gemini-robotics-er-2-preview
+    extra_allowed_hosts: ["generativelanguage.googleapis.com"]
+    kwargs:
+      version: "1.6.2"
+      reasoning_effort: high
+datasets:
+  - path: tasks

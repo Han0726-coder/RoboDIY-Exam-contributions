@@ -17,6 +17,7 @@ follow `skills/robodiy-contribute/SKILL.md`.
 | Images | `platform/images/isaac51/` (simulator, FROM the pinned Isaac Sim 5.1 image), `platform/images/agent/` |
 | The `robodiy` command | `robodiy/` (`cli.py`; `lint.py` holds every static rule; `evidence.py` the review; `models.py` running models, `robodiy run` and `robodiy eval`) |
 | Official configurations (Codex + GPT, Claude Code + Claude; effort high) | `configs/official/` |
+| Gemini configurations (Antigravity CLI, no web search; effort high) | `configs/gemini/`, `agents/antigravity_agent.py` |
 
 ## Invariants
 

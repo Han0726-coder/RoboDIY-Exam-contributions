@@ -22,6 +22,20 @@ robodiy run tasks/<name>-standard -m anthropic/claude-sonnet-5-5   # one task, o
 passed on (a Codex login in `~/.codex/auth.json`, `OPENAI_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`).
 `harbor run -c configs/official/<config>.yaml` runs one official configuration directly.
 
+## Gemini models
+
+```bash
+export GEMINI_API_KEY=...                     # a key with billing: https://aistudio.google.com/app/api-keys
+robodiy run tasks/<name>-standard -m gemini/gemini-4-carbon        # or gemini-4-neon, gemini-helium, gemini-robotics-er-2-preview
+```
+
+They run in Antigravity CLI 1.6.2 at high reasoning effort (`configs/gemini/`), through
+[agents/antigravity_agent.py](../agents/antigravity_agent.py). It adds two settings to Harbor's own `antigravity-cli` agent:
+the CLI's web search is off, as it is for Codex and Claude Code (it runs on Google's servers, so the tasks' network allowlist
+does not stop it), and the CLI knows the context window of Gemini Robotics-ER 2 (131,072 tokens) and summarizes in time.
+`robodiy run` also lets the agent's container reach Google's API, which the tasks' allowlist does not name. An Antigravity
+login does not work here: it needs a browser. Harbor's `cost_usd` can be wrong for these models; count tokens instead.
+
 One trial of a task: Harbor builds the agent's container and the task's robot service (`sim`, on the GPU), runs the
 agent until it finishes or its time is up, then the robot service ends the episode and writes its record, which the
 task's verifier judges. `jobs/<job>/<trial>/` holds the agent's logs (`agent/`), what it left in `/app/output/`
@@ -42,7 +56,7 @@ Anything Harbor can run is a valid entrant, as long as it works through the task
 
 | You bring | Command |
 |---|---|
-| a GPT or Claude model | `robodiy run -m openai/<model>` or `-m anthropic/<model>` (the pinned Codex or Claude Code; `--version`, `--effort` to change them) |
+| a GPT, Claude or Gemini model | `robodiy run -m openai/<model>`, `-m anthropic/<model>` or `-m gemini/<model>` (the pinned Codex, Claude Code or Antigravity CLI; `--version`, `--effort` to change them) |
 | another model | `robodiy run -m <provider>/<model> --harness terminus-2` (Terminus-2 calls any model LiteLLM can) |
 | a harness or method | a Harbor agent class: `robodiy run -m <model> --harness my_package.my_agent:MyAgent`; [agents/example_agent.py](../agents/example_agent.py) is a small one |
 | one task | `robodiy run tasks/<name>-standard -m ...` |

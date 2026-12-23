@@ -1,0 +1,22 @@
+# RoboDIY Exam configuration (protocol robodiy/0.2): Antigravity CLI 1.6.2 + Gemini Helium, effort high, no web search.
+# Credentials: export GEMINI_API_KEY=... (a key with billing from Google AI Studio).
+# One task, from the repository root:  PYTHONPATH=. harbor run -c configs/gemini/antigravity-cli-gemini-helium-high.yaml -p tasks/<name>-standard
+# The same: robodiy run tasks/<name>-standard -m gemini/gemini-helium
+schema_version: 2
+job_name: antigravity-cli-gemini-helium-high
+jobs_dir: jobs
+n_samples: 1
+n_concurrent_trials: 1
+timeout_multiplier: 1.0
+environment:
+  type: docker
+  delete: true
+agents:
+  - import_path: agents.antigravity_agent:AntigravityCli
+    model_name: gemini/gemini-helium
+    extra_allowed_hosts: ["generativelanguage.googleapis.com"]
+    kwargs:
+      version: "1.6.2"
+      reasoning_effort: high
+datasets:
+  - path: tasks
