@@ -1,0 +1,53 @@
+{
+ "span": {
+  "id": "D:span",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 78.44,
+   "mass_kg": 0.0949,
+   "bbox_mm": [
+    [
+     -25.0,
+     0.0,
+     0.0
+    ],
+    [
+     25.0,
+     178.0,
+     72.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    123.285,
+    22.391
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000354707,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     4.5081e-05,
+     -6.0201e-05
+    ],
+    [
+     -0.0,
+     -6.0201e-05,
+     0.000330167
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 333.8,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 72.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}
