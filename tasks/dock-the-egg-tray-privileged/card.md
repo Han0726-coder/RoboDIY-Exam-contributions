@@ -20,13 +20,13 @@ Place just the orange egg in the left tray cup, dock the tray under the shelf an
 Transport a loaded container under a low shelf without upsetting its contents. The hinge and real contact supports create intermediate states that affect later moves.
 
 ## 4. Stock gripper comparison
-The shelf limits wrist clearance during docking. A rim grasp may also tilt the loaded tray.
+The stock gripper must first get the loaded carton out of the bin. In the public control trial, the highest sampled carton position was 24.4 mm above its starting height. The carton settled back in the bin, 803.9 mm from its storage mark. The orange egg was outside the tray cup at the end. This trial did not establish whether the stock fingers alone could dock a loaded tray.
 
 ## 5. Tool structure
 The task allows custom tools. The verifier evaluates the final placement, support, stability and release of the objects independently of the chosen tool geometry.
 
 ## 6. Reference solution
-The private reference and controls stay outside the public task folders.
+The reference passed both public trials with three prints in each. All four eggs were supported in their assigned cups and the loaded tray remained under the shelf during the final hold.
 
 ## 7. Success predicates
 The tray cup is the one on the tray's negative local x side. Each of the four egg centres must be within 18 mm horizontally of its assigned cup centre, 15 to 42 mm above the container origin, with supporting contact over 0.05 N. Leave white, blue and green in their starting cups.
