@@ -1,0 +1,51 @@
+{
+ "slotplate2": {
+  "id": "D:slotplate2",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 437.166,
+   "mass_kg": 0.4415,
+   "bbox_mm": [
+    [
+     -108.08,
+     -46.0,
+     0.0
+    ],
+    [
+     107.99,
+     46.0,
+     92.0
+    ]
+   ],
+   "com_mm": [
+    0.363,
+    -0.016,
+    71.683
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000453865,
+     3.253e-06,
+     -1.89e-06
+    ],
+    [
+     3.253e-06,
+     0.001620319,
+     1.09e-07
+    ],
+    [
+     -1.89e-06,
+     1.09e-07,
+     0.001692172
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 1768.7
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

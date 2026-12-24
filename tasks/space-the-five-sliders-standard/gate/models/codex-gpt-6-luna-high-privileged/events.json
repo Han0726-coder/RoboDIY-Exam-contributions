@@ -1,0 +1,354 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_rail_comb"
+ },
+ {
+  "t": 7.85833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_rail_comb",
+  "name": "rail_comb",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/rail_comb/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_rail_comb",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.10833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_rail_comb"
+ },
+ {
+  "t": 17.825,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.7,
+  "duration_s": 0.87
+ },
+ {
+  "t": 18.74167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.325,
+  "duration_s": 0.5
+ },
+ {
+  "t": 23.34167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.01929781527853035,
+   -0.5724213817910503,
+   1.1471979420845047
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     1.504
+    ],
+    [
+     true,
+     1.999
+    ],
+    [
+     true,
+     1.504
+    ],
+    [
+     true,
+     1.999
+    ]
+   ],
+   "target": [
+    -0.0193,
+    -0.5724,
+    1.1472
+   ],
+   "quat": [
+    -0.0183,
+    0.706,
+    -0.7077,
+    -0.0183
+   ],
+   "cmd": [
+    0.0,
+    -0.45,
+    0.0,
+    -2.25,
+    0.0,
+    1.85,
+    0.785
+   ]
+  }
+ },
+ {
+  "t": 28.44167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_rail_comb",
+  "to_tool": "T00"
+ },
+ {
+  "t": 31.475,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 32.475,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_rail_comb",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 36.275,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 36.275,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_rail_comb2"
+ },
+ {
+  "t": 40.225,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 41.225,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_rail_comb2",
+  "name": "rail_comb2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/rail_comb2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 41.225,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_rail_comb2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 45.10834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_rail_comb2"
+ },
+ {
+  "t": 45.10834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.025724423445122883,
+   -0.642429281761758,
+   1.1436193595295945
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     0.609
+    ],
+    [
+     true,
+     0.632
+    ],
+    [
+     true,
+     0.609
+    ],
+    [
+     true,
+     0.632
+    ]
+   ],
+   "target": [
+    -0.0257,
+    -0.6424,
+    1.1436
+   ],
+   "quat": [
+    0.0853,
+    0.709,
+    -0.6946,
+    0.0871
+   ],
+   "cmd": [
+    0.446,
+    -0.323,
+    -1.913,
+    -1.764,
+    -0.318,
+    1.863,
+    0.966
+   ]
+  }
+ },
+ {
+  "t": 45.10834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.025723205027802832,
+   -0.6424356212087443,
+   1.143627461022414
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     0.609
+    ],
+    [
+     true,
+     0.632
+    ],
+    [
+     true,
+     0.609
+    ],
+    [
+     true,
+     0.632
+    ]
+   ],
+   "target": [
+    -0.0257,
+    -0.6424,
+    1.1436
+   ],
+   "quat": [
+    0.0853,
+    0.7091,
+    -0.6945,
+    0.0871
+   ],
+   "cmd": [
+    0.446,
+    -0.323,
+    -1.913,
+    -1.764,
+    -0.318,
+    1.863,
+    0.966
+   ]
+  }
+ },
+ {
+  "t": 45.10834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_rail_comb2",
+  "to_tool": "T00"
+ },
+ {
+  "t": 45.10834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.205,
+  "duration_s": 0.5
+ },
+ {
+  "t": 45.65834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.203,
+  "duration_s": 0.5
+ },
+ {
+  "t": 46.20834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.019,
+  "duration_s": 0.5
+ },
+ {
+  "t": 46.75834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.372,
+  "duration_s": 0.5
+ },
+ {
+  "t": 47.30834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0259,
+   -0.6424,
+   1.1436
+  ]
+ }
+]

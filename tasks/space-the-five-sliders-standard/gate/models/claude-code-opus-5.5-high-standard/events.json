@@ -1,0 +1,205 @@
+[
+ {
+  "t": 6.69167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.985,
+  "duration_s": 1.23
+ },
+ {
+  "t": 10.54167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slotplate2"
+ },
+ {
+  "t": 17.475,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 18.475,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_slotplate2",
+  "name": "slotplate2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/slotplate2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 18.475,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slotplate2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 23.025,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slotplate2"
+ },
+ {
+  "t": 23.025,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.523,
+  "duration_s": 1.9
+ },
+ {
+  "t": 24.975,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.0425712656922807,
+   -0.6334891666302089,
+   1.1269873382310795
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     1.551
+    ],
+    [
+     true,
+     2.631
+    ],
+    [
+     true,
+     1.551
+    ],
+    [
+     true,
+     2.631
+    ]
+   ],
+   "target": [
+    -0.0426,
+    -0.6335,
+    1.127
+   ],
+   "quat": [
+    0.0615,
+    0.7309,
+    -0.6764,
+    0.0665
+   ],
+   "cmd": [
+    0.566,
+    -1.368,
+    -1.386,
+    -1.569,
+    -1.366,
+    1.39,
+    -0.183
+   ]
+  }
+ },
+ {
+  "t": 32.125,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_slotplate2",
+  "to_tool": "T00"
+ },
+ {
+  "t": 33.95834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.111,
+  "duration_s": 0.5
+ },
+ {
+  "t": 34.50834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.39,
+  "duration_s": 0.5
+ },
+ {
+  "t": 35.05834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0448,
+   -0.6336,
+   1.1215
+  ]
+ },
+ {
+  "t": 39.225,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.886,
+  "duration_s": 3.61
+ },
+ {
+  "t": 42.875,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.646,
+  "duration_s": 3.31
+ },
+ {
+  "t": 81.85834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_slotplate2",
+  "to_tool": "T00"
+ },
+ {
+  "t": 83.75834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.065,
+  "duration_s": 0.5
+ },
+ {
+  "t": 84.30834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.377,
+  "duration_s": 0.5
+ },
+ {
+  "t": 84.85834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0449,
+   -0.6336,
+   1.1216
+  ]
+ }
+]
