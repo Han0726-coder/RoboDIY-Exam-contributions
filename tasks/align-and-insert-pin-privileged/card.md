@@ -14,14 +14,17 @@ head. Each guide and eye has a through bore made of twelve convex wall sections.
 
 ## 4. Stock gripper comparison
 The four foot centers span 117 to 126 mm, wider than the stock jaw opening. The partitions separate
-the feet. Contact with the outer pair alone leaves the inner eyes low.
+the feet. In the public stock-gripper control, the orange and violet eyes each rose more than
+28 mm in the recorded observations, while the lime eye rose less than 1 mm. The four eyes
+never reached the required alignment together and the pin did not pass through.
 
 ## 5. Tool structure
 At the guide height the four feet are at different levels. The assembly must remain accessible to
 the moving pin. The judge accepts any approach that satisfies the recorded physical conditions.
 
 ## 6. Reference solution
-The reference and the comparison programs belong in the private package.
+Both public reference trials passed with one print each. The pin remained through all six bores
+after release for the full final second.
 
 ## 7. Success predicates
 All parts must remain dynamic under gravity with only the four declared slides. Each eye center
