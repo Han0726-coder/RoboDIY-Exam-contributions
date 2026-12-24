@@ -42,6 +42,10 @@ task, watch the video and run your reference once ourselves on a scene of our ow
 
 Today's strong agents should rarely solve a good task, but they should get somewhere: stage progress shows how far.
 
+**What we need most now** are jobs that take several printed tools one after the other, in one episode: open a housing, change
+the part inside, close it again. Most of our tasks need only one tool, and the agents find the long ones the hardest. A good
+task with one tool is still welcome.
+
 ## Steps
 
 1. **Pick a job.** Choose a robot job the stock gripper cannot do, for a physical reason
