@@ -17,15 +17,17 @@ Gravity stays on. There are no software latches, suction seals or changes to the
 ## 4. Why the stock gripper fails (measured)
 The centers of buttons on opposite sides span at least 136 mm. The stock jaw planes open by up to 80 mm.
 Each side has two wells, with opposite depth order across the socket. This limits access while lifting.
-The stock-only physical control is still pending.
+In the public stock-gripper trial, the first flange corner reached 14 mm at 48.4 s. At that sample
+even the most open rocker measured only 5.09 degrees. All four needed at least 7 degrees.
+The module never cleared the socket.
 
 ## 5. Tool structure
 The housing masks the mechanisms except at four recessed faces. The robot needs to leave the central exit open.
 The grade depends on physical states without prescribing the tool, method or arm assignment.
 
 ## 6. Reference solution
-Pending physical validation. The intended behavior maintains four open catches until the free module passes
-them, lifts it clear and releases it on the service pad.
+The reference passed both public trials with one print per trial. All four catches stayed open
+during the required crossing, and the module came to rest upright on the pad.
 
 ## 7. Success predicates
 Physics integrity requires a dynamic module and four gravity-enabled rockers with only the declared hinges.
@@ -45,9 +47,9 @@ Spring rates vary independently and are hidden from both modes.
 
 ## 10. Assets and licences
 Original socket, rockers, module and pad. The bay, bench, lighting and arm layout adapt RoboDIY Exam's
-pull-bushing-with-two-arms under CC BY 4.0. SimReady props and the Poly Haven warehouse HDRI come from
+[pull-bushing-with-two-arms](https://github.com/RoboDIY-Exam/RoboDIY-Exam/tree/main/tasks/pull-bushing-with-two-arms-standard) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). SimReady props and the Poly Haven warehouse HDRI come from
 the platform image.
 
 ## 11. Risks
-Check friction at the hinge stops, stock and tilted-contact shortcuts, visibility down the wells and
-clearance between the wrists during the lift. Geometry checks alone do not establish solvability.
+The recessed buttons can occlude the contact faces. A tilted lift can bring one corner into
+the crossing interval before the other corners rise. The verifier checks all four corners.
