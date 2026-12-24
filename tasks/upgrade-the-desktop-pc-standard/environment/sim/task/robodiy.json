@@ -1,0 +1,33 @@
+{
+ "task": "robodiy-exam/upgrade-the-desktop-pc-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 1600.0,
+ "max_prints": 5,
+ "stages": [
+  "fasteners open",
+  "panel on mat",
+  "latch down",
+  "old card in tray",
+  "SSD in socket",
+  "SSD clipped",
+  "replacement latched",
+  "panel secured",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.775,
+   1.53
+  ]
+ },
+ "platform": "0.4.0"
+}

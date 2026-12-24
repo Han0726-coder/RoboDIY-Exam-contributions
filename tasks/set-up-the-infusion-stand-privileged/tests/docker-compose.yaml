@@ -1,0 +1,4 @@
+# Platform file. The verifier only reads the episode record: no GPU, no network.
+services:
+  main:
+    shm_size: 1gb

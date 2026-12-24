@@ -1,0 +1,33 @@
+{
+ "task": "robodiy-exam/swap-the-oxygen-regulator-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 1800.0,
+ "max_prints": 5,
+ "stages": [
+  "bolt released",
+  "yoke clear",
+  "regulator retired",
+  "seal discarded",
+  "seal seated",
+  "cap discarded",
+  "regulator seated",
+  "yoke secured",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}

@@ -1,0 +1,126 @@
+"""Grade the recorded physical service sequence, including the settled final assembly."""
+import json
+import math
+import sys
+from pathlib import Path
+from collections import deque
+
+STAGES = ["bolt released", "yoke clear", "regulator retired", "seal discarded", "seal seated",
+          "cap discarded", "regulator seated", "yoke secured", "done"]
+TOL = dict(open_deg=720., clear_deg=65., pin_tilt_deg=4., seal_xy_mm=.5, seal_z_mm=.40,
+           seal_tilt_deg=2., pin_error_mm=.80, foot_z_mm=.55, foot_tilt_deg=1.5,
+           bar_deg=2., tight_deg=15., face_N=24., torque_Nm=5., guard_N=150.,
+           stand_displacement_mm=3., stand_tilt_deg=3., floor_N=.5,
+           hold_s=1., linear_mps=.01, angular_rps=.10)
+PARTS = ("yoke","old_reg","unit_a","unit_b","cap_a","cap_b","old_seal","new_seal")
+
+def tilt(q):
+    w,x,y,z=q
+    return math.degrees(math.acos(max(-1.,min(1.,1.-2.*(x*x+y*y)/sum(v*v for v in q)))))
+
+def world_point(body, dx,dy,dz=0.):
+    x,y,z=body["pos"]; w,i,j,k=body["quat_wxyz"]
+    return (x+(1-2*(j*j+k*k))*dx+2*(i*j-w*k)*dy+2*(i*k+w*j)*dz,
+            y+2*(i*j+w*k)*dx+(1-2*(i*i+k*k))*dy+2*(j*k-w*i)*dz,
+            z+2*(i*k-w*j)*dx+2*(j*k+w*i)*dy+(1-2*(i*i+j*j))*dz)
+
+def metrics(row, spec, chosen):
+    p=row["parts"]; other="b" if chosen=="a" else "a"
+    valve=spec["valve"]; cx,cy=valve["center_xy"]; z=valve["top_z"]
+    def box_contains(body,dest,marks,w,d,lo,hi):
+        bx,by=spec[dest]
+        for dx,dy in marks:
+            x,y,h=world_point(body,dx,dy)
+            if not(abs(x-bx)<=w/2 and abs(y-by)<=d/2 and lo<=h<=hi): return False
+        return True
+    red=box_contains(p["old_reg"],"red_xy",[(0,0),(-.045,0),(.045,0),(0,-.030),(0,.030)],.133,.105,.801,.816)
+    scrap=box_contains(p["old_seal"],"scrap_xy",[(0,0)],.075,.064,.801,.832)
+    cap=box_contains(p["cap_"+chosen],"waste_xy",[(0,-.018),(0,.108),(.025,.083),(-.025,.083)],.124,.149,.800,.838)
+    r=p["new_seal"]; x,y,h=r["pos"]; lat=1000*math.hypot(x-cx,y-cy); dz=1000*(h-.0015-spec["groove_z"])
+    seal_tilt=tilt(r["quat_wxyz"])
+    seal=lat<=TOL["seal_xy_mm"] and abs(dz)<=TOL["seal_z_mm"] and seal_tilt<TOL["seal_tilt_deg"]
+    body=p["unit_"+chosen]; foot_z=1000*(body["pos"][2]-z); foot_tilt=tilt(body["quat_wxyz"])
+    errs=[]
+    for pin,hole in zip(valve["pins"],spec["holes"][chosen]):
+        hx,hy,_=world_point(body,*hole)
+        errs.append(1000*math.hypot(hx-cx-pin[0],hy-cy-pin[1]))
+    contact_pair="|".join(sorted(("unit_"+chosen,"new_seal")))
+    seal_contact=contact_pair in row["contacts"] and row["contacts"][contact_pair]["F"]>.005
+    fitted=(max(errs)<=TOL["pin_error_mm"] and abs(foot_z)<=TOL["foot_z_mm"]
+            and foot_tilt<TOL["foot_tilt_deg"] and seal_contact)
+    spare=p["unit_"+other]; ref=[*spec["stands"][other],spec["worktop_z"]+.047]
+    stand=math.dist(spare["pos"],ref)*1000
+    tight=(row["clamped"] and abs(row["yoke_deg"])<=TOL["bar_deg"] and abs(row["bolt_deg"])<=TOL["tight_deg"])
+    return {"regulator_retired":{"ok":red}, "seal_discarded":{"ok":scrap},
+            "seal_seated":{"ok":seal,"axis_mm":lat,"floor_error_mm":dz,"tilt_deg":seal_tilt},
+            "cap_discarded":{"ok":cap and not row["snaps"][chosen]},
+            "regulator_seated":{"ok":fitted,"hole_errors_mm":errs,"seal_contact":seal_contact,"height_error_mm":foot_z,"tilt_deg":foot_tilt},
+            "yoke_secured":{"ok":tight,"bolt_deg":row["bolt_deg"],"bar_deg":row["yoke_deg"]},
+            "spare_in_stand":{"ok":stand<=TOL["stand_displacement_mm"] and tilt(spare["quat_wxyz"])<TOL["stand_tilt_deg"] and row["snaps"][other],
+                              "displacement_mm":stand}}
+
+def verify(ep_dir):
+    ep=Path(ep_dir); spec=json.loads((ep/"scene_spec.json").read_text())
+    chosen=next(l for l in "ab" if spec["holes"][l]==spec["valve"]["pins"])
+    audit=json.loads((ep/"audit.json").read_text())
+    stages=[]; win=deque(); loads=deque(maxlen=3); peaks=[0.,0.,0.]
+    limits=[TOL["face_N"],TOL["torque_Nm"],TOL["guard_N"]]
+    maximum_turn=0.; floor=set(); worst_tilt=0.; spare_ok=True; spare_disp=0.
+    prev=None; t=None; withdrew=False; early_snap=None
+    for line in (ep/"trace.jsonl").open():
+        if not line.strip(): continue
+        row=json.loads(line); t=row["t"]; parts=row["parts"]
+        final=metrics(row,spec,chosen)
+        maximum_turn=max(maximum_turn,row["bolt_deg"])
+        if not row["snaps"][chosen] and len(stages)<5 and early_snap is None:
+            early_snap=t
+        conditions=[row["bolt_deg"]>=TOL["open_deg"] and not row["clamped"],
+                    abs(row["yoke_deg"])>=TOL["clear_deg"] and not row["clamped"]]
+        conditions.extend(final[k]["ok"] for k in ("regulator_retired","seal_discarded","seal_seated","cap_discarded","regulator_seated","yoke_secured"))
+        if len(stages)<len(conditions) and conditions[len(stages)]:
+            stages.append({"name":STAGES[len(stages)],"ok":True,"t":t})
+        retired=parts["old_reg"]
+        if retired["pos"][2]>spec["valve"]["top_z"]+.016: withdrew=True
+        if not withdrew: worst_tilt=max(worst_tilt,tilt(retired["quat_wxyz"]))
+        spare_ok &= final["spare_in_stand"]["ok"]; spare_disp=max(spare_disp,final["spare_in_stand"]["displacement_mm"])
+        guard=0.; release=not row["attached"] and not row["vacuum"]
+        for pair,c in row["contacts"].items():
+            a,b=pair.split("|"); robot=a.startswith(("robot:","tool:")) or b.startswith(("robot:","tool:"))
+            if robot and (a in PARTS or b in PARTS or "bolt" in (a,b)): release=False
+            if robot and "guard" in (a,b): guard=max(c["F"],guard)
+            if "floor" in (a,b) and (a in PARTS or b in PARTS) and c["F"]>TOL["floor_N"]: floor.add(pair)
+        loads.append((row["face_load_N"],row["bolt_torque_Nm"] if len(stages)>=7 else 0.,guard))
+        if len(loads)==3:
+            for i,triplet in enumerate(zip(*loads)): peaks[i]=max(peaks[i],sorted(triplet)[1])
+        linear=angular=0.
+        if prev is not None:
+            dt=max(t-prev["t"],1e-6)
+            for k in PARTS:
+                a=prev["parts"][k]; b=parts[k]; linear=max(linear,math.dist(a["pos"],b["pos"])/dt)
+                q=a["quat_wxyz"]; u=b["quat_wxyz"]
+                dot=abs(sum(x*y for x,y in zip(q,u)))/math.sqrt(sum(x*x for x in q)*sum(x*x for x in u))
+                angular=max(angular,2*math.acos(min(1.,dot))/dt)
+        still=linear<TOL["linear_mps"] and angular<TOL["angular_rps"]
+        win.append((t,release,still,all(v["ok"] for v in final.values())))
+        while len(win)>1 and win[1][0]<=t-TOL["hold_s"]+1e-5: win.popleft()
+        prev=row
+    if t is None: return {"success":False,"predicates":{"record":{"ok":False}},"stages":[],"tolerances":TOL}
+    final["spare_in_stand"].update(ok=spare_ok,max_displacement_mm=spare_disp)
+    final["bolt_released"]={"ok":maximum_turn>=TOL["open_deg"],"maximum_deg":maximum_turn}
+    final["straight_removal"]={"ok":withdrew and worst_tilt<TOL["pin_tilt_deg"],"tilt_deg":worst_tilt}
+    for name,peak,limit in zip(("seal_face_protected","tightening_torque","guard_load"),peaks,limits):
+        final[name]={"ok":peak<=limit,"peak_median":peak,"limit":limit}
+    final["ordered_stages"]={"ok":len(stages)==len(STAGES)-1 and early_snap is None,"completed":len(stages),"premature_uncap_t":early_snap}
+    final["released"]={"ok":all(w[1] for w in win)}
+    final["still"]={"ok":all(w[2] for w in win)}
+    final["final_hold"]={"ok":t-win[0][0]>=TOL["hold_s"]-.035 and all(w[3] for w in win),"span_s":t-win[0][0]}
+    final["nothing_dropped"]={"ok":not floor,"floor_contacts":sorted(floor)}
+    bodies=audit.get("parts",{}); js=audit.get("joints_referencing_parts",[])
+    final["physics_integrity"]={"ok":all(k in bodies and not bodies[k]["kinematic"] and not bodies[k]["gravity_disabled"] and bodies[k].get("rigid_body_enabled",True) for k in PARTS) and all(j["declared"] for j in js) and audit.get("pose_writes_to_parts_after_reset")==0}
+    success=all(v["ok"] for v in final.values())
+    stages.extend({"name":name,"ok":False,"t":None} for name in STAGES[len(stages):-1])
+    stages.append({"name":"done","ok":success,"t":t if success else None})
+    return dict(success=success,predicates=final,stages=stages,tolerances=TOL,final_time_s=t)
+
+if __name__=="__main__":
+    result=verify(sys.argv[1]); print(json.dumps(result,indent=2)); sys.exit(0 if result["success"] else 1)

@@ -1,0 +1,34 @@
+{
+ "task": "robodiy-exam/change-the-gc-liner-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 2000.0,
+ "max_prints": 5,
+ "stages": [
+  "septum nut off",
+  "old septum in the bin",
+  "ring nut off",
+  "old liner in the beaker",
+  "new liner in the bore",
+  "new liner home",
+  "ring nut tight",
+  "new septum in its seat",
+  "septum nut tight",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.74,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}

@@ -1,0 +1,39 @@
+{
+ "task": "robodiy-exam/service-the-pump-unit-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 2400.0,
+ "max_prints": 8,
+ "stages": [
+  "vent plug opened",
+  "screws loosened",
+  "cover off",
+  "old gasket in the bin",
+  "new gasket seated",
+  "cover closed",
+  "screws tight",
+  "vent plug closed",
+  "guard cap off",
+  "circlip off the shaft",
+  "old pulley off",
+  "old key in the tray",
+  "new key in",
+  "new pulley seated",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}

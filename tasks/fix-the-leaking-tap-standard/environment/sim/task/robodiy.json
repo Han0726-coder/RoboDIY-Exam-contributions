@@ -1,0 +1,33 @@
+{
+ "task": "robodiy-exam/fix-the-leaking-tap-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 2300.0,
+ "max_prints": 6,
+ "stages": [
+  "cap out",
+  "handle off",
+  "headgear out",
+  "old washer in the bin",
+  "new washer on the seat",
+  "headgear tight",
+  "handle screwed on",
+  "cap in",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}

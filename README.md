@@ -45,32 +45,31 @@ The full rules are in [docs/protocol.md](docs/protocol.md).
 
 ## Tasks
 
-70 tasks in kitchens, homes, workshops, labs, electronics and hospitals: [the list](tasks/README.md),
-[the videos](https://robodiy-exam.github.io/#catalog). 42 of them need one printed tool, 16 need two to four, and ten
-long ones need five to seven. Servicing a control panel, for example, takes a driver bit, a vacuum cup, a fuse puller,
-a cell pick, a stylus, slim fingers and a long pin.
+84 tasks in kitchens, homes, workshops, labs, electronics and hospitals: [the list](tasks/README.md),
+[the videos](https://robodiy-exam.github.io/#catalog). 44 of them need one printed tool, 17 need two to four, and
+23 long ones need five to eight. Servicing a control panel, for example, takes a driver bit, a vacuum cup, a fuse
+puller, a cell pick, a stylus, slim fingers and a long pin.
 
 ## Results
 
-So far, on the 32 tasks that all five official agents have finished (high reasoning effort, one run per task and mode):
+So far, on the 38 tasks that all five official agents have finished (high reasoning effort, one run per task and mode):
 
 | Agent | Standard | Privileged |
 |---|---|---|
-| Codex + GPT-6.2 Astra | 56% | 81% |
-| Claude Code + Opus 5.5 | 41% | 56% |
-| Codex + GPT-6 Astra | 38% | 72% |
-| Claude Code + Sonnet 5.5 | 19% | 38% |
-| Codex + GPT-6 Luna | 6% | 22% |
+| Codex + GPT-6.2 Astra | 53% | 79% |
+| Claude Code + Opus 5.5 | 42% | 53% |
+| Codex + GPT-6 Astra | 37% | 71% |
+| Claude Code + Sonnet 5.5 | 21% | 37% |
+| Codex + GPT-6 Luna | 5% | 21% |
 
 The standard mode is the headline number. The privileged mode, which also gives the agent every object's exact pose and
-size, shows how much of the difficulty is perception: over all five agents, success rises from 32% to 54%.
+size, shows how much of the difficulty is perception: over all five agents, success rises from 32% to 52%.
 
-The ten long tasks, with five to seven printed tools each, are not in the table yet. Only Opus 5.5 and Sonnet 5.5 have run
-them so far: 3 of 20 runs succeeded in the standard mode, 5 of 20 in the privileged mode.
+The long tasks, with five to eight printed tools each, are not in the table yet, because not all agents have run them. Of the
+first ten, GPT-6.2 Astra solved 5, Opus 5.5 solved 3 and Sonnet 5.5 solved none in the standard mode.
 
-The evaluation continues (466 of 700 runs are done), so the numbers will change. Our tasks are graded on hidden scenes,
-contributed tasks on their public scene. Tasks are chosen to be hard for the two GPT Astra models, which lowers their numbers
-against the other agents.
+The evaluation continues, so the numbers will change. Our tasks are graded on hidden scenes, contributed tasks on their public
+scene. Tasks are chosen to be hard for the two GPT Astra models, which lowers their numbers against the other agents.
 
 ## Requirements
 

@@ -101,8 +101,8 @@ otherwise. RoboDIY Exam reads `[metadata]`:
 | `stages` | the stage names of `verify.py`, in order |
 | `hidden_property` | what changes from scene to scene and can only be found by touch |
 | `public_seed` | the seed of the public scene (the maintainers keep one hidden seed) |
-| `sim_budget_s` | simulated seconds per episode (900; up to 2000 for a long task) |
-| `max_prints` | optional: prints per episode (3); a task whose reference prints more tools raises it to that number (the longest tasks: 7) |
+| `sim_budget_s` | simulated seconds per episode (900; up to 2400 for a long task) |
+| `max_prints` | optional: prints per episode (3); a task whose reference prints more tools raises it to that number (the longest task: 8) |
 | `arms` | optional: 2 for a two-arm task (its scene sets `BIMANUAL`); the agent then also gets `use_arm` |
 | `workspace_bounds` | as `scene.workspace(spec)` |
 | `authors`, `license` | names as they should be credited; the task's licence (CC-BY-4.0) |

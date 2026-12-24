@@ -1,0 +1,65 @@
+# A RoboDIY Exam task (interactive mode). You write this folder, <name>-standard; `robodiy sync` derives its twin
+# <name>-privileged (the same task, where observe() also reports exact object poses and sizes). Harbor reads [task],
+# [agent], [environment], [verifier]; [metadata] is RoboDIY Exam's own. Replace every <...>; docs/task-format.md explains
+# each field.
+schema_version = "1.4"
+artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
+
+[task]
+name = "robodiy-exam/set-up-the-infusion-stand-standard"
+description = "Make an infusion ready on a ward's trolley: pull the flush cap disc off the green-banded bottle between its neighbours, pull the sleeve off the drip set's sterile spike inside its stand, take the set by its wings and push the spike through the marked port of the rubber stopper, turn the air vent's lever in its recess and push the roller of the clamp down its narrow track. The stock fingers fit none of these places; how hard cap, sleeve, stopper, vent and roller resist and how long the spike is are hidden."
+keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
+
+[metadata]
+title = "Infusion set-up: bottle cap, spike, vent and clamp"
+setting = "hospital"
+# setting_other = ""                    # only with setting = "other": where it happens (a greenhouse, a ship's galley)
+mode = "standard"                         # standard (sensors only) | privileged (the derived twin)
+simulator = "isaac-sim-5.1"
+robot = "Franka Panda, one arm, fixed base"
+diy = 5                                   # tools the reference solution prints
+tool_changes = 5                          # tool changes in the reference solution
+stages = ["cap disc in the waste bin", "sleeve in the waste bin", "spike through the marked port", "air vent open", "roller at the closed end", "done"]
+hidden_property = ["the pull that frees the cap disc (30-45 N)", "the pull that frees the spike's sleeve (8-15 N)", "how hard the stopper's rubber resists the spike (20-35 N)", "how long the spike in its sleeve is (20-26 mm)", "the push that unlatches the vent's lever (3-7 N)", "how hard the roller moves (8-16 N)"]
+public_seed = 11                          # the task's scene in this repository
+sim_budget_s = 1700                       # simulated seconds per episode
+max_prints = 5                            # the reference prints five tools
+# arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
+workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.85], z = [0.795, 1.55] }   # as the scene's workspace(spec)
+authors = ["Yunbei Zhang"]
+license = "CC-BY-4.0"
+expert_time_estimate_hours = 6.0
+protocol = "robodiy/0.2"
+
+[agent]
+timeout_sec = 7200.0                      # the agent's time budget (wall clock; prints at the station count)
+network_mode = "allowlist"
+allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com"]
+
+[environment]
+build_timeout_sec = 3600.0
+cpus = 8                                  # the printer's collision decomposition uses 8 threads (./print_check.sh)
+memory_mb = 8192
+storage_mb = 20480
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[verifier.environment]
+build_timeout_sec = 3600.0
+cpus = 2
+memory_mb = 8192
+
+# when the agent's time is up (or it finished): stop what it left running, then let the robot service end the episode,
+# write its record and render the video by replaying the episode (ROBODIY_VIDEO=0: no video)
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 60
+
+[[verifier.collect]]
+service = "sim"
+command = "/opt/conda/envs/behavior/bin/python /opt/robodiy/runtime/finalize.py --data /data"
+timeout_sec = 3000
