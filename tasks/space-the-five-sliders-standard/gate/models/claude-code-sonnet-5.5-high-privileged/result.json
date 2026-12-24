@@ -1,0 +1,55 @@
+{
+ "success": false,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "coordinated": {
+   "ok": false,
+   "first_violation_s": null
+  },
+  "one_stroke": {
+   "ok": false,
+   "lateral_mm": 0.0,
+   "reverse_mm": 0.0
+  },
+  "released_on_marks": {
+   "ok": false,
+   "max_error_mm": 51.32299131774898,
+   "last_violation_s": 138.10001
+  }
+ },
+ "stages": [
+  {
+   "name": "stops moving",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "group halfway",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "marks reached",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ],
+ "tolerances": {
+  "mark_mm": 2.5,
+  "sync_mm": 2.5,
+  "line_mm": 3.0,
+  "reverse_mm": 2.0,
+  "hold_s": 1.0,
+  "still_mm_s": 3.0,
+  "still_rad_s": 0.05,
+  "released_N": 0.005,
+  "frame_gap_s": 0.04
+ }
+}

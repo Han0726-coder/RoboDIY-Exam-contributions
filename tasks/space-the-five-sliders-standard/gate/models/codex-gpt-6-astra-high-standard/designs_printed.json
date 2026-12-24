@@ -1,0 +1,100 @@
+{
+ "five_cam": {
+  "id": "D:five_cam",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 213.095,
+   "mass_kg": 0.2152,
+   "bbox_mm": [
+    [
+     -109.5,
+     -66.0,
+     0.0
+    ],
+    [
+     109.5,
+     66.0,
+     83.0
+    ]
+   ],
+   "com_mm": [
+    3.183,
+    -0.0,
+    71.57
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000365035,
+     7.067e-06,
+     5.481e-06
+    ],
+    [
+     7.067e-06,
+     0.000843196,
+     0.0
+    ],
+    [
+     5.481e-06,
+     0.0,
+     0.001043027
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 872.4
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "offset_cam": {
+  "id": "D:offset_cam",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 203.327,
+   "mass_kg": 0.2054,
+   "bbox_mm": [
+    [
+     -179.5,
+     -20.0,
+     0.0
+    ],
+    [
+     39.5,
+     121.0,
+     58.0
+    ]
+   ],
+   "com_mm": [
+    -59.673,
+    48.466,
+    50.033
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000377984,
+     8.7133e-05,
+     4.8614e-05
+    ],
+    [
+     8.7133e-05,
+     0.000888378,
+     -3.9486e-05
+    ],
+    [
+     4.8614e-05,
+     -3.9486e-05,
+     0.001204444
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 833.3
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

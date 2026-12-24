@@ -1,0 +1,149 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_rail_cam"
+ },
+ {
+  "t": 7.85833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_rail_cam",
+  "name": "rail_cam",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/rail_cam/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.85833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_rail_cam",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 12.60833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_rail_cam"
+ },
+ {
+  "t": 19.45833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.113,
+  "duration_s": 1.39
+ },
+ {
+  "t": 24.29167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_rail_cam",
+  "to_tool": "T00"
+ },
+ {
+  "t": 24.29167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.795,
+  "duration_s": 0.99
+ },
+ {
+  "t": 27.39167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 28.39167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_rail_cam",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 32.19167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 34.75834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_compact_rail_cam"
+ },
+ {
+  "t": 39.40834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 40.40834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_compact_rail_cam",
+  "name": "compact_rail_cam",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/compact_rail_cam/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 40.40834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_compact_rail_cam",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 44.275,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_compact_rail_cam"
+ }
+]

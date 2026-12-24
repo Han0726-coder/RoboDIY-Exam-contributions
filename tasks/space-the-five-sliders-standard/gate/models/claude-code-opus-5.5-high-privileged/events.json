@@ -1,0 +1,200 @@
+[
+ {
+  "t": 2.25833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cam"
+ },
+ {
+  "t": 9.075,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 10.075,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cam",
+  "name": "cam",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/cam/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 10.075,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cam",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.84167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cam"
+ },
+ {
+  "t": 15.64167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_cam",
+  "to_tool": "T00"
+ },
+ {
+  "t": 18.175,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 19.175,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_cam",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 22.975,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 25.30833,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.02000006412068178,
+   -0.5999999758757717,
+   1.600252711637612
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     2.802
+    ],
+    [
+     false,
+     2.802
+    ],
+    [
+     true,
+     2.717
+    ],
+    [
+     true,
+     2.717
+    ]
+   ],
+   "target": [
+    -0.02,
+    -0.6,
+    1.6003
+   ],
+   "quat": [
+    0.0,
+    1.0,
+    -0.0098,
+    0.0
+   ],
+   "cmd": [
+    1.203,
+    -0.655,
+    -2.051,
+    -0.449,
+    -0.736,
+    0.943,
+    -0.628
+   ]
+  }
+ },
+ {
+  "t": 25.30833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.071,
+  "duration_s": 2.59
+ },
+ {
+  "t": 32.15834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cam2"
+ },
+ {
+  "t": 40.24167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 41.24167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cam2",
+  "name": "cam2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/cam2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 41.24167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cam2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 45.14167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cam2"
+ },
+ {
+  "t": 48.95834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.699,
+  "duration_s": 4.62
+ }
+]

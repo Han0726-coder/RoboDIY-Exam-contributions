@@ -1,0 +1,51 @@
+{
+ "slotcam": {
+  "id": "D:slotcam",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 425.612,
+   "mass_kg": 0.4299,
+   "bbox_mm": [
+    [
+     -106.0,
+     -20.0,
+     0.0
+    ],
+    [
+     105.0,
+     142.3,
+     190.0
+    ]
+   ],
+   "com_mm": [
+    0.237,
+    31.658,
+    154.734
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.002059927,
+     -7.389e-06,
+     -3.465e-06
+    ],
+    [
+     -7.389e-06,
+     0.002348242,
+     -0.00042137
+    ],
+    [
+     -3.465e-06,
+     -0.00042137,
+     0.001987069
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 1722.4
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "five_slot_cam": {
+  "id": "D:five_slot_cam",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 227.594,
+   "mass_kg": 0.2299,
+   "bbox_mm": [
+    [
+     -109.8,
+     -64.0,
+     0.0
+    ],
+    [
+     109.8,
+     64.0,
+     107.0
+    ]
+   ],
+   "com_mm": [
+    1.132,
+    -0.0,
+    88.507
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000489972,
+     4.959e-06,
+     -3.902e-06
+    ],
+    [
+     4.959e-06,
+     0.000851802,
+     0.0
+    ],
+    [
+     -3.902e-06,
+     0.0,
+     0.000985422
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 930.4
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}
