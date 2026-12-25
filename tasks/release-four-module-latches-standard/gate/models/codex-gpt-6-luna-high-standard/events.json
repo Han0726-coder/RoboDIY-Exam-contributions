@@ -1,0 +1,401 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_four_probe",
+  "arm": "right"
+ },
+ {
+  "t": 9.04167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 10.04167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_four_probe",
+  "name": "four_probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/four_probe/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 10.04167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_four_probe",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.79167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_four_probe",
+  "arm": "right"
+ },
+ {
+  "t": 30.875,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.65,
+  "stopped_by": "force",
+  "lag_mm": 0.68,
+  "held": [],
+  "remaining_mm": 98.6
+ },
+ {
+  "t": 31.525,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 49.23,
+  "stopped_by": "force",
+  "lag_mm": 1.95,
+  "held": [],
+  "remaining_mm": 18.74
+ },
+ {
+  "t": 32.375,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 66.72,
+  "stopped_by": "force",
+  "lag_mm": 3.01,
+  "held": [],
+  "remaining_mm": 28.85
+ },
+ {
+  "t": 64.90834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.93,
+  "duration_s": 1.16
+ },
+ {
+  "t": 121.84167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_four_probe",
+  "to_tool": "T00",
+  "arm": "right"
+ },
+ {
+  "t": 132.60834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 133.60834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_four_probe",
+  "to_tool": "T00",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 137.40834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00",
+  "arm": "right"
+ },
+ {
+  "t": 153.80834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.57,
+  "stopped_by": "force",
+  "lag_mm": 0.5,
+  "held": [],
+  "remaining_mm": 46.2
+ },
+ {
+  "t": 157.02501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.05,
+  "stopped_by": "force",
+  "lag_mm": 1.03,
+  "held": [],
+  "remaining_mm": 25.98
+ },
+ {
+  "t": 177.20834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 862.17,
+  "stopped_by": "force",
+  "lag_mm": 15.4,
+  "held": [],
+  "remaining_mm": 10.34
+ },
+ {
+  "t": 189.37501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_four_probe",
+  "arm": "right"
+ },
+ {
+  "t": 199.35834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 200.35834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_four_probe",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 205.15834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_four_probe",
+  "arm": "right"
+ },
+ {
+  "t": 223.30834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 48.97,
+  "stopped_by": "force",
+  "lag_mm": 1.04,
+  "held": [],
+  "remaining_mm": 48.58
+ },
+ {
+  "t": 224.35835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 104.36,
+  "stopped_by": "force",
+  "lag_mm": 4.63,
+  "held": [],
+  "remaining_mm": 39.17
+ },
+ {
+  "t": 226.10835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 256.19,
+  "stopped_by": "force",
+  "lag_mm": 11.91,
+  "held": [],
+  "remaining_mm": 50.14
+ },
+ {
+  "t": 228.72501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 326.4,
+  "stopped_by": "tracking_lag",
+  "lag_mm": 25.29,
+  "held": [],
+  "remaining_mm": 52.71
+ },
+ {
+  "t": 236.20835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_four_probe",
+  "to_tool": "D_four_probe_v2",
+  "arm": "right"
+ },
+ {
+  "t": 245.25835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 246.25835,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_four_probe_v2",
+  "name": "four_probe_v2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/four_probe_v2/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 246.25835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_four_probe",
+  "to_tool": "D_four_probe_v2",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 251.30835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_four_probe_v2",
+  "arm": "right"
+ },
+ {
+  "t": 276.30835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 60.34,
+  "stopped_by": "force",
+  "lag_mm": 2.83,
+  "held": [],
+  "remaining_mm": 114.06
+ },
+ {
+  "t": 288.19168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_four_probe_v2",
+  "to_tool": "D_four_probe_v3",
+  "arm": "right"
+ },
+ {
+  "t": 298.59168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 299.59168,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_four_probe_v3",
+  "name": "four_probe_v3",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/four_probe_v3/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 299.59168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_four_probe_v2",
+  "to_tool": "D_four_probe_v3",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 304.64168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_four_probe_v3",
+  "arm": "right"
+ },
+ {
+  "t": 330.94168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.27,
+  "stopped_by": "force",
+  "lag_mm": 3.57,
+  "held": [],
+  "remaining_mm": 95.91
+ },
+ {
+  "t": 349.69168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 104.71,
+  "stopped_by": "force",
+  "lag_mm": 8.49,
+  "held": [],
+  "remaining_mm": 17.93
+ },
+ {
+  "t": 388.70835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 259.12,
+  "stopped_by": "force",
+  "lag_mm": 9.66,
+  "held": [],
+  "remaining_mm": 42.17
+ }
+]

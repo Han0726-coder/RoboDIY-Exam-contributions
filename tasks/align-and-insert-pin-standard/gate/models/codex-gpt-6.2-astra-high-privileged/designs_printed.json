@@ -1,0 +1,51 @@
+{
+ "eye_lift": {
+  "id": "D:eye_lift",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 99.845,
+   "mass_kg": 0.1008,
+   "bbox_mm": [
+    [
+     -66.0,
+     -21.0,
+     0.0
+    ],
+    [
+     66.0,
+     82.0,
+     109.0
+    ]
+   ],
+   "com_mm": [
+    -2.442,
+    7.502,
+    47.856
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000158226,
+     -1.848e-06,
+     1.7777e-05
+    ],
+    [
+     -1.848e-06,
+     0.000287047,
+     -3.3898e-05
+    ],
+    [
+     1.7777e-05,
+     -3.3898e-05,
+     0.0002057
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 419.4
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

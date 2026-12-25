@@ -1,0 +1,99 @@
+[
+ {
+  "t": 5.375,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lift_comb",
+  "arm": "left"
+ },
+ {
+  "t": 12.80833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 13.80833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lift_comb",
+  "name": "lift_comb",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/lift_comb/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 13.80833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lift_comb",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 17.94167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.08844823580243832,
+   1.051247450590332,
+   1.3528965151112933
+  ]
+ },
+ {
+  "t": 17.94167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.979,
+  "duration_s": 1.22
+ },
+ {
+  "t": 19.325,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lift_comb",
+  "arm": "left"
+ },
+ {
+  "t": 20.95833,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.10520746293229313,
+   1.0110241643679276,
+   1.4209848642349243
+  ]
+ },
+ {
+  "t": 41.85834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.45,
+  "stopped_by": "force",
+  "lag_mm": 3.11,
+  "held": [
+   "lime",
+   "orange"
+  ],
+  "remaining_mm": 26.14
+ }
+]

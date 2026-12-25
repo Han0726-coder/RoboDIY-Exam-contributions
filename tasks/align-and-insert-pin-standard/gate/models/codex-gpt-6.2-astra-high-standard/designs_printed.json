@@ -1,0 +1,51 @@
+{
+ "slide_fork": {
+  "id": "D:slide_fork",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 101.906,
+   "mass_kg": 0.1029,
+   "bbox_mm": [
+    [
+     -66.0,
+     -22.0,
+     0.0
+    ],
+    [
+     66.0,
+     99.0,
+     128.6
+    ]
+   ],
+   "com_mm": [
+    -2.023,
+    8.279,
+    63.673
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000190889,
+     -1.723e-06,
+     1.6378e-05
+    ],
+    [
+     -1.723e-06,
+     0.000272154,
+     -4.1735e-05
+    ],
+    [
+     1.6378e-05,
+     -4.1735e-05,
+     0.000186279
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 427.6
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}
