@@ -1,0 +1,55 @@
+{
+ "success": true,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "simultaneous": {
+   "ok": true,
+   "enter_s": 412.83335,
+   "first_violation_s": null,
+   "first_bad_deg": {}
+  },
+  "clear": {
+   "ok": true
+  },
+  "landed": {
+   "ok": true,
+   "pad_contact": true,
+   "last_unsettled_s": null
+  }
+ },
+ "tolerances": {
+  "open_deg": 7.0,
+  "enter_mm": 14.0,
+  "exit_mm": 24.0,
+  "hold_s": 1.0,
+  "contact_N": 0.005,
+  "upright_deg": 3.0,
+  "surface_mm": 3.0,
+  "settled_mm_s": 5.0,
+  "settled_rad_s": 0.08
+ },
+ "stages": [
+  {
+   "name": "four catches open",
+   "ok": true,
+   "t": 83.03334
+  },
+  {
+   "name": "flange past hooks",
+   "ok": true,
+   "t": 413.56669
+  },
+  {
+   "name": "socket clear",
+   "ok": true,
+   "t": 427.16669
+  },
+  {
+   "name": "done",
+   "ok": true,
+   "t": 450.76669
+  }
+ ]
+}

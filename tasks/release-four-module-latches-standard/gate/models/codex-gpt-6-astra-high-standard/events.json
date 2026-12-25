@@ -1,0 +1,255 @@
+[
+ {
+  "t": 2.79167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_latch_press",
+  "arm": "left"
+ },
+ {
+  "t": 10.45833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 11.45833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_latch_press",
+  "name": "latch_press",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/latch_press/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 11.45833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_latch_press",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 15.825,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.08903899012753667,
+   1.0546312042468775,
+   1.3411829260145405
+  ]
+ },
+ {
+  "t": 15.825,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 1.004,
+  "duration_s": 1.25
+ },
+ {
+  "t": 17.14167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_latch_press",
+  "arm": "left"
+ },
+ {
+  "t": 20.05833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.871,
+  "duration_s": 1.09
+ },
+ {
+  "t": 21.20833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.064,
+  "duration_s": 1.33
+ },
+ {
+  "t": 37.80834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 94.19,
+  "stopped_by": "force",
+  "lag_mm": 0.85,
+  "held": [],
+  "remaining_mm": 82.83
+ },
+ {
+  "t": 38.29167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.38,
+  "stopped_by": "force",
+  "lag_mm": 0.46,
+  "held": [],
+  "remaining_mm": 146.33
+ },
+ {
+  "t": 47.34167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.53,
+  "stopped_by": "force",
+  "lag_mm": 0.58,
+  "held": [],
+  "remaining_mm": 78.03
+ },
+ {
+  "t": 57.75834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.34,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [],
+  "remaining_mm": 14.04
+ },
+ {
+  "t": 58.40834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.28,
+  "stopped_by": "force",
+  "lag_mm": 0.91,
+  "held": [],
+  "remaining_mm": 52.18
+ },
+ {
+  "t": 65.50834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_latch_press",
+  "to_tool": "D_latch_press_offset",
+  "arm": "left"
+ },
+ {
+  "t": 75.60834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0788,
+   0.9076,
+   1.2472
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 81.15834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_latch_press",
+  "to_tool": "D_latch_press_offset",
+  "arm": "left"
+ },
+ {
+  "t": 89.90834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0786,
+   0.9073,
+   1.2472
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 110.47501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_long_handle_fingers",
+  "arm": "right"
+ },
+ {
+  "t": 119.52501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 120.52501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_long_handle_fingers",
+  "name": "long_handle_fingers",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/long_handle_fingers/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 120.52501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_long_handle_fingers",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 125.57501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_long_handle_fingers",
+  "arm": "right"
+ },
+ {
+  "t": 168.44168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.07,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [
+   "module"
+  ],
+  "remaining_mm": 5.49
+ }
+]

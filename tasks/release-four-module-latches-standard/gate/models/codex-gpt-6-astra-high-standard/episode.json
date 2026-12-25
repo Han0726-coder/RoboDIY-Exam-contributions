@@ -1,0 +1,23 @@
+{
+ "reward": 1.0,
+ "success": 1,
+ "stage_progress": 1.0,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 308.2417,
+ "n_actions": 75,
+ "n_looks": 13,
+ "prints": 2,
+ "tool_swaps": 2,
+ "wall_s": 483.8,
+ "stages_ok": [
+  "four catches open",
+  "flange past hooks",
+  "socket clear",
+  "done"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}
