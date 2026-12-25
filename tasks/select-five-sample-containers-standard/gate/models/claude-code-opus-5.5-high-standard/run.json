@@ -1,0 +1,22 @@
+{
+ "config": "claude-code-opus-5.5-high.yaml",
+ "platform": "0.4.0",
+ "agent": {
+  "name": "claude-code",
+  "version": "2.1.337",
+  "model": "anthropic/claude-opus-5-5",
+  "kwargs": {
+   "version": "2.1.337",
+   "reasoning_effort": "high"
+  }
+ },
+ "timeout_multiplier": 1.0,
+ "agent_timeout_multiplier": null,
+ "tokens": {
+  "input": 13159738,
+  "cache": 12976979,
+  "output": 115190
+ },
+ "cost_usd": 6.3604357999999985,
+ "harbor_exception": null
+}
