@@ -1,0 +1,51 @@
+{
+ "stepped_comb": {
+  "id": "D:stepped_comb",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 219.8,
+   "mass_kg": 0.222,
+   "bbox_mm": [
+    [
+     -70.0,
+     -20.0,
+     0.0
+    ],
+    [
+     70.0,
+     129.0,
+     180.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    23.471,
+    127.445
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000768897,
+     0.0,
+     9.134e-06
+    ],
+    [
+     0.0,
+     0.000787095,
+     -0.000165585
+    ],
+    [
+     9.134e-06,
+     -0.000165585,
+     0.000366974
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 899.2
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

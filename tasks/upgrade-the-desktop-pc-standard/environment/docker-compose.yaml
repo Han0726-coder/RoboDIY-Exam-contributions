@@ -1,0 +1,35 @@
+# Platform file. main = the agent (no GPU). sim = the robot service: the simulator runs ONE live episode of this task
+# and answers the agent's requests on port 8765 (of `sim`, or of localhost when Harbor's egress allowlist puts both
+# services in one network namespace). No port is published and no volume is shared with the agent: the episode record
+# stays in sim's /data until Harbor collects it for the verifier. The cache volume holds Kit's shader caches and
+# printed designs (keyed by content); it is external (`robodiy platform build` creates it), so Harbor's
+# `down --volumes` at the end of a trial keeps it.
+services:
+  main:
+    depends_on:
+      sim:
+        condition: service_started
+  sim:
+    build:
+      context: ./sim
+    command: ["/opt/robodiy/runtime/run_isaac.sh", "-m", "robodiy_sim.live", "--task-dir", "/opt/robodiy/task", "--data", "/data"]
+    environment:
+      ROBODIY_MODE: "standard"
+      ROBODIY_VIDEO: "${ROBODIY_VIDEO:-1}"
+      ROBODIY_VIDEO_KIND: "${ROBODIY_VIDEO_KIND:-run}"
+    volumes:
+      - robodiy_sim_cache:/cache
+    cpus: 8
+    mem_limit: 32g
+    shm_size: 8gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+volumes:
+  robodiy_sim_cache:
+    name: robodiy_isaac51_sim_cache
+    external: true

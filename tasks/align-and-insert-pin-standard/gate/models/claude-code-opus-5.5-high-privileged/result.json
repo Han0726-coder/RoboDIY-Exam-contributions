@@ -1,0 +1,51 @@
+{
+ "success": false,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "simultaneous": {
+   "ok": true,
+   "last_loss_s": null,
+   "peak_error_mm": 0.15268400955192885
+  },
+  "threaded": {
+   "ok": true
+  },
+  "released_and_settled": {
+   "ok": false,
+   "last_bad_s": 95.2
+  }
+ },
+ "tolerances": {
+  "level_mm": 2.5,
+  "protrusion_mm": 5.0,
+  "face_mm": 0.5,
+  "hold_s": 1.0,
+  "contact_N": 0.005,
+  "still_mm_s": 5.0,
+  "still_rad_s": 0.08
+ },
+ "stages": [
+  {
+   "name": "eyes level",
+   "t": 40.43334,
+   "ok": true
+  },
+  {
+   "name": "pin entered",
+   "t": 54.06667,
+   "ok": true
+  },
+  {
+   "name": "pin through",
+   "t": 64.26667,
+   "ok": true
+  },
+  {
+   "name": "done",
+   "t": null,
+   "ok": false
+  }
+ ]
+}

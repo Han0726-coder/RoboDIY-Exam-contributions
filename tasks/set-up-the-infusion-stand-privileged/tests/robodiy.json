@@ -1,0 +1,30 @@
+{
+ "task": "robodiy-exam/set-up-the-infusion-stand-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 1700.0,
+ "max_prints": 5,
+ "stages": [
+  "cap disc in the waste bin",
+  "sleeve in the waste bin",
+  "spike through the marked port",
+  "air vent open",
+  "roller at the closed end",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.85
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}

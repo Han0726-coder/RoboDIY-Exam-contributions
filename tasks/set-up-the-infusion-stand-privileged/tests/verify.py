@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Verifier of set-up-the-infusion-stand: judges the recorded live episode from its files, with no learned judge and nothing the
+agent wrote except through the simulator. The platform's verifier (platform/runtime/grade_live.py) calls verify(record_dir) on the
+record the robot service wrote. scene.py's extra_state() describes the numbers in every trace row.
+
+Success = at the end the spike is through the marked port of the green-banded bottle down to its collar, upright, the air vent is
+open, the clamp's roller is at the closed end, the cap disc and the sleeve lie in the waste bin and the two other bottles are closed
+AND the bare spike was never touched by anything but the bottle AND the clear chamber and the bottle's neck were never loaded above
+their limits AND the other bottles were never touched AND nothing loose ever touched the trolley or the floor AND, for the last >= 1
+s, nothing of the robot or its tool touches any part and they stay put AND physics integrity.
+
+Stages (in order, each a state of the world that holds at or after the stage before it): see STAGES.
+usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+# every threshold, the same numbers as instruction.md
+TOL = {"collar_up_mm": 1.5, "set_tilt_deg": 3.0, "vent_open_deg": 25.0, "roller_left_mm": 1.5, "bin_xy_mm": 45.0, "bin_up_mm": 60.0,
+       "other_caps_moved_mm": 1.0, "other_bottles_N": 1.0, "chamber_N": 6.0, "neck_N": 150.0, "spike_touch_N": 0.05, "force_window_s": 0.1,
+       "still_mm": 2.0, "hold_s": 1.0, "dropped_N": 0.05}
+STAGES = ["cap disc in the waste bin", "sleeve in the waste bin", "spike through the marked port", "air vent open", "roller at the closed end", "done"]
+OTHERS = ("other_cap0", "other_cap1")
+LOOSE = ("cap", "sleeve", "set", "vent") + OTHERS     # the parts that may never touch the trolley or the floor
+PARTS = LOOSE + ("roller",)
+
+
+def pairs(row):
+    for k, v in row.get("contacts", {}).items():
+        yield k.split("|"), float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
+
+
+def is_robot(n):
+    return n.startswith(("tool:", "robot:"))
+
+
+def num(row, key):
+    v = row.get(key); return 1e3 if v is None else float(v)
+
+
+def in_bin(r, k):
+    return bool(abs(num(r, k + "_bin_dx_mm")) <= TOL["bin_xy_mm"] and abs(num(r, k + "_bin_dy_mm")) <= TOL["bin_xy_mm"] and -2.0 <= num(r, k + "_bin_up_mm") <= TOL["bin_up_mm"])
+
+
+def cap_in_bin(r):
+    return bool(r.get("cap_freed") and in_bin(r, "cap"))
+
+
+def sleeve_in_bin(r):
+    return bool(r.get("sleeve_off") and in_bin(r, "sleeve"))
+
+
+def spiked(r):
+    return bool(r.get("in_port") and abs(num(r, "collar_up_mm")) <= TOL["collar_up_mm"] and num(r, "set_tilt_deg") <= TOL["set_tilt_deg"])
+
+
+def vent_open(r):
+    return num(r, "vent_deg") >= TOL["vent_open_deg"] and r.get("vent_deg") is not None
+
+
+def clamp_closed(r):
+    return abs(num(r, "roller_left_mm")) <= TOL["roller_left_mm"]
+
+
+def others_closed(r):
+    return num(r, "other_caps_moved_mm") <= TOL["other_caps_moved_mm"]
+
+
+PLACED = {"spike_through_the_port": (spiked, ("in_port", "collar_", "set_")), "air_vent_open": (vent_open, ("vent_",)), "clamp_closed": (clamp_closed, ("roller_",)),
+          "cap_disc_in_the_bin": (cap_in_bin, ("cap_",)), "sleeve_in_the_bin": (sleeve_in_bin, ("sleeve_",)), "other_bottles_closed": (others_closed, ("other_",))}
+
+
+def verify(ep_dir):
+    ep = Path(ep_dir)
+    trace = [json.loads(l) for l in (ep / "trace.jsonl").read_text().splitlines() if l.strip()]
+    audit = json.loads((ep / "audit.json").read_text()) if (ep / "audit.json").exists() else {}
+    if len(trace) < 40:
+        return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace)}},
+                "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
+    last = trace[-1]
+    final = {name: {"ok": bool(f(last)), **{k: v for k, v in last.items() if k.startswith(keys)}} for name, (f, keys) in PLACED.items()}
+    # loads: medians over any 0.1 s (one-step spikes do not break anything)
+    n = max(1, int(round(TOL["force_window_s"] * 30)))
+    peak = lambda fs: float(max(np.median(fs[i:i + n]) for i in range(len(fs) - n + 1))) if np.any(fs) else 0.0   # noqa: E731
+    for name, key, lim in (("chamber_whole", "chamber_N", "chamber_N"), ("neck_whole", "neck_N", "neck_N")):
+        p = peak(np.array([num(r, key) for r in trace])); final[name] = {"ok": bool(p <= TOL[lim]), "peak_median_force_N": round(p, 2)}
+    touch = max(trace, key=lambda r: num(r, "spike_N"))
+    final["spike_sterile"] = {"ok": bool(num(touch, "spike_N") <= TOL["spike_touch_N"]), "max_N": num(touch, "spike_N"), "t": touch["t"]}
+    other = max((f for r in trace for p, f in pairs(r) if any(is_robot(x) for x in p) and any(x == "other bottle" or x in OTHERS for x in p)), default=0.0)
+    final["other_bottles_untouched"] = {"ok": bool(other <= TOL["other_bottles_N"]), "max_N": round(other, 2)}
+    dropped = {}
+    for r in trace:
+        for names, f in pairs(r):
+            if f > TOL["dropped_N"] and ("trolley" in names or "floor" in names):
+                for p in LOOSE:
+                    if p in names:
+                        dropped.setdefault(p, r["t"])
+    final["nothing_dropped"] = {"ok": not dropped, "first_t": dropped}
+    tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
+    span = win[-1]["t"] - win[0]["t"]; bad = None
+    moved = {p: max(1000.0 * math.dist(r["parts"][p]["pos"], win[0]["parts"][p]["pos"]) for r in win) for p in PARTS}
+    for r in win:
+        on = ["|".join(p) for p, f in pairs(r) if f > 0.005 and any(is_robot(x) for x in p) and any(x in PARTS for x in p)]
+        off = [k for k, (f, _) in PLACED.items() if not f(r)]
+        if on or off or r.get("attached"):
+            bad = {"t": r["t"], "contacts": on, "attached": r.get("attached"), "not_in_place": off}; break
+    final["released_and_still_1s"] = {"ok": bool(span >= TOL["hold_s"] - 0.04 and bad is None and max(moved.values()) <= TOL["still_mm"]),
+                                      "window_s": round(span, 3), "moved_max_mm": round(max(moved.values()), 2), "first_violation": bad}
+    parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
+    final["physics_integrity"] = {"ok": set(parts) == set(PARTS) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())
+                                  and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),
+                                  "parts": parts, "joints": joints}
+    success = bool(all(v["ok"] for v in final.values()))
+    stages, t_prev = [], 0.0
+    for name, cond in zip(STAGES[:-1], (cap_in_bin, sleeve_in_bin, spiked, vent_open, clamp_closed)):
+        t = next((r["t"] for r in trace if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None
+        stages.append({"name": name, "ok": t is not None, "t": t}); t_prev = t
+    stages.append({"name": "done", "ok": bool(success and t_prev is not None), "t": tf if success and t_prev is not None else None})
+    return {"success": success, "predicates": final, "stages": stages, "tolerances": TOL, "final_time_s": tf}
+
+
+if __name__ == "__main__":
+    res = verify(sys.argv[1])
+    print(json.dumps(res, indent=1, default=str))
+    sys.exit(0 if res["success"] else 1)

@@ -1,0 +1,33 @@
+{
+ "task": "robodiy-exam/service-the-robot-vacuum-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 2000.0,
+ "max_prints": 5,
+ "stages": [
+  "guard off",
+  "roller out",
+  "hair ring in the bin",
+  "wheel out",
+  "pebble in the bin",
+  "wheel back in",
+  "roller back in",
+  "guard back on",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.4.0"
+}

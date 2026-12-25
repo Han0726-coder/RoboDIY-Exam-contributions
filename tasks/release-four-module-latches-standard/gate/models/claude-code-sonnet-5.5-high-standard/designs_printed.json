@@ -1,0 +1,51 @@
+{
+ "press4": {
+  "id": "D:press4",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 129.004,
+   "mass_kg": 0.1303,
+   "bbox_mm": [
+    [
+     -146.5,
+     -74.0,
+     0.0
+    ],
+    [
+     15.0,
+     77.0,
+     110.0
+    ]
+   ],
+   "com_mm": [
+    -46.82,
+    1.312,
+    36.194
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000286336,
+     1.2271e-05,
+     7.053e-05
+    ],
+    [
+     1.2271e-05,
+     0.000349515,
+     -2.31e-06
+    ],
+    [
+     7.053e-05,
+     -2.31e-06,
+     0.000555357
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 536.0
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

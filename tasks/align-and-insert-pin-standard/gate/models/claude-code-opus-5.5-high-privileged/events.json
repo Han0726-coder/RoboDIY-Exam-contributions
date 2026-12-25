@@ -1,0 +1,90 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_comb",
+  "arm": "left"
+ },
+ {
+  "t": 9.00833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 10.00833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_comb",
+  "name": "comb",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/comb/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 10.00833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_comb",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 15.05833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_comb",
+  "arm": "left"
+ },
+ {
+  "t": 15.89167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.10779547875648263,
+   1.0208040952380741,
+   1.4038412340292068
+  ]
+ },
+ {
+  "t": 27.10833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 640.93,
+  "stopped_by": "force",
+  "lag_mm": 10.25,
+  "held": [],
+  "remaining_mm": 72.5
+ },
+ {
+  "t": 51.45834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.29,
+  "stopped_by": "force",
+  "lag_mm": 0.26,
+  "held": [
+   "pin"
+  ],
+  "remaining_mm": 7.11
+ }
+]

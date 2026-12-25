@@ -1,0 +1,134 @@
+[
+ {
+  "t": 2.325,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slotcam"
+ },
+ {
+  "t": 8.74167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 9.74167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_slotcam",
+  "name": "slotcam",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/slotcam/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.74167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slotcam",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 15.125,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slotcam"
+ },
+ {
+  "t": 15.125,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.418,
+  "duration_s": 1.77
+ },
+ {
+  "t": 16.94167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.155,
+  "duration_s": 1.44
+ },
+ {
+  "t": 18.425,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.44,
+  "duration_s": 1.8
+ },
+ {
+  "t": 27.325,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.371,
+  "duration_s": 1.71
+ },
+ {
+  "t": 45.525,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.64,
+  "duration_s": 0.8
+ },
+ {
+  "t": 52.00834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_slotcam",
+  "to_tool": "T00"
+ },
+ {
+  "t": 52.00834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.761,
+  "duration_s": 0.95
+ },
+ {
+  "t": 54.40834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.226,
+  "duration_s": 0.5
+ },
+ {
+  "t": 54.95834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 0.622,
+  "duration_s": 0.78
+ },
+ {
+  "t": 55.775,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "tool_service",
+  "reason": "hand did not reach the station opening",
+  "hand": [
+   -0.0191,
+   -0.6331,
+   1.1659
+  ]
+ }
+]
