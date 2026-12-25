@@ -1,0 +1,53 @@
+{
+ "five_hooks": {
+  "id": "D:five_hooks",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 39.808,
+   "mass_kg": 0.0402,
+   "bbox_mm": [
+    [
+     -100.0,
+     0.0,
+     0.0
+    ],
+    [
+     100.0,
+     121.75,
+     78.5
+    ]
+   ],
+   "com_mm": [
+    -11.533,
+    37.108,
+    21.258
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     7.1447e-05,
+     2.841e-05,
+     2.361e-06
+    ],
+    [
+     2.841e-05,
+     0.00022532,
+     -1.4138e-05
+    ],
+    [
+     2.361e-06,
+     -1.4138e-05,
+     0.000262267
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 179.2,
+   "grip_force_limit_N_per_jaw": 60.0,
+   "reach_below_carriage_mm": 78.5
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "sample_comb": {
+  "id": "D:sample_comb",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 42.637,
+   "mass_kg": 0.0516,
+   "bbox_mm": [
+    [
+     -98.4,
+     0.0,
+     0.0
+    ],
+    [
+     98.0,
+     129.9,
+     55.0
+    ]
+   ],
+   "com_mm": [
+    -12.967,
+    37.422,
+    11.364
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     7.677e-05,
+     3.949e-05,
+     1.969e-06
+    ],
+    [
+     3.949e-05,
+     0.000272774,
+     -8.19e-06
+    ],
+    [
+     1.969e-06,
+     -8.19e-06,
+     0.000335152
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 190.5,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 55.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}
