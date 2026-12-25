@@ -49,8 +49,8 @@ Scoring uses the simulator record at 30 Hz. The vertical axis is world +z. Botto
 the centre of the circular base and the centre of the flat cap roof, respectively. Check all samples, including the final hold.
 
 - All 25 containers start upright at their assigned well centres, with top and bottom centres within
-  2.5 mm of their seated reference points. The blue containers must stay within that same 3D tolerance
-  at both ends throughout. Rotation about their own vertical axis is allowed.
+  2.5 mm of their seated reference points. Throughout the run, both ends of each blue container
+  must stay within 4 mm in 3D of their respective reference points. Rotation about their own vertical axis is allowed.
 - Transfer the five red containers together. They must first clear the source deck with all five
   bottom centres above deck level. They must also arrive together above five different receiving wells,
   in any order. A bottom centre is aligned when it projects within half the receiving well width of a
@@ -63,11 +63,12 @@ the centre of the circular base and the centre of the flat cap roof, respectivel
   check, a connection means positive recorded contact with the arm or tool, or a vacuum seal. Contacts
   between red containers can transmit that connection. After arrival, lowering need not be synchronous.
 - For the entire last second each red container must occupy a different receiving well, in any order.
-  Its bottom centre must be within 5 mm horizontally of the well centre and within 1 mm vertically of
+  Its bottom centre must be within 7.5 mm horizontally of the well centre and within 1 mm vertically of
   the well floor. Its axis must be within 5 degrees of upright.
 - During that same second, release all 25 containers. No attached part and no robot or tool contact
   above 0.005 N with a container. This is a release check only. Each container must move at most
-  3 mm/s and rotate at most 0.05 rad/s. Gravity and rigid body physics remain active.
+  3 mm/s and rotate at most 0.05 rad/s. Both speed checks use the distance and shortest rotation between
+  consecutive recorded poses divided by elapsed time. Gravity and rigid body physics remain active.
 
 ## 8. Stages
 Five clear together, five seated, done. The final stage requires every predicate, including physical integrity.

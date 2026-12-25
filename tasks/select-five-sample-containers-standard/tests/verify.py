@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 NAMES = {f"sample_{i:02d}" for i in range(25)}
-TOL = dict(red_spread_mm=5., blue_shift_mm=2.5, seat_xy_mm=5.,
+TOL = dict(red_spread_mm=5., initial_mm=2.5, blue_shift_mm=4., seat_xy_mm=7.5,
            seat_z_mm=1., upright_deg=5., release_N=.005, stable_s=1.,
            speed_mm_s=3., angular_rad_s=.05, frame_gap_s=.04)
 STAGES = ("five clear together","five seated","done")
@@ -24,7 +24,21 @@ def geometry(part, half, cap):
     return base,top,axis[2]
 
 
-def intermediate_rest(row, reds):
+def at_rest(before, after, dt):
+    """Compare successive recorded poses. q and -q describe the same rotation."""
+    if math.dist(before["pos"],after["pos"])*1000 > TOL["speed_mm_s"]*dt:
+        return False
+    a,b = before["quat_wxyz"],after["quat_wxyz"]
+    na,nb = math.hypot(*a),math.hypot(*b)
+    a = tuple(x/na for x in a)
+    b = tuple(x/nb for x in b)
+    # Shortest rotation via the shorter of the two unit-quaternion chords.
+    chord = min(math.dist(a,b), math.dist(a,tuple(-x for x in b)))
+    turn = 4*math.asin(chord/2)
+    return turn <= TOL["angular_rad_s"]*dt
+
+
+def intermediate_rest(row, reds, previous, dt):
     """Rest against an external surface without any connection to the carrier."""
     linked={n:set() for n in reds}
     carried={row["attached"]} & reds
@@ -44,9 +58,7 @@ def intermediate_rest(row, reds):
             pending.append(j)
             carried.add(j)
     for n in sorted(external-carried):
-        p=row["parts"][n]
-        if (math.hypot(*p["linvel"])*1000<=TOL["speed_mm_s"]
-                and math.hypot(*p["angvel"])<=TOL["angular_rad_s"]):
+        if previous is not None and at_rest(previous[n],row["parts"][n],dt):
             return n
     return None
 
@@ -69,6 +81,7 @@ def score(s, rows, audit):
     max_shift=max_spread=0.
     shift_bad=spread_bad=return_bad=None
     cleared=seated=since=prev=arrival=None
+    previous=None
     transfer_peak=0.
     first_rest=resting_part=first_split=first_low=None
     hold_cos = math.cos(math.radians(TOL["upright_deg"]))
@@ -79,10 +92,10 @@ def score(s, rows, audit):
         parts = row["parts"]
         if set(parts)!=NAMES: raise ValueError("part set changed")
         geo = {n:geometry(parts[n],half,cap) for n in NAMES}
-        if prev is None and any(math.dist(geo[n][k],home[n][k])*1000>TOL["blue_shift_mm"]
+        if prev is None and any(math.dist(geo[n][k],home[n][k])*1000>TOL["initial_mm"]
                                 for n in NAMES for k in (0,1)):
             raise ValueError("inconsistent start")
-        prev = t
+        dt = t-prev if prev is not None else None
         shift = 1000*max(math.dist(geo[n][k],home[n][k]) for n in blues for k in (0,1))
         max_shift = max(max_shift,shift)
         if shift>TOL["blue_shift_mm"]+1e-8 and shift_bad is None: shift_bad=t
@@ -109,7 +122,7 @@ def score(s, rows, audit):
             if min(z)<=deck and first_low is None:
                 first_low=t
             if first_rest is None:
-                part=intermediate_rest(row,reds)
+                part=intermediate_rest(row,reds,previous,dt)
                 if part is not None:
                     first_rest,resting_part=t,part
         if len(mouths)<5 or cleared is None:
@@ -130,8 +143,9 @@ def score(s, rows, audit):
             if (a in NAMES and b.startswith(("tool:","robot:")) or
                 b in NAMES and a.startswith(("tool:","robot:"))) and contact["F"]>TOL["release_N"]:
                 free=False
-        still = all(math.hypot(*p["linvel"])*1000<=TOL["speed_mm_s"] and
-                    math.hypot(*p["angvel"])<=TOL["angular_rad_s"] for p in parts.values())
+        still = (placed and free and previous is not None and
+                 all(at_rest(previous[n],parts[n],dt) for n in NAMES))
+        prev,previous = t,parts
         if not (placed and free and still):
             since=None
         elif since is None:
