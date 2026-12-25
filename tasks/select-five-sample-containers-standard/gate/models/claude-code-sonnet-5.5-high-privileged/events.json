@@ -1,0 +1,50 @@
+[
+ {
+  "t": 3.10833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hookcomb"
+ },
+ {
+  "t": 12.775,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.12
+  ]
+ },
+ {
+  "t": 13.775,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hookcomb",
+  "name": "hookcomb",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/hookcomb/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 13.775,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hookcomb",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 17.575,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hookcomb"
+ }
+]

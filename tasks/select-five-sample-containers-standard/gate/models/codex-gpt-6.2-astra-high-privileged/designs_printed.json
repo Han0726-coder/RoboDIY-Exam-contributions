@@ -1,0 +1,53 @@
+{
+ "rack_hooks": {
+  "id": "D:rack_hooks",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 41.467,
+   "mass_kg": 0.0502,
+   "bbox_mm": [
+    [
+     -99.6,
+     0.0,
+     0.0
+    ],
+    [
+     99.6,
+     124.75,
+     65.0
+    ]
+   ],
+   "com_mm": [
+    -10.06,
+    32.149,
+    31.788
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     6.5458e-05,
+     3.2625e-05,
+     2.515e-06
+    ],
+    [
+     3.2625e-05,
+     0.000238088,
+     -9.383e-06
+    ],
+    [
+     2.515e-06,
+     -9.383e-06,
+     0.000287612
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 185.9,
+   "grip_force_limit_N_per_jaw": 64.6,
+   "reach_below_carriage_mm": 65.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}
