@@ -1,0 +1,28 @@
+{
+ "task": "robodiy-exam/dock-the-egg-tray-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "carton stored",
+  "orange supported",
+  "carton closed",
+  "tray docked",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.8,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.85
+  ],
+  "z": [
+   0.9,
+   1.75
+  ]
+ },
+ "platform": "0.4.0"
+}
