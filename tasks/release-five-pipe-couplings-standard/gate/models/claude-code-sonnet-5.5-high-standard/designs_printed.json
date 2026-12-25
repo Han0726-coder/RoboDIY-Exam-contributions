@@ -1,0 +1,51 @@
+{
+ "needle": {
+  "id": "D:needle",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 11.44,
+   "mass_kg": 0.0116,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     170.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    51.336
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     3.6392e-05,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     3.6156e-05,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.075e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 65.8
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

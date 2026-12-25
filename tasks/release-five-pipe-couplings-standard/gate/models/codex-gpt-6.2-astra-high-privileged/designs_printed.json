@@ -1,0 +1,51 @@
+{
+ "collar_press": {
+  "id": "D:collar_press",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 79.348,
+   "mass_kg": 0.0801,
+   "bbox_mm": [
+    [
+     -106.0,
+     -22.0,
+     0.0
+    ],
+    [
+     84.0,
+     157.68,
+     132.0
+    ]
+   ],
+   "com_mm": [
+    -3.92,
+    34.743,
+    24.826
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.00022543,
+     -1.1792e-05,
+     9.77e-07
+    ],
+    [
+     -1.1792e-05,
+     0.000341479,
+     -7.7046e-05
+    ],
+    [
+     9.77e-07,
+     -7.7046e-05,
+     0.000385134
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 337.4
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

@@ -1,0 +1,385 @@
+[
+ {
+  "t": 6.875,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.18169231320718957,
+   -0.1053612245454584,
+   1.1672837813460601
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     1.494
+    ],
+    [
+     true,
+     1.494
+    ],
+    [
+     true,
+     1.494
+    ],
+    [
+     true,
+     1.494
+    ]
+   ],
+   "target": [
+    0.1817,
+    -0.1054,
+    1.1673
+   ],
+   "quat": [
+    -0.0467,
+    0.93,
+    0.1269,
+    0.3419
+   ],
+   "cmd": [
+    -0.001,
+    -1.728,
+    1.347,
+    -3.042,
+    1.481,
+    2.071,
+    0.598
+   ]
+  }
+ },
+ {
+  "t": 7.04167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.296,
+  "duration_s": 2.87
+ },
+ {
+  "t": 13.65833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 5.179,
+  "duration_s": 6.47
+ },
+ {
+  "t": 24.79167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.607,
+  "duration_s": 4.51
+ },
+ {
+  "t": 34.80834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.6454724772077548,
+   -0.08576853125015554,
+   0.9703727603894887
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.097
+    ],
+    [
+     false,
+     0.096
+    ],
+    [
+     false,
+     0.097
+    ],
+    [
+     false,
+     0.096
+    ]
+   ],
+   "target": [
+    0.6455,
+    -0.0858,
+    0.9704
+   ],
+   "quat": [
+    -0.0511,
+    0.8471,
+    -0.0829,
+    -0.5225
+   ],
+   "cmd": [
+    0.056,
+    1.405,
+    0.618,
+    -0.563,
+    -0.002,
+    0.955,
+    1.482
+   ]
+  }
+ },
+ {
+  "t": 34.94167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.6364237322124442,
+   -0.0713364385659135,
+   0.9605107805564774
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.006
+    ],
+    [
+     false,
+     0.006
+    ],
+    [
+     false,
+     0.006
+    ],
+    [
+     false,
+     0.006
+    ]
+   ],
+   "target": [
+    0.6364,
+    -0.0713,
+    0.9605
+   ],
+   "quat": [
+    -0.0473,
+    0.8381,
+    -0.0736,
+    -0.5384
+   ],
+   "cmd": [
+    0.102,
+    1.471,
+    0.616,
+    -0.468,
+    0.022,
+    0.902,
+    1.495
+   ]
+  }
+ },
+ {
+  "t": 38.44167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_stop_probe",
+  "arm": "left"
+ },
+ {
+  "t": 46.475,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 47.475,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_stop_probe",
+  "name": "stop_probe",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/stop_probe/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 47.475,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_stop_probe",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 52.15834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_stop_probe",
+  "arm": "left"
+ },
+ {
+  "t": 54.225,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.2079374807615222,
+   1.031882539086455,
+   1.3439486026763916
+  ]
+ },
+ {
+  "t": 73.50834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 33.98,
+  "stopped_by": "force",
+  "lag_mm": 0.78,
+  "held": [],
+  "remaining_mm": 7.34
+ },
+ {
+  "t": 94.40834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.517,
+  "duration_s": 1.9
+ },
+ {
+  "t": 143.05834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_stop_probe",
+  "to_tool": "D_collar_press",
+  "arm": "left"
+ },
+ {
+  "t": 152.72501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 153.72501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_collar_press",
+  "name": "collar_press",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/collar_press/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 153.72501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_stop_probe",
+  "to_tool": "D_collar_press",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 158.02501,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.09177948314347427,
+   1.0685531336417609,
+   1.3141908487765344
+  ]
+ },
+ {
+  "t": 158.02501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 1.125,
+  "duration_s": 1.41
+ },
+ {
+  "t": 159.57501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_collar_press",
+  "arm": "left"
+ },
+ {
+  "t": 161.10834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.1877521029387614,
+   1.0359136990388393,
+   1.3489900827407837
+  ]
+ },
+ {
+  "t": 170.72501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.706,
+  "duration_s": 4.63
+ },
+ {
+  "t": 187.89168,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.525,
+  "duration_s": 4.41
+ },
+ {
+  "t": 197.25834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 136.24,
+  "stopped_by": "force",
+  "lag_mm": 6.95,
+  "held": [],
+  "remaining_mm": 71.9
+ },
+ {
+  "t": 243.54168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 7.04,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [
+   "carrier"
+  ],
+  "remaining_mm": 1.24
+ }
+]

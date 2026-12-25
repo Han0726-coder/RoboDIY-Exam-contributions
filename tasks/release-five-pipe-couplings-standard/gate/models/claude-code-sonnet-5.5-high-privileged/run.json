@@ -1,0 +1,22 @@
+{
+ "config": "claude-code-sonnet-5.5-high.yaml",
+ "platform": "0.4.0",
+ "agent": {
+  "name": "claude-code",
+  "version": "2.1.337",
+  "model": "anthropic/claude-sonnet-5-5",
+  "kwargs": {
+   "version": "2.1.337",
+   "reasoning_effort": "high"
+  }
+ },
+ "timeout_multiplier": 1.0,
+ "agent_timeout_multiplier": null,
+ "tokens": {
+  "input": 670475,
+  "cache": 592746,
+  "output": 62724
+ },
+ "cost_usd": 0.9973706000000001,
+ "harbor_exception": null
+}

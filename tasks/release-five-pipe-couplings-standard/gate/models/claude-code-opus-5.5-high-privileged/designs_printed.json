@@ -1,0 +1,51 @@
+{
+ "bar": {
+  "id": "D:bar",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 78.723,
+   "mass_kg": 0.0795,
+   "bbox_mm": [
+    [
+     -15.0,
+     -21.0,
+     0.0
+    ],
+    [
+     233.5,
+     21.0,
+     190.07
+    ]
+   ],
+   "com_mm": [
+    25.026,
+    -0.126,
+    96.559
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000337897,
+     5.97e-07,
+     -0.000175749
+    ],
+    [
+     5.97e-07,
+     0.000650705,
+     7.01e-07
+    ],
+    [
+     -0.000175749,
+     7.01e-07,
+     0.00032188
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 334.9
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

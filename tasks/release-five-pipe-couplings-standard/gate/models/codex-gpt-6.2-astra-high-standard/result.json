@@ -1,0 +1,53 @@
+{
+ "success": true,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "simultaneous": {
+   "ok": true,
+   "first_violation_s": null
+  },
+  "extracted": {
+   "ok": true
+  },
+  "parked": {
+   "ok": true,
+   "pads": [
+    "east_pad",
+    "west_pad"
+   ],
+   "together": true,
+   "last_bad_s": null
+  }
+ },
+ "tolerances": {
+  "cross_mm": 9.0,
+  "hold_s": 1.0,
+  "contact_N": 0.005,
+  "settled_mm_s": 5.0,
+  "settled_rad_s": 0.08
+ },
+ "stages": [
+  {
+   "name": "all unlocked",
+   "t": 182.60001,
+   "ok": true
+  },
+  {
+   "name": "shoulders at release height",
+   "t": 224.16668,
+   "ok": true
+  },
+  {
+   "name": "pipes clear",
+   "t": 226.40001,
+   "ok": true
+  },
+  {
+   "name": "done",
+   "t": 256.30001,
+   "ok": true
+  }
+ ]
+}
