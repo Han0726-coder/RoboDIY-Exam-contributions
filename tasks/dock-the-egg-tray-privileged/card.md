@@ -33,7 +33,7 @@ The tray cup is the one on the tray's negative local x side. Each of the four eg
 
 Fit the entire tray envelope (local half widths 118 and 93 mm, z from −22 to 40 mm) inside the shelf footprint and under its roof with 1 mm vertical tolerance. The carton centre must be within 15 mm horizontally of its mark. Both containers must be supported by the bench above 0.05 N and within 5 degrees of upright. Close the lid within 5 degrees of the carton and within 3 mm of the hinge position.
 
-Release all objects. No attachment or robot or tool contact above 0.05 N may remain. Both the hand origin and TCP must be at least 200 mm from every movable part origin. Explicitly finish. Throughout the two-second final hold (at least 1.9 seconds measured), all conditions must hold. Each part may span at most 2 mm per world axis and rotate at most 2 degrees from its first held orientation. The contact thresholds measure support and release, with no peak-force limit during manipulation.
+Release all objects. No attachment or robot or tool contact above 0.05 N may remain. Both the hand origin and TCP must be at least 200 mm from every movable part origin. Throughout the two-second final hold (at least 1.9 seconds measured), all conditions must hold. Each part may span at most 2 mm per world axis and rotate at most 2 degrees from its first held orientation. The contact thresholds measure support and release, with no peak-force limit during manipulation.
 
 ## 8. Stages
 Record the first ordered occurrence of stored carton, supported orange egg in the tray, closed carton, supported tray inside the shelf, and full success. The progress order does not restrict legal solutions.

@@ -25,8 +25,10 @@ between scenes. The stiffnesses are hidden. You can inspect the socket from the 
 Success requires all of the following.
 
 - A rocker counts as open at 7 degrees of opening or more, measured from its closed stop. All four must be open
-  together at every recorded sample from the first time any lower corner of the flange reaches 14 mm above the
-  socket floor until all four lower corners are at least 24 mm above it. Both endpoints count.
+  together at every recorded sample from when any lower flange corner reaches 14 mm above the socket floor
+  until all four lower corners are at least 24 mm above it. Both endpoints count. You can retry while the
+  module is still in the socket. Lower all four corners below 14 mm to reset the crossing, including any
+  earlier violation. Once the entire flange bottom has risen above the housing rim, the crossing is final.
 - Then lift the whole bottom face of the flange above the housing rim.
 - Throughout the final second, each lower corner must be inside the green pad outline and within 3 mm of its
   top surface. The module must be upright within 3 degrees of vertical. Its speed must be at most 5 mm/s and its

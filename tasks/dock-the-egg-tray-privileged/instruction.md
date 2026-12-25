@@ -14,7 +14,7 @@ The tray cup is the one on the tray's negative local x side. Each of the four eg
 
 For scoring, take the tight bounding box aligned with the tray, including its feet, and extend its top face by 4 mm along the tray’s own upward axis. All eight corners of this envelope must lie within the shelf footprint. No corner may extend more than 1 mm above the underside of the shelf roof. The carton centre must be within 15 mm horizontally of its mark. Both containers must be supported by the bench above 0.05 N and within 5 degrees of upright. Close the lid within 5 degrees of the carton and within 3 mm of the hinge position.
 
-Release all objects. No attachment or robot or tool contact above 0.05 N may remain. Both the hand origin and TCP must be at least 200 mm from every movable part origin. Explicitly finish. Throughout the two-second final hold (at least 1.9 seconds measured), all conditions must hold. Each part may span at most 2 mm per world axis and rotate at most 2 degrees from its first held orientation. The contact thresholds measure support and release, with no peak-force limit during manipulation.
+Release all objects. No attachment or robot or tool contact above 0.05 N may remain. Both the hand origin and TCP must be at least 200 mm from every movable part origin. Throughout the two-second final hold (at least 1.9 seconds measured), all conditions must hold. Each part may span at most 2 mm per world axis and rotate at most 2 degrees from its first held orientation. The contact thresholds measure support and release, with no peak-force limit during manipulation.
 
 ## How you control the robot
 

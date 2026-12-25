@@ -17,8 +17,9 @@ Gravity stays on. There are no software latches, suction seals or changes to the
 ## 4. Why the stock gripper fails (measured)
 The centers of buttons on opposite sides span at least 136 mm. The stock jaw planes open by up to 80 mm.
 Each side has two wells, with opposite depth order across the socket. This limits access while lifting.
-In the public stock-gripper trial, the first flange corner reached 14 mm at 48.4 s. At that sample
-even the most open rocker measured only 5.09 degrees. All four needed at least 7 degrees.
+In the public stock-only trial, the fingers stopped above the rim without pressing the buttons.
+The module tilted as it was pushed. That tilt displaced a rocker by 5.09 degrees when the first
+flange corner reached 14 mm at 48.4 s. No rocker reached the required 7 degrees at that sample.
 The module never cleared the socket.
 
 ## 5. Tool structure
@@ -32,7 +33,8 @@ during the required crossing, and the module came to rest upright on the pad.
 ## 7. Success predicates
 Physics integrity requires a dynamic module and four gravity-enabled rockers with only the declared hinges.
 The four angles must reach at least 7 degrees and stay there over the 14 to 24 mm flange crossing described
-in the task. The bottom must then rise above the housing. In the final second the lower corners must land
+in the task. Until the full flange bottom clears the housing rim, lowering all four corners
+below 14 mm resets the crossing and clears any previous violation. The bottom must then rise above the housing. In the final second the lower corners must land
 inside the pad within 3 mm of the surface. The module stays within 3 degrees of upright, at most 5 mm/s
 and 0.08 rad/s, unattached and free of hand and tool contact. The pad must contact it at least once that
 second. Contacts count above 0.005 N.

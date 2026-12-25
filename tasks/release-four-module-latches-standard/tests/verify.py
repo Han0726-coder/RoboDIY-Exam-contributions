@@ -53,6 +53,7 @@ def score(s, rows, audit):
                  and all(j["declared"] for j in joints)
                  and len(enabled) == len(expected) and set(enabled) == expected)
     start = enter = violation = exit_time = clear = last_bad = None
+    left_socket = False
     contact = False
     first_bad = {}
     for r in rows:
@@ -61,6 +62,11 @@ def score(s, rows, audit):
         points, up = flange(module)
         low = min(p[2] for p in points) - s["deck"]
         high = max(p[2] for p in points) - s["deck"]
+        # Clearance is physical, even if a closed hook spoiled the crossing.
+        left_socket |= low > s["rim_height"]
+        if not left_socket and high*1000 < TOL["enter_mm"]:
+            enter = violation = exit_time = None
+            first_bad = {}
         if exit_time is None:
             angles = {q["name"]: opening(r["parts"][q["name"]], q) for q in s["latches"]}
             opened = min(angles.values()) >= TOL["open_deg"]
