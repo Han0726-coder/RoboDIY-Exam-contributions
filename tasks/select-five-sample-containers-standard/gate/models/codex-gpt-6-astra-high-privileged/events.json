@@ -1,0 +1,58 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_six_hooks"
+ },
+ {
+  "t": 7.70833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.12
+  ]
+ },
+ {
+  "t": 8.70833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_six_hooks",
+  "name": "six_hooks",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/six_hooks/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.70833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_six_hooks",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.19167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_six_hooks"
+ },
+ {
+  "t": 13.19167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "turned the other way round",
+  "seconds": 8.9
+ }
+]
