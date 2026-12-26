@@ -17,6 +17,8 @@ Harbor's agent names the model through environment variables, and some things a 
    minute of an account.
 6. Bedrock takes at most three pictures in one request for Mistral Large 3, and the CLI sends every picture of the
    conversation again in each step. For that model picture_limit.py stands between the two and leaves the newest three.
+7. Now and then a reply of Mistral Large 3 breaks off inside the service: a word or two, then only empty output until the token
+   limit. picture_limit.py sends the same request again (up to three times) and drops the broken reply.
 
 Checked with Kimi Code 2.10.2 in Harbor 0.28.0, the pinned versions.
 """
