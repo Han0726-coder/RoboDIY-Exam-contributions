@@ -1,0 +1,35 @@
+{
+ "task": "robodiy-exam/change-the-bike-cassette-standard",
+ "mode": "standard",
+ "public_seed": 11,
+ "sim_budget_s": 2000.0,
+ "max_prints": 5,
+ "stages": [
+  "axle cap off",
+  "lock ring off",
+  "worn smallest sprocket in the bin",
+  "spacer off",
+  "worn second sprocket in the bin",
+  "new second sprocket seated",
+  "spacer on",
+  "new smallest sprocket seated",
+  "lock ring tight",
+  "axle cap home",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.45,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.5.0"
+}

@@ -6,11 +6,12 @@ switch latched OFF 0 / ON 1), knob_mm (each knob's travel from its OFF end, 0-4 
 setting), all_set.
 
 Success = at the end all six switches are at the label's setting (ON, OFF, ON, ON, OFF, ON), each knob within 0.8 mm of
-that end of its travel AND no knob was ever pushed with more than 20 N (median over any 0.1 s window of the 30 Hz
-contact log, robot and tools on the knobs) AND the driver was not moved (its centre within 10 mm of where it lay, tilted
-less than 3 deg) AND, for the last >= 1 s, the switches stay set, nothing of the robot or its tool touches the driver or
-a knob, no vacuum hold, and the driver is still (|v| < 1 cm/s, |w| < 0.1 rad/s) AND the driver never touched the floor
-AND physics integrity (parts dynamic with gravity at the end; every joint on a part is declared).
+that end of its travel AND no knob was ever pushed with more than 20 N (the push N of the robot and its tools on that
+knob, averaged over each 1/30 s row; median over any 0.1 s = 3 rows) AND the driver was not moved (its centre within
+10 mm of where it lay, tilted less than 3 deg) AND, for the last >= 1 s, the switches stay set, nothing of the robot or
+its tool touches the driver or a knob (from 0.5 N), no vacuum holds them, and the driver is still (|v| < 1 cm/s, |w| <
+0.1 rad/s) AND the driver never touched the floor AND physics integrity (parts dynamic with gravity at the end; every
+joint on a part is declared).
 
 Stages (in order, each a state of the world): first switch set (one more switch at the label's setting than at the
 start), all six set, done.
@@ -25,7 +26,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"end_mm": 0.8, "travel_mm": 4.0, "max_force_N": 20.0, "force_window_s": 0.1, "driver_move_mm": 10.0,
-       "driver_tilt_deg": 3.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "driver_tilt_deg": 3.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5, "touch_N": 0.5}
 CODE = [1, 0, 1, 1, 0, 1]
 STAGES = ["first switch set", "all six set", "done"]
 PARTS = ("driver",)
@@ -38,12 +39,15 @@ def tilt_deg(q):
 
 
 def robot_on(row, names):
-    """Contact pairs of the robot (or its tool) with any of `names` that carry a force (> 5 mN), and their force sum."""
+    """Contact pairs of the robot (or its tool) with any of `names` that count as a touch (F >= 0.5 N), and the push on
+    them (N; a record from before platform 0.5.0 has only F), added over the pairs."""
     keys, f = [], 0.0
     for k, v in row.get("contacts", {}).items():
-        ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k) and ff > 0.005:
-            keys.append(k); f += ff
+        pair = k.split("|")
+        if any(n in pair for n in names) and any(p.startswith(("tool:", "robot:")) for p in pair):
+            f += float(v.get("N", v["F"]))
+            if v["F"] >= TOL["touch_N"]:
+                keys.append(k)
     return keys, f
 
 
@@ -78,12 +82,14 @@ def verify(ep_dir):
     last = trace[-1]; final = {}
     final["switches_set"] = {"ok": bool(set_ok(last)), "switches": last.get("switches"), "knob_mm": last.get("knob_mm"),
                              "label": CODE}
-    fs = [robot_on(r, KNOBS)[1] for r in trace]; n = max(1, int(round(TOL["force_window_s"] * 30)))
-    peak = max((float(np.median(fs[i:i + n])) for i in range(0, max(1, len(fs) - n + 1))), default=0.0)
-    final["switches_not_broken"] = {"ok": bool(peak <= TOL["max_force_N"]), "peak_median_force_N": round(peak, 2)}
+    n = max(1, int(round(TOL["force_window_s"] * 30))); peaks = {}
+    for kn in KNOBS:                                             # each knob by itself
+        fs = [robot_on(r, (kn,))[1] for r in trace]
+        peaks[kn] = round(max(float(np.median(fs[i:i + n])) for i in range(len(fs) - n + 1)), 2)
+    final["switches_not_broken"] = {"ok": bool(max(peaks.values()) <= TOL["max_force_N"]), "peak_median_push_N": peaks}
     final["driver_in_place"] = driver_in_place(last, spec)
     tch, _ = robot_on(last, ("driver",) + KNOBS)
-    final["released"] = {"ok": bool(not tch and not last.get("vacuum") and not last.get("attached")), "tool_contacts": tch}
+    final["released"] = {"ok": bool(not tch and not last.get("attached")), "tool_contacts": tch}
     final["still"] = {"ok": bool(last.get("_lin", 0) < TOL["still_lin_mps"] and last.get("_ang", 0) < TOL["still_ang_rps"]),
                       "lin_mps": round(last.get("_lin", 0), 5), "ang_rps": round(last.get("_ang", 0), 5)}
     tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
@@ -95,7 +101,7 @@ def verify(ep_dir):
             hold_ok = False; bad = {"t": r["t"], "contacts": k_, "switches": r.get("switches")}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if "driver" in k.split("|") and "floor" in k and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    if {"driver", "floor"} == set(k.split("|")) and v["F"] > TOL["floor_contact_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

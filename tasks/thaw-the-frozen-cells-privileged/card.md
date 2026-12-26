@@ -23,7 +23,7 @@ section 9 gives the ranges.
   apart; the middle **flask** (rigid, 0.35 kg, base Ø80, neck Ø32, lip Ø38, 130 mm tall) stands under the opening, its lip 124 mm
   below the cover's top. A cork mat (Ø120 × 8 mm) at (0.55, 0.34).
 - **Petri dish** (rigid, 0.15 kg, Ø90 × 14 mm) at (0.55, −0.33) on a silicone mat (150 × 150 × 3 mm, μ 1.2), its **lid** (rigid, 25 g, Ø95 mm)
-  hanging 1.5 mm above its rim while it sticks.
+  lying on its rim, stuck.
 
 **Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`):
 - `Seal`: D6 world → stopper, rotations locked, a velocity drive along z (damping 1e4) capped at the hidden seal; 20 mm up the
@@ -35,8 +35,10 @@ section 9 gives the ranges.
 - `Snug0`–`Snug3`: D6 world → tube (turns locked, z limited upward only), off at the start. When the tube has stood in the free
   well for 0.3 s (≤ 1.2 mm off its axis, ≤ 0.8 mm from its floor, ≤ 3°, still) the hook places the next one at the tube's pose and
   switches it on: a snug fit that breaks at a pull of 20 N.
-- `Clamp`: fixed world → flask, breaks at the hidden hold (torque: the hold × 50 mm).
-- `DishSeal`, `DishTwist`: D6 dish → dish lid; the first locks everything but the turn and breaks at the hidden pull, the second
+- `Clamp`: D6 world → flask, all locked but the height, which is a spring (10 N/mm) that only a pull up loads; breaks at the hidden
+  hold, so the flask comes free when it is pulled up with the hold plus its weight (3.4 N), 9.4–13.4 N. No torque limit.
+- `DishSeal`, `DishTwist`: D6 dish → dish lid; the first locks everything but the turn (0.3 mm of play
+  sideways; z limited upward only: the rim carries a press) and breaks at the hidden pull, the second
   locks only the turn and breaks at the hidden twist. Once the lid has turned 2° (or left its seat) the hook switches the first off.
 
 Every runtime change is logged (`audit_extra`). No pose writes.
@@ -48,22 +50,23 @@ close the dewar again, stand the middle flask of warm medium on the cork mat, an
 ## 3. Design intent
 A real bench chore made of small jobs, each asking for its own tool for a reason one can see: a flush cover with only a slot, a
 deep vessel, an opening the hand does not pass, a thin tab in a narrow gap, a flat stuck lid. The jobs depend on each other: the
-stopper hides the tube and has to go back; how the tube is set down (its tab toward the gap) decides whether its lid can be opened
+stopper hides the tube and has to go back; how the tube is set down (which way its tab points) decides how its lid can be opened
 later; the tube must stay in its well while its lid is forced. The agent plans five prints for six jobs in one episode without resets.
 
 ## 4. Why the stock gripper fails
 Tried by `controls/stock_only.py` (public scene):
 - the stopper is 120 mm across and flush in its collar, the fingers open 80 mm: across it they stop on its top and close on nothing; the
-  two closed tips (18 mm) do not enter the 12 mm slot, nor did one tip at its side: they stop on the top, the stopper stays;
-- with the stopper on, the tube is out of reach; without it the fingers (47 mm below the hand, which does not enter the 103 mm neck)
-  would end about 50 mm above its neck. In the block a fingertip (9 mm thick) enters neither the 8 mm nor the 4 mm gaps;
+  two closed tips (18 × 30 mm) do not enter the 12 mm slot, nor did one tip (18 × 15 mm) at its side: they stop on the top, the stopper stays;
+- with the stopper on, the tube is out of reach; without it the fingers (46 mm below the hand, which does not enter the 103 mm neck)
+  would end about 50 mm above its neck. In the block a fingertip (18 × 15 mm) enters neither the 8 mm nor the 4 mm gaps;
 - through the bath cover's opening the fingertips end about 80 mm above the flask's lip: the hand (200 × 63 mm) does not pass;
 - the petri dish's lid is 95 mm across and flat: the tips stop on its top and close on nothing.
 
 `controls/wrong_tool.py`: a T-key with a head 10 mm thick: the chamber is 9 mm deep, the head stops 2.5 mm below the stopper's top, still
 inside the slot, and cannot turn; the stopper stays on.
 
-No tool of the reference does another one's step:
+With the tube's tab turned to the open side of the block (+x) the T-key could, by its size (not tried), also open the lid; that is
+allowed. With the tab toward −x, over the 4 mm gap, as in the reference, no tool of the reference does another one's step:
 - tried in development (public scene): `long_tweezers` and `bath_tongs` stop on the stopper's top (wider than the slot either way) and on
   the petri lid; `long_tweezers` end above the flask's lip, the hand on the bath's cover; `bath_tongs` can lift the tube out of the open dewar,
   but over the thaw block their 13 mm thick pads stop on the neighbours' lids, 14 mm too high to set it down;
@@ -73,8 +76,8 @@ No tool of the reference does another one's step:
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 5 printed designs per episode (`max_prints = 5`, 60 s each). Reference: T00 → `t_key` (PA12
 flange tool: a 7 mm shaft, a head 24 × 7 × 5 mm at z 100) → `long_tweezers` (PA12 finger pair: stiff legs to z 100, thin tips 13 × 2.5
-mm with pads 7 mm tall at z 120, 6 mm apart with the jaws shut) → `t_key` → `bath_tongs` (PA12 finger pair: prongs 16 × 8 mm, pads
-30 mm tall, 186 mm long) → `flipper` (PA12 flange tool: a blade 1.4 × 2 mm with a T-foot 10 mm long) → `lid_cup` (TPU95A flange tool: a lip
+mm with pads 7 mm tall at z 120, 6 mm apart with the jaws shut) → `t_key` → `bath_tongs` (TPU95A finger pair: prongs 16 × 8 mm, pads
+30 mm tall, 186 mm long; by friction they hold about 13 N, at a stronger clamp the flask slides 5 mm until its lip lies on the pads) → `flipper` (PA12 flange tool: a blade 1.8 × 2 mm with a T-foot 10 mm long, its arms rising 0.5 mm toward their tips) → `lid_cup` (TPU95A flange tool: a lip
 20 mm across on a 90 mm stem, 18.8 N). Six tool changes, five prints.
 
 ## 6. Reference solution
@@ -85,19 +88,20 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 |---|---|
 | `dewar_closed` | at the end the stopper's top within 2 mm of the collar's, ≤ 4 mm off the axis, tilt ≤ 2° |
 | `tube_in_the_thaw_block` | at the end the marked tube ≤ 2 mm off the free well's axis, its bottom within 2 mm of its seated height, tilt ≤ 5° |
-| `tube_open` | the latch has let go, the tube in its well, its lid open > 90° |
+| `tube_open` | the latch let go while the tube stood in the free well (as above); at the end the tube there, its lid open > 90° |
 | `flask_on_the_cork_mat` | at the end its base within 1 mm of the mat's top, ≤ 25 mm off its middle, tilt ≤ 3° |
 | `dish_open_lid_beside_it` | at the end the lid's middle ≥ 95 mm from the dish's, its lowest point ≤ 3 mm above the bench; the dish moved ≤ 15 mm, tilt ≤ 5° |
 | `dish_stays_down` | the dish never more than 2 mm off its mat |
 | `flask_never_tipped` | the flask never tilted more than 20° |
-| `neighbours_left_alone` | robot/tool contact force on the static tubes and flasks (all contacts, median over any 0.1 s) never above 15 N |
-| `nothing_dropped` | no contact (> 0.05 N) of the stopper, the tube, its lid, the flask or the dish with the bench or the floor, nor of the dish's lid with the floor |
-| `released_and_still_1s` | for the last ≥ 1 s all of these places hold, no robot/tool contact with any part, nothing attached, each part moves ≤ 1 mm |
+| `neighbours_left_alone` | the robot's and its tools' push on the static tubes and flasks (`N` of each one, averaged over 1/30 s, added over all of them: jaws opened between two of them push on both; median over any 0.1 s) never above 15 N |
+| `nothing_dropped` | no touch (from 0.5 N; the tube with its lid, 0.34 N heavy, from 0.3 N; the dish's lid, 0.25 N, from 0.2 N) of the stopper, the tube with its lid, the flask or the dish with the bench or the floor, nor of the dish's lid with the floor |
+| `released_and_still_1s` | for the last ≥ 1 s all of these places hold, the robot and its tool touch no part (the same forces), nothing attached, each part moves ≤ 1 mm |
 | `physics_integrity` | the six parts dynamic with gravity at the end; only declared joints on them; no suction joint left on |
 
 ## 8. Stages
 Stopper off the dewar (60 mm up) → marked tube in the thaw block → stopper back in the dewar → flask on the cork mat → tube open →
-dish open → done. A stage is a state of the world, so jobs done in another order count when their turn comes.
+dish open → done. A stage is a state of the world and counts on its own: the jobs may be done in any order, and one that is
+skipped does not hide the others.
 
 ## 9. What varies between seeds
 `make_spec` (numpy `default_rng(230000 + seed)`): every station's place (± 8 to 10 mm in x and y), the slot's direction (± 25°), the

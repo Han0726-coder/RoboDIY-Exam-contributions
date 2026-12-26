@@ -14,10 +14,10 @@ The robot stands on a riser plate on a kitchen counter (Isaac Sim 5.1, PhysX: re
 round it:
 
 - **The cake:** a berry cake on a round gold board, in front of the robot. It is still in the thin stainless baking ring
-  it was made in, and the cake fills the ring to its rim with 3 mm free all round. The ring sticks to the cream: it comes
-  up only once it is lifted harder than it sticks, and how hard that is is not reported. On the cake stands a small white
-  flower: the candle holder, with a hole a little wider than a candle. The cake and the holder do not move; the cake is
-  soft and must not be pressed hard.
+  it was made in; the cake stands a few millimetres above the ring's rim, with 3 mm free all round. The ring sticks to the
+  cream: it comes up only once it is lifted (or pushed) harder than it sticks, and how hard it sticks is not reported. On
+  the cake stands a small white flower: the candle holder, with a hole a little wider than a candle. The cake and the
+  holder do not move; the cake is soft and must not be pressed hard.
 - **The cover:** a clear, round acrylic cover stands over the cake and the ring. It is wider than the stock fingers open.
   Its top is flat and smooth, without a knob; somewhere near the middle a round yellow paper sticker is stuck on it.
   Paper is porous: a suction cup does not seal on it, not even in part.
@@ -35,7 +35,8 @@ round it:
   its front margin has a handle slot (30 x 18 mm, the longer side across). Baked-on grease holds the tray: it slides only
   while it is pulled harder than the grease and its friction hold; how hard the grease holds is not reported. The
   opening is too low for the robot's hand. Everything is hot: the robot's own fingers and arm must not touch the tray, and
-  nothing of the robot or its tool the oven's walls or its rack. The tray's thin rim bends when it is pulled too hard.
+  nothing of the robot or its tool may touch the oven's walls or its rack. The tray's thin rim bends when it is pulled
+  too hard.
 - **The tool station:** a cabinet with brush seals, striped in orange, beside the counter. The robot starts with its stock
   fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your designs
   printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening (250 x 150 mm). A design
@@ -58,16 +59,19 @@ Success is judged on the episode. At the end:
 
 And over the whole episode:
 
-- **Cake not pressed:** all contacts on the cake and on the holder together (the robot, its tool, the ring, the cover, the
-  candle) never press with more than 10 N, as a median over any 0.1 s.
+- **Cake not pressed:** the robot and its tool never press on the cake and the holder with more than 10 N (the push on
+  them, averaged over 1/30 s, as the median over any 0.1 s). What the candle, the ring or the cover press on them does not
+  count.
 - **Tray only by a tool:** the robot's arm, hand and stock fingers never touch the muffin tray (a printed tool may), and the
-  tool's force on it (all contacts together, as a median over any 0.1 s) never exceeds 30 N.
+  tool never pulls or presses on it with more than 30 N (the push on it, averaged over 1/30 s, as the median over any 0.1 s).
 - **Hot oven untouched:** nothing of the robot or its tool touches the oven's walls or its rack (the open door may be
   touched).
 - **Nothing dropped:** the cover, the ring, the candle, the cork and the muffin tray never touch the counter or the floor,
   nor the bottle the floor.
 - **Released and still:** for at least the last 1 s of the episode all these parts are in their places, nothing of the
   robot or its tool touches any of them or the bottle, no vacuum holds anything, and each moves at most 2 mm.
+
+A touch counts from 0.5 N; a touch of the candle or the cork, which weigh only 0.08 N each, from 0.07 N.
 
 You may do the jobs in any order the scene allows.
 
@@ -85,14 +89,14 @@ Conventions:
   `yaw_deg = 90`, along world x. At `yaw_deg = ψ` a tool's x axis (for a finger tool, across the finger's width) points
   along world (cos ψ, sin ψ, 0) and a flange tool's y axis along world (sin ψ, -cos ψ, 0). `tilt_deg` tilts the tool axis
   about the jaw axis. A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit; stopped by something while opening, they push outward the same way.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
+- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist flange.
+  The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the
+  flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on
+  something wider than the commanded opening they push with a force that grows with the difference, up to the tool's
+  force limit; stopped by something while opening, they push outward the same way.
 
 ## How you control the robot
 
@@ -112,8 +116,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

@@ -1,0 +1,551 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_grip"
+ },
+ {
+  "t": 10.175,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.08,
+   0.58,
+   1.05
+  ]
+ },
+ {
+  "t": 11.175,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_grip",
+  "name": "grip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/grip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 11.175,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_grip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 15.20833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_grip"
+ },
+ {
+  "t": 74.19167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 366.43,
+  "stopped_by": "force",
+  "lag_mm": 1.75,
+  "held": [],
+  "remaining_mm": 13.1
+ },
+ {
+  "t": 96.79167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 4.32,
+  "stopped_by": "force",
+  "lag_mm": 0.66,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 14.18
+ },
+ {
+  "t": 129.14167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.57,
+  "stopped_by": "force",
+  "lag_mm": 0.94,
+  "held": [],
+  "remaining_mm": 26.13
+ },
+ {
+  "t": 132.59167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 7.98,
+  "stopped_by": "force",
+  "lag_mm": 0.43,
+  "held": [],
+  "remaining_mm": 61.55
+ },
+ {
+  "t": 136.29167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.104,
+  "duration_s": 2.63
+ },
+ {
+  "t": 154.30834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.4501402943811621,
+   -0.6397198778851261,
+   1.3326943260050252
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.163
+    ],
+    [
+     false,
+     0.163
+    ],
+    [
+     false,
+     0.163
+    ],
+    [
+     false,
+     0.163
+    ]
+   ],
+   "target": [
+    0.4501,
+    -0.6397,
+    1.3327
+   ],
+   "quat": [
+    0.0002,
+    0.7071,
+    0.7071,
+    -0.0002
+   ],
+   "cmd": [
+    -0.93,
+    1.039,
+    -0.091,
+    -0.468,
+    0.079,
+    1.507,
+    -1.756
+   ]
+  }
+ },
+ {
+  "t": 154.54167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.4479317658737323,
+   -0.643506081320217,
+   1.3169155054712578
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.301
+    ],
+    [
+     false,
+     0.301
+    ],
+    [
+     false,
+     0.301
+    ],
+    [
+     false,
+     0.301
+    ]
+   ],
+   "target": [
+    0.4479,
+    -0.6435,
+    1.3169
+   ],
+   "quat": [
+    -0.0067,
+    0.708,
+    0.7062,
+    0.0068
+   ],
+   "cmd": [
+    -0.899,
+    1.067,
+    -0.232,
+    -0.465,
+    0.214,
+    1.511,
+    -1.784
+   ]
+  }
+ },
+ {
+  "t": 154.74167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.4472968296038483,
+   -0.6455489647414023,
+   1.3140575150088951
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.044
+    ],
+    [
+     false,
+     0.044
+    ],
+    [
+     false,
+     0.044
+    ],
+    [
+     false,
+     0.044
+    ]
+   ],
+   "target": [
+    0.4473,
+    -0.6455,
+    1.3141
+   ],
+   "quat": [
+    -0.004,
+    0.708,
+    0.7062,
+    0.004
+   ],
+   "cmd": [
+    -0.994,
+    1.064,
+    0.099,
+    -0.473,
+    -0.08,
+    1.531,
+    -1.731
+   ]
+  }
+ },
+ {
+  "t": 154.97501,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.4469986740366643,
+   -0.64764284635509,
+   1.3087055047575158
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.046
+    ],
+    [
+     false,
+     0.046
+    ],
+    [
+     false,
+     0.046
+    ],
+    [
+     false,
+     0.046
+    ]
+   ],
+   "target": [
+    0.447,
+    -0.6476,
+    1.3087
+   ],
+   "quat": [
+    -0.003,
+    0.7092,
+    0.705,
+    0.003
+   ],
+   "cmd": [
+    -0.995,
+    1.074,
+    0.099,
+    -0.469,
+    -0.082,
+    1.54,
+    -1.729
+   ]
+  }
+ },
+ {
+  "t": 182.44168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 2.01,
+  "stopped_by": "force",
+  "lag_mm": 0.85,
+  "held": [
+   "carton"
+  ],
+  "remaining_mm": 22.81
+ },
+ {
+  "t": 196.39168,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 2.655,
+  "duration_s": 3.32
+ },
+ {
+  "t": 207.92501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.617,
+  "duration_s": 5.77
+ },
+ {
+  "t": 235.74168,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.274,
+  "duration_s": 4.09
+ },
+ {
+  "t": 243.25835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 138.07,
+  "stopped_by": "force",
+  "lag_mm": 0.77,
+  "held": [],
+  "remaining_mm": 145.39
+ },
+ {
+  "t": 247.19168,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.5649412336930032,
+   -0.3657553991572178,
+   1.4774102096765338
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     1.516
+    ],
+    [
+     false,
+     1.516
+    ],
+    [
+     true,
+     0.943
+    ],
+    [
+     true,
+     0.943
+    ]
+   ],
+   "target": [
+    -0.5649,
+    -0.3658,
+    1.4774
+   ],
+   "quat": [
+    0.0072,
+    0.978,
+    -0.0344,
+    0.2057
+   ],
+   "cmd": [
+    0.231,
+    -1.127,
+    -1.239,
+    -0.419,
+    -1.272,
+    0.777,
+    -1.331
+   ]
+  }
+ },
+ {
+  "t": 248.25835,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.5632802100231105,
+   -0.3653519193902904,
+   1.4740027244822942
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.894
+    ],
+    [
+     true,
+     2.894
+    ],
+    [
+     true,
+     2.894
+    ],
+    [
+     true,
+     2.894
+    ]
+   ],
+   "target": [
+    -0.5633,
+    -0.3654,
+    1.474
+   ],
+   "quat": [
+    0.0072,
+    0.9786,
+    -0.0347,
+    0.2029
+   ],
+   "cmd": [
+    0.232,
+    -1.13,
+    -1.241,
+    -0.419,
+    -1.274,
+    0.771,
+    -1.335
+   ]
+  }
+ },
+ {
+  "t": 248.29168,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.264,
+  "duration_s": 1.58
+ },
+ {
+  "t": 252.75835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.13,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 95.41
+ },
+ {
+  "t": 271.44168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_grip",
+  "to_tool": "D_reach"
+ },
+ {
+  "t": 283.37501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.08,
+   0.58,
+   1.05
+  ]
+ },
+ {
+  "t": 284.37501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_reach",
+  "name": "reach",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/reach/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 284.37501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_grip",
+  "to_tool": "D_reach",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 290.05835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_reach"
+ },
+ {
+  "t": 310.42502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.62,
+  "stopped_by": "force",
+  "lag_mm": 0.12,
+  "held": [
+   "egg_white"
+  ],
+  "remaining_mm": 2.09
+ },
+ {
+  "t": 342.22502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.18,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [
+   "egg_blue"
+  ],
+  "remaining_mm": 0.85
+ }
+]

@@ -19,36 +19,40 @@ its right, −y), facing +x.
   it: 120 × 55 × 30 mm, 200 g, lying flat.
 - A grey tool-station cabinet with a black box on top (red rim stripes) stands on the floor 0.71 m ahead of the robot.
   The robot starts with its stock fingers (T00). At the station the robot gets the stock fingers back
-  (`request_tool T00`) or has one of your designs printed and mounted (`request_tool D:<name>`).
+  (`request_tool T00`) or has one of your designs printed and mounted (`request_tool D:<name>`). No object here can be
+  held by a vacuum cup.
 
 Declared models (how the simulation treats oil, tofu and cutting):
 
 - **Oil:** the station oils the TPU95A surfaces of a printed tool (TPU stands in for a silicone brush; PA12 and the stock
-  fingers carry no oil). Oil is left on the pan's cooking floor wherever an oiled surface touches it and pushes on it:
+  fingers carry no oil). Oil is left on the pan's cooking floor wherever an oiled surface touches it (it need not push):
   the region its contact points span (plus 3 mm) is marked oiled. Oiled parts of the floor show a golden sheen.
   Coverage is measured on the cooking floor within 100 mm of the pan's axis.
 - **Tofu:** the block is modelled as 12 slices of 10 mm along its length, bonded together. Silken tofu is wet and weak:
-  it **crumbles** where the contact pressure of the robot or a tool on it stays above its crush strength for 0.1 s or
-  more (pressure = the force of one tool body on one side of the block divided by the region of that side it touches),
-  and a slice that falls faster than 0.55 m/s crumbles too. How wet (slippery) and how strong this block is is not given
-  and differs between blocks: a wetter block is weaker. A crumbled piece falls apart into its slices.
-- **Cutting:** a printed edge (a tool's contact on the block's top narrower than 3 mm along the block) pressing at least
-  1 N down across at least 40 mm of the block's 55 mm width cuts the block at the slice boundary nearest to the edge;
-  until the tool is lifted 10 mm clear of the block, its contacts with the two slices beside that cut do not count
-  toward crushing (the blade passes through). Three equal pieces = cuts after slices 4 and 8 (40 mm from each end).
+  it **crumbles** where the contact pressure of the robot or a tool on it stays above its crush strength for 0.2 s or
+  more (pressure = the force of the tool on one side of the block divided by the area of that side's faces of all slices
+  it touches: 10 × 30 mm per slice on a long side, 10 × 55 mm on the top, 55 × 30 mm on an end), and a slice that falls
+  faster than 0.55 m/s crumbles too. How wet (slippery) and how strong this block is is not given and differs between
+  blocks: a more slippery block is stronger. A crumbled piece falls apart into its slices.
+- **Cutting:** a printed edge (a tool's contact on the top of a slice, less than 3 mm wide along the block; an edge turned by 2° spans 1.9 mm more across the 55 mm width) pressing at least
+  1 N down across at least 40 mm of the block's 55 mm width cuts the block at once at the slice boundary nearest to the edge (the edge need not go down through the block; the cut cannot be seen until the pieces move apart);
+  until the tool's TCP is lifted 10 mm above the block's top, its contacts with the two slices beside that cut do not count
+  toward crushing (the slices stay solid: the blade pushes the pieces apart, and they can tip). Three equal pieces = cuts after the 4th and the 8th slice (40 mm from each end).
 
 Success is judged on the episode:
 
 - **Oiled:** at the end at least 80 % of the pan's cooking floor within 100 mm of its axis is oiled.
-- **In the pan:** every slice of the tofu lies in the pan: its centre within 80 mm of the pan's axis, its underside
+- **In the pan:** every slice of the tofu lies in the pan: its centre within 100 mm of the pan's axis, its underside
   −2 to +4 mm from the cooking floor, tilted less than 10°.
 - **Not crushed:** the tofu never crumbles.
-- **Three equal pieces:** at the end the block is cut exactly at the two boundaries 40 mm from its ends, nowhere else.
-- **Pan in place:** the pan moves less than 25 mm (and less than 5 mm up or down) and never tilts 5° or more.
+- **Three equal pieces:** at the end the block is cut exactly at the two boundaries 40 mm from its ends, nowhere else, and both
+  cuts were made in the pan (every slice's centre within its rim).
+- **Pan in place:** at the end the pan is less than 25 mm from where it stood (and less than 5 mm higher or lower), and it
+  never tilts 5° or more.
 - **Released and still:** for at least the last 1 s of the episode nothing of the robot or its tool touches the tofu or
-  the pan, and every slice moves slower than 1 cm/s.
+  the pan (a touch counts from 0.5 N), and every slice moves slower than 1 cm/s.
 
-None of these conditions holds at the start.
+At the start the pan is dry and the tofu lies uncut on the board.
 
 What differs from scene to scene: the tofu's wetness and its crush strength (hidden, in either mode), the pan's place on
 the burner (within 15 mm), the board's on the table (within 30 mm) and the tofu's on the board (within 30 mm, turned up to
@@ -64,15 +68,15 @@ Conventions:
   (−sin ψ, cos ψ, 0) and the tool's x axis points along (cos ψ, sin ψ, 0). The robot faces +x, so `move_hand` accepts a
   yaw within 170° of 0 (any yaw except the 20° behind it, around ±180). `tilt_deg` tilts the tool axis about the jaw
   axis: at yaw ψ, a positive tilt leans the tool's lower end toward (cos ψ, sin ψ, 0).
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaws
-  are position-driven: `set_jaws` sets the opening, and closed on something narrower than the commanded opening they
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the flange; they open to 80 mm. A finger tool's jaws
+  are position-driven: `set_jaws` sets the opening, and closed on something wider than the commanded opening they
   push with a force that grows with the difference, up to the tool's force limit; `observe` reports the jaw opening.
-- A guarded move (`--stop N`) stops when the tool touches anything; `observe` lists the contacts of the last instant
-  under `recent_contacts` (the tofu's slices are named `tofu_0` … `tofu_11`).
+- A guarded move (`--stop N`) stops when the tool touches anything. Where slices are named, they are `tofu_0` … `tofu_11`
+  along the block (the 4th and the 8th are `tofu_3` and `tofu_7`).
 
 ## How you control the robot
 
@@ -92,8 +96,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

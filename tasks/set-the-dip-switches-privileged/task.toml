@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/set-the-dip-switches-privileged"
-description = "Set a stepper driver's six slide DIP switches to the label's setting: each knob sits 2-3 mm down a 3 mm window that the 9 mm fingertips cannot enter, and snaps over a detent of hidden force."
+description = "Set a stepper driver's six slide DIP switches to the label's setting: each knob sits 2-3 mm down a 3 mm window that the 15 mm fingertips cannot enter, and snaps over a detent of hidden force."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

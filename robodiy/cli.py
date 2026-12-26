@@ -65,6 +65,7 @@ def main(argv=None):
     p.add_argument("--harness", help="a Harbor agent or module:Class (default: codex for openai/*, claude-code for anthropic/*, antigravity-cli for gemini/*, kimi-code for bedrock/*)")
     p.add_argument("--version", help="the harness version (default: the pinned one)"); p.add_argument("--effort", default="high")
     p.add_argument("--jobs-dir"); p.add_argument("--job-name")
+    p.add_argument("--concurrent", type=int, default=1, help="trials at a time: one per GPU (default 1)")
     p = sp.add_parser("index")
     p = sp.add_parser("report"); p.add_argument("jobs", nargs="+"); p.add_argument("--json")
     p = sp.add_parser("platform"); p.add_argument("action", choices=["build", "data", "compat", "alias"]); p.add_argument("which", nargs="*")
@@ -107,7 +108,7 @@ def main(argv=None):
         sys.exit(0 if ok else 1)
     elif a.cmd == "run":
         from .models import run_cmd
-        run_cmd(a.path, a.model, a.harness, a.version, a.effort, a.jobs_dir, a.job_name)
+        run_cmd(a.path, a.model, a.harness, a.version, a.effort, a.jobs_dir, a.job_name, a.concurrent)
     elif a.cmd == "review":
         from .evidence import review
         probs, lines = review(Task(a.task))

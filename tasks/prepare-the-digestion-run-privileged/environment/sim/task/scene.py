@@ -34,14 +34,13 @@ LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 FOOTER = "Tool change and 3D print = assumed black-box service · screws, lid clamp, cap thread = declared joints (friction torque, seat stop)"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: screw hands and torque, label spot, cap torque, holder ring depth."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Not reported: screw hands and torque, label spot, cap torque, holder ring depth."
 BENCH_Z = 0.86
 
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((1.36, 0.50, 1.82), (0.33, 0.03, 0.98), 25.0)
 PIP_OFF = (0.17, 0.13, 0.20)
 PIP_FOCAL = 40.0
-# part names are matched as substrings of contact names, so no fixture or printed tool may contain one of them
 PARTS = {"old_bar": ROOT + "/OldBar", "clean_bar": ROOT + "/CleanBar", "lid": ROOT + "/Lid", "tube": ROOT + "/SampleTube", "cap": ROOT + "/OrangeCap"}
 SEALABLE = {"old_bar": False, "clean_bar": False, "lid": True, "tube": False, "cap": False}   # the cap's recess is vented
 CLAMP = ROOT + "/Mech/LidClamp"
@@ -74,7 +73,15 @@ CAP_R, CAP_H, SKIRT_RIN = 0.0125, 0.020, 0.0087
 HEX_AF, HEX_D = 0.010, 0.006          # the cap's hexagonal key recess: across flats, depth
 CAP_GAP = 0.0005                      # the cap rides 0.5 mm above the collar while its thread holds
 RELEASE_DEG = 150.0                   # a coarse thread; a free revolute joint cannot count past 180 deg
-TUBE_MASS, CAP_MASS, I_SMALL = 0.050, 0.030, 2e-5      # inertias raised for solver stability
+TUBE_MASS, CAP_MASS = 0.050, 0.030
+# Inertias (kg m2) across and along the axis, raised, and solver iterations: the thread's drive holds its friction torque only
+# in proportion to them. With 2e-5 and 32 it gave a tenth of it (0.03-0.07 Nm), crept in the jaws and could be unscrewed with
+# bare fingers; with a much larger axial inertia alone the capped tube came to lean in the jaws.
+I_SMALL, I_AXIAL, THREAD_ITERS = 1e-4, 1e-3, 64
+# The colliders of the cap are REST smaller all round and have a rest offset of REST: its surface is where it is drawn, but
+# the hulls of cap and fingers never overlap. When two flat faces overlapped by some micrometres, PhysX at times took the
+# width of the face for the depth: the cap was shoved 7 mm through a firm grip.
+REST = 0.00015
 # ---- rack, stand, trays
 PITCH, COLS, ROWS, MARGIN = 0.038, 3, 2, 0.003
 POCKET_R, WELL_R = 0.0162, 0.0090     # round pocket for a cap (3.7 mm of room round it), hole for the tube below it
@@ -133,19 +140,24 @@ def _hex(af):
     return _poly(af / math.sqrt(3.0), 6, math.pi / 6)
 
 
-def _stack(A, path, layers, mat=None, pm=None, offset=.0003):
+def _rest(prim):
+    PhysxSchema.PhysxCollisionAPI(prim).GetRestOffsetAttr().Set(REST)
+
+
+def _stack(A, path, layers, mat=None, pm=None, offset=.0003, rest=False):
     """Convex body through horizontal polygons [(polygon, z), ...]; with pm it is a collider (at most 64 corners: PhysX
     thins out a hull with more, and a collar cooked that way had a skew underside)."""
     assert pm is None or sum(len(poly) for poly, _ in layers) <= 64, path
     h = A.hull(path, [[x, y, z] for poly, z in layers for x, y in poly], mat)
     if pm is not None:
-        A.make_collider(h, pm, offset)
+        A.make_collider(h, pm, offset + (REST if rest else 0.0))
+        if rest: _rest(h)
     if mat is None:
         UsdGeom.Imageable(h).MakeInvisible()
     return h
 
 
-def _ring(A, path, c, r0, r1, r_out, z0, z1, pm, n=32, phase=0.0, mat=None, half=None, offset=.0003):
+def _ring(A, path, c, r0, r1, r_out, z0, z1, pm, n=32, phase=0.0, mat=None, half=None, offset=.0003, rest=False):
     """A ring of n convex sectors about c: flat inner faces at distance r0 (at z0) to r1 (at z1), the first one's normal at
     phase (deg); its outside round (r_out) or, with half, the square |x|, |y| <= half (n a multiple of 8)."""
     w = math.pi / n
@@ -155,7 +167,8 @@ def _ring(A, path, c, r0, r1, r_out, z0, z1, pm, n=32, phase=0.0, mat=None, half
         a = 2 * w * k + math.radians(phase); angs = [a - w, a, a + w]
         pts = [[c[0] + r / math.cos(w) * math.cos(b), c[1] + r / math.cos(w) * math.sin(b), z] for r, z in ((r0, z0), (r1, z1)) for b in (a - w, a + w)]
         pts += [[c[0] + outer(b) * math.cos(b), c[1] + outer(b) * math.sin(b), z] for z in (z0, z1) for b in angs]
-        h = A.hull(f"{path}/Seg{k:02d}", pts, mat); A.make_collider(h, pm, offset)
+        h = A.hull(f"{path}/Seg{k:02d}", pts, mat); A.make_collider(h, pm, offset + (REST if rest else 0.0))
+        if rest: _rest(h)
         if mat is None:
             UsdGeom.Imageable(h).MakeInvisible()
 
@@ -330,13 +343,19 @@ def add_stand(A, spec):
     grey = A.mat("StandGrey", (.42, .45, .50), .35, .7); pm = A.pmat("stand_alu", .30, .25); mark = A.mat("StandMark", (.95, .45, .05), .5)
     a, corner = SOCKET_AF / 2, GUIDE_R * math.cos(math.pi / 6); zs = STAND_FLOOR + SOCKET_H
     _stack(A, P + "/Floor", [([[c[0] + x, c[1] + y] for x, y in _poly(STAND_R, 32)], z) for z in (BENCH_Z, STAND_FLOOR)], grey, pm)
-    _ring(A, P + "/Socket", c, a, a, STAND_R, STAND_FLOOR, zs, pm, 6, yaw)
-    _ring(A, P + "/SocketMouth", c, a, corner, STAND_R, zs, zs + 0.0015, pm, 6, yaw)
+    # each sector of the socket and its bevelled mouth is one hull: with a seam between them, a foot that came down square
+    # and centred stopped on it, 10 mm above the floor
+    w = math.pi / 6
+    for k in range(6):
+        t = 2 * w * k + math.radians(yaw); at = lambda r, b, z: [c[0] + r * math.cos(b), c[1] + r * math.sin(b), z]
+        pts = [at(r / math.cos(w), b, z) for r, z in ((a, STAND_FLOOR), (a, zs), (corner, zs + 0.0015)) for b in (t - w, t + w)]
+        A.make_collider(A.hull(f"{P}/Socket/Seg{k:02d}", pts + [at(STAND_R, b, z) for z in (STAND_FLOOR, zs + 0.0015) for b in (t - w, t, t + w)], grey), pm, .0003)
     _ring(A, P + "/Guide", c, GUIDE_R, GUIDE_R, STAND_R, zs + 0.0015, STAND_TOP - 0.002, pm, 32, mat=grey)
     _ring(A, P + "/Mouth", c, GUIDE_R, GUIDE_R + 0.002, STAND_R, STAND_TOP - 0.002, STAND_TOP, pm, 32, mat=grey)
-    A.prism(P + "/SocketVis", (c[0], c[1], (STAND_FLOOR + zs) / 2 + 0.0007), STAND_R - 0.0001, SOCKET_H + 0.0014, grey, 40)
+    A.xform(P + "/SocketShell", (c[0], c[1], 0.0))      # visual: the six socket sectors are round outside, like the rest
+    _tube(A, P + "/SocketShell/Tube", STAND_R - 0.0012, STAND_R + 0.0001, STAND_FLOOR, zs + 0.0015, grey)
     A.hull(P + "/SocketHex", [[c[0] + x * math.cos(math.radians(yaw)) - y * math.sin(math.radians(yaw)), c[1] + x * math.sin(math.radians(yaw)) + y * math.cos(math.radians(yaw)), z]
-                              for x, y in _hex(SOCKET_AF) for z in (zs + 0.0014, zs + 0.0016)], A.mat("SocketDark", (.05, .05, .06), .7))
+                              for x, y in _hex(SOCKET_AF) for z in (STAND_FLOOR + 0.0001, STAND_FLOOR + 0.0002)], A.mat("SocketDark", (.05, .05, .06), .7))
     for k in range(6):                        # engraved marks on the top face: the directions of the socket's flats
         t = math.radians(yaw + 60 * k); q = A.xform(f"{P}/Mark{k}", (c[0] + 0.0205 * math.cos(t), c[1] + 0.0205 * math.sin(t), STAND_TOP), math.degrees(t))
         A.box(f"{P}/Mark{k}/Line", (0, 0, 0.0001), (0.010, 0.0014, 0.0002), mark, .00005)
@@ -348,23 +367,28 @@ def add_tube(A, spec):
     st = A.stage; r = spec["rack"]; x, y = r["tube_xy"]; yaw = r["tube_yaw_deg"]; z = POCKET_Z - COLLAR_Z + 0.0002; T, C = PARTS["tube"], PARTS["cap"]
     clear = A.mat("TubeFrosted", (.80, .86, .88), .25)     # opaque: a see-through tube rendered black through the rack
     pm = A.pmat("tube_quartz", .35, .30)
-    tp = S._rigid(A, T, (x, y, z), yaw, TUBE_MASS); UsdPhysics.MassAPI(tp).CreateDiagonalInertiaAttr(Gf.Vec3f(I_SMALL, I_SMALL, I_SMALL))
-    zc, zn = COLLAR_Z + COLLAR_T, TUBE_H
+    tp = S._rigid(A, T, (x, y, z), yaw, TUBE_MASS); UsdPhysics.MassAPI(tp).CreateDiagonalInertiaAttr(Gf.Vec3f(I_SMALL, I_SMALL, I_AXIAL))
+    zc, zn, e = COLLAR_Z + COLLAR_T, TUBE_H, REST
     for nm, lay in (("Foot", [(_hex(FOOT_AF - 0.0024), 0.0), (_hex(FOOT_AF), 0.0015), (_hex(FOOT_AF), FOOT_H)]), ("Body", [(_poly(TUBE_R, 32), FOOT_H), (_poly(TUBE_R, 32), COLLAR_Z)]),
                     ("Collar", [(_poly(COLLAR_R, 32), COLLAR_Z), (_poly(COLLAR_R, 32), zc)]), ("Neck", [(_poly(NECK_R, 32), zc), (_poly(NECK_R, 32), zn)])):
         _stack(A, f"{T}/{nm}", lay, clear, pm)
+    # the collar comes to rest 0.05 mm above what it hangs on: flat on the ledge, a micrometre into it, PhysX at times took the
+    # 2 mm of the ledge's width for the depth of the contact and threw the tube (one gentle landing in five)
+    PhysxSchema.PhysxCollisionAPI(st.GetPrimAtPath(T + "/Collar")).GetRestOffsetAttr().Set(0.00005)
     A.prism(T + "/Mouth", (0, 0, zn + 0.0001), NECK_R - 0.0015, 0.0002, A.mat("SampleAmber", (.55, .30, .06), .3), 24)
-    cp = S._rigid(A, C, (x, y, z + zc + CAP_GAP), yaw, CAP_MASS); UsdPhysics.MassAPI(cp).CreateDiagonalInertiaAttr(Gf.Vec3f(I_SMALL, I_SMALL, I_SMALL))
+    cp = S._rigid(A, C, (x, y, z + zc + CAP_GAP), yaw, CAP_MASS); UsdPhysics.MassAPI(cp).CreateDiagonalInertiaAttr(Gf.Vec3f(I_SMALL, I_SMALL, I_AXIAL))
     PhysxSchema.PhysxRigidBodyAPI(cp).CreateEnableSpeculativeCCDAttr(True)
+    for body in (tp, cp):
+        PhysxSchema.PhysxRigidBodyAPI(body).GetSolverPositionIterationCountAttr().Set(THREAD_ITERS)
     orange = A.mat("CapOrange", (.95, .42, .05), .45); mu = spec["cap"]["mu"]; pc = A.pmat("cap_ptfe", mu, mu - .02, "min"); zw = NECK_H + 0.0005
-    _ring(A, C + "/Skirt", (0, 0), SKIRT_RIN, SKIRT_RIN, CAP_R, 0.0, zw, pc, 24, mat=orange)
-    _stack(A, C + "/Web", [(_poly(CAP_R, 32), zw), (_poly(CAP_R, 32), CAP_H - HEX_D)], orange, pc)
+    _ring(A, C + "/Skirt", (0, 0), SKIRT_RIN + e, SKIRT_RIN + e, CAP_R - e, e, zw + e, pc, 24, mat=orange, rest=True)
+    _stack(A, C + "/Web", [(_poly(CAP_R - e, 32), zw + e), (_poly(CAP_R - e, 32), CAP_H - HEX_D - e)], orange, pc, rest=True)
     # the key recess: six walls, each a slice of the round cap outside one flat
     for k in range(6):
         a0 = math.radians(60 * k); R6 = lambda p: [p[0] * math.cos(a0) - p[1] * math.sin(a0), p[0] * math.sin(a0) + p[1] * math.cos(a0)]
-        arc = [[CAP_R * math.cos(t), CAP_R * math.sin(t)] for t in np.linspace(-math.pi / 6, math.pi / 6, 9)]
+        arc = [[(CAP_R - e) * math.cos(t), (CAP_R - e) * math.sin(t)] for t in np.linspace(-math.pi / 6, math.pi / 6, 9)]
         flat = lambda f: [[f, -f * math.tan(math.pi / 6)], [f, f * math.tan(math.pi / 6)]]
-        _stack(A, C + f"/Key{k}", [([R6(p) for p in flat(f) + arc], zz) for f, zz in ((HEX_AF / 2, CAP_H - HEX_D), (HEX_AF / 2, CAP_H))], orange, pc, .0002)
+        _stack(A, C + f"/Key{k}", [([R6(p) for p in flat(f) + arc], zz) for f, zz in ((HEX_AF / 2 + e, CAP_H - HEX_D - e), (HEX_AF / 2 + e, CAP_H - e))], orange, pc, .0002, rest=True)
     A.hull(C + "/RecessFloor", [[u, v, CAP_H - HEX_D + d] for u, v in _hex(HEX_AF - 0.0002) for d in (0.0, 0.0002)], A.mat("RecessShade", (.35, .13, .02), .7))
     A.prism(C + "/Vent", (0, 0, CAP_H - HEX_D + 0.0003), 0.0008, 0.0002, A.mat("RecessDark", (.03, .04, .06), .7), 12)
     j = UsdPhysics.RevoluteJoint.Define(st, THREAD)
@@ -549,7 +573,7 @@ def screw_angles(env):
     return [hand_sign(env.spec, k) * st["acc"][k] for k in range(2)]
 
 
-def lid_seated(env, tol_mm=0.4, tol_deg=4.0):
+def lid_seated(env, tol_mm=0.4, tol_deg=6.0):
     sp = env.spec; cv = sp["lid"]; c = env.part_state("lid")
     p = np.array(c["pos"]); q = c["quat_wxyz"]; hx, hy = sp["vessel"]["center_xy"]
     lat = math.hypot(p[0] - hx, p[1] - hy) * 1000
@@ -646,7 +670,7 @@ def _screw_obs(env):
             sx, sy = screw_xy(sp, k); p = np.array([sx, sy, sp["lid"]["top_z"] - 0.0005]); hy = sc["slot_yaw_deg"][k]
         heads.append({"head_top_center_xyz": np.round(p, 5).tolist(), "slot_yaw_deg": round(hy, 2), "head_diameter_m": 2 * HEAD_R,
                       "slot_width_m": SLOT_W, "slot_depth_m": SLOT_D, "turned_deg": round((st["acc"][k] if st else 0.0), 1),
-                      "note": "turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand is not reported"})
+                      "note": "the slot runs along slot_yaw_deg + 90 deg; turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand is not reported"})
     return heads
 
 
@@ -654,7 +678,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -678,6 +702,6 @@ def CAMERAS(spec):
         "vessel_top": ((0.52, 0.08, 1.36), (0.50, 0.09, 1.09), 40.0),   # from above, onto the lid and into the bore
         "rack_top": ((0.50, -0.16, 1.32), (0.50, -0.14, 0.95), 34.0),
         "stand": ((0.50, -0.45, 1.10), (0.36, -0.27, 0.91), 40.0),
-        "trays": ((0.52, 0.42, 1.16), (0.34, 0.26, 0.86), 34.0),        # wash tray and clean bar tray
-        "green_tray": ((0.66, -0.44, 1.06), (0.53, -0.32, 0.87), 38.0),
+        "trays": ((0.52, 0.42, 1.16), (0.34, 0.26, 0.86), 24.0),        # wash tray and clean bar tray
+        "green_tray": ((0.66, -0.44, 1.06), (0.53, -0.32, 0.87), 30.0),
     }

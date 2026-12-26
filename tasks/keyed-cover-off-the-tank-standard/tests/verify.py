@@ -8,8 +8,8 @@ grey bench mat and resting on it, RELEASED (no robot/tool contact above 0.5 N) a
 pose finite differences of the 30 Hz log, never from PhysX velocity read-back - held for the last >= 1 s, with the
 cover never having touched the floor, CARRIED LEVEL (total tilt <= 12 deg over the carry window, which opens once
 the cover is clear of its rebate and a tool still bears on it - the one predicate that reads the mechanism and not
-the end state; see the long note beside it), plus two one-sided damage caps (median of 3 consecutive 30 Hz samples, i.e. a 0.1 s window, never an
-instantaneous reading and never a two-sided band) and physics integrity.
+the end state; see the long note beside it), plus two one-sided damage caps on the push `N` (median of 3 consecutive
+30 Hz samples, i.e. a 0.1 s window, never an instantaneous reading and never a two-sided band) and physics integrity.
 
 Stages (in order, each a state of the world): cover out of the rebate (its underside up to the tank's top
 face, i.e. an 18.0 mm top-face rise, so the undercut engagement carried it the whole depth of the rebate), cover clear of the tank (centre outside the rebate
@@ -108,21 +108,35 @@ def lowest_point(st, cv):
     return min((p + Rm @ np.array([sx * h, sy * h, zb]))[2] for sx in (-1, 1) for sy in (-1, 1))
 
 
-def _pair_force(row, a, b):
-    """Total contact force this tick over every logged pair that mentions both `a` and `b`."""
-    tot = 0.0
+def _is_robot(name):
+    return name.startswith(("tool:", "robot:"))
+
+
+def _pairs_on(row, target):
+    """(other body, contact) of every logged pair of `target`. Whole names: "tank" is not "tank_plate", and a tool called
+    cover_key is not the cover."""
     for k, v in row.get("contacts", {}).items():
-        if a in k and b in k and v["F"] > TOL["contact_eps_N"]:
-            tot += float(v["F"])
-    return tot
+        names = k.split("|")
+        if target in names:
+            yield names[1 - names.index(target)], v
+
+
+def _push(v):
+    """The push of one body on the other (N). Records from before platform 0.5.0 have only F, which is never smaller."""
+    return float(v.get("N", v["F"]))
+
+
+def _cover_push_on(row, fixture):
+    return sum(_push(v) for other, v in _pairs_on(row, fixture) if other == "cover")
+
+
+def _tool_push_on(row, target):
+    return sum(_push(v) for other, v in _pairs_on(row, target) if _is_robot(other))
 
 
 def _tool_force_on(row, target):
-    tot = 0.0
-    for k, v in row.get("contacts", {}).items():
-        if target in k and ("tool:" in k or "robot:" in k) and v["F"] > TOL["contact_eps_N"]:
-            tot += float(v["F"])
-    return tot
+    """All contact forces of the robot and its tools on `target`, added up (a touch or a squeeze, not a push)."""
+    return sum(float(v["F"]) for other, v in _pairs_on(row, target) if _is_robot(other) and v["F"] > TOL["contact_eps_N"])
 
 
 def _median_cap(f):
@@ -158,8 +172,7 @@ def predicates_at(row, spec):
                             "lowest_point_above_mat_mm": round(dz, 3)}
     td = tilt_deg(st["quat_wxyz"])
     out["cover_flat"] = {"ok": bool(td <= TOL["flat_deg"]), "tilt_deg": round(td, 3)}
-    touch = sorted(k for k, v in row.get("contacts", {}).items()
-                   if "cover" in k and ("tool:" in k or "robot:" in k) and v["F"] > TOL["contact_eps_N"])
+    touch = sorted(other for other, v in _pairs_on(row, "cover") if _is_robot(other) and v["F"] > TOL["contact_eps_N"])
     tcp = np.array(row["tcp"], float)
     Rm = R(st["quat_wxyz"]); loc = Rm.T @ (tcp - c)
     half = np.array([cv["side"] / 2, cv["side"] / 2, cv["height"] / 2])
@@ -228,16 +241,17 @@ def verify(ep_dir):
         pr = predicates_at(r, spec)
         if not all(pr[k]["ok"] for k in CORE):
             hold_ok = False; bad = {"t": r["t"], **{k: bool(pr[k]["ok"]) for k in pr}}; break
-    fix_med, fix_peak = _median_cap([max((_pair_force(r, "cover", f) for f in FIXTURES), default=0.0) for r in trace])
-    pl_med, pl_peak = _median_cap([_tool_force_on(r, "tank_plate") for r in trace])
+    # each fixture by itself: a cover that bounces from one to another must not add up to one long push
+    fix_med, fix_peak = (max(v) for v in zip(*(_median_cap([_cover_push_on(r, f) for r in trace]) for f in FIXTURES)))
+    pl_med, pl_peak = _median_cap([_tool_push_on(r, "tank_plate") for r in trace])
     # Diagnostic only, deliberately NOT a predicate: the tool-on-cover pair force. Any finger tool that engages by
     # OPENING its jaws necessarily applies the drive's full symmetric squeeze - hard-limited to 2 x 70 N and
     # self-cancelling across 240 mm of casting - so a cap here would penalise the sanctioned mechanism instead of
     # measuring damage. The damage modes that matter are driving the cover into a fixture (capped above) and
     # scoring the tank's machined sealing face (capped above).
     tool_med, tool_peak = _median_cap([_tool_force_on(r, "cover") for r in trace])
-    floor_touch = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                          if "floor" in k and "cover" in k and v["F"] > TOL["contact_eps_N"]})
+    floor_touch = sorted({"cover|floor" for r in trace for other, v in _pairs_on(r, "cover")
+                          if other == "floor" and v["F"] > TOL["contact_eps_N"]})
     zlow = min(lowest_point(r["parts"]["cover"], spec["cover"]) for r in trace)
     dropped = bool(floor_touch) or zlow < spec["mat"]["top_z"] - 0.005
     # A height threshold alone misses low transfers after leaving the tank.

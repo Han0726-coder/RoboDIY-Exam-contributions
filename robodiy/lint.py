@@ -10,7 +10,7 @@ from .apiref import api_reference
 from .sync import PLATFORM_SECTIONS, derive_twin, instruction_numbers
 from .task import MODES, NAME_HELP, NAME_RULE, PLATFORM, PLATFORM_FILES, PRIVATE_FILES, REQUIRED_META, SETTINGS, TEMPLATE, platform_version, SIMULATORS, template_file
 
-PLACEHOLDER = re.compile(r"<[A-Za-z][^<>\n]{0,80}>")
+PLACEHOLDER = re.compile(r"<[A-Za-z][^<>]{0,600}>")
 HTML_TAGS = {"a", "b", "i", "u", "s", "br", "em", "strong", "sub", "sup", "code", "kbd", "img", "span", "div", "p", "small",
              "details", "summary", "table", "tr", "td", "th"}
 SCENE_PLACEHOLDERS = {"TASK_ID": '"<task_folder_name>"', "TITLE": '"<Title shown in videos>"', "GOAL": '"<The goal sentence',

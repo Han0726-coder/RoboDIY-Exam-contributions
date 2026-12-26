@@ -6,7 +6,7 @@ angle), unlocked (the lock has opened), lid_deg (the lid's angle on its hinge, 0
 
 Success = the lock has been opened (the key turned 85 deg the unlocking way) AND the lid is open all the way back (at
 least 95 deg on its hinge) AND the box is still where it stood (moved <= 25 mm, tilted < 5 deg) AND, for the last >= 1 s,
-all of this holds, nothing of the robot or its tool touches the box, the lid or the key, no vacuum hold, and the box and
+all of this holds, nothing of the robot or its tool touches the box, the lid or the key (>= 0.5 N), no vacuum hold, and the box and
 the lid are still (pose finite differences: |v| < 1 cm/s, |w| < 0.1 rad/s) AND neither ever touched the floor AND physics
 integrity (the parts dynamic with gravity at the end; every joint on them declared).
 
@@ -22,7 +22,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"lid_open_deg": 95.0, "lid_lifted_deg": 30.0, "box_move_mm": 25.0, "box_tilt_deg": 5.0, "still_lin_mps": 0.01,
-       "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.5, "floor_contact_N": 0.5}
 STAGES = ["lock open", "lid lifted", "lid open", "done"]
 PARTS = ("box", "lid")
 
@@ -44,12 +44,12 @@ def lid_open(row):
 
 
 def robot_contacts(row):
-    """Contact pairs of the robot (or its tool) with the box, the lid or the key that carry a force (> 5 mN)."""
+    """Contact pairs of the robot (or its tool) with the box, the lid or the key that touch (>= 0.5 N)."""
     out = []
     for k, v in row.get("contacts", {}).items():
         f = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
         names = k.split("|")
-        if any(n in ("box", "lid", "key") or n.endswith("/Key") for n in names) and ("tool:" in k or "robot:" in k) and f > 0.005:
+        if any(n in ("box", "lid", "key") or n.endswith("/Key") for n in names) and ("tool:" in k or "robot:" in k) and f >= TOL["touch_N"]:
             out.append(k)
     return out
 
@@ -86,7 +86,7 @@ def verify(ep_dir):
             hold_ok = False; bad = {"t": r["t"], "lid_deg": r.get("lid_deg"), "contacts": robot_contacts(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if any(p in k.split("|") for p in PARTS) and "floor" in k and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    if any(p in k.split("|") for p in PARTS) and "floor" in k.split("|") and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

@@ -4,8 +4,8 @@ import math
 import sys
 from pathlib import Path
 
-TOL = dict(mark_mm=2.5, sync_mm=2.5, line_mm=3., reverse_mm=2., hold_s=1.,
-           still_mm_s=3., still_rad_s=.05, released_N=.005, frame_gap_s=.04)
+TOL = dict(mark_mm=2.5, sync_mm=2.5, line_mm=3., reverse_mm=2., turn_deg=3., hold_s=1.,
+           still_mm_s=3., still_rad_s=.05, released_N=.5, frame_gap_s=.04)
 STAGES = ['stops moving', 'group halfway', 'marks reached', 'done']
 NAMES = ['amber','blue','green','magenta','white']
 
@@ -22,6 +22,12 @@ def still(row):
     return all(math.hypot(*p['linvel'])*1000 <= TOL['still_mm_s'] and
                math.hypot(*p['angvel']) <= TOL['still_rad_s'] for p in
                (row['parts'][n] for n in NAMES))
+
+
+def turned(a, b):
+    """Angle in degrees between two orientations (unit quaternions)."""
+    chord = min(math.dist(a, b), math.dist(a, [-v for v in b]))
+    return math.degrees(4*math.asin(min(1., chord/2)))
 
 
 def score(spec, rows, audit):
@@ -71,7 +77,7 @@ def score(spec, rows, audit):
             if error>TOL['mark_mm']+1e-9 or not released(r) or not still(r):
                 last_bad=r['t']
     stroke = begin is not None and end is not None and end>begin
-    lateral = retreat = 0.
+    lateral = retreat = turn = 0.
     if stroke:
         a=rows[begin]['hand_pos']
         vec=[v-w for v,w in zip(rows[end]['hand_pos'],a)]
@@ -86,11 +92,12 @@ def score(spec, rows, audit):
                 lateral=max(lateral,1000*math.sqrt(max(0.,sum(x*x for x in delta)-along*along)))
                 retreat=max(retreat,1000*(forward-along))
                 forward=max(forward,along)
-            stroke=lateral<=TOL['line_mm'] and retreat<=TOL['reverse_mm']
+                turn=max(turn,turned(rows[begin]['hand_quat'],row['hand_quat']))
+            stroke=lateral<=TOL['line_mm'] and retreat<=TOL['reverse_mm'] and turn<=TOL['turn_deg']
     preds={
         "physics_integrity":{"ok":integrity},
         "coordinated":{"ok":sync_failure is None and half is not None,"first_violation_s":sync_failure},
-        "one_stroke":{"ok":stroke,"lateral_mm":lateral,"reverse_mm":retreat},
+        "one_stroke":{"ok":stroke,"lateral_mm":lateral,"reverse_mm":retreat,"turn_deg":turn},
         "released_on_marks":{"ok":times[-1]-times[0]>=TOL['hold_s'] and last_bad is None,
                              "max_error_mm":max_error,"last_violation_s":last_bad}}
     success=all(p['ok'] for p in preds.values())

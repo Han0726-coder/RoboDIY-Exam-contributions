@@ -28,12 +28,13 @@ A table (top z = 0.80; the robot on a 12 mm riser). Positions are nominal; secti
 change in `audit.json`:
 - `LatchA`, `LatchB`: prismatic joints world → button with a spring drive (hidden stiffness);
 - `GuardLock`: every axis of the guard locked; taken off when both buttons are 2.5 mm down at once. `GuardSpring`: then lifts it 5 mm, sideways and
-  turns locked, until it has been lifted 8 mm. `GuardPress`: back within 5 mm of its seat a spring pushes it up (the hidden force at the seat); within
+  turns locked, until it has been lifted 8 mm; pushed down again before that it meets the force of `GuardPress` and clicks. `GuardPress`: back within 5 mm of its seat a spring pushes it up (the hidden force at the seat); within
   0.4 mm of the seat it clicks: a new `GuardLock`;
 - `WheelSnap`: a D6 joint world → wheel that stops it rising and turning and that PhysX breaks at the hidden pull. `WheelPress` and a new
-  `WheelSnap` on the way back, within 3 mm and 0.4 mm;
-- `HairGrip`: a D6 joint roller → ring, every axis locked but ± 2° of cant. The hook measures the push on the ring along the shaft on either side
-  of it (mean over 1/30 s) and takes the joint off when twice the weaker side's push reaches the hidden force: pushed on one side only, the ring
+  `WheelSnap` on the way back, within 3 mm and 0.4 mm. Guard and wheel click either way round (they are the same after half a turn),
+  the wheel in every pose its socket allows (up to 6° turned);
+- `HairGrip`: a D6 joint roller → ring, every axis locked but ± 2° of cant. The hook measures the push on the ring along the shaft (contact and friction) on
+  either side of it (mean over 1/30 s) and takes the joint off when twice the weaker side's push reaches the hidden force: pushed on one side only, the ring
   cants and jams. `HairSlide`: then a slide along the shaft with 2 N of drag at most, until the ring has passed the shaft's end.
 
 The tufts, the side wheels, the plates and the room are visual only.
@@ -50,20 +51,21 @@ axis so that the square end fits the drive again, and holds back its force on th
 
 ## 4. Why the stock gripper fails
 Measured by `controls/stock_only.py` (public scene):
-- a fingertip is 26 × 9 mm, a latch slot 7 × 14 mm: closed, square and turned by 90°, the fingertips stop on the tower's rim, 21 mm above where they would
+- a fingertip is 18 × 15 mm, a latch slot 7 × 14 mm: closed, square and turned by 90°, the fingertips stop on the tower's rim, 21 mm above where they would
   have to push; the two slots are 100 mm apart, the jaws open to 80 mm;
 - the guard held by its rib and pulled up stays on its latches (0.00 mm), and the roller and the hair are under it;
 - the wheel is flush with 2 mm of gap, its pockets are 16 × 12 mm: at three jaw openings and two angles the fingertips stop on its top; it does not move.
 
 Further down the chain, by their sizes (not simulated with the stock fingers): beside the collars there are 10 mm to the bed's wall, 14 and 22 mm of collar and
-bristles that may not be squeezed, too little for a 26 mm wide finger on either collar; the gap behind the hair is 4.6 mm; the well is 18 × 22 mm. The stock
+bristles that may not be squeezed: a fingertip is 15 mm thick and does not go in beside either collar; the gap behind the hair is 4.6 mm; the well is 18 × 22 mm, the closed pair of fingertips 18 × 30 mm. The stock
 fingers do carry the loose guard, as in the reference.
 
 `controls/wrong_tool.py`: a poker with one prong pushes either latch to 3.4 mm (it lets go at 2.5 mm), but one at a time: the guard does not move.
 
-No tool of the reference does another one's step. Tried in development on the public scene: the closed pebble tweezers against the hair from one side of the
-shaft: with up to 49 N the ring cants and stays (0.3 mm); opened round the shaft, their 5 mm wide blades stop on the collar and the ring, 10 mm too high. By their
-sizes, not simulated: the tongs' tips are 8 mm wide and do not enter the 7 mm slots; the puller's hooks open to 7 mm at most inside the well, the pebble is
+With one exception no tool of the reference does another one's step. Tried in development on the public scene: the closed pebble tweezers against the hair from one
+side of the shaft: with up to 49 N the ring cants and stays (0.3 mm); opened round the shaft, their 5 mm wide blades stop on the collar and the ring, 10 mm too high.
+The exception: closed hard on the ring's rim, one blade on either side, they drag it off by friction where it holds weakly (public scene: 6.2 N); their friction
+gives at most about 14 N, the ring holds 6 to 15 N. By sizes and forces, not simulated, the stock fingers could do the same, but only with the roller laid about 8 to 14 mm out of its place in the stand, toward the bin: in its place the cheeks keep them off the ring. By their sizes, not simulated: the tongs' tips are 8 mm wide and do not enter the 7 mm slots; the puller's hooks open to 7 mm at most inside the well, the pebble is
 8 to 9 mm; the forks do not grip; the tweezers have no hooks for the axle bridge and take one collar only.
 
 ## 5. Tool structure
@@ -82,15 +84,16 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | `roller_in_the_drive` | at the end its square end ≥ 5 mm deep in the socket (≤ 10.5 mm), its axis ≤ 1.5 mm off, tilt ≤ 2° |
 | `wheel_clicked_in` | at the end ≤ 0.8 mm from flush, ≤ 3 mm off, tilt ≤ 2°, latched |
 | `hair_ring_in_the_bin`, `pebble_in_the_bin` | at the end inside the bin, −2 to 30 mm above its floor |
-| `latches_not_forced` | the robot's force on either button ≤ 60 N (median over any 0.1 s, 30 Hz log) |
-| `bristles_not_squeezed` | the robot's contacts on the bristles together ≤ 15 N (mean over any 0.1 s) |
+| `latches_not_forced` | the robot's force on either button ≤ 60 N: per 1/30 s the smaller of the contact force and the net force at the wrist, median over any 0.1 s |
+| `bristles_not_squeezed` | the robot's contacts on the bristles together ≤ 15 N (median over any 0.1 s) |
 | `released_and_still_1s` | for the last ≥ 1 s all places hold, no robot/tool contact with any part, every part below 10 mm/s and 0.1 rad/s |
 | `nothing_dropped` | no contact (> 0.5 N) of a part with the floor |
 | `physics_integrity` | the seven parts dynamic with gravity at the end; only declared joints on them |
 
 ## 8. Stages
 Guard off → roller out → hair ring in the bin → wheel out → pebble in the bin → wheel back in → roller back in → guard back on → done. "Off" and
-"out" mean 50 mm from its place. A stage is a state of the world, so jobs done in another order count when their turn comes.
+"out" mean 50 mm from its place. A stage is a state of the world and counts from the time the stage it needs was reached: guard off → roller out → hair ring in the bin → roller back
+in → guard back on, and, independent of these, wheel out → pebble in the bin → wheel back in. "Done" is success.
 
 ## 9. What varies between seeds
 `make_spec` (numpy `default_rng(310000 + seed)`): the vacuum (± 12 mm, ± 8°), the stand with the bin (± 10 and ± 6 mm, ± 4°), the mat (± 10 and ± 6 mm),

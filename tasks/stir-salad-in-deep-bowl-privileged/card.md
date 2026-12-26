@@ -9,7 +9,7 @@
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
-The kitchen island (top measured at build time, nominal z 0.880). The deep salad bowl (the task's own: a 48-gon base
+The kitchen island (top measured at build time, z 0.870; nominal 0.880). The deep salad bowl (the task's own: a 48-gon base
 disc and 48 convex wall staves, inner radius 95 mm, 200 mm deep inside, inner floor 22 mm above its base, 6 mm wall;
 5 kg, μ 1.0 combine `min`; a free body) holds 24 red tomato cubes (17 mm, 2.5 mm chamfers, 4.5 g) and 24 green cucumber
 chunks (22 × 22 × 10 mm, 1.5 mm chamfers, 4 g), one convex hull each, μ 0.35, max depenetration velocity 0.3 m/s
@@ -24,12 +24,13 @@ robot (hand, fingers or tool) first touches the salad and a hidden delay, at the
 TCP is out of the bowl (above the rim + 10 mm or more than r_in + 30 mm from its axis) and nothing of the robot touches the
 bowl, the block appears 30 mm clear of the bowl's wall (hidden side) and is driven by velocity (5 cm/s, re-set every row,
 angular velocity zero) until it has advanced 30 mm + the hidden distance, then withdraws and is parked. It acts only
-through contact; it stops (event `bump_blocked`) as soon as the bowl touches the robot or its tool. Events
+through contact; it stops (event `bump_blocked`) as soon as the bowl touches the robot or its tool, and when the episode
+ends (no bump starts in the 2 s hold after `finish`). Events
 `tool_first_touches_salad`, `bump_start`, `bump_blocked`, `bump_end` (with the push in mm); each trace row carries the
 phase.
 
 ## 2. Goal sentence
-"Stir the salad in the deep bowl until the tomato and the cucumber are well mixed, without spilling any. The kitchen is
+"Stir the salad in the deep bowl until the tomato and the cucumber are mixed, without spilling any. The kitchen is
 busy: someone may bump the bowl while you work."
 
 ## 3. Design intent
@@ -40,7 +41,7 @@ the agent cannot plan for: every stroke starts from the sensed bowl pose. The sh
 (no lid).
 
 ## 4. Why the stock gripper fails (measured in the original setup)
-The hand (~200 mm along the jaw axis) does not fit in the 190 mm opening at any yaw; the stock fingertips reach 47 mm
+The hand (~200 mm along the jaw axis) does not fit in the 190 mm opening at any yaw; the stock fingertips reach 46 mm
 below the hand's lower face, so they stop ~150 mm above the floor and never touch the salad (M stays 0.01).
 `controls/stock_only.py`. A shorter paddle (`controls/wrong_tool.py`, 150 mm reach) brings the hand onto the rim before
 the blade reaches the pile.
@@ -53,10 +54,13 @@ below the hand's lower face; TCP = the centre of the blade's lower edge).
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
 
 ## 7. Success predicates
-Mixed (final M ≥ 0.30 over all 48 pieces), no spill (all pieces in the bowl at the end; none ever farther than the outer
-wall + 10 mm from the axis), bowl in place (< 30 mm from its rest pose after the bump, tilt < 5° over the last 1 s),
-released and still
-for the last ≥ 1 s (pieces < 2 cm/s, bowl and lid < 1 cm/s), physics integrity (bowl and lid dynamic with gravity; the
+Mixed (final M ≥ 0.30 over all 48 pieces, from their unrounded centres; two clean layers, one colour on the other, give
+0.44, a random mix 0.5), no spill (all pieces in the bowl at the end; none ever farther than the outer
+wall + 10 mm from the axis; a piece that went through the solid wall, never within 100 mm of the rim's height, does not count),
+bowl in place (< 30 mm from its rest pose after the bump, or from where the push stopped if
+the episode ends within 1.5 s of the bump's end; what moved it before the bump does not count; tilt < 5° over the last 1 s),
+released (a touch counts from 0.5 N on the bowl and the lid, 0.03 N on the salad) and still for the last
+≥ 1 s (pieces < 2 cm/s, bowl and lid < 1 cm/s), physics integrity (bowl and lid dynamic with gravity; the
 block dynamic with gravity disabled, declared).
 
 ## 8. Stages
@@ -73,6 +77,8 @@ block, the pedestal and the tool station are authored by the scene (this reposit
 the robot of the platform.
 
 ## 11. Risks
-Rigid pieces (no bruising); the mixing outcome of a stroke pattern varies with the seed (hence the closed loop). The
+A single piece pinched between the tool's end and the bowl's wall gives way at about 20 N and can go through the wall (measured:
+15 of 42 pinches), hence the exception in § 7. An exact contact (128 solver iterations instead of 32) stops this, but then the
+strokes drag the bowl through the jammed pieces, up to 25 mm each: another, harder task. Rigid pieces (no bruising); the mixing outcome of a stroke pattern varies with the seed (hence the closed loop). The
 salad pieces are not parts: their centres are logged by the scene (every third trace row) and the per-row summaries
 (fastest piece, pieces that left the bowl) are computed by the scene from the same poses.

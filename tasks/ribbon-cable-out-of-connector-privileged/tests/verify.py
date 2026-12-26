@@ -7,11 +7,11 @@ cable_out_mm (how far the cable has come out of the housing), cable_max_mm, torn
 1 mm while the connector still clamped it).
 
 Success = the latch opened (70 deg or more, at some time) AND at the end the cable is 10 mm or more out of the housing
-AND it was never torn AND, for the last >= 1 s, nothing of the robot or its tool touches the latch or the cable, nothing
-is attached, and the cable stays put (moves <= 1 mm) AND physics integrity (the latch and the cable dynamic with gravity
-at the end; every joint on them declared).
+AND it was never torn AND, for the last >= 1 s, nothing of the robot or its tool touches the latch (from 0.1 N) or the
+cable (from 0.2 N), nothing is attached, and the cable stays put (moves <= 1 mm) AND physics integrity (the latch and the
+cable dynamic with gravity at the end; every joint on them declared).
 
-Stages (in order, each a state of the world): latch open, cable out, done.
+Stages (in order, each a state of the world): latch open, cable out (and not torn), done.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
 """
 import json
@@ -20,18 +20,18 @@ import sys
 from pathlib import Path
 
 # every threshold, the same numbers as instruction.md
-TOL = {"open_deg": 70.0, "out_mm": 10.0, "torn_mm": 1.0, "still_mm": 1.0, "hold_s": 1.0}
+TOL = {"open_deg": 70.0, "out_mm": 10.0, "torn_mm": 1.0, "still_mm": 1.0, "hold_s": 1.0,
+       "touch_N": {"latch": 0.1, "cable": 0.2}}      # the parts' weights
 STAGES = ["latch open", "cable out", "done"]
-PARTS = ("latch", "cable")
 
 
 def robot_on(row):
-    """Contact pairs of the robot (or its tool) with the latch or the cable that carry a force (> 5 mN)."""
+    """Contact pairs of the robot (or its tool) with the latch or the cable that count as a touch."""
     keys = []
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
         names = k.split("|")
-        if any(p in names for p in PARTS) and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if any(p in names and ff >= n for p, n in TOL["touch_N"].items()) and any(x.startswith(("tool:", "robot:")) for x in names):
             keys.append(k)
     return keys
 
@@ -75,7 +75,7 @@ def verify(ep_dir):
                                   and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),
                                   "parts": parts, "joints": joints}
     success = bool(all(v["ok"] for v in final.values()))
-    conds = [opened, out]
+    conds = [opened, lambda r: out(r) and not r.get("torn")]
     stages, t_prev = [], 0.0
     for name, cond in zip(STAGES[:-1], conds):
         t = next((r["t"] for r in trace if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None

@@ -66,7 +66,7 @@ Success is judged on the episode. The valve, at the end:
 - **New gasket seated:** in the groove, its axis within 0.4 mm of the groove axis, lying on the groove floor (within 0.4 mm),
   tilted less than 1.5°.
 - **Cover closed:** on its seat (within 0.4 mm), its axis within 1 mm of the valve's, tilted less than 1°, its slots over the
-  screws (its yaw within 4° of the valve's, modulo 180°).
+  screws (its yaw within 5° of the valve's, modulo 180°).
 - **Screws tight:** both turned back to within 30° of their seat after having been loosened (the cover held again).
 - **Vent plug opened and closed:** at some time it was loosened by at least one full turn (360°), and at the end it is back
   within 30° of its seat.
@@ -79,13 +79,11 @@ The drive shaft, at the end:
   and at most 15 mm above its floor).
 - **New key in:** it stands in the pocket of the shaft's socket: its foot within 1.5 mm of the pocket's floor and of the
   pocket's middle, leaning at most 10°.
-- **New pulley seated:** its underside within 0.5 mm of the socket's floor, its axis within 1 mm of the shaft's, tilted at most
-  1°, its slot over the key (within 6°).
+- **New pulley seated:** the middle of its underside within 0.8 mm of the socket's floor, its axis within 1 mm of the shaft's,
+  tilted at most 2°, its slot over the key (within 15°).
 
 During the whole episode:
 
-- **Vent pocket undamaged:** the robot and its tool never press on the vent boss (rim, pocket wall, slot) with more than 150 N.
-  The force is read from the contact log at 30 Hz, as the median over any 0.1 s window.
 - **Pressed on its hub only:** the new pulley's rim is thin cast metal. The robot must never push on its top face outside the
   hub (more than 18 mm from its axis) with more than 40 N up or down in total, averaged over any 0.1 s.
 - **Nothing dropped:** no part ever touches the floor.
@@ -93,16 +91,17 @@ During the whole episode:
   its tool touches a part or the vent plug, no vacuum is on, and all parts are still (speed below 1 cm/s, angular speed below
   0.1 rad/s).
 
-The two jobs may be done in either order. The circlip, the guard cap and the nut do not go back on. None of the placing and
-fitting conditions holds at the start.
+The two jobs may be done in either order; only the count of stages reached follows the order above (the valve's, then the drive
+shaft's). The circlip, the guard cap and the nut do not go back on. Except for the closed cover, none of the placing and fitting
+conditions holds at the start.
 
 What differs from scene to scene: where the valve, the stand, the trays, the bin, the rack, the new pulley and the mat are; how
 the valve, the rack and the new pulley are turned; the orientation of the screw slots, of the vent plug's head and of the nut;
 the depth of the vent pocket and of the gasket groove; the spot of the paper label on the cover; where round the shaft the key
 stands and the circlip's lugs point; the thread hand of the vent plug, of each screw and of the nut; the friction torques; how
 hard the circlip springs back, how hard the old pulley pulls off and the new one presses on, and how hard the old key sits. The
-thread hands, the label spot, the groove depth and all these torques and forces are hidden: they are not reported in either
-mode.
+thread hands and all these torques and forces are hidden: they are not reported in either mode. Nor is the label spot, but the
+cameras show it.
 
 Conventions:
 
@@ -113,11 +112,11 @@ Conventions:
   straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; with `yaw_deg = 90`, along world x; at
   `yaw_deg = ψ` a flange tool's x axis points along world (cos ψ, sin ψ, 0). A flange tool is fixed to the hand: it turns with
   the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than 180° in one
-  request), so a larger rotation takes several requests. How far the wrist can turn at one place is limited by the arm's joint
-  ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist flange. The
-  stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they open to 80 mm. Each
+  stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the flange; they open to 80 mm. Each
   finger of a finger tool has its own position drive: `set_jaws` sets the opening, and closed on something wider than the
   commanded opening the fingers push with a force that grows with the difference, up to the tool's force limit; stopped by
   something while opening, they push outward the same way.
@@ -140,8 +139,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

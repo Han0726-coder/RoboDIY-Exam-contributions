@@ -395,7 +395,7 @@ def add_clamp(A, spec):
     st = A.stage; ck = spec["clamp"]
     ax, ay = ck["axis_xy"]; zf = ck["pocket_floor_z"]; zt = ck["rim_z"]
     oxide = A.mat("BlackOxide", (.07, .07, .08), .35, .7); mach = A.mat("BossMachined", (.62, .64, .66), .22, 1.)
-    zinc = A.mat("BoltZinc", (.72, .72, .70), .28, 1.0)
+    zinc = A.mat("BoltZinc", (.72, .72, .70), .55, .15)     # dull zinc: a mirror-like head shows black between its edges in the dark pocket
     pm = A.pmat("clamp_steel", .4, .35)
     P = ROOT + "/ClampBoss"; A.xform(P)
     n = 40
@@ -481,8 +481,13 @@ def add_parts(A, spec):
         for y in (-Ty / 2 + c, Ty / 2 - c):
             pts.append([x, y, -Hz / 2])
     steel = A.mat("ShimSteel", (.70, .71, .73), .22, 1.)
-    h = A.hull(PS + "/Body", pts, steel)
-    A.make_collider(h, A.pmat("shim", sh["mu"], sh["mu"] - .05), .0004)
+    A.hull(PS + "/Body", pts, steel)
+    # its collider is drawn 0.2 mm smaller all round and has a rest offset of 0.2 mm: it is felt where it is drawn. A thin flat blade pressed on its top edge
+    # never enters the hull then; when it did, by some hundredths of a millimetre, the solver threw it off to the side
+    e = 0.0002; t0, t1 = Ty / 2 - e, Ty / 2 - c - 0.4142 * e; q = 0.4142 * e
+    core = [[x, s * y, z] for x in (-Lx / 2 + e, Lx / 2 - e) for s in (-1, 1) for y, z in ((t0, Hz / 2 - e), (t0, -Hz / 2 + c + q), (t1, -Hz / 2 + e))]
+    k = A.hull(PS + "/BodyCol", core, None); S.exact_hull(UsdGeom.Mesh(k)); UsdGeom.Imageable(k).MakeInvisible()
+    A.make_collider(k, A.pmat("shim", sh["mu"], sh["mu"] - .05), .0006); PhysxSchema.PhysxCollisionAPI(k).GetRestOffsetAttr().Set(e)
     A.box(PS + "/Etch", (0.010, -Ty / 2 - 0.00005, 0.004), (0.016, 0.0001, 0.004), A.mat("Etch", (.35, .35, .36), .5, .8), .00002)
     pn = spec["pin"]; qx, qy = pn["stand_xy"]
     PP = PARTS["pin"]
@@ -505,6 +510,8 @@ def add_lights(A, spec):
 # ------------------------------------------------------------------------------------------------ runtime hooks
 def name_of(p):
     if "/Mech/Clamp/Bolt" in p: return "clamp_bolt"
+    if "/ClampBoss/Boss/Washer" in p: return "clamp_washer"      # the bolt's washer and the draw bar are not the boss: the
+    if "/ClampBoss/DrawBar" in p: return "draw_bar"              # force limit holds for the boss alone (clamp_pocket_undamaged)
     if "/Mech/Clamp" in p or "/ClampBoss" in p: return "clamp_boss"
     if "/Fixture/Locator" in p or "/Mech/Pad" in p: return "locator"
     if "/Fixture/Boss" in p or "/Mech/Plunger" in p: return "boss"
@@ -540,14 +547,16 @@ def _state(env):
 
 
 def shim_seated_now(env, spec=None):
-    """Same test as the verifier's shim_seated (bottom within 0.6 mm of the slot floor, inside the slot, tilt < 3 deg)."""
+    """Same test as the verifier's shim_seated (bottom within 0.6 mm of the slot floor, inside the slot to 1 mm, tilt < 3 deg,
+    either long edge down)."""
     sp = spec or env.spec; lc = sp["locator"]; Lx, Ty, Hz = SHIM
     s = env.part_state("shim"); p = np.array(s["pos"]); Rm = _quat_R(s["quat_wxyz"])
-    corners = [p + Rm @ np.array([sx * Lx / 2, sy * Ty / 2, -Hz / 2]) for sx in (-1, 1) for sy in (-1, 1)]
+    down = -1.0 if Rm[2, 2] >= 0 else 1.0
+    corners = [p + Rm @ np.array([sx * Lx / 2, sy * Ty / 2, down * Hz / 2]) for sx in (-1, 1) for sy in (-1, 1)]
     dz = (min(c[2] for c in corners) - lc["slot_floor_z"]) * 1000
     cx, cy = lc["center_xy"]
-    inside = all(abs(c[0] - cx) <= lc["slot_length"] / 2 + 1e-4 and abs(c[1] - cy) <= lc["slot_width"] / 2 + 3e-4 for c in corners)
-    tilt = math.degrees(math.acos(max(-1., min(1., Rm[2, 2]))))
+    inside = all(abs(c[0] - cx) <= lc["slot_length"] / 2 + 1e-3 and abs(c[1] - cy) <= lc["slot_width"] / 2 + 1e-3 for c in corners)
+    tilt = math.degrees(math.acos(min(1., abs(Rm[2, 2]))))
     return bool(-1.0 <= dz <= 0.6 and inside and tilt < 3.0), {"bottom_above_floor_mm": round(dz, 3), "inside": bool(inside), "tilt_deg": round(tilt, 3)}
 
 
@@ -652,7 +661,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "finger_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

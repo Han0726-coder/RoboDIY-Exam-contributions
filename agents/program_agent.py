@@ -5,7 +5,7 @@ uses it for the controls, and `robodiy grade` for any program (a reference solut
       harbor run -p <task folder> -a agents.program_agent:ProgramAgent     (from the repository root)
 
 The program and its designs are copied into the agent's container (/app/output/_program/, /app/output/designs/) and run
-with the kit's run_program.py, which finishes the episode when the program returns.
+with the kit's run_program.py, which finishes the episode (--finish) when the program returns.
 """
 import os
 from pathlib import Path
@@ -34,7 +34,7 @@ class ProgramAgent(BaseAgent):
         if designs and Path(designs).is_dir():
             await environment.upload_dir(designs, "/app/output/designs")
         res = await environment.exec(
-            command="cd /app/output && python3 run_program.py _program/program.py --designs /app/output/designs",
+            command="cd /app/output && python3 run_program.py _program/program.py --designs /app/output/designs --finish",
             timeout_sec=7200)
         (Path(self.logs_dir) / "program.log").write_text(
             f"exit code {res.return_code}\n--- stdout\n{res.stdout or ''}\n--- stderr\n{res.stderr or ''}")

@@ -6,7 +6,7 @@ A biology lab, set for a titration. On the bench in front of the robot a burette
 a titration flask: a thick-walled graduated glass column, 18 mm across and 230 mm long, its open end up 380 mm above the
 bench, a closed stopcock and a tip below it. A band of dried brown residue (a permanganate film) sticks to its inner wall
 somewhere below the rim. Its bore is narrower than the fingertips. How wide the bore is (12-14 mm) and where the band
-lies are hidden.
+lies are not reported (the band shows through the glass).
 
 Coordinates: metres, Z up; bench top z = 0.80, robot base on a riser plate at z = 0.812. Everything a tool can touch
 is a real PhysX collider (the bench top, the stand's base and rod, the clamp's jaws, the burette: 24 wall sectors round its
@@ -31,8 +31,8 @@ LEVEL = "medium"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 48000
-FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · brushed = a tool touching the burette's inner wall there (bore and band hidden)"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Hidden: how wide the bore is and where the residue lies."
+FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · brushed = a tool touching the burette's inner wall there (bore and band not reported)"
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Not reported: how wide the bore is and where the residue lies."
 BENCH_Z = 0.80
 BT = BENCH_Z
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -53,7 +53,7 @@ TUBE_Z0 = 0.150                               # the column's bottom above the be
 ROD_L = 0.600                                 # the stand's rod
 GRAD_N, GRAD_STEP, GRAD_TOP = 21, 0.010, 0.020   # graduation marks: 0-20 mL, every 10 mm, the first 20 mm below the rim
 N_WALL = 24                                   # wall sectors round the bore
-SECTORS, ROW_H = 12, 0.005                    # the residue's cells: 12 sectors round, 5 mm rows
+SECTORS, ROW_H = 12, 0.005                    # the residue's cells: 12 sectors round (from world +x), rows of about 5 mm
 BRUSH_N = 0.2                                 # a touch that counts as brushing (N)
 
 
@@ -278,16 +278,39 @@ def name_of(p):
     return None
 
 
-def _tube_force(env):
-    """The force (N) of the robot and its tool on the tube in the last tick (a sum over its contact pairs) and the lowest
-    point of those contacts (z, m; None without one)."""
-    f, z = 0.0, None
-    for k, v in (getattr(env, "contact_tick", None) or {}).items():
-        if "tube" in k.split("|") and ("tool:" in k or "robot:" in k) and isinstance(v, dict):
-            f += float(v.get("force_max_N", 0.0))
-            if v.get("force_max_N", 0.0) > BRUSH_N:
-                z = float(v.get("z_min", 1e9)) if z is None else min(z, float(v.get("z_min", 1e9)))
-    return f, z
+def on_contact_wants(n0, n1):
+    return "tube" in (n0, n1) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
+
+
+def _state(env):
+    st = getattr(env, "_br", None)
+    if st is None:
+        rs = env.spec["residue"]; nrow = max(1, int(round((rs["top_z"] - rs["bottom_z"]) / ROW_H)))
+        st = env._br = {"cells": set(), "n": SECTORS * nrow, "step": None, "sum": 0.0, "low": None, "f": 0.0, "z": None, "shown": 0.0, "tcp": (0.0, 0.0)}
+    return st
+
+
+def _end_step(st):
+    """Close a physics step: its force on the inner wall and, if that is a touch, its lowest point, into the 1/30 s."""
+    st["f"] = max(st["f"], st["sum"])
+    if st["sum"] > BRUSH_N:
+        st["z"] = st["low"] if st["z"] is None else min(st["z"], st["low"])
+    st["sum"], st["low"] = 0.0, None
+
+
+def on_contact(env, n0, n1, points, friction=()):
+    """The robot's and its tool's touch on the burette's inner wall: the contact points nearer the axis than the middle of the
+    glass wall (a touch from outside brushes nothing) and within 45 deg of the working point's direction off the axis (the
+    agent chooses the working point: one beside the tool must not book the sectors that the tool does not touch); their sideways force (a shoulder resting on the rim does not
+    count). The lowest point may be one that lies on the glass without force: the arm's give tilts a tool by a hair."""
+    st = _state(env); k = env.world.current_time_step_index; tb = env.spec["tube"]; ax, ay = tb["axis_xy"]
+    if st["step"] != k:
+        _end_step(st); st["step"] = k; t = env.tcp(); st["tcp"] = (float(t[0]) - ax, float(t[1]) - ay)
+    tx, ty = st["tcp"]
+    for (x, y, z), imp in points:
+        r = math.hypot(x - ax, y - ay)
+        if r < (tb["bore_r"] + TUBE_R) / 2 and (x - ax) * tx + (y - ay) * ty >= math.cos(math.radians(45.0)) * r * math.hypot(tx, ty):
+            st["sum"] += math.hypot(imp[0], imp[1]) * 240.0; st["low"] = z if st["low"] is None else min(st["low"], z)
 
 
 def brush_cell(spec, tcp, zc):
@@ -304,29 +327,22 @@ def brush_cell(spec, tcp, zc):
 
 
 def extra_state(env):
-    """30 Hz: tube_force_N (the robot's and its tool's force on the tube this tick), tcp_in_bore_m (the working point's
-    distance from the tube's axis), brushed (latched: how many residue cells have been touched, out of cells)."""
-    sp = env.spec
-    st = getattr(env, "_br", None)
-    if st is None:
-        rs = sp["residue"]; nrow = max(1, int(round((rs["top_z"] - rs["bottom_z"]) / ROW_H)))
-        st = env._br = {"cells": set(), "n": SECTORS * nrow}
-    f, zc = _tube_force(env); tcp = np.asarray(env.tcp(), float)
-    if f > BRUSH_N:
-        c = brush_cell(sp, tcp, zc)
-        if c is not None:
-            st["cells"].add(c)
-    tb = sp["tube"]
-    return {"tube_force_N": round(f, 3), "tcp_in_bore_m": round(float(math.hypot(tcp[0] - tb["axis_xy"][0], tcp[1] - tb["axis_xy"][1])), 5),
+    """30 Hz: wall_force_N (the robot's and its tool's force on the burette's inner wall: the worst physics step of this tick),
+    wall_touch_z (the lowest point of that touch, m; 0 without one), tcp_in_bore_m (the working point's distance from the
+    tube's axis), brushed (latched: how many residue cells have been touched, out of cells)."""
+    st = _state(env); _end_step(st); f, zc = st["f"], st["z"]; st["f"], st["z"], st["shown"] = 0.0, None, f
+    tcp = np.asarray(env.tcp(), float); tb = env.spec["tube"]
+    c = brush_cell(env.spec, tcp, zc)
+    if c is not None:
+        st["cells"].add(c)
+    return {"wall_force_N": round(f, 3), "wall_touch_z": round(zc or 0.0, 5),
+            "tcp_in_bore_m": round(float(math.hypot(tcp[0] - tb["axis_xy"][0], tcp[1] - tb["axis_xy"][1])), 5),
             "brushed": len(st["cells"]), "cells": st["n"]}
 
 
 def hud(env):
-    try:
-        st = getattr(env, "_br", None) or {"cells": set(), "n": 1}
-        return f"Measured: tool on the tube {_tube_force(env)[0]:.1f} N · residue brushed {100.0 * len(st['cells']) / max(1, st['n']):.0f} %"
-    except Exception:
-        return ""
+    st = _state(env)
+    return f"Measured: tool on the inner wall {st['shown']:.1f} N · residue brushed {100.0 * len(st['cells']) / st['n']:.0f} %"
 
 
 def privileged_observation(env):
@@ -348,7 +364,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -371,6 +387,6 @@ def CAMERAS(spec):
     t = BT + TUBE_Z0 + TUBE_L
     return {
         "overview": MAIN_CAM,
-        "tube_top": ((0.40, -0.02, t + 0.30), (0.46, 0.05, t), 30.0),      # from above, into the burette's mouth
+        "tube_top": ((0.56, -0.18, t + 0.30), (0.46, 0.05, t), 37.0),      # from above, into the burette's mouth (clear of the arm at its start)
         "tube_side": ((0.46, -0.32, t - 0.05), (0.46, 0.05, t - 0.06), 32.0),   # from the side, through the glass
     }

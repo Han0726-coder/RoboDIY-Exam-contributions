@@ -70,7 +70,7 @@ def make_spec(seed, variant=None):
         "table": {"center_xy": [0.30, -8.05], "top_z": TABLE_Z, **TABLE},
         "dome": {"center_xy": None, "rim_z": ISLAND_Z + BOARD["t"], "yaw_deg": float(rng.uniform(0.0, 30.0)), "mass": dome_mass, **DOME},
         "station": {"center_xy": [0.40, -6.82], "top_z": CART_Z + 0.30, "opening": [0.40, 0.22], "depth": 0.34},   # wide: the tongs span 320 mm
-        "clear_top_z": ISLAND_Z + 0.06,
+        "clear_top_z": ISLAND_Z + 0.15,           # above the knob of the dome on the board (z 1.013): higher up the arm may change its configuration
         "limits": {"board_xy_mm": 40.0},
         "hidden": ["dome.mass", "pan.mu"],
     }
@@ -177,7 +177,8 @@ def add_dome(A, spec):
     n = 24; ro = d["d"] / 2; ri = ro - d["wall"]; c = math.cos(math.pi / n)
     for k in range(n):
         a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
-        pts = [[r * math.cos(a) / c, r * math.sin(a) / c, z] for a in (a0, a1) for r in (ri, ro) for z in (0.0, d["h"])]
+        # it stands on four of its panels, 0.1 mm lower than the others: on all 24 the load jumped from one to the next, and the dome crept over the board by itself (6 mm in 100 s)
+        pts = [[r * math.cos(a) / c, r * math.sin(a) / c, z] for a in (a0, a1) for r in (ri, ro) for z in (0.0 if k % 6 else -0.0001, d["h"])]
         A.make_collider(A.hull(P + f"/Wall{k}", pts, steel), pm, .0005)
     zt = d["h"] + d["top"]
     A.make_collider(A.hull(P + "/Top", _cyl(ro / c, d["h"], zt, n=n), steel), pm, .0005)
@@ -252,7 +253,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -274,6 +275,6 @@ def CAMERAS(spec):
     added by the platform."""
     return {
         "overview": MAIN_CAM,
-        "island": ((0.35, -7.42, 1.55), (-0.17, -7.42, 0.88), 30.0),
+        "island": ((-0.10, -7.42, 2.20), (-0.17, -7.42, 0.88), 28.0),      # above the arm: lower and further back it stands inside the elbow
         "side_table": ((0.85, -8.30, 1.30), (0.30, -8.05, 0.78), 32.0),
     }

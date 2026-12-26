@@ -6,8 +6,8 @@ coverage, the bonds, crushed, the cuts, the fastest slice; every third row the s
 
 Success = at the end at least 80 % of the pan's cooking floor within 100 mm of its axis is oiled AND every slice of the
 tofu lies in the pan (its centre within 80 mm of the pan's axis, its underside -2..+4 mm from the cooking floor, tilted
-less than 10 deg) AND the tofu was never crushed AND it is in one piece (every bond intact, no cut) AND the pan moved less than 25 mm (and 5 mm up or down) and never tilted 5 deg or
-more AND, for the last >= 1 s, nothing of the robot or its tool touches the tofu or the pan and every slice moves slower
+less than 10 deg) AND the tofu was never crushed AND it is in one piece (every bond intact, no cut) AND the pan moved less than 25 mm (and 5 mm up or down), start to end, and never tilted 5 deg or
+more AND, for the last >= 1 s, nothing of the robot or its tool touches the tofu or the pan (from 0.5 N) and every slice moves slower
 than 1 cm/s AND physics integrity (parts dynamic with gravity; no undeclared joint).
 
 Stages (in order, each a state of the world): pan oiled, tofu lifted (every slice 20 mm above where it started), tofu in
@@ -23,7 +23,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"oil": 0.80, "in_pan_r_mm": 80.0, "under_low_mm": -2.0, "under_high_mm": 4.0, "slice_tilt_deg": 10.0, "pan_move_mm": 25.0,
-       "pan_z_mm": 5.0, "pan_tilt_deg": 5.0, "still_lin_mps": 0.01, "hold_s": 1.0, "lifted_mm": 20.0}
+       "pan_z_mm": 5.0, "pan_tilt_deg": 5.0, "still_lin_mps": 0.01, "hold_s": 1.0, "lifted_mm": 20.0, "touch_N": 0.5}
 STAGES = ["pan oiled", "tofu lifted", "tofu in the pan", "done"]
 WANT_BONDS = [1] * 11                     # in one piece: every bond intact
 
@@ -39,15 +39,15 @@ def tilt(q):
     return math.degrees(math.acos(max(-1.0, min(1.0, rot(q)[2, 2]))))
 
 
-def touching(row, pred):
-    out = set()
-    for k in row.get("contacts", {}):
+def touch_N(row, pred):
+    """The contact force (N) of the robot and its tool on the bodies pred names, added over the pairs (a pair that is
+    only near each other is listed with 0)."""
+    s = 0.0
+    for k, c in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
-        if pred(a):
-            out.add(b)
-        if pred(b):
-            out.add(a)
-    return out
+        if (pred(a) and b.startswith(("robot:", "tool:"))) or (pred(b) and a.startswith(("robot:", "tool:"))):
+            s += float(c["F"])
+    return s
 
 
 def in_pan(row, spec):
@@ -89,10 +89,10 @@ def verify(ep_dir):
     win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
-        rob = sorted(c for c in touching(r, lambda n: n.startswith("tofu_") or n == "pan") if c.startswith(("robot:", "tool:")))
+        f = {"tofu": touch_N(r, lambda n: n.startswith("tofu_")), "pan": touch_N(r, lambda n: n == "pan")}
         v = float((r.get("tofu") or {}).get("vmax", 0.0))
-        if rob or v >= TOL["still_lin_mps"]:
-            hold_ok = False; bad = {"t": r["t"], "robot_or_tool": rob, "slice_v_mps": round(v, 4)}
+        if max(f.values()) >= TOL["touch_N"] or v >= TOL["still_lin_mps"]:
+            hold_ok = False; bad = {"t": r["t"], "robot_or_tool_touch_N": {k: round(x, 2) for k, x in f.items()}, "slice_v_mps": round(v, 4)}
             break
     preds["released_and_still_1s"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])

@@ -2,15 +2,15 @@
 """Verifier of service-the-robot-vacuum: judges the recorded live episode from its files, with no learned judge and nothing
 the agent wrote except through the simulator. The platform's verifier (platform/runtime/grade_live.py) calls
 verify(record_dir) on the record the robot service wrote. The scene's extra state in every trace row that is used here:
-guard_latched, guard_opened, wheel_latched, wheel_out, hair_on, bristle_Ns (the robot's push on the roller's bristles since the last row).
+guard_latched, wheel_latched, bristle_Ns (the robot's push on the roller's bristles since the last row), wrist_N (the net force at the wrist).
 
 Success = at the end the guard is on with both latches clicked, the roller lies in its bed with its square end in the drive,
-the wheel has clicked in, the hair ring and the pebble lie in the bin (after the wheel was out) AND the robot never pushed on a
-latch with more than 60 N nor on the bristles with more than 15 N AND no part touched the floor AND, for the last >= 1 s, all of this
+the wheel has clicked in, the hair ring and the pebble lie in the bin (it lies under the wheel, so the wheel was out) AND the robot never
+pushed on a latch with more than 60 N (per 1/30 s the smaller of the contact force and the net force at the wrist) nor on the bristles with more than 15 N AND no part touched the floor AND, for the last >= 1 s, all of this
 holds, nothing of the robot touches a part and every part is still AND physics integrity.
 
-Stages (in order, each a state of the world): guard off, roller out, hair ring in the bin, wheel out, pebble in the bin, wheel
-back in, roller back in, guard back on, done.
+Stages (each a state of the world, counted from the time the stages it needs were reached, see NEEDS): guard off, roller out, hair
+ring in the bin, wheel out, pebble in the bin, wheel back in, roller back in, guard back on, done (= success).
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
 """
 import json
@@ -25,6 +25,8 @@ TOL = {"guard_up_mm": 0.8, "guard_off_mm": 2.0, "guard_tilt_deg": 1.5, "engaged_
        "wheel_up_mm": 0.8, "wheel_off_mm": 3.0, "wheel_tilt_deg": 2.0, "bin_up_mm": 30.0, "latch_N": 60.0, "bristle_N": 15.0, "window_s": 0.1,
        "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
 STAGES = ["guard off", "roller out", "hair ring in the bin", "wheel out", "pebble in the bin", "wheel back in", "roller back in", "guard back on", "done"]
+NEEDS = {"roller out": "guard off", "hair ring in the bin": "roller out", "pebble in the bin": "wheel out", "wheel back in": "pebble in the bin",
+         "roller back in": "hair ring in the bin", "guard back on": "roller back in"}      # the wheel does not lie under the guard: its jobs may come first
 PARTS = ("guard", "latch_a", "latch_b", "roller", "hair", "wheel", "pebble")
 OUT_M = 0.050                                 # a part this far from its place, up or sideways, is out
 
@@ -92,7 +94,8 @@ def robot_on(row):
 
 
 def latch_push(row, name):
-    return sum(float(v["F"]) for k, v in row.get("contacts", {}).items() if name in k.split("|") and ("tool:" in k or "robot:" in k))
+    """The robot's push on a latch button, averaged over the row's 1/30 s (N; F is the worst physics step, up to 10 N and more above it on the hard stop)."""
+    return sum(float(v.get("N", v["F"])) for k, v in row.get("contacts", {}).items() if name in k.split("|") and ("tool:" in k or "robot:" in k))
 
 
 def verify(ep_dir):
@@ -105,18 +108,21 @@ def verify(ep_dir):
                 "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
     last = trace[-1]; tf = last["t"]; n = max(1, int(round(TOL["window_s"] * 30)))
     preds = final_state(last, sp)
-    # the latches: the median of the logged force over any 0.1 s; the bristles: the mean over any 0.1 s
-    worst = (0.0, None, None)
+    # the latches: per row the smaller of the push on the button (the mean over the row) and the net force at the
+    # wrist, the median over any 0.1 s; the bristles: the median over any 0.1 s (a kick of a single row does not count)
+    worst, alone = (0.0, None, None), 0.0
     for name in ("latch_a", "latch_b"):
         f = [latch_push(r, name) for r in trace]
+        g = [min(a, float(r["wrist_N"])) for a, r in zip(f, trace)]
         for i in range(n - 1, len(f)):
-            m = float(np.median(f[i - n + 1:i + 1]))
+            m = float(np.median(g[i - n + 1:i + 1])); alone = max(alone, float(np.median(f[i - n + 1:i + 1])))
             if m > worst[0]: worst = (m, name, trace[i]["t"])
-    preds["latches_not_forced"] = {"ok": bool(worst[0] <= TOL["latch_N"]), "max_N": round(worst[0], 2), "latch": worst[1], "at_t": worst[2]}
-    imp = np.cumsum([0.0] + [float(r.get("bristle_Ns", 0.0)) for r in trace])
-    load = (imp[n:] - imp[:-n]) / (n / 30.0); i = int(np.argmax(load))
+    preds["latches_not_forced"] = {"ok": bool(worst[0] <= TOL["latch_N"]), "max_N": round(worst[0], 2), "latch": worst[1], "at_t": worst[2], "contact_alone_max_N": round(alone, 2),
+                                   "wrist_N_then": next((r["wrist_N"] for r in trace if r["t"] == worst[2]), None)}
+    load = np.array([30.0 * float(r.get("bristle_Ns", 0.0)) for r in trace])
+    load = np.median([load[k:len(load) - n + 1 + k] for k in range(n)], axis=0); i = int(np.argmax(load))
     preds["bristles_not_squeezed"] = {"ok": bool(load[i] <= TOL["bristle_N"]), "max_N": round(float(load[i]), 2), "at_t": trace[i + n - 1]["t"]}
-    win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]; span = win[-1]["t"] - win[0]["t"]
+    win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-4]; span = win[-1]["t"] - win[0]["t"]
     hold, bad = span >= TOL["hold_s"] - 0.04, None
     for r0, r1 in zip(win[:-1], win[1:]):
         dt = max(r1["t"] - r0["t"], 1e-6); lin = ang = 0.0
@@ -140,11 +146,11 @@ def verify(ep_dir):
     conds = [lambda r: away(r, "guard", v["center_xy"], v["guard_seat_z"]), lambda r: away(r, "roller", v["center_xy"], v["axis_z"]),
              lambda r: in_bin(r, sp, "hair")["ok"], lambda r: away(r, "wheel", w, v["underside_z"]), lambda r: in_bin(r, sp, "pebble")["ok"],
              lambda r: wheel_in(r, sp)["ok"], lambda r: roller_in(r, sp)["ok"], lambda r: guard_on(r, sp)["ok"]]
-    stages, t_prev = [], 0.0
-    for name, cond in zip(STAGES[:-1], conds):
-        t = next((r["t"] for r in trace if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None
-        stages.append({"name": name, "ok": t is not None, "t": t}); t_prev = t
-    stages.append({"name": "done", "ok": bool(success and t_prev is not None), "t": tf if success and t_prev is not None else None})
+    cond, at = dict(zip(STAGES, conds)), {}
+    for name in STAGES[:-1]:
+        t0 = at[NEEDS[name]] if name in NEEDS else 0.0
+        at[name] = next((r["t"] for r in trace if r["t"] >= t0 and cond[name](r)), None) if t0 is not None else None
+    stages = [{"name": k, "ok": t is not None, "t": t} for k, t in at.items()] + [{"name": "done", "ok": success, "t": tf if success else None}]
     return {"success": success, "predicates": preds, "stages": stages, "tolerances": TOL, "final_time_s": tf}
 
 

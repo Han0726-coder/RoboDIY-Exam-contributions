@@ -15,10 +15,12 @@ Declared mechanisms (fixed-base articulation /Mech/TubeArt; articulation drives 
     torque = the scene's hidden 1.15-1.60 N.m) and a one-sided limit at the seat in the tightening direction, whose side
     depends on the hidden thread hand (right-hand: loosens counter-clockwise seen from above; left-hand: clockwise). The
     cap itself (the graded part, a free rigid body from the start, 0.2 mm above the shoulder) is held to the thread link
-    by a fixed coupling joint (/World/Cell/Mech/CapCouple). When the cap has turned >= 540 deg (1.5 turns) relative to
-    the tube in its loosening direction the thread disengages: the coupling joint is switched off (one declared joint
-    state change, listed in audit.json) and the cap is free on the neck. The cap's axial travel on the thread is not
-    modeled.
+    by a fixed coupling joint (/World/Cell/Mech/CapCouple). The joint alone carries it: the
+    colliders of the tube's mouth (the neck and the top 3 mm of the body) are off while the cap is screwed on (a hard
+    push used to wedge the skirt on the neck, and the wedge drove the tube round by itself).
+    When the cap has turned >= 540 deg (1.5 turns) relative to the tube in its loosening direction the thread
+    disengages: the mouth's colliders are switched on and the coupling joint is switched off (one declared joint state
+    change, listed in audit.json), and the cap is free on the neck. The cap's axial travel on the thread is not modeled.
   Tube / cap inertias are raised to 2e-5 kg m2 for solver stability.
 """
 from __future__ import annotations
@@ -50,6 +52,7 @@ SEALABLE = {"tube": False, "cap": True}
 DECLARED_JOINTS = [ROOT + "/Mech/"]
 CAP_LINK = ART + "/CapLink"
 COUPLE = ROOT + "/Mech/CapCouple"
+MOUTH_H = 0.003                                    # the top of the tube under the cap: no collider until the thread lets go
 LIFT_Z = 0.0002                                    # the cap rides 0.2 mm above the shoulder while coupled
 HDRI = S.SKIES + "/Indoor/surgery_4k.hdr"
 FAST_CONTACTS = True
@@ -269,8 +272,10 @@ def add_target(A, spec):
     # tube link (frame origin at the bottom centre)
     tp = S._rigid(A, PARTS["tube"], (hx, hy, TUBE_BOT), t["start_yaw_deg"], t["mass"])
     UsdPhysics.MassAPI(tp).CreateDiagonalInertiaAttr(Gf.Vec3f(I_TUBE, I_TUBE, I_TUBE))
-    _prism_hull(A, PARTS["tube"] + "/Col/Body", _poly(TUBE_R, 32), 0.0, H, None, pmt, .0003, invisible=True)
-    _prism_hull(A, PARTS["tube"] + "/Col/Neck", _poly(NECK_R, 24), H, H + NECK_H, None, pmt, .0003, invisible=True)
+    _prism_hull(A, PARTS["tube"] + "/Col/Body", _poly(TUBE_R, 32), 0.0, H - MOUTH_H, None, pmt, .0003, invisible=True)
+    for h in (_prism_hull(A, PARTS["tube"] + "/Col/Shoulder", _poly(TUBE_R, 32), H - MOUTH_H, H, None, pmt, .0003, invisible=True),
+              _prism_hull(A, PARTS["tube"] + "/Col/Neck", _poly(NECK_R, 24), H, H + NECK_H, None, pmt, .0003, invisible=True)):
+        UsdPhysics.CollisionAPI(h).GetCollisionEnabledAttr().Set(False)      # until _release
     A.prism(PARTS["tube"] + "/Vis/Body", (0, 0, H / 2), TUBE_R, H, pp, 40)
     A.prism(PARTS["tube"] + "/Vis/Neck", (0, 0, H + NECK_H / 2), NECK_R, NECK_H, pp, 32)
     A.box(PARTS["tube"] + "/Vis/Label", (-TUBE_R - 0.0002, 0, 0.07), (0.0004, 0.018, 0.030), label, .0001)
@@ -330,7 +335,7 @@ def _cap_body(A, path, pos, yaw, c, pmc, visible, colliders):
         A.box(path + f"/Vis/Rib{kk:02d}", (CAP_R * math.cos(a), CAP_R * math.sin(a), CAP_H / 2 - 0.001), (0.0012, 0.0012, CAP_H - 0.004), orange, .0002)
     A.prism(path + "/Vis/TopDisc", (0, 0, CAP_H + 0.0002), CAP_R - 0.002, 0.0004, A.mat("CapTopOrange", (.98, .55, .15), .4), 40)
     if not visible:
-        UsdGeom.Imageable(A.stage.GetPrimAtPath(path + "/Vis")).MakeInvisible()
+        UsdGeom.Imageable(cp).MakeInvisible()     # the body itself: USD ignores it on /Vis, a prim without a type
     return cp
 
 
@@ -413,7 +418,10 @@ def extra_state(env):
 
 
 def _release(env, st):
-    """Declared thread release: the coupling joint between the thread link and the cap is switched off."""
+    """Declared thread release: the colliders of the tube's mouth are switched on, and the coupling joint between the
+    thread link and the cap is switched off. (Filtering the pair cap/tube instead makes the episode unrepeatable.)"""
+    for n in ("Shoulder", "Neck"):
+        UsdPhysics.CollisionAPI(env.stage.GetPrimAtPath(PARTS["tube"] + "/Col/" + n)).GetCollisionEnabledAttr().Set(True)
     UsdPhysics.Joint(env.stage.GetPrimAtPath(COUPLE)).GetJointEnabledAttr().Set(False)
     p, _ = _cap_pose(env)
     st["release"] = {"t": round(float(env.world.current_time), 4), "cap_pos": np.round(p, 5).tolist()}
@@ -423,7 +431,7 @@ def audit_extra(env):
     st = getattr(env, "_t14", None) or {}
     return {"declared_joint_changes": [{"joint": COUPLE, "change": "jointEnabled -> False (thread released)", **(st.get("release") or {})}] if st.get("release") else [],
             "note": "the cap is a free rigid body held to the articulated thread link by a fixed coupling joint until the thread releases; "
-                    "then the joint is switched off. No pose writes to parts."}
+                    "then the joint is switched off and the colliders of the tube's mouth are switched on. No pose writes to parts."}
 
 
 def hud(env):
@@ -472,7 +480,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers), on BOTH arms",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

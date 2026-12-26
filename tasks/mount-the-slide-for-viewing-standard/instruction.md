@@ -50,13 +50,15 @@ And during the episode:
 
 - **Slide in the jig:** at some time the marked slide lay flat in the jig's recess, its sample side up (within 0.5 mm of
   the recess's floor, tilted less than 1.5°).
-- **Coverslips whole:** no coverslip was ever loaded with more than 4 N. The load is read from the contact log at
-  30 Hz: the force of the robot and its tool on the coverslip, or the force of everything else on it, whichever is larger,
-  as the median over any 0.1 s window.
+- **Coverslips whole:** no coverslip was ever loaded with more than 4 N (the push on it, averaged over 1/30 s, as the
+  median over any 0.1 s). What counts is the push of the robot and its tool, or of any one other thing, whichever is
+  largest; if the tool has jaws, the forces of both jaws add up, each at its highest in the 1/30 s.
 - **Objective untouched:** nothing ever touches the objective.
 - **Nothing dropped:** no part ever touches the floor.
 - **Released and still:** for at least the last 1 s of the episode all conditions on the end state hold, the robot and
   its tool touch no part, no vacuum is on, and every part is still (speed below 1 cm/s, angular speed below 0.1 rad/s).
+
+In the last three a touch counts from 0.5 N, or from a part's own weight if that is less.
 
 What differs from scene to scene: where the dish, the mat, the jig, the vial, the tray, the magazine and the microscope
 stand and how the dish, the jig and the magazine are turned, which slot the marked slide stands in, which way each slide
@@ -71,8 +73,14 @@ Conventions:
   your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With `yaw_deg = 0` the
   jaws close along world y; at `yaw_deg = ψ` a flange tool's x axis points along world (cos ψ, sin ψ, 0).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist flange.
-  The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm.
+  The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below
+  the flange; they open to 80 mm.
 - The tool station's opening is 250 mm (along the jaw axis) by 200 mm.
+- A suction seal can also break under a push. If the cup presses on a part that lies on something hard, while the seal
+  closes or afterwards, the seal can break at once, most easily with a small cup. `vacuum_holding` shows it only when the
+  part has stayed 4 mm behind the hand.
+- A guarded move stops late: even at the lowest limit (1 N) and the lowest speed, a coverslip on the cup that is lowered
+  onto the slide until the hand stops can already have been pressed with more than 4 N.
 
 ## How you control the robot
 
@@ -92,8 +100,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

@@ -5,7 +5,7 @@
 | Setting / robot | Hospital: a bench in a medication room; Franka Panda, one arm, fixed base |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
 | DIY | ×5 (hook `drawer_hook`, thin vial fingers `gap_fingers`, cap claw `cap_claw`, suction cup `lid_cup`, tweezers `long_tweezers`); 7 tool changes, two of them back to a printed tool; `max_prints = 5` |
-| Hidden property | how hard the drawer sticks (12–28 N), the pull the crimp lets go of (30–45 N), the squeeze or push that breaks a vial's glass (68–92 N), how the swab roll lies in the closed jar |
+| Hidden property | how hard the drawer sticks (12–28 N), the pull the crimp lets go of (30–45 N), the squeeze or push that breaks a vial's glass (68–92 N); in the standard mode also how the swab roll lies in the closed jar |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -27,14 +27,15 @@ All positions are nominal; section 9 gives the ranges.
   on which no cup seals. On the floor the **swab roll** (rigid, 8 g, 40 mm long, Ø16 mm, a tied waist Ø13 × 12 mm). A lid mat
   (Ø90 × 3 mm) at (0.275, 0.235).
 - **Tray** (static, 240 × 300 mm, floor 10 mm up, rim 20 mm) at (0.50, 0.37): the vial ring (bore Ø25 × 16 mm, its mouth
-  widening over 4 mm more) and the kidney dish (about 124 × 60 mm inside, rim 24 mm above the bench).
+  widening over 4 mm more) and the kidney dish (about 124 × 60 mm inside, rim 34 mm above the bench).
 
 **Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`):
 - `DrawerArt`: the drawer's slide, a prismatic joint with a damping drive (30 N s/m); its collisions with the cabinet are filtered;
 - `DrawerStick`: a breakable joint world → drawer that holds the slide shut and breaks at the hidden break-away force;
 - `Crimp`: a fixed joint marked vial → its cap. The runtime hook switches it off (one joint state change) when the pull that
-  goes through it exceeds the hidden force. That pull is measured as the vertical contact force with which the fork holds
-  the vial's shoulder down (mean over 50 ms), so the cap comes off only in the block. The vial under the fork is held by plain contact.
+  goes through it exceeds the hidden force. That pull is the smaller of two vertical contact forces (means over 50 ms):
+  the push of the fork's underside on the vial's shoulder, and the tool's lift on the cap (on its lower half, or by friction);
+  so the cap comes off only in the block. The vial under the fork is held by plain contact.
 
 ## 2. Goal sentence
 "Lay out the injection tray: take the orange-capped vial out of the drug drawer, pull its crimp cap off into the sharps bin and
@@ -54,9 +55,9 @@ squeezes glass gently.
   fingertips meet the lip from below and in front; nothing of them reaches up behind it;
 - the lid lies flush in the jar's rim and the jar is as wide as the fingers open: closing on it, they slide over it; it does not move.
 
-By their sizes the fingers would fail further on as well: a fingertip is 9 mm thick, the gaps between the vials are 7 mm (and
+By their sizes the fingers would fail further on as well: a fingertip is 15 mm thick, the gaps between the vials are 7 mm (and
 pins stand in the wider corners); at 70 N per jaw the smooth cap (μ 0.15) holds at most 21 N against the 30–45 N of the crimp;
-the fingers reach 47 mm below the hand, the swab lies 150 mm below the jar's rim, and the hand does not pass its 52 mm bore.
+the fingers reach 46 mm below the hand, the swab lies 150 mm below the jar's rim, and the hand does not pass its 52 mm bore.
 
 `controls/wrong_tool.py`: the drawer opened with the reference's hook, then vial fingers with sturdy blades 8 mm thick: along
 both sides of the box and at 45° they stop on the neighbours' caps or the pins, 52–57 mm above where they would hold the
@@ -88,14 +89,14 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | `lid_on_the_jar` | at the end its underside within 1 mm of its seat, tilt ≤ 1.5°, ≤ 2.5 mm off the jar's axis |
 | `drawer_shut` | at the end at most 3 mm open |
 | `other_vials_in_their_box` | at the end each of the eight ≤ 5 mm (sideways, and in height) from its place in the drawer, tilt ≤ 10° |
-| `glass_whole` | the robot/tool contact force on any one vial (all contacts, median over any 0.1 s, 30 Hz log) never above the hidden limit |
+| `glass_whole` | the robot/tool contact force on any one vial (`F`: all contacts added up, both jaws; median over any 0.1 s, 30 Hz log) never above the hidden limit |
 | `open_vial_kept_upright` | from the crimp's release on the marked vial never tilted over 20° |
-| `nothing_dropped` | no contact of a vial, the cap, the lid or the swab with the bench or the floor (> 0.05 N) |
-| `released_and_still_1s` | for the last ≥ 1 s the first six hold, no robot/tool contact with any part (drawer included), nothing attached, each part moves ≤ 2 mm |
+| `nothing_dropped` | no contact of a vial, the cap, the lid or the swab with the bench or the floor (a touch: > 0.5 N; cap and swab, which weigh 0.1 N, > 0.05 N) |
+| `released_and_still_1s` | for the last ≥ 1 s the first six hold, no robot/tool touch (same forces) on any part (drawer included), nothing attached, each part moves ≤ 2 mm |
 | `physics_integrity` | all thirteen parts dynamic with gravity at the end; only declared joints on them; no suction joint left on |
 
 ## 8. Stages
-Drawer open (100 mm) → marked vial in the decapping block (≤ 3 mm from its place) → cap in the sharps bin → lid off the jar (5
+Drawer open (100 mm, or the marked vial already out of it in the block) → marked vial in the decapping block (≤ 3 mm from its place, or its crimp has let go, which it does only under the fork) → cap in the sharps bin → lid off the jar (5
 mm above the rim) → swab in the kidney dish → lid back on the jar → open vial in the tray's ring → drawer shut → done. A
 stage is a state of the world, so jobs done in another order count when their turn comes.
 

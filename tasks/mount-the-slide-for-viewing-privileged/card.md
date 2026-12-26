@@ -40,8 +40,8 @@ does not depend on the others.
 ## 4. Why the stock gripper fails (measured)
 The lid is 90 mm across its narrow side and the jaws open to 80: the open fingers stop on its top. The cap's skin is smooth
 (friction 0.15): squeezed at 70 N per jaw it holds at most about 21 N, less than the cap's 30 N; two pulls left it in
-place. The closed fingertips stop on the magazine's rim, 21 mm above the coverslips (their working point). By geometry (not
-tried, since the dish stays closed): a fingertip is 9 mm thick, the gaps between the slides 7 mm; and the hand has no room
+place. Knocked or pushed sideways it moves by its 3 mm of play and stays on the vial. The closed fingertips stop on the magazine's rim, 21 mm above the coverslips (their working point). By geometry (not
+tried, since the dish stays closed): a fingertip is 15 mm thick, the gaps between the slides 7 mm; and the hand has no room
 over the slide on the stage. `controls/stock_only.py` made these measurements.
 
 Between the printed tools, by geometry and holding force (only the small cup below was run): a 22 mm cup, near the most a 25 mm wide slide takes, holds about 23 N, less than the lid needs, and
@@ -49,7 +49,7 @@ is wider than a coverslip; the 40 mm cup is wider than a slide; the tongs hold t
 too thick for the gaps; the 12 mm lip's straight stem puts the hand into the microscope's head. `controls/wrong_tool.py`
 (a 20 mm cup, about 19 N) loses its seal at every pull and the lid stays. The same cup does lift the lid when the lid's hold
 is set to 9 or 14 N, and the 40 mm cup still lifts it at 45 N (measured).
-One L-shaped tool with a small lip on a long drop could perhaps serve both the coverslip and the slide and save a print.
+One L-shaped tool with a 14 mm cup can take both the coverslip and the slide and would save a print.
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 5 printed designs per episode (60 s each). Reference: T00 -> lidcup -> tongs -> puller
@@ -63,20 +63,23 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 |---|---|
 | `slide_at_the_stop` | on the stage within 0.5 mm, sample up, tilt < 2°; back edge within 1 mm of both stop pins; lengthwise within 3 mm of the axis; each clip > 0.2 N |
 | `coverslip_in_the_frame` | exactly one coverslip on the slide, underside within 0.3 mm, tilt < 1.5°, all corners inside the 22 mm frame |
-| `spare_coverslips` | the other three in the magazine's well, within 3 mm of its middle |
+| `spare_coverslips` | the other three in the magazine's well, within 3 mm of its middle (wherever the fourth is) |
 | `cap_in_the_tray` | its middle over the tray, its lowest point below the rim |
 | `lid_on_the_dish` | height within 1 mm of its seat, middle within 3 mm, tilt < 1.5° |
 | `neighbours_in_the_rack` | each moved <= 3 mm and turned <= 8° |
 | `slide_was_in_the_jig` | at some time flat in the recess, sample up (within 0.5 mm of its floor, tilt < 1.5°) |
-| `coverslips_whole` | load on every coverslip <= 4 N (median over any 0.1 s) |
-| `objective_untouched` | no contact with the objective |
-| `nothing_dropped` | no part-floor contact above 0.5 N |
-| `released_and_still_1s` | for the last 1 s: the state predicates hold, no robot contact with a part, no vacuum, every part < 1 cm/s and < 0.1 rad/s (finite differences of the poses) |
+| `coverslips_whole` | load on every coverslip <= 4 N (median over any 0.1 s): the push `N` of the robot and its tool, or of any one other body, whichever is largest; with a finger tool the robot's part is `F`, both jaws added up |
+| `objective_untouched` | no touch of the objective |
+| `nothing_dropped` | no part touches the floor |
+| `released_and_still_1s` | for the last 1 s: the state predicates hold, the robot touches no part, no vacuum, every part < 1 cm/s and < 0.1 rad/s (finite differences of the poses) |
 | `physics_integrity` | parts dynamic with gravity; every joint on a part declared |
+
+A touch counts from 0.5 N, or from the own weight of a lighter part in it.
 
 ## 8. Stages
 1. `lid off the dish`. 2. `slide in the jig`. 3. `cap in the tray`. 4. `coverslip on the slide` (inside the frame).
 5. `slide on the stage`. 6. `slide under the clips at the stop`. 7. `lid back on the dish`. 8. `done`: every predicate holds.
+They count in this order: a cap in the tray is not counted as long as the slide has not lain in the jig.
 
 ## 9. What varies between seeds
 From rng 131000 + seed: the places of the dish (±8 mm, ±4°), mat (±6 mm), jig (±8 mm, ±5°), vial (±10 mm), tray (±10 mm),
@@ -88,8 +91,10 @@ Own geometry, authored in `scene.py`. From the platform image: the Franka model,
 props `stool_a01` and `trashcan_a02` (visual only; NVIDIA Isaac Sim additional software and materials terms).
 
 ## 11. Risks
-- The modeled vacuum is a rigid joint: a cup that seals while the hand still moves down, onto a stiffly supported part, breaks its
-  seal at once. Switching the vacuum on with the hand at rest, 0.5-1 mm above the part, avoids it.
+- The modeled vacuum is a rigid joint: a cup that presses on a stiffly supported part while it seals, or moves on down afterwards,
+  breaks its seal at once, and `vacuum_holding` shows it only after 4 mm (the instruction says so). Measured with a 10 mm cup on
+  the slide in the jig: a push of 1.4 N was enough. With the vacuum switched on after a guarded stop (which backs off 0.5 mm), or
+  with the hand at rest 0.7 mm above the part, it held every time.
 - The arm does not follow steps below about 0.2 mm and then jumps: pressed onto the slide in such steps the coverslip took up to
   4 N. Let go a few tenths of a millimetre above the slide, it takes almost none.
 - Carried in many short moves the coverslip creeps on the slide (about 3 mm with an earlier, lower friction); in one smooth move

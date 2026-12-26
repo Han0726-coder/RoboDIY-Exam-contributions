@@ -7,7 +7,7 @@ An electronics service cell in a warehouse bay (the ESD bench of the reset and c
 and 4.5 mm deep over a channel 5 mm wide and 32 mm long. A memory card (CFexpress size: 38.5 x 29.6 x 3.8 mm) stands in it, sticking 15 mm out. The slot is a
 push-push socket: a spring (about 3 N at flush) pushes the card up; pushed past a click point a little below the top
 face and let go, it latches 0.5 mm below the face; let go before the click, it springs back up. How deep the click is
-(1.5-3 mm below the face) is hidden; 0.5 mm past the click is a hard stop. The stock fingertips (9 mm thick) do not enter the
+(1.5-3 mm below the face) is hidden; 0.5 mm past the click is a hard stop. Upright, the stock fingertips (18 mm wide, 15 mm thick) do not enter the
 7 mm mouth: they push the card only until it is flush with the face.
 
 Coordinates: metres, Z up; worktop (ESD mat) top z = 0.78, robot base on a riser plate at z = 0.788. Everything a tool
@@ -57,6 +57,7 @@ MOUTH_W, MOUTH_H, MOUTH_D = 0.036, 0.0070, 0.0045    # the slot's mouth: a pocke
 CARD = (0.0385, 0.0296, 0.0038)               # along the slot (down), across (y), thick (x)
 CARD_MASS, CARD_I = 0.100, 2e-5                 # raised from 15 g for solver stability
 OUT0 = -0.015                                 # the card's outer edge relative to the face at rest (sticking out)
+SKIN = 0.0006                                # the card's collider: this much rest offset around a box as much smaller
 LATCH_D, LATCH_ARM = 0.0005, 0.0008           # latched depth; the latch closes coming back out through this depth
 SPRING = 200.0                                # N/m
 
@@ -254,7 +255,12 @@ def add_task(A, spec):
     A.box(PARTS["card"] + "/Text", (-CARD[2] / 2 - 0.00006, 0, 0.004), (0.00005, 0.016, 0.010), A.mat("CardText", (.92, .92, .94), .6), .00002)
     for k in range(6):
         A.box(PARTS["card"] + f"/Contact{k}", (CARD[2] / 2 + 0.00003, -0.011 + 0.0044 * k, -L / 2 + 0.003), (0.00005, 0.0022, 0.003), gold, .00002)
-    A.collider_box(PARTS["card"] + "/Col", (0, 0, 0), size, A.pmat("card_pc", .4, .35), .0003)
+    # the collider: a box SKIN smaller on every side with a rest offset of SKIN, so things touch it exactly at the visible
+    # faces. Without it the solver, once a blade overlapped the thin card a little, sometimes took the way out sideways: the
+    # blade jumped 2-3 mm off the card or wedged beside it with thousands of newtons. The skin is more than a hand at the
+    # default 0.1 m/s goes in one physics step (0.42 mm); 0.15 mm was enough only up to 0.05 m/s
+    col = A.collider_box(PARTS["card"] + "/Col", (0, 0, 0), [v - 2 * SKIN for v in size], A.pmat("card_pc", .4, .35), .0003 + SKIN)
+    PhysxSchema.PhysxCollisionAPI(col).CreateRestOffsetAttr(SKIN)
     # the slide alone guides the card (0.6 mm clear of the channel's walls): it never collides with the dock
     UsdPhysics.FilteredPairsAPI.Apply(prim).CreateFilteredPairsRel().SetTargets(
         [Sdf.Path(PL + "/Col" + nm_) for nm_ in ("Base", "Left", "Right", "Front", "Back", "MouthLeft", "MouthRight", "MouthFront", "MouthBack")])
@@ -377,7 +383,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "finger_width_further_up": 21,
+                         "finger_thickness_further_up": 24, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -400,5 +407,5 @@ def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
         "dock": ((0.36, -0.18, BT + 0.30), (0.49, 0.04, BT + 0.05), 28.0),     # from the robot's side, onto the dock
-        "slot": ((0.40, -0.05, BT + 0.16), (0.485, 0.04, BT + 0.05), 50.0),    # close, onto the slot in the top face
+        "slot": ((0.40, -0.05, BT + 0.16), (0.485, 0.04, BT + 0.05), 30.0),    # close, onto the slot in the top face, wide enough for every seed
     }

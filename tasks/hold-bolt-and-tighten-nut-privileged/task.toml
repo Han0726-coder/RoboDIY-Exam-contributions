@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/hold-bolt-and-tighten-nut-privileged"
-description = "With two arms, tighten a nut on a bolt that turns freely in a bracket: the nut sits at the bottom of a 24 mm counterbore, too narrow for the fingertips, and turned on its own it takes the bolt round, so one arm must hold the bolt's head under the bracket; which way it tightens and how hard it turns are hidden."
+description = "With two arms, tighten a nut on a bolt that turns freely in a bracket: the nut sits at the bottom of a 24 mm counterbore, too narrow for the stock fingers, and turned on its own it takes the bolt round, so one arm must hold the bolt's head under the bracket; which way it tightens and how hard it turns are hidden."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

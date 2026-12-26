@@ -20,10 +20,11 @@ above the bench); the shank (visual) comes up through the plate into the counter
 sits on a washer, 540° from its seat.
 
 **Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`): the bolt and the nut are the links of a fixed-base
-articulation (`/Mech/BoltArt`): the bolt on a revolute joint about its axis with a Coulomb friction torque of 0.01 N m
-(a saturated velocity-0 drive), its collisions with the plate and the spacer filtered out; the nut on a revolute joint
-on the bolt with the hidden thread friction (0.06–0.12 N m, the same kind of drive) and limits that let it turn only the
-tightening way, 540° to its seat (which way is hidden). The nut does not move down the thread (not modelled).
+articulation (`/Mech/BoltArt`): the bolt on a revolute joint about its axis with a friction torque of 0.01 N m (a
+saturated velocity-0 drive, in full from 0.5°/s), its collisions with the plate and the spacer filtered out; the nut on
+a revolute joint on the bolt with the hidden thread friction (0.06–0.12 N m, the same kind of drive, in full from
+3–6°/s; it fades when the turning stops) and limits that let it turn from its start only the tightening way, 540° to its seat (which
+way is hidden; the other way it is blocked after 0.5°). The nut does not move down the thread (not modelled).
 
 ## 2. Goal sentence
 "Hold the bolt's head under the bracket and tighten the nut in the counterbore until it seats."
@@ -34,10 +35,11 @@ plate, by the other arm; the nut sits where no finger reaches, so the turning ar
 tightens is found by a test turn, which only tells anything while the head is held.
 
 ## 4. Why the stock gripper fails
-The right arm's fingertips (26 mm wide) do not enter the 24 mm counterbore; they stop on the boss's top, 40 mm above
-the nut (`controls/stock_only.py`). A spanner with its prongs 12.4 mm apart (`controls/wrong_tool.py`,
-`spanner_narrow`) does not go over the 13 mm nut. The reference spanner on one arm alone (`controls/one_arm.py`) takes
-the nut and the bolt round together: the nut never moves on the bolt.
+The right arm's closed fingertips (18 × 30 mm) do not enter the 24 mm counterbore; they stop on the boss's top, 32 mm
+above the nut (`controls/stock_only.py`). One finger alone (18 × 15 mm at its tip, 19 × 18 mm 12 mm above it) would jam
+less than 12 mm down. A spanner with its prongs 12.4 mm apart (`controls/wrong_tool.py`, `spanner_narrow`) does not go
+over the 13 mm nut. The reference spanner on one arm alone (`controls/one_arm.py`) takes the nut and the bolt round
+together: the nut creeps on the bolt by 0.5° per second of turning at most, so its seat is out of reach in 900 s.
 
 ## 5. Tool structure
 Open set: stock fingers T00 on both arms plus at most 3 printed designs per episode for both arms (60 s each).
@@ -55,7 +57,7 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `nut_seated` | at the end the nut has turned 540° the tightening way on the bolt, within 3° |
-| `released` | no contact of either arm or its tool with the nut or the bolt (> 5 mN) in the last row, nothing attached |
+| `released` | no contact of either arm or its tool with the nut (from 0.08 N, its weight) or the bolt (from 0.5 N) in the last row, nothing attached |
 | `hold_1s_final` | seated and released for the last ≥ 1 s |
 | `physics_integrity` | the nut and the bolt dynamic with gravity at the end; every joint on them declared |
 

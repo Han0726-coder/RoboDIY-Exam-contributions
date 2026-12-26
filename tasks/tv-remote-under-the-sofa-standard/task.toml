@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/tv-remote-under-the-sofa-standard"
-description = "Find a TV remote that lies out of sight under a sofa (the hand does not fit the gap), get it out by touch and put it in a rimmed tray on the coffee table."
+description = "Find a TV remote that lies out of sight under a sofa (the hand does not fit the gap), get it out and put it in a rimmed tray on the coffee table."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "omnigibson", "behavior-1k"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base (on a low pedestal)"
 diy = 1                                   # tools the reference solution prints
 tool_changes = 2                          # tool changes in the reference solution
 stages = ["remote in sight", "cleared", "lifted", "in the tray", "done"]
-hidden_property = ["where the remote lies under the sofa (across a 0.34 m span, 136-150 mm deep, turned 5-15 deg): observe() reports no pose for it until it is out"]
+hidden_property = ["where the remote lies under the sofa (its centre across a 0.32 m span, 136-150 mm deep, turned 5-15 deg): observe() reports no pose for it until it is out"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 900                        # simulated seconds per episode
 # max_prints = 3                          # prints per episode; 4 only if the reference needs a fourth tool

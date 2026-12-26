@@ -1,11 +1,11 @@
 {
  "task": "robodiy-exam/brush-out-the-burette-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-14T14:47:43",
- "finished": "2026-12-14T15:00:58",
+ "started": "2026-12-25T08:57:57",
+ "finished": "2026-12-25T09:45:12",
  "machine": {
   "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
@@ -26,6 +26,9 @@
   "stages of verify.py = [metadata] stages": {
    "ok": true
   },
+  "control one_strip.py (privileged): fails": {
+   "ok": true
+  },
   "control stock_only.py (privileged): fails": {
    "ok": true
   },
@@ -40,36 +43,43 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 4.9
+   "trial_minutes": 8.4
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 4.8
+   "trial_minutes": 9.4
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 0.9
+   "trial_minutes": 6.3
+  },
+  {
+   "label": "one_strip",
+   "check": "control one_strip.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.25,
+   "trial_minutes": 8.3
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.2
+   "trial_minutes": 6.4
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.1
+   "trial_minutes": 6.3
   }
  ],
- "private_digest": "71022b5acd3b953ab672760966f1f5f8b793351e4b7914847102b654cfea4888"
+ "private_digest": "c1318a3b921c8bcf04b0adcf3ad15240921e1f8129ad4a55bcd552dd4ebb9f88"
 }

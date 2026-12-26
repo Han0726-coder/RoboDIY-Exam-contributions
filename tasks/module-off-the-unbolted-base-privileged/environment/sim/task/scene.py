@@ -511,7 +511,8 @@ def on_contact(env, n0, n1, points, friction=()):
 
 def privileged_observation(env):
     """Reported: the module's xy and yaw, its top-face height, the seat plane, the base's pose and published
-    geometry, the ear plane.  WITHHELD: how far the side rib's underside sits below the module's top face, and
+    geometry, the ear plane, all read from the live bodies (the base is loose: its pose at the start is not enough).
+    WITHHELD: how far the side rib's underside sits below the module's top face, and
     the dogs' preload.  The lever's vertical offset v is therefore not reported but IS measurable, by two guarded
     touches -- one on an ear cap, one on a rib underside -- which is the intended way to get it (FINDINGS 12b).
     The seat plane is published on purpose: it is the surface the module rests on, so every contact-reporting
@@ -519,8 +520,11 @@ def privileged_observation(env):
     sp = env.spec; b = sp["base"]; m = sp["module"]; st = env.part_state("module")
     # the body's prim origin is ~0.94 m below its own material, so report a TRANSFORMED landmark: the centre of
     # the module's bottom face.  Reporting pos directly would swing the agent's xy by 32 mm per 1.9 deg of roll.
-    ctr = np.asarray(st["pos"], float) + _rot(np.asarray(st["quat_wxyz"], float),
-                                              np.array([0.021, 0.0, float(b["seat_z"])]))
+    seat = float(b["seat_z"]); bp, bq = _pose(_handles(env)["base"]); w, x, y, z = [float(v) for v in bq]
+    mod_at = lambda *p: np.asarray(st["pos"], float) + _rot(np.asarray(st["quat_wxyz"], float), np.array(p, float))
+    base_at = lambda *p: bp + _rot(bq, np.array(p, float))
+    ctr = mod_at(0.021, 0.0, seat)
+    base_yaw = math.degrees(math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)))
     return {"objects": {"module": {"bottom_center_z": round(float(ctr[2]), 6), "pos_xy": [round(float(ctr[0]), 5), round(float(ctr[1]), 5)],
                                    "quat_wxyz": np.round(st["quat_wxyz"], 5).tolist(),
                                    "size_m": {"footprint": [0.070, 0.056], "height": MOD_H},
@@ -536,16 +540,22 @@ def privileged_observation(env):
                                                                 "every side but the bottom",
                                                    "bearing_land": "two 1.2 mm lands spanning 0-52 from the datum edge",
                                                    "blade_terminals": "flush with the underside, 30-42 from the datum edge"},
-                                   "top_face_z": round(float(b["seat_z"]) + MOD_H, 5),
-                                   "note": "pos_xy = centre of the footprint.  The module's top face and the seat plane "
+                                   "top_face_z": round(float(mod_at(0.021, 0.0, seat + MOD_H)[2]), 5),
+                                   "note": "pos_xy = centre of the footprint, top_face_z = centre of the top face, both as "
+                                           "they are now.  The module's top face and the seat plane "
                                            "it stands on are both reported; the rib's height above them is not."}},
-            "fixtures": {"socket_base": {"datum_edge_xy": [round(v, 5) for v in b["origin_xy"]], "yaw_deg": round(b["yaw_deg"], 3),
+            "fixtures": {"socket_base": {"datum_edge_xy": [round(float(v), 5) for v in base_at(0.0, 0.0, seat)[:2]],
+                                         "yaw_deg": round(base_yaw, 3), "quat_wxyz": np.round(bq, 5).tolist(),
                                          "transport_locks_m": dict(sp["locks"]),
-                                         "footprint_m": [0.070, 0.056], "ear_top_z": round(EAR_TOP, 5),
+                                         "footprint_m": [0.070, 0.056],
+                                         "ear_top_z": round(float(base_at(sum(EAR_X) / 2, 0.0, EAR_TOP)[2]), 5),
                                          "ear_band_mm": {"x_from_datum": [38, 53], "y_from_centre": [34, 50], "thickness": 25,
                                                          "cap": "1.5 mm plated cap, low friction"},
-                                         "seat_plane_z": round(float(b["seat_z"]), 5),
-                                         "note": "NOT bolted down and NOT screwed to its backplate: it is a free body on the "
+                                         "seat_plane_z": round(float(base_at(0.021, 0.0, seat)[2]), 5),
+                                         "note": "The pose is the base's pose now, not at the start: datum_edge_xy and yaw_deg, "
+                                                 "quat_wxyz, seat_plane_z (middle of the seat) and ear_top_z (midway between "
+                                                 "the two lug caps) follow the base when it moves.  "
+                                                 "NOT bolted down and NOT screwed to its backplate: it is a free body on the "
                                                  "bench, main body mass 0.50 kg. The two brass side buttons retract independent "
                                                  "square catches when pressed toward the centre. "
                                                  "the module covers the rest of its top; a 6 mm mounting tab reaches out to 86 "
@@ -570,7 +580,9 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "name": "stock fingers", "kind": "parallel_jaw",
          "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "finger_thickness": 15,
+                         "further_up": "19 wide x 18 thick 12 mm above the tip, 21 x 24 from 35 mm above it on",
+                         "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "notes": "Franka Hand, 0-80 mm opening; default end effector at episode start. The jaw drive pushes with up "
                   "to its force limit in either direction (closing or opening). A PRINTED finger_pair design mounts "
@@ -590,10 +602,9 @@ def CAMERAS(spec):
     Two close-ups, not one, and they cannot be merged: the ear caps read as a pair only down the +x axis, where the
     ribs on the +-y faces go edge-on, and the ribs resolve only obliquely, where the far ear is hidden. One view
     would drop either the premise or the feature that carries the hidden scalar."""
-    b = spec["base"]; px, py = b["origin_xy"]
-    seat = b["seat_z"]
+    px, py = ORIGIN; seat = EAR_TOP + RISER_C              # the nominal place, not this seed's; wide enough for +-20 mm, +-6 deg
     return {
         "overview": MAIN_CAM,
-        "assembly": ((px + 0.15, py - 0.17, seat + MOD_H + 0.09), (px + 0.02, py, seat + 0.04), 36.0),
-        "ear": ((px + 0.235, py + 0.005, EAR_TOP + 0.085), (px + 0.045, py, EAR_TOP + 0.014), 34.0),
+        "assembly": ((px + 0.15, py - 0.17, seat + MOD_H + 0.09), (px + 0.02, py, seat + 0.04), 24.0),
+        "ear": ((px + 0.235, py + 0.005, EAR_TOP + 0.085), (px + 0.045, py, EAR_TOP + 0.014), 24.0),
     }

@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/unlock-and-open-cash-box-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-10T15:27:46",
- "finished": "2026-12-10T15:34:10",
+ "started": "2026-12-25T09:22:31",
+ "finished": "2026-12-25T09:55:12",
  "machine": {
-  "gpu": "NVIDIA A10, 580.105.08",
-  "cpu": "Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz",
-  "cpus": "30",
-  "os": "Linux-6.8.0-1064-nvidia-x86_64-with-glibc2.35",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
+  "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
+  "cpus": "32",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -40,36 +40,36 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 1.4
+   "trial_minutes": 6.8
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 1.4
+   "trial_minutes": 6.7
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 0.8
+   "trial_minutes": 6.1
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.1
+   "trial_minutes": 6.2
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.4
+   "trial_minutes": 4.9
   }
  ],
- "private_digest": "e9a2b7bdd2a1a734f3177b0ac8076724baead026a32f6b381750abf37c1f6541"
+ "private_digest": "20d53d2f769b90703b7a39c2837bb478d54450ffd972863a80082e0007be179e"
 }

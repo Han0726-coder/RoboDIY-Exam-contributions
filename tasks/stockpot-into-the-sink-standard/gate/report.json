@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/stockpot-into-the-sink-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-11T23:16:12",
- "finished": "2026-12-11T23:37:20",
+ "started": "2026-12-25T06:54:36",
+ "finished": "2026-12-25T07:21:05",
  "machine": {
-  "gpu": "NVIDIA A10, 580.105.08",
-  "cpu": "Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz",
-  "cpus": "30",
-  "os": "Linux-6.8.0-1064-nvidia-x86_64-with-glibc2.35",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
+  "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
+  "cpus": "32",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -24,6 +24,9 @@
    "ok": true
   },
   "stages of verify.py = [metadata] stages": {
+   "ok": true
+  },
+  "control stock_ledge.py (privileged): fails": {
    "ok": true
   },
   "control stock_only.py (privileged): fails": {
@@ -40,36 +43,43 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 8.0
+   "trial_minutes": 6.4
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 8.7
+   "trial_minutes": 6.7
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 0.9
+   "trial_minutes": 2.1
+  },
+  {
+   "label": "stock_ledge",
+   "check": "control stock_ledge.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.25,
+   "trial_minutes": 2.5
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.4
+   "trial_minutes": 2.1
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.7
+   "trial_minutes": 3.6
   }
  ],
- "private_digest": "e2648d5291e144f454f5bf10849e045389b91b787135bbc5bebdfa54aaf26bd1"
+ "private_digest": "42fd1ff20ce1d1b6095d0c95dea713c3ae353dbf80f20e17549324911a5eb068"
 }

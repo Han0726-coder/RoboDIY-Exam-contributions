@@ -15,17 +15,18 @@ on a riser plate). A circuit board (200 × 120 × 1.6 mm, static) on four 10 mm 
 31.25 mm, 2.6 mm thick with its chips; its mass raised to 30 g), its lower edge 5 mm down in the slot's groove (0.3 mm
 of play each side; the slot's walls and floor are colliders). At each end a latch lever (6 × 7.5 × 12 mm, 20 g) stands
 0.5 mm from the module's end, its foot 6 mm below the slot's top; its tab (3 mm thick) on top reaches 18 mm outward
-past the foot. A black anti-static tray (inside 170 × 50 mm, 22 mm deep, static) stands at (0.40, −0.22) ± 20 mm,
+past the foot. A black anti-static tray (inside 170 × 50 mm, 19 mm deep, static) stands at (0.40, −0.22) ± 20 mm,
 turned ± 8°. Tool station at (−0.02, −0.60).
 
-**Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`): each lever is a free body on a revolute joint world →
-lever about the slot's width at its outer foot (`/Mech/LeverAHinge`, `/Mech/LeverBHinge`; 0–35° outward) with a spring
-drive toward closed (its stiffness set so that the torque at the hidden release angle is the hidden 0.010–0.020 N m);
-their collisions with the module and the slot are filtered. The module: the lock (`/Mech/ModuleLock`), a D6 joint world
-→ module with every axis locked, enabled at the start; the eject spring (`/Mech/ModuleEject`), a D6 joint world →
-module with the sideways axes and the rotations locked and a spring drive along z to 4.5 mm up (400 N/m), disabled at
-the start. The runtime hook switches the lock off and the spring on when both levers are open past the release angle at
-once, and the spring off once the module has been lifted 6 mm.
+**Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`): each lever is a free body on a revolute joint world
+→ lever about the slot's width at its outer foot (`/Mech/LeverAHinge`, `/Mech/LeverBHinge`; 0–35° outward) with a
+spring drive toward closed (its stiffness set so that the torque at the hidden release angle is the hidden 0.010–0.020
+N m); their collisions with the module and the slot are filtered; the tabs' colliders have a rest offset of 0.2 mm.
+The module: the lock (`/Mech/ModuleLock`), a D6 joint world → module with every axis locked, enabled at the start; the
+eject spring (`/Mech/ModuleEject`), a D6 joint world → module with the sideways axes and the rotations locked and a
+spring drive along z to 4.5 mm up (400 N/m), disabled at the start. The runtime hook switches the lock off and the
+spring on when both levers are open past the release angle at once, and the spring off once the module has been lifted
+6 mm.
 
 ## 2. Goal sentence
 "Release the memory module from its slot on the circuit board and put it in the anti-static tray."
@@ -56,9 +57,9 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 |---|---|
 | `released_from_slot` | both latches let the module go, at some time |
 | `out_of_the_slot` | its lower edge 10 mm above the slot's top (or its centre 30 mm away), at some time |
-| `in_tray` | at the end, its centre within 20 / 25 mm of the tray's middle (along / across), its lowest corner ≤ 4 mm above the floor |
-| `levers_not_forced` | the robot/tool contact force on either lever never above 25 N (median over any 0.1 s window, 30 Hz log) |
-| `released` | no robot/tool contact with the module (> 5 mN) in the last row, nothing attached |
+| `in_tray` | at the end, lying or standing: its centre within 20 / 25 mm of the tray's middle (along / across), its lowest corner ≤ 4 mm above the floor |
+| `levers_not_forced` | the push of the robot and its tool on either lever (`N`, averaged over 1/30 s) never above 25 N (median over any 0.1 s window) |
+| `released` | no robot/tool contact with the module (from 0.29 N, its weight) in the last row, nothing attached |
 | `still` | its speed < 1 cm/s and angular speed < 0.1 rad/s in the last row |
 | `hold_1s_final` | in the tray, released and still for the last ≥ 1 s |
 | `physics_integrity` | the module and the levers dynamic with gravity at the end; every joint on them declared |

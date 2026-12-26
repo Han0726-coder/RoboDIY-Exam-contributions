@@ -2,8 +2,8 @@
 behind the refrigerator, out of sight; put it in the pet bed.
 
 Coordinates: metres, Z up, the house's frame (Rs_int; its kitchen, entryway and living room are loaded). The house's
-fridge stands against the kitchen's north wall (declared scene edit: it is loaded again moved north so that its back is a
-40-50 mm gap from the wall's collider face, y = 3.455; the gap is open on the fridge's east side, x = 0.497). The arm
+fridge stands against the kitchen's north wall (declared scene edit: it is loaded again at another y, its back
+40-50 mm south of y = 3.455, which is 35-45 mm from the skirting board; the gap is open on its east side, x = 0.497). The arm
 stands on a low pedestal (0.30 m) in the entryway east of the fridge, turned to face south-west. The cat toy (the task's
 own: a 70 x 35 x 25 mm fabric mouse that slides) lies on the floor in the gap, 90-140 mm deep, out of sight (observe()
 gives no pose for it while it is in the gap); further back in the gap, a fridge water line (the task's own: a 12 mm hose,
@@ -25,7 +25,8 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT
 FOOTER = "BEHAVIOR-1K kitchen and entryway (OmniGibson 3.9.2) · tool change and 3D print = assumed black-box service (print time charged) · the toy and the water line are out of sight"
 INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). How deep the toy lies behind the fridge is not reported."
-WALL_Y = 3.455                                # the kitchen north wall's collider face behind the fridge
+WALL_Y = 3.455                                # the gap is counted from here: between the two faces of the kitchen's north wall
+WALL_FACE_Y, SKIRTING_Y, SKIRTING_TOP = 3.460, 3.450, 0.096    # the wall's collider face, and its skirting board's (measured)
 FRIDGE_BACK_Y0 = 3.4474                       # the fridge's back at its house pose (measured)
 FRIDGE_EAST_X = 0.4971                        # the fridge's open (east) side (measured)
 FRIDGE = {"pos": [0.0998248, 3.1454213, 0.7401732], "ori_xyzw": [-1.18e-06, -1.69e-07, -0.7071066, 0.7071069],
@@ -56,7 +57,7 @@ def mouse_yaw_max(g, L=0.070, Wm=0.035, clear=0.004):
 
 def make_spec(seed, variant=None):
     """The scene of a seed. Hidden: the toy's depth in the gap (90-140 mm) and so the water line's place (40 mm behind the
-    toy's far end). Varies: the gap behind the fridge (40-50 mm), the toy's turn (within what the gap allows)."""
+    toy's far end). Varies: the gap behind the fridge (40-50 mm to WALL_Y), the toy's turn (within what the gap allows)."""
     rng = np.random.default_rng(2000 + 7 * int(seed))
     gap, depth = round(float(rng.uniform(0.040, 0.050)), 4), round(float(rng.uniform(0.090, 0.140)), 3)
     yaw = float(rng.uniform(-1.0, 1.0)) * mouse_yaw_max(gap)
@@ -85,7 +86,7 @@ def OG_SCENE(spec):
 
 
 def OG_OBJECTS(spec):
-    p = list(FRIDGE["pos"]); p[1] += spec["fridge_dy"]                # declared scene edit: the house's fridge, moved north
+    p = list(FRIDGE["pos"]); p[1] += spec["fridge_dy"]                # declared scene edit: the house's fridge, moved along y
     b = spec["pet_bed"]; a = math.radians(b["yaw_deg"]) / 2
     return [{"name": "fridge", "category": "fridge", "model": "xyejdx", "scale": FRIDGE["scale"], "position": p,
              "orientation": FRIDGE["ori_xyzw"], "fixed_base": True, "part": False},
@@ -226,8 +227,17 @@ def build_scene(A, spec, backdrop=False):
     A.box(ROOT + "/Pedestal/Body", (bx, by, bz / 2), (0.24, 0.24, bz), ped, .004)
     A.collider_box(ROOT + "/Pedestal/Col", (bx, by, bz / 2), (0.24, 0.24, bz), A.pmat("pedestal", .6, .5))
     info["station"] = S.add_station(A, spec, floor_z=0.0, base_color=(.86, .86, .84), stripe=(.85, .15, .15), cabinet=True)
-    add_toy(A, spec); add_water_line(A, spec)
+    add_toy(A, spec); add_water_line(A, spec); add_gap_floor(A)
     return info
+
+
+def add_gap_floor(A):
+    """One seamless strip under the toy's way out of the gap. The house's floor is two overlapping slabs (kitchen, entryway),
+    and the edge of one, at x = 0.433, level with the other's top, caught the sliding toy and tipped it over. The strip is
+    invisible and 0.5 mm high; its east and south edges slope down to the floor."""
+    a = Asset(A, "GapFloor", fixed=True); a.link("base_link", 1.0)
+    top = [[x, y, 0.0005] for x in (0.20, 0.60) for y in (3.372, 3.4495)]
+    a.collider("base_link", top + [[x, y, z] for z in (-0.0005, -0.01) for x in (0.20, 0.62) for y in (3.352, 3.4495)], a.pmat("floor", 0.65, 0.64))
 
 
 def mouse_points():
@@ -303,6 +313,7 @@ def add_lights(A, spec):
 def name_of(p):
     if "/Pedestal" in p: return "pedestal"
     if "/WaterLine" in p: return "water_line"
+    if "/GapFloor" in p: return "floor"
     if "/World/scene_" in p:
         parts = p.split("/")
         return "house:" + (parts[3] if len(parts) > 3 else "?")
@@ -344,7 +355,7 @@ def privileged_observation(env):
     return {"objects": {"toy": toy, "pet_bed": {"pos": rnd(bed["pos"]), "quat_wxyz": rnd(bed["quat_wxyz"]), "aabb": [rnd(lo), rnd(hi)]},
                         "fridge": {"aabb": [fr.get("lo"), fr.get("hi")] if "hi" in fr else None, "note": "fixed in its place"}},
             "fixtures": {"floor_z": 0.0, "fridge_open_side_x": sp["fridge_open_x"], "fridge_back_y": round(fback, 4),
-                         "kitchen_north_wall_y": sp["wall_y"],
+                         "kitchen_north_wall_y": WALL_FACE_Y, "skirting_board_y": SKIRTING_Y, "skirting_board_top_z": SKIRTING_TOP,
                          "toy": {"note": "a ~70 x 35 x 25 mm fabric mouse that slides; out of sight while it is behind the fridge: "
                                          "objects['toy'] has no pose until it is out"},
                          "water_line": "the fridge's water supply line lies on the floor somewhere in the gap behind the fridge, out of sight; it must not be touched",
@@ -358,7 +369,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": "18 at the tips, 21 further up", "finger_thickness": "15 at the tips, 24 further up", "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

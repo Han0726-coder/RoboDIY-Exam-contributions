@@ -114,10 +114,11 @@ STICK_IN, STICK_MASS = 0.005, 0.03
 GROOVE_W, SLOT_LEAD = 0.0032, 0.0012
 POP, FREE_AT = 0.004, 0.006
 LEV = (0.006, 0.0075, 0.012)                  # lever: along the slot, across, tall
-TAB_OUT, TAB_T, LEV_GAP = 0.018, 0.003, 0.0005
+TAB_OUT, TAB_T, TAB_RODS, LEV_GAP = 0.018, 0.003, 4, 0.0005
 LEV_MAX, LEV_OPEN = 35.0, 30.0
 INSERT_UP = 0.0045                            # the contacts push back over this last stretch
-SNAP = {"up_mm": 0.6, "tilt_deg": 2.0, "along_mm": 1.5, "across_mm": 0.8, "yaw_deg": 1.0}
+# the new stick snaps in wherever its ends are inside the slot's: the slot is open at its ends, so nothing would tell of a miss
+SNAP = {"up_mm": 0.6, "tilt_deg": 2.0, "along_mm": 500 * (SLOT[0] - STICK[0]), "across_mm": 0.8, "yaw_deg": 1.0}
 STAND = (0.160, 0.030, 0.014, 0.010)          # the new stick's stand: long, wide, tall, its groove's depth
 BIN_IN, BIN_WALL, BIN_H, BIN_FLOOR = (0.100, 0.190), 0.004, 0.030, 0.004
 # ---- the jumper (jumper-onto-the-clear-pins)
@@ -469,11 +470,23 @@ def _stick_looks(A, P, mark):
         A.box(P + "/MarkTop", (0, 0, H + 0.00005), (0.120, T - 0.0004, 0.0001), look, .00002)
 
 
+def _rod(A, path, xs, y, zs, pm, offset):
+    """An invisible collider: a rod with round ends along x, from xs[0] to xs[1], as thick as zs[0] to zs[1]."""
+    L, r = xs[1] - xs[0], (zs[1] - zs[0]) / 2; c = UsdGeom.Capsule.Define(A.stage, path)
+    c.CreateAxisAttr("X"); c.CreateRadiusAttr(r); c.CreateHeightAttr(L - 2 * r); c.CreateExtentAttr([(-L / 2, -r, -r), (L / 2, r, r)])
+    UsdGeom.XformCommonAPI(c).SetTranslate(Gf.Vec3d(xs[0] + L / 2, y, zs[0] + r)); A.make_collider(c.GetPrim(), pm, offset); UsdGeom.Imageable(c).MakeInvisible()
+
+
 def _lever_looks(A, P, look):
-    """A lever in its own frame: origin at its outer foot, x outward; a body and a tab on top reaching outward."""
+    """A lever in its own frame: origin at its outer foot, x outward; a body and a tab on top reaching outward. The tab
+    collides as TAB_RODS rods side by side: on a box or a hull the solver took a light press of a prong narrower than the
+    tab for a deep one from the side, and threw the tool against the next lever."""
     b, t = ((-LEV[0], -LEV[1] / 2, 0), (0, LEV[1] / 2, LEV[2])), ((-LEV[0], -LEV[1] / 2, LEV[2]), (TAB_OUT, LEV[1] / 2, LEV[2] + TAB_T))
     pm = A.pmat("latch_pom", .05, .04)
-    _solid(A, P + "/Body", *b, look, pm, .0005, .0002); _solid(A, P + "/Tab", *t, look, pm, .0005, .0002)
+    _solid(A, P + "/Body", *b, look, pm, .0005, .0002); _vis(A, P + "/Tab", *t, look, .0005)
+    (x0, y0, z0), (x1, y1, z1) = t; r = TAB_T / 2
+    for k in range(TAB_RODS):
+        _rod(A, P + f"/TabCol{k}", (x0, x1), y0 + r + (y1 - y0 - 2 * r) * k / (TAB_RODS - 1), (z0, z1), pm, .0002)
 
 
 def add_slots(A, spec):
@@ -648,7 +661,7 @@ def post_build(H, spec):
     _spring(_joint(stage, EJECT_J, PARTS["old_stick"], seat, _qz(90.0), locked=("transX", "transY") + rots, enabled=False, collide=False), 400.0, 4.0, POP + 0.0005)
     _spring(_joint(stage, INSERT_J, PARTS["new_stick"], seat, _qz(90.0), enabled=False), spec["insert"]["force_N"] / INSERT_UP, 20.0, INSERT_UP)
     g = _fixed(stage, GRIP_J, PARTS["jumper"], spec["jumper"]["pos"], _qz(0.0)); g.CreateCollisionEnabledAttr(False)
-    g.CreateBreakForceAttr(float(spec["jumper"]["grip_N"])); g.CreateBreakTorqueAttr(float(spec["jumper"]["grip_N"]) * 0.005)
+    g.CreateBreakForceAttr(float(spec["jumper"]["grip_N"])); g.CreateBreakTorqueAttr(1.0e6)      # the force alone decides: PhysX takes this torque about the world's origin
     return {"mechanisms": MECH}
 
 
@@ -690,9 +703,9 @@ def stick_geom(spec, st):
 
 def cap_geom(spec, st):
     """The jumper cap: its turn from the header's line, its tilt, its bottom above the header's base, its middle's distance
-    from pins 2-3's middle."""
-    c = np.asarray(st["pos"], float); R = _R(st["quat_wxyz"]); h = spec["header"]; t = h["target_xy"]
-    return {"c": c, "R": R, "turn": math.degrees(math.atan2(abs(R[0, 1]), abs(R[1, 1]))), "tilt": _tilt(R), "up": float(c[2] - h["base_top_z"]),
+    from pins 2-3's middle. It looks the same upside down, and counts so."""
+    c = np.asarray(st["pos"], float); R = _R(st["quat_wxyz"]); h = spec["header"]; t = h["target_xy"]; tilt = _tilt(R)
+    return {"c": c, "R": R, "turn": math.degrees(math.atan2(abs(R[0, 1]), abs(R[1, 1]))), "tilt": min(tilt, 180.0 - tilt), "up": float(c[2] + min(0.0, R[2, 2]) * JCAP[2] - h["base_top_z"]),
             "to_target": float(math.hypot(c[0] - t[0], c[1] - t[1]))}
 
 
@@ -766,9 +779,10 @@ def on_contact(env, n0, n1, pts, friction=None):
 
 
 def _update_plug(env, st, sp):
+    from robodiy_sim.env import LOG_EVERY
     ps = env.part_state("plug"); g = plug_geom(sp, ps); st["pose"] = (g["p"], g["R"])
     f = max(st["tick"], st["sum"]); st["tick"] = st["sum"] = 0.0; st["step"] = None
-    jf = max([float(v["force_max_N"]) for k, v in env.contact_tick.items() if k in ("jack floor|plug",)] or [0.0])
+    v = env.contact_tick.get("jack floor|plug"); jf = float(np.linalg.norm(v["net"])) / LOG_EVERY if v else 0.0      # the push, as `N` in the trace
     st["jack_max"] = max(st["jack_max"], jf); st["f"], st["jf"] = f, jf
     if not st["loose"]:
         want = f >= PRESS_N
@@ -819,8 +833,8 @@ def _update_memory(env, st, sp):
     if st["free"] and not st["old_out"] and (old["up"] >= STICK_IN + 0.010 or math.hypot(old["along"], old["across"]) >= 0.030):
         st["old_out"] = True; env.event("old_stick_out", label="the failed stick is out of its slot")
     if st["old_out"] and not st["home"]:
-        near = abs(new["along"]) * 1000 <= SNAP["along_mm"] and abs(new["across"]) * 1000 <= SNAP["across_mm"] and new["tilt"] < 5.0 and new["yaw"] < 3.0
-        on = near and new["up"] < INSERT_UP + (0.0002 if st["insert"] else 0.0)
+        near = abs(new["along"]) * 1000 <= SNAP["along_mm"] and abs(new["across"]) * 1000 <= SNAP["across_mm"] and new["yaw"] < 3.0
+        on = near and new["up"] < INSERT_UP + (0.0002 if st["insert"] else 0.0)      # however it leans: the contacts push back (a leaning stick dropped home by its own weight)
         if on != st["insert"]:
             st["insert"] = on; _enable(env, st, INSERT_J, on, "the new stick on the slot's contacts" if on else "off the slot's contacts")
         if near and new["up"] * 1000 <= SNAP["up_mm"] and new["tilt"] <= SNAP["tilt_deg"] and new["yaw"] <= SNAP["yaw_deg"]:
@@ -832,7 +846,7 @@ def _update_memory(env, st, sp):
 
 
 def extra_state(env):
-    """30 Hz. Plug: plug_out_mm (out of its jack, toward -y), latch_N (push on its latch pad), plug_latched, jack_floor_N.
+    """30 Hz. Plug: plug_out_mm (out of its jack, toward -y), latch_N (push on its latch pad), plug_latched, jack_floor_N (its push on the jack's floor).
     Cover: screw_deg (loosened so far, whatever the thread hand), cover_held, cover_opened (it was free once), cover_xy_mm /
     cover_z_mm / cover_tilt_deg / cover_yaw_deg from its seat. Memory: lever_a_deg / lever_b_deg, old_released, old_out,
     old_mid_xyz, old_low_z, new_latched, new_up_mm, new_tilt_deg. Jumper: cap_off_pins (latched: 6.5 mm above the base),
@@ -881,7 +895,7 @@ def privileged_observation(env):
     for k, h in enumerate(st["heads"]):
         p, q = h.get_world_pose()
         heads.append({"head_top_center_xyz": r(p), "slot_yaw_deg": round(_yaw(q), 2), "head_diameter_m": 2 * HEAD_R, "slot_width_m": SLOT_W, "slot_depth_m": SLOT_D,
-                      "turned_deg": round(st["acc"][k], 1), "note": "turned_deg: head rotation since the start, counter-clockwise from above positive; the thread hand is not reported"})
+                      "turned_deg": round(st["acc"][k], 1), "note": "the slot runs along slot_yaw_deg + 90 deg; turned_deg: head rotation since the start, counter-clockwise from above positive; the thread hand is not reported"})
     x0, x1, hw, z0, z1 = LATCH; size = {"size_m": list(STICK), "mass_kg": STICK_MASS}
     objs = {"plug": {**pose("plug"), "yaw_deg": round(_yaw(env.part_state("plug")["quat_wxyz"]), 2), "out_m": round(g["out"], 5), "latched": bool(st["latched"]),
                      "plug_m": [PLUG[0], 2 * PLUG[1], 2 * PLUG[2]], "boot_m": {"long": BOOT[0], "at_jack": BOOT[1], "at_tail": BOOT[2]},
@@ -908,7 +922,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "further_up": "21 wide, 24 thick", "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

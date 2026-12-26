@@ -7,14 +7,15 @@ Success =
   clamp_opened           the clamp bolt was loosened >= 360 deg (in its own opening direction) at some time, which freed
                          the declared pad lock;
   shim_seated            shim's lowest point within 0.6 mm above (and no more than 1.0 mm below) the slot floor, inside
-                         the slot, tilt < 3 deg;
+                         the slot (to 1 mm), tilt < 3 deg; either long edge may be down;
   shim_clamped           at the end the clamp bolt is within 30 deg of its seat, the pad lock is engaged, and it was
                          (last) engaged while the shim was seated;
-  pin_inserted           pin top 12.0 +- 0.3 mm above the counterbore floor, axis within 0.3 mm, tilt < 2 deg;
-  clamp_pocket_undamaged the robot/tool never pressed on the clamp boss with > 150 N (median over any 0.1 s window);
-  released, still, hold_1s_final   no robot/tool contact with the shim, the pin or the clamp bolt, no vacuum; shim and pin
+  pin_inserted           pin top 12.0 +- 0.3 mm above the counterbore floor, axis within 0.3 mm, tilt < 2 deg; either end up;
+  clamp_pocket_undamaged the robot and its tool never pushed on the clamp boss (without the bolt's washer and the draw bar) with
+                         > 150 N (N of the contact rows, added over the robot's and the tool's pairs, median over any 0.1 s);
+  released, still, hold_1s_final   no robot/tool contact (>= 0.19 N) with the shim, the pin or the clamp bolt, no vacuum; shim and pin
                          still (pose finite differences: |v| < 1 cm/s, |w| < 0.1 rad/s); all of the above for the last >= 1 s;
-  no_part_dropped        no part touched the floor (> 0.5 N), never below the bench;
+  no_part_dropped        no part touched the floor (>= 0.19 N), never below the bench;
   physics_integrity      parts dynamic with gravity; no joint references a part.
 
 Stages (in order, each a state of the world): clamp bolt opened, shim seated, shim clamped, pin set to height, done.
@@ -28,9 +29,9 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"shim_floor_mm": 0.6, "shim_below_floor_mm": 1.0, "shim_tilt_deg": 3.0, "pin_height_mm": 0.3, "pin_lateral_mm": 0.3, "pin_tilt_deg": 2.0,
+TOL = {"shim_floor_mm": 0.6, "shim_below_floor_mm": 1.0, "shim_inside_mm": 1.0, "shim_tilt_deg": 3.0, "pin_height_mm": 0.3, "pin_lateral_mm": 0.3, "pin_tilt_deg": 2.0,
        "clamp_open_deg": 360.0, "clamp_tight_deg": 30.0, "clamp_boss_force_N": 150.0,
-       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.19}   # 0.19 N: the pin's weight
 STAGES = ["clamp bolt opened", "shim seated", "shim clamped", "pin set to height", "done"]
 PARTS = ["shim", "pin"]
 
@@ -42,35 +43,60 @@ def R(q):
 
 
 def tilt_deg(q):
-    return math.degrees(math.acos(max(-1., min(1., R(q)[2, 2]))))
+    """Tilt of the part from upright; upside down counts as upright (the pin and the shim look the same both ways)."""
+    return math.degrees(math.acos(min(1., abs(R(q)[2, 2]))))
+
+
+def seat_state(row, spec):
+    lc = spec["locator"]; Lx, Ty, Hz = spec["shim"]["size"]
+    s = row["parts"]["shim"]; p = np.array(s["pos"]); Rm = R(s["quat_wxyz"]); down = -1 if Rm[2, 2] >= 0 else 1
+    corners = [p + Rm @ np.array([sx * Lx / 2, sy * Ty / 2, down * Hz / 2]) for sx in (-1, 1) for sy in (-1, 1)]
+    dz = (min(c[2] for c in corners) - lc["slot_floor_z"]) * 1000
+    cx, cy = lc["center_xy"]; tol = TOL["shim_inside_mm"] / 1000
+    inside = all(abs(c[0] - cx) <= lc["slot_length"] / 2 + tol and abs(c[1] - cy) <= lc["slot_width"] / 2 + tol for c in corners)
+    return {"ok": bool(dz <= TOL["shim_floor_mm"] and dz >= -TOL["shim_below_floor_mm"] and inside and tilt_deg(s["quat_wxyz"]) < TOL["shim_tilt_deg"]),
+            "bottom_above_floor_mm": round(dz, 3), "inside_slot": bool(inside), "tilt_deg": round(tilt_deg(s["quat_wxyz"]), 3)}
 
 
 def state_preds(row, spec):
-    out = {}
-    lc = spec["locator"]; sh = spec["shim"]; Lx, Ty, Hz = sh["size"]
-    s = row["parts"]["shim"]; p = np.array(s["pos"]); Rm = R(s["quat_wxyz"])
-    corners = [p + Rm @ np.array([sx * Lx / 2, sy * Ty / 2, -Hz / 2]) for sx in (-1, 1) for sy in (-1, 1)]
-    bottom = min(c[2] for c in corners)
-    dz = (bottom - lc["slot_floor_z"]) * 1000
-    cx, cy = lc["center_xy"]
-    inside = all(abs(c[0] - cx) <= lc["slot_length"] / 2 + 1e-4 and abs(c[1] - cy) <= lc["slot_width"] / 2 + 3e-4 for c in corners)
-    out["shim_seated"] = {"ok": bool(dz <= TOL["shim_floor_mm"] and dz >= -TOL["shim_below_floor_mm"] and inside and tilt_deg(s["quat_wxyz"]) < TOL["shim_tilt_deg"]),
-                          "bottom_above_floor_mm": round(dz, 3), "inside_slot": bool(inside), "tilt_deg": round(tilt_deg(s["quat_wxyz"]), 3)}
+    out = {"shim_seated": seat_state(row, spec)}
     bd = row.get("bolt_deg", 0.0)
-    out["shim_clamped"] = {"ok": bool(row.get("pad_released_once") and row.get("pad_locked") and row.get("lock_shim_seated") and bd <= TOL["clamp_tight_deg"]),
+    out["shim_clamped"] = {"ok": bool(row.get("pad_released_once") and row.get("pad_locked") and row.get("_lock_seated") and bd <= TOL["clamp_tight_deg"]),
                            "bolt_deg": bd, "pad_locked": row.get("pad_locked"), "pad_was_released": row.get("pad_released_once"),
-                           "shim_seated_when_locked": row.get("lock_shim_seated"), "n_lock": row.get("n_lock"), "thread_hand": spec["clamp"]["thread_hand"]}
+                           "shim_seated_when_locked": row.get("_lock_seated"), "n_lock": row.get("n_lock"), "thread_hand": spec["clamp"]["thread_hand"]}
     bo = spec["boss"]; pn = row["parts"]["pin"]; c = np.array(pn["pos"]); Rp = R(pn["quat_wxyz"])
     lat = math.hypot(c[0] - bo["center_xy"][0], c[1] - bo["center_xy"][1]) * 1000
-    pt = c + Rp @ np.array([0, 0, spec["pin"]["length"] / 2])
-    prot = (pt[2] - bo["cb_floor_z"]) * 1000; tgt = 1000 * spec["pin"]["target_protrusion"]
+    top = c[2] + abs(Rp[2, 2]) * spec["pin"]["length"] / 2           # the upper end, whichever it is
+    prot = (top - bo["cb_floor_z"]) * 1000; tgt = 1000 * spec["pin"]["target_protrusion"]
     out["pin_inserted"] = {"ok": bool(abs(prot - tgt) <= TOL["pin_height_mm"] and lat < TOL["pin_lateral_mm"] and tilt_deg(pn["quat_wxyz"]) < TOL["pin_tilt_deg"]),
                            "protrusion_mm": round(prot, 3), "target_mm": tgt, "lateral_mm": round(lat, 3), "tilt_deg": round(tilt_deg(pn["quat_wxyz"]), 3)}
     return out
 
 
+def robot_side(names):
+    return any(n.startswith(("tool:", "robot:")) for n in names)
+
+
 def touching(row):
-    return [k for k in row.get("contacts", {}) if any(pp in k for pp in PARTS + ["clamp_bolt"]) and ("tool:" in k or "robot:" in k)]
+    """Contacts of the robot or its tool with a part or the clamp bolt; a pair that is only near is in the row with 0 N."""
+    out = []
+    for k, v in row.get("contacts", {}).items():
+        names = set(k.split("|"))
+        if names & {*PARTS, "clamp_bolt"} and robot_side(names) and v["F"] >= TOL["touch_N"]:
+            out.append(k)
+    return out
+
+
+def boss_push(row, spec):
+    """The push (N) of the robot and its tool on the clamp boss in one row. Records made before platform 0.5.0 have no N (F
+    stands in) and list the bolt's washer as clamp_boss: there a contact at the washer's top is left out."""
+    washer_top = spec["clamp"]["pocket_floor_z"] + spec["clamp"]["washer_t_m"] + 0.0003; s, main, where = 0.0, 0.0, None
+    for k, v in row.get("contacts", {}).items():
+        names = set(k.split("|"))
+        if "clamp_boss" in names and robot_side(names) and ("N" in v or v["z"] > washer_top):
+            f = v.get("N", v["F"]); s += f
+            if f > main: main, where = f, {"t": row["t"], "pair": k, "z": v["z"]}
+    return s, where
 
 
 def verify(ep_dir):
@@ -91,6 +117,12 @@ def verify(ep_dir):
             q0, q1 = np.array(r0["parts"][k]["quat_wxyz"]), np.array(r1["parts"][k]["quat_wxyz"])
             ang = max(ang, 2 * math.acos(min(1.0, abs(float(q0 @ q1)))) / dt)
         r1["_fd_lin"], r1["_fd_ang"] = lin, ang
+    # was the shim seated when the pad was last locked? (the row in which pad_locked turns true; None before the first time)
+    seated_at_lock = None; was_locked = True
+    for r in trace:
+        locked = bool(r.get("pad_locked"))
+        if locked and not was_locked: seated_at_lock = seat_state(r, spec)["ok"]
+        was_locked = locked; r["_lock_seated"] = seated_at_lock
     last = trace[-1]
     final = state_preds(last, spec)
     bmax = max(r.get("bolt_deg", 0.0) for r in trace)
@@ -108,13 +140,7 @@ def verify(ep_dir):
         if touching(r) or r.get("_fd_lin", 0) >= TOL["still_lin_mps"] or r.get("_fd_ang", 0) >= TOL["still_ang_rps"] or not all(v["ok"] for v in sp_.values()):
             hold_ok = False; bad = {"t": r["t"], "failed": [k for k, v in sp_.items() if not v["ok"]], "contacts": touching(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
-    fs = []
-    for r in trace:
-        f, pr = 0.0, None
-        for k, v in r.get("contacts", {}).items():
-            if ("tool:" in k or "robot:" in k) and "clamp_boss" in k and v["F"] > f:
-                f, pr = v["F"], {"t": r["t"], "pair": k, "z": v["z"]}
-        fs.append((f, pr))
+    fs = [boss_push(r, spec) for r in trace]
     fmax, where = 0.0, None
     for i in range(len(fs) - 2):
         med = sorted(x[0] for x in fs[i:i + 3])[1]
@@ -122,7 +148,8 @@ def verify(ep_dir):
             fmax, where = med, fs[i + 1][1]
     final["clamp_pocket_undamaged"] = {"ok": bool(fmax <= TOL["clamp_boss_force_N"]), "peak_force_N_0p1s_median": round(fmax, 2), "at": where,
                                        "raw_single_sample_max_N": round(max([f for f, _ in fs] or [0.0]), 2)}
-    floor_touch = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if "floor" in k and any(p in k for p in PARTS) and v["F"] > TOL["floor_contact_N"]})
+    floor_touch = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
+                          if "floor" in k.split("|") and set(k.split("|")) & set(PARTS) and v["F"] >= TOL["touch_N"]})
     zmin = {k: min(r["parts"][k]["pos"][2] for r in trace) for k in PARTS}
     dropped = bool(floor_touch) or any(z < spec["worktop_z"] - 0.05 for z in zmin.values())
     final["no_part_dropped"] = {"ok": bool(not dropped), "floor_contacts": floor_touch, "min_z": {k: round(v, 4) for k, v in zmin.items()}}

@@ -54,19 +54,21 @@ Success is judged on the episode. At the end:
 
 And over the whole episode:
 
-- **Glass whole:** the force of the robot and its tool on any one vial (all contacts together, as a median over any 0.1 s)
-  never exceeds what the glass takes.
+- **Glass whole:** the force of the robot and its tool on any one vial (all contacts added up, so the forces of both jaws
+  count together; the median over any 0.1 s) never exceeds what the glass takes. Forces on
+  the orange cap itself do not count here.
 - **Open vial upright:** from the moment the crimp has let go, the vial never tilts more than 20°.
-- **Nothing dropped:** the vials, the cap, the lid and the swab roll never touch the bench or the floor.
+- **Nothing dropped:** the vials, the cap, the lid and the swab roll never touch the bench or the floor. A touch counts from
+  0.5 N; of the cap and the swab roll, which weigh only 0.1 N, from 0.05 N.
 - **Released and still:** for at least the last 1 s of the episode everything is in its place, nothing of the robot or its
-  tool touches any of the parts (the drawer included), and each moves at most 2 mm.
+  tool touches any of the parts (the drawer included; the same forces count as a touch), and each moves at most 2 mm.
 
 You may do the jobs in any order the scene allows.
 
 What differs from scene to scene: where everything stands on the bench (by a centimetre or so), a small turn of the
 cabinet, which cell the orange-capped vial stands in and the colours of the others, where on the lid the label is. Hidden,
-not reported in either mode: how hard the drawer sticks, how hard the crimp holds and what the glass takes. How the swab
-roll lies in the jar can be seen only once the lid is off.
+not reported in either mode: how hard the drawer sticks, how hard the crimp holds and what the glass takes. In the standard
+mode, how the swab roll lies in the jar can be seen only once the lid is off.
 
 Conventions:
 
@@ -78,13 +80,13 @@ Conventions:
   `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x axis, and a finger tool's x axis (across the finger's
   width), point along world (cos ψ, sin ψ, 0). `tilt_deg` tilts the tool axis about the jaw axis. A flange tool is
   fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
+  wider than the commanded opening they push with a force that grows with the difference, up to the tool's force
   limit; stopped by something while opening, they push outward the same way.
 
 ## How you control the robot
@@ -105,8 +107,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

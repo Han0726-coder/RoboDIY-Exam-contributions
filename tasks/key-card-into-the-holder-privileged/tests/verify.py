@@ -5,10 +5,10 @@ verify(record_dir) on the record the robot service wrote.
 
 Success = the card stands in the holder's slot (its lower end at least 20 mm below the slot's mouth, within 1.5 mm of
 the slot's mid-plane, its centre within 6 mm of the slot's middle along the slot; its plane within 8 deg of the slot's
-plane) AND, for the last >= 1 s, it touches only the holder, nothing of the robot or its tool touches it, no vacuum holds
-it and it is still (pose finite differences: |v| < 1 cm/s) AND over the whole episode the card never touched the floor
+plane) AND, for the last >= 1 s, it touches only the holder, nothing of the robot or its tool touches it, the vacuum
+is off and it is still (pose finite differences: |v| < 1 cm/s) AND over the whole episode the card never touched the floor
 and the holder never moved more than 20 mm or tipped more than 5 deg AND physics integrity (parts dynamic with gravity;
-no undeclared joint).
+no undeclared joint). A touch counts from 0.04 N (the card weighs 0.049-0.059 N): a pair that is only near is listed with 0.
 
 Stages (in order, each a state of the world): card lifted (its centre >= 10 mm above the glass), card in the slot (its
 lower end below the mouth, inside the slot), card seated (inserted and aligned as above), done.
@@ -23,7 +23,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"depth_mm": 20.0, "across_mm": 1.5, "along_mm": 6.0, "plane_deg": 8.0, "still_lin_mps": 0.01, "hold_s": 1.0,
-       "holder_shift_mm": 20.0, "holder_tilt_deg": 5.0, "lifted_mm": 10.0}
+       "holder_shift_mm": 20.0, "holder_tilt_deg": 5.0, "lifted_mm": 10.0, "touch_N": 0.04}
 HALF_L = 0.0428
 STAGES = ["card lifted", "card in the slot", "card seated", "done"]
 
@@ -53,10 +53,11 @@ def seat(row, spec):
 
 
 def touching(row, part):
+    """What pushes on the part with at least touch_N; the holder also below it (its walls share the card's weight)."""
     out = set()
-    for k in row.get("contacts", {}):
+    for k, v in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
-        if part in (a, b):
+        if part in (a, b) and (v.get("N", v["F"]) >= TOL["touch_N"] or "card_holder" in (a, b)):
             out.add(b if a == part else a)
     return out
 

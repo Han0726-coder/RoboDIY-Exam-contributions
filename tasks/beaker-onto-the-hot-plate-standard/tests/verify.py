@@ -2,16 +2,16 @@
 """Verifier of beaker-onto-the-hot-plate: judges the recorded live episode from its files, with no learned judge and
 nothing the agent wrote except through the simulator. The platform's verifier (platform/runtime/grade_live.py) calls
 verify(record_dir) on the record the robot service wrote. The scene's extra state in every trace row: bk_lifted
-(latched: it rose 10 mm), bk_tilt_deg (its axis from vertical), bk_tilt_max_deg, spilled (latched: tipped beyond
+(latched: its bottom's middle rose 10 mm; not judged), bk_tilt_deg (its axis from vertical), bk_tilt_max_deg, spilled (latched: tipped beyond
 10 deg), bk_plate_r_mm (its bottom's middle from the hot plate's centre), bk_above_plate_mm (its bottom above the hot
-plate's top), bk_low_z.
+plate's top), bk_low_z (the lowest point of its bottom).
 
 Success = at the end the beaker stands on the hot plate (its bottom's middle within 30 mm of the plate's centre, its
 bottom within 2 mm of the plate's top, tilted at most 3 deg) AND it never tipped more than 10 deg (spilled) AND, for the
-last >= 1 s, nothing of the robot or its tool touches it, nothing is attached, and it stays put (it moves at most 1 mm)
+last >= 1 s, nothing of the robot or its tool touches it (a touch counts from 0.5 N), nothing is attached, and it stays put (it moves at most 1 mm)
 AND physics integrity (the beaker dynamic with gravity at the end; no joint on it).
 
-Stages (in order, each a state of the world): beaker lifted, beaker on the hot plate, done.
+Stages (in order, each a state of the world): beaker lifted (all of it 10 mm off the bench), beaker on the hot plate, done.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
 """
 import json
@@ -20,15 +20,16 @@ import sys
 from pathlib import Path
 
 # every threshold, the same numbers as instruction.md
-TOL = {"plate_r_mm": 30.0, "plate_z_mm": 2.0, "tilt_deg": 3.0, "spill_deg": 10.0, "still_mm": 1.0, "hold_s": 1.0}
+TOL = {"plate_r_mm": 30.0, "plate_z_mm": 2.0, "tilt_deg": 3.0, "spill_deg": 10.0, "still_mm": 1.0, "hold_s": 1.0, "touch_N": 0.5, "lift_mm": 10.0}
+BENCH_Z = 0.80
 STAGES = ["beaker lifted", "beaker on the hot plate", "done"]
 
 
 def robot_on(row):
-    keys = []
+    keys = []                                  # F, not N: the pushes of two jaws that still hold it would cancel in N
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if "beaker" in k.split("|") and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if "beaker" in k.split("|") and ("tool:" in k or "robot:" in k) and ff >= TOL["touch_N"]:
             keys.append(k)
     return keys
 
@@ -36,6 +37,11 @@ def robot_on(row):
 def pos(row):
     p = row.get("parts", {}).get("beaker", {}).get("pos")
     return None if p is None else [float(x) for x in p]
+
+
+def lifted(row):
+    """Its lowest point, not its middle: tipped on its edge the middle rises too."""
+    return float(row.get("bk_low_z", 0.0)) >= BENCH_Z + TOL["lift_mm"] / 1000.0
 
 
 def on_plate(row):
@@ -71,7 +77,7 @@ def verify(ep_dir):
                                   and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),
                                   "parts": parts, "joints": joints}
     success = bool(all(v["ok"] for v in final.values()))
-    conds = [lambda r: bool(r.get("bk_lifted")), on_plate]
+    conds = [lifted, on_plate]
     stages, t_prev = [], 0.0
     for name, cond in zip(STAGES[:-1], conds):
         t = next((r["t"] for r in trace if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None

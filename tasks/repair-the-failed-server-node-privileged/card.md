@@ -25,7 +25,8 @@ screw and a 60 × 25 mm paper label (a collider named `Label`: the platform's se
   slope, still runs against them).
 - **Memory**: four slots 10 mm apart along y, 145 mm long, 8 mm tall, with lead-in chamfers; sticks 133.35 × 2.6 × 31.25 mm,
   5 mm deep in them, so 7.4 mm between two sticks. Three are static; the failed one (red mark, slot 1 or 2 of 0–3) and the
-  new one (green mark, upright in a stand on the bench) are 30 g rigid bodies. The lever tabs reach 91 mm from the slot's middle.
+  new one (green mark, upright in a stand on the bench) are 30 g rigid bodies. The lever tabs reach 91 mm from the slot's middle;
+  their colliders are four rods side by side (within 0.2 mm of the flat top that is seen).
 - **Jumper**: a 3-pin header (2.54 mm pitch) in the middle of an 11 mm lane between a heatsink (25 mm tall) and five
   capacitors (12 mm tall); the cap (5.0 × 2.5 × 6.0 mm, 2 g, μ 0.45) on pins 1-2; the pins are visual (inside the cap).
 - A red bin (100 × 190 mm inside, 30 mm tall) and the cover's taped place (visual).
@@ -44,8 +45,9 @@ every switch is in the audit and the main ones are events:
 - `StickLock`, `StickEject`: the failed stick is locked until both levers are open past the hidden angle at once; then a spring
   lifts it 4 mm (guided until it is 6 mm up) and the levers' springs act toward 30° (over centre: they stay open).
 - `StickInsert`, `StickLatch`: over the new stick's last 4.5 mm a spring pushes it up, to 12–24 N (hidden) when home; within
-  0.6 mm of its seat and tilted at most 2° it is held by a fixed joint and the levers' springs act toward closed again.
-- `PinGrip`: a fixed joint world → cap that breaks at the hidden grip.
+  0.6 mm of its seat, tilted at most 2° and with its ends inside the slot's (5.8 mm of play to either side) it is held by a
+  fixed joint and the levers' springs act toward closed again.
+- `PinGrip`: a fixed joint world → cap that breaks at the hidden grip (a pull or a push of 1.0–2.5 N, in any direction).
 
 Simplifications: the new stick's notch is not modelled (either way round fits); the cap holds on pins 2-3 by standing there.
 
@@ -62,7 +64,7 @@ cable and the memory), for thread hands, angles and forces found by touch, and f
 over nine tool changes.
 
 ## 4. Why the stock gripper fails (measured)
-The stock fingertips are 26 mm wide and 9 mm thick. They do not enter the 8 mm gaps between the cables, the 7.4 mm gaps
+The stock fingertips are 18 mm wide and 15 mm thick (closed, the pair is 18 × 30 mm). They do not enter the 8 mm gaps between the cables, the 7.4 mm gaps
 between the sticks or the 11 mm lane beside the jumper; the lever tabs are 176 mm apart and the jaws open 80 mm; the cover
 is wider than the jaws open and lies flat on its ledge (pushed 40 mm against its edge with the closed fingertips once it was
 free, it moved at most 4.2 mm and stopped on the screw heads); a closed fingertip does not turn a 2 mm slot. `controls/stock_only.py` (the cable gripped
@@ -85,17 +87,17 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `cable_was_unplugged` | the blue plug ≥ 16 mm out of its jack at some time |
-| `cover_was_off` | the cover's centre ≥ 100 mm from its seat at some time |
+| `cover_was_off` | the cover's centre ≥ 100 mm sideways from its seat at some time |
 | `failed_stick_in_bin` | its middle inside the bin's inner footprint, below the rim |
 | `new_stick_latched` | held in the slot, lower edge within 1 mm of its seat, tilt ≤ 3° |
 | `jumper_on_pins_2_3` | lifted ≥ 6.5 mm at some time; middle within 0.5 mm of pins 2-3's middle, bottom within 0.5 mm of the base, turned ≤ 10°, tilted ≤ 5° |
 | `cover_closed` | within 2 mm sideways, 0.8 mm in height, tilt ≤ 1°, yaw ≤ 2° (mod 180°) of its seat |
 | `screws_tight` | both within 30° of their seat, the cover held again after having been free |
 | `cable_latched` | the plug latched, at most 1.5 mm from its seat |
-| `levers_not_forced` | robot/tool force on either lever ≤ 40 N (the median over any 0.1 s) |
-| `jack_not_overloaded` | the load on the jack's floor ≤ 50 N (the median over any 0.1 s) |
-| `nothing_dropped` | no contact of a part with the floor |
-| `released_and_still_1s` | for the last ≥ 1 s all end states hold, no robot/tool contact with a part, no vacuum, every part < 1 cm/s and < 0.2 rad/s |
+| `levers_not_forced` | push (`N`) of the robot and its tools on either lever ≤ 40 N (the median over any 0.1 s) |
+| `jack_not_overloaded` | push (`N`) of the plug on the jack's floor (the wall below the ports belongs to it) ≤ 50 N (the median over any 0.1 s) |
+| `nothing_dropped` | no contact of a part with the floor (from 0.5 N, or the part's weight if that is less) |
+| `released_and_still_1s` | for the last ≥ 1 s all end states hold, no robot/tool contact with a part (from 0.5 N, or its weight if that is less), no vacuum, every part < 1 cm/s and < 0.2 rad/s |
 | `physics_integrity` | parts dynamic with gravity; every joint referencing a part declared; no suction joint left on |
 
 ## 8. Stages
@@ -113,10 +115,14 @@ those of the electronics cell (SimReady shelving, totes and drums from the image
 materials terms; Poly Haven concrete texture and warehouse HDRI, CC0). The Franka Panda arm is the robot of the platform.
 
 ## 11. Risks
+- The jumper's grip (up to 2.5 N) needs a firm hold: PA12 tweezers closed all the way slip at 5.2 N, closed only to 1.5 mm at
+  2.2 N.
 - The arm is compliant: pressing the stick home, the hand gives way sideways by about a millimetre; pressed in many tiny steps
   the stick leaned out of the fingers in development. A few longer moves with the drift taken out press it in upright.
-- The arm's inverse kinematics can jerk the hand by about 1 mm for 0.1 s; with the thumbs on the latch this gave a single
-  sample of 45 N on the jack's floor (0.1 s median 27 N). The force limits are therefore judged on the 0.1 s median.
+- Contact forces spike when the arm moves. The force limits are therefore judged on the push averaged over 1/30 s, as the
+  median over 0.1 s.
+- The plug tips over the jack's edge: its floor carries about 1.5 times a push on the latch and about 5 times a push on the
+  cable 60 mm from the wall. The instruction says so.
 - The plug clicks within 1 mm of its seat; the reference reaches 0.7–0.95 mm when it clicks (the verifier allows 1.5 mm).
 - The levers are pressed with about 3 N (limit 40 N).
 - Lifting the cover in small steps: every move starts from the measured pose, and the hand jerks up to 1 mm sideways and a few

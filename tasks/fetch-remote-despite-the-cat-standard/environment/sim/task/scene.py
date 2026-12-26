@@ -5,9 +5,9 @@ bat it back under the sofa.
 Coordinates: metres, Z up, the house's frame (Merom_1_int; only its living room is loaded, without its armchair). The arm
 stands on a low pedestal (0.30 m) between the sofa (north of it) and the coffee table (south-east of it), its base turned
 to face +x (east). The BEHAVIOR-1K sofa stands raised on six 58 mm feet (declared scene edit: the stock model sits too low
-for anything to be under it), which leaves a gap of about 60 mm under its front edge (y = 8.786): the hand cannot enter
-it. The TV remote (the task's own, 180 x 48 x 18 mm, a smooth case) lies on the floor under the sofa, its centre 108-125 mm
-behind the front edge (its pose is reported in the privileged mode). On the coffee table: a rimmed tray (the task's own;
+for anything to be under it), which leaves a gap of about 100 mm right behind its front edge (y = 8.786) that narrows to
+62 mm from 80 mm behind the edge on: the hand cannot enter it. The TV remote (the task's own, 180 x 48 x 18 mm, a smooth
+case) lies on the floor under the sofa, its centre 108-125 mm behind the front edge (its pose is reported in the privileged mode). On the coffee table: a rimmed tray (the task's own;
 inner 236 x 92 mm, rim 16 mm).
 
 Declared disturbance (the hidden property): a padded orange paw (0.050 x 0.040 x 0.035 m, 3 kg, gravity disabled: it
@@ -19,7 +19,9 @@ is driven by velocity (0.10 m/s toward the sofa, re-set every row) until the rem
 behind the front edge; it stops at once if the robot or its tool touches the remote or the paw, then withdraws the way it
 came and is parked. It acts at most once, only through contact (never a pose write on the remote). Events paw_start,
 paw_pushed / paw_blocked, paw_end are logged; every trace row carries its phase.
-Dynamic parts: the remote, the tray, the sofa (on its feet) and the paw (gravity disabled: declared).
+Dynamic parts: the remote, the tray and the paw (gravity disabled: declared). The sofa is dynamic, too (it stands on its feet),
+but it is no part: the platform takes a part that the tool touches for one that it carries, and a guarded move that began
+at the sofa stopped at once on the sofa's own weight (490 N on its feet). Every trace row has its place (`sofa`).
 """
 import math
 
@@ -50,8 +52,8 @@ Q0 = [0.0, -0.30, 0.0, -2.30, 0.0, 2.00, 0.785, 0.03, 0.03]
 MAIN_CAM = ((4.25, 7.55, 1.45), (2.95, 8.55, 0.25), 22.0)
 PIP_OFF = (0.22, -0.25, 0.20)
 PIP_FOCAL = 34.0
-PARTS = {"remote": ROOT + "/Remote/base_link", "tray": ROOT + "/Tray/base_link", "paw": ROOT + "/Paw/base_link"}   # + "sofa" (BEHAVIOR; og_backend adds it)
-SEALABLE = {"remote": True, "tray": False, "sofa": False, "paw": False}
+PARTS = {"remote": ROOT + "/Remote/base_link", "tray": ROOT + "/Tray/base_link", "paw": ROOT + "/Paw/base_link"}
+SEALABLE = {"remote": True, "tray": False, "paw": False}
 DECLARED_JOINTS = []
 IK_SMOOTH = True
 
@@ -91,7 +93,7 @@ def OG_SCENE(spec):
 def OG_OBJECTS(spec):
     # the house's own sofa, loaded again 66 mm higher so that it stands on the task's feet (declared scene edit)
     return [{"name": "sofa", "category": "sofa", "model": "xhxdqf", "scale": SOFA["scale"], "position": SOFA["pos"],
-             "orientation": SOFA["ori_xyzw"], "fixed_base": False, "part": True}]
+             "orientation": SOFA["ori_xyzw"], "fixed_base": False, "part": False}]
 
 
 def _qz(yaw_deg):
@@ -307,11 +309,12 @@ def name_of(p):
     if "/SofaFeet" in p: return "sofa_feet"
     if "/World/scene_" in p:
         parts = p.split("/")
+        if len(parts) > 3 and parts[3] == "sofa": return "sofa"
         return "house:" + (parts[3] if len(parts) > 3 else "?")
     return None
 
 
-_PS = {}                                   # the paw's state in this episode (one Env per process)
+_PS = {}                                   # the paw's state in this episode (one Env per process), and the view of the sofa
 
 
 def _remote_y_extent(spec, st):
@@ -375,16 +378,24 @@ def _paw_tick(env, S_):
 
 
 def extra_state(env):
-    """Per trace row: the paw's phase (wait_clear, delay, push, back, done), after advancing it (30 Hz)."""
+    """Per trace row: the paw's phase (wait_clear, delay, push, back, done), after advancing it (30 Hz), and the sofa's place."""
     if _PS.get("env") is not env:
-        _PS.clear(); _PS.update(env=env, phase="wait_clear", t_clear=None, p0=None, d=0.0, t_phase=0.0)
+        from isaacsim.core.prims import SingleRigidPrim
+        view = env.world.scene.add(SingleRigidPrim(prim_path=env.H["info"]["og_objects"]["sofa"], name="sofa_view"))
+        _PS.clear(); _PS.update(env=env, sofa=view, phase="wait_clear", t_clear=None, p0=None, d=0.0, t_phase=0.0)
     if _PS["phase"] != "done":
         try:
             _paw_tick(env, _PS)
         except Exception as e:                                       # noqa: BLE001
             if "err" not in _PS:
                 _PS["err"] = str(e)[:300]; env.event("paw_error", error=_PS["err"])
-    return {"paw": _PS["phase"]}
+    return {"paw": _PS["phase"], "sofa": np.asarray(_PS["sofa"].get_world_pose()[0], float).round(6).tolist()}
+
+
+def _sofa_now(env):
+    """The sofa is a body of its own: its front edge as it stands now, and how far it has moved."""
+    b = _PS.get("sofa") if _PS.get("env") is env else None; d = np.asarray(b.get_world_pose()[0], float)[:2] - np.asarray(SOFA["pos"][:2]) if b is not None else np.zeros(2)
+    return {"sofa_front_edge_y": round(float(env.spec["sofa_front_y"] + d[1]), 4), "sofa_moved_mm": np.round(1000 * d, 1).tolist()}
 
 
 def privileged_observation(env):
@@ -399,8 +410,8 @@ def privileged_observation(env):
     return {"objects": {"remote": rem,
                         "tray": {"pos": rnd(tr["pos"]), "quat_wxyz": rnd(tr["quat_wxyz"]),
                                  "note": "origin = the centre of its underside; its long axis is its local x"}},
-            "fixtures": {"floor_z": sp["floor_z"], "sofa_front_edge_y": sp["sofa_front_y"],
-                         "sofa_gap_under_front_edge_m": 0.060,
+            "fixtures": {"floor_z": sp["floor_z"], **_sofa_now(env),
+                         "sofa_gap_m": 0.062, "sofa_gap_note": "from 80 mm behind the front edge on; about 0.10 right behind the edge",
                          "remote": {"size_mm": [1000 * R["L"], 1000 * R["W"], 1000 * R["H"]],
                                     "note": "TV remote, a smooth case (its pose is in objects['remote'], also while it is under the sofa)"},
                          "tray": {"outer_mm": [1000 * T["LX"], 1000 * T["LY"]], "inner_mm": [1000 * (T["LX"] - 2 * T["WALL"]), 1000 * (T["LY"] - 2 * T["WALL"])],
@@ -414,7 +425,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width_x_thickness": "18 x 15 at the tip, 21 x 24 from 35 mm above it on",
+                         "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -434,6 +446,6 @@ def pip_focus(env):
 def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
-        "sofa_front": ((3.05, 8.05, 0.85), (2.60, 8.80, 0.10), 26.0),
+        "sofa_front": ((2.10, 8.10, 0.85), (2.60, 8.80, 0.10), 26.0),       # from the west: over the base the arm's shoulder filled it
         "coffee_table": ((3.10, 8.40, 1.05), (3.55, 8.00, 0.39), 30.0),
     }

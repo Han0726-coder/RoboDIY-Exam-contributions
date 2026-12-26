@@ -8,15 +8,16 @@ kitchen task, on one counter (top z = 0.80, robot base on a riser plate at z = 0
   * a toaster (static) with a slice of toast 50 mm down in its slot, held by the guard wires (hidden);
   * an open egg box: six wet eggs 8 mm apart, one of them brown, whose shell cracks when squeezed too hard (hidden);
   * a juice bottle (static, in a holder) with a crimped crown cap (pull-off force hidden), and a bin for the cap;
-  * a glass carafe full of water (free, 2 kg) with a teaspoon in it, leaning some way (hidden);
+  * a glass carafe full of water (free, 2 kg) with a teaspoon in it, leaning some way;
   * a wooden tray (static) with a plate, an egg cup and a cup place.
 Everything a part or a tool can touch is a real PhysX collider; the kitchen around, the tea and the water are visual.
 
 Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/), each between the world and one part, each only a hold that
-breaks at its hidden force and is never changed at run time:
-  LidSteam    fixed joint, breaks at the steam's stick (torque: the stick x 30 mm);
-  Leaves      fixed joint, breaks at the leaves' stick (torque: the stick x 30 mm);
-  GuardWires  fixed joint, breaks at the wires' hold (torque: the hold x 30 mm);
+breaks at its hidden force (the force alone decides: PhysX compares breakTorque with a torque about the world's origin, so
+it is set out of reach) and is never changed at run time:
+  LidSteam    fixed joint, breaks at the steam's stick;
+  Leaves      fixed joint, breaks at the leaves' stick;
+  GuardWires  fixed joint, breaks at the wires' hold;
   Crimp       D6 joint: rotations locked, z limited to 10 mm down (only a pull up loads it), breaks at the pull-off force.
 """
 import math
@@ -35,7 +36,7 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 210000
 FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · steam, leaves, guard wires, crimp = declared joints (holds hidden)"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 6 prints). Hidden: four holding forces, the egg shell's strength, the way the spoon leans."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 6 prints). Hidden: four holding forces, the egg shell's strength."
 BENCH_Z = 0.80                                # counter top
 BT = BENCH_Z
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -173,7 +174,7 @@ def make_spec(seed, variant=None):
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["lid.stick_N (how hard the steam holds the lid on the teapot)", "infuser.stick_N (how hard the wet leaves stick the infuser)",
                    "slice.hold_N (how hard the guard wires hold the slice)", "egg.crack_N (the squeeze that cracks the brown egg)",
-                   "cap.pull_N (the pull that the crimp lets go of)", "spoon.lean_deg (which way the spoon leans in the carafe)"],
+                   "cap.pull_N (the pull that the crimp lets go of)"],
     }
 
 
@@ -605,7 +606,7 @@ def post_build(H, spec):
     for path, part, pos, yaw, f in ((STEAM_J, "lid", spec["lid"]["pos"], 0.0, spec["lid"]["stick_N"]),
                                     (LEAVES_J, "infuser", spec["infuser"]["pos"], spec["infuser"]["yaw_deg"], spec["infuser"]["stick_N"]),
                                     (WIRES_J, "slice", spec["slice"]["pos"], 0.0, spec["slice"]["hold_N"])):
-        hold(UsdPhysics.FixedJoint, path, part, pos, yaw, f, f * 0.030)
+        hold(UsdPhysics.FixedJoint, path, part, pos, yaw, f, 1.0e6)
     c = hold(UsdPhysics.Joint, CRIMP_J, "cap", (*spec["bottle"]["center_xy"], BT + MOUTH_Z), 0.0, spec["cap"]["pull_N"], 1.0e6)
     la = UsdPhysics.LimitAPI.Apply(c, "transZ"); la.CreateLowAttr(-0.010); la.CreateHighAttr(0.0)
     for ax in ("rotX", "rotY", "rotZ"):                    # low > high: the axis is locked
@@ -769,7 +770,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "finger_width_further_up": 21,
+                         "finger_thickness_further_up": 24, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

@@ -1,0 +1,64 @@
+# A RoboDIY Exam task (interactive mode). You write this folder, <name>-standard; `robodiy sync` derives its twin
+# <name>-privileged (the same task, where observe() also reports exact object poses and sizes). Harbor reads [task],
+# [agent], [environment], [verifier]; [metadata] is RoboDIY Exam's own; docs/task-format.md explains each field.
+schema_version = "1.4"
+artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
+
+[task]
+name = "robodiy-exam/load-and-balance-the-centrifuge-privileged"
+description = "Get a benchtop centrifuge ready to spin: undo the small wing nut in the rotor lid's recess and lift the flat lid off, press the half-closed snap lid of the orange sample tube shut in the full rack, put that tube into the 45-degree bore opposite its balance, take the unpaired yellow tube out of the rotor into the rack, screw the rotor lid back on and release the rotor's brake through a pinhole. The stock fingers reach none of it: the rotor lies deep in its chamber and the caps stand a few millimetres apart; the thread hand, the forces and the depths are hidden."
+keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
+
+[metadata]
+title = "Centrifuge run: rotor lid, tilted tubes and balance"
+setting = "lab"
+# setting_other = ""                    # only with setting = "other": where it happens (a greenhouse, a ship's galley)
+mode = "privileged"                         # standard (sensors only) | privileged (the derived twin)
+simulator = "isaac-sim-5.1"
+robot = "Franka Panda, one arm, fixed base"
+diy = 5                                   # tools the reference solution prints
+tool_changes = 7                          # tool changes in the reference solution
+stages = ["rotor lid off", "orange tube shut", "orange tube opposite the balance", "yellow tube in the rack", "rotor lid screwed on", "brake released", "done"]
+hidden_property = ["which way the wing nut undoes and how hard it turns (0.6-1.0 N m)", "how hard the rotor lid's seal holds (6-11 N)", "how hard the orange tube's lid must be pressed to click (8-14 N at its front edge)", "how deep the bore opposite the balance is (the tube ends 10-13.5 mm proud)", "how deep the brake button sits (12-20 mm) and how hard its spring is (6-14 N)"]
+public_seed = 11                          # the task's scene in this repository
+sim_budget_s = 1800                       # simulated seconds per episode
+max_prints = 5                            # the reference prints five tools
+# arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
+workspace_bounds = { x = [-0.35, 0.95], y = [-0.80, 0.80], z = [0.795, 1.55] }   # as the scene's workspace(spec)
+authors = ["Yunbei Zhang"]
+license = "CC-BY-4.0"
+expert_time_estimate_hours = 7.0
+protocol = "robodiy/0.2"
+
+[agent]
+timeout_sec = 7200.0                      # the agent's time budget (wall clock; prints at the station count)
+network_mode = "allowlist"
+allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com"]
+
+[environment]
+build_timeout_sec = 3600.0
+cpus = 8                                  # the printer's collision decomposition uses 8 threads (./print_check.sh)
+memory_mb = 8192
+storage_mb = 20480
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[verifier.environment]
+build_timeout_sec = 3600.0
+cpus = 2
+memory_mb = 8192
+
+# when the agent's time is up (or it finished): stop what it left running, then let the robot service end the episode,
+# write its record and render the video by replaying the episode (ROBODIY_VIDEO=0: no video)
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 60
+
+[[verifier.collect]]
+service = "sim"
+command = "/opt/conda/envs/behavior/bin/python /opt/robodiy/runtime/finalize.py --data /data"
+timeout_sec = 3000

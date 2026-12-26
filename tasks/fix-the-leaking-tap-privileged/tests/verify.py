@@ -2,14 +2,14 @@
 """Verifier of fix-the-leaking-tap: judges the recorded live episode from its files, with no learned judge and nothing the
 agent wrote except through the simulator. The platform's verifier (platform/runtime/grade_live.py) calls verify(record_dir)
 on the record the robot service wrote. The scene's extra state in every trace row: nut_loose_deg, thread_holds,
-screw_loose_deg, clamp_holds, clamp_was_off, snap_holds, cap_was_out, and headgear_ / handle_ / cap_ up_mm, off_mm, tilt_deg
-(each part against its place on the tap).
+screw_loose_deg, clamp_holds, clamp_was_off, snap_holds, cap_was_out, headgear_ / handle_ up_mm, off_mm, tilt_deg (against their
+places on the tap), cap_ up_mm, off_mm, tilt_deg (against its place in the handle's recess) and wrist_N (the net force at the wrist).
 
 Success = at the end the worn washer lies in the scrap bin, the new one flat and centred on the valve seat, the headgear on
 its landing with its nut back at its seat, the handle home with its screw back at its seat, the cap snapped in AND the seat
-was never pressed with more than 60 N, the tap's body never with more than 150 N (medians over 0.1 s) AND no part touched the
-floor AND, for the last >= 1 s, all of this holds, nothing of the robot touches a part and every part is still AND physics
-integrity.
+was never pressed with more than 60 N, the tap's body never with more than 150 N (in each row the smaller of the contact force and
+the net force at the wrist; medians over 0.1 s) AND no part touched the floor AND, for the last >= 1 s, all of this holds, nothing
+of the robot touches a part and every part is still AND physics integrity.
 
 Stages (in order, each a state of the world): cap out, handle off, headgear out, old washer in the bin, new washer on the
 seat, headgear tight, handle screwed on, cap in, done.
@@ -22,9 +22,10 @@ from pathlib import Path
 
 import numpy as np
 
-# every threshold, the same numbers as instruction.md
-TOL = {"washer_axis_mm": 1.0, "washer_up_mm": 0.5, "washer_tilt_deg": 1.5, "headgear_up_mm": 0.5, "nut_tight_deg": 30.0, "handle_up_mm": 0.5,
-       "screw_tight_deg": 30.0, "cap_up_mm": 0.5, "cap_tilt_deg": 3.0, "seat_force_N": 60.0, "body_force_N": 150.0, "force_window_s": 0.1,
+# every threshold, the same numbers as instruction.md; those of handle and cap are wider than the poses in which the scene's screw
+# and snap lock them for good (0.6 and 0.5 mm, 3 deg)
+TOL = {"washer_axis_mm": 1.0, "washer_up_mm": 0.5, "washer_tilt_deg": 1.5, "headgear_up_mm": 0.5, "nut_tight_deg": 30.0, "handle_up_mm": 1.0, "handle_tilt_deg": 4.0,
+       "screw_tight_deg": 30.0, "cap_up_mm": 1.0, "cap_tilt_deg": 4.0, "seat_force_N": 60.0, "body_force_N": 150.0, "force_window_s": 0.1,
        "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
 STAGES = ["cap out", "handle off", "headgear out", "old washer in the bin", "new washer on the seat", "headgear tight", "handle screwed on", "cap in", "done"]
 PARTS = ("cap", "handle", "screw", "headgear", "nut", "old_washer", "new_washer")
@@ -57,9 +58,9 @@ def headgear_tight(row, sp):
 
 
 def handle_on(row, sp):
-    up, a = row["handle_up_mm"], row["screw_loose_deg"]
-    return {"ok": bool(row["clamp_holds"] and row["clamp_was_off"] and abs(up) <= TOL["handle_up_mm"] and a <= TOL["screw_tight_deg"]),
-            "up_mm": up, "screw_from_seat_deg": a, "screw_holds": row["clamp_holds"], "was_off": row["clamp_was_off"]}
+    up, tl, a = row["handle_up_mm"], row["handle_tilt_deg"], row["screw_loose_deg"]
+    return {"ok": bool(row["clamp_holds"] and row["clamp_was_off"] and abs(up) <= TOL["handle_up_mm"] and tl <= TOL["handle_tilt_deg"] and a <= TOL["screw_tight_deg"]),
+            "up_mm": up, "tilt_deg": tl, "screw_from_seat_deg": a, "screw_holds": row["clamp_holds"], "was_off": row["clamp_was_off"]}
 
 
 def cap_in(row, sp):
@@ -88,9 +89,13 @@ def robot_force(row, target):
 
 
 def peak(trace, target):
-    """The largest median over 0.1 s (three rows) of the robot's push on `target`."""
-    f = [robot_force(r, target) for r in trace]; med = [sorted(f[i:i + 3])[1] for i in range(len(f) - 2)]; i = int(np.argmax(med))
-    return {"peak_N": round(med[i], 2), "at_t": trace[i + 1]["t"], "raw_max_N": round(max(f), 2)}
+    """The largest median over 0.1 s (three rows) of the robot's push on `target`: in each row the smaller of the contact force (the
+    sizes at all contact points added up, the worst physics step) and the net force at the wrist (the row's mean)."""
+    c = [robot_force(r, target) for r in trace]; w = [float(r["wrist_N"]) for r in trace]; f = [min(a, b) for a, b in zip(c, w)]
+    med = lambda v: [sorted(v[i:i + 3])[1] for i in range(len(v) - 2)]   # noqa: E731
+    m = med(f); i = int(np.argmax(m)); k = i + int(np.argsort(f[i:i + 3])[1])       # k: the row that gives the median
+    return {"peak_N": round(m[i], 2), "at_t": trace[k]["t"], "contact_N": round(c[k], 2), "wrist_N": round(w[k], 2), "contact_only_peak_N": round(max(med(c)), 2),
+            "raw_max_N": round(max(c), 2)}
 
 
 def off_tap(row, sp, name, dist_m=0.040):
@@ -110,14 +115,15 @@ def verify(ep_dir):
     preds = final_state(last, sp)
     for name, target, lim in (("seat_undamaged", "seat", "seat_force_N"), ("body_undamaged", "tap_body", "body_force_N")):
         pk = peak(trace, target); preds[name] = {"ok": bool(pk["peak_N"] <= TOL[lim]), **pk}
-    win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]; span = win[-1]["t"] - win[0]["t"]
+    win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-4]; span = win[-1]["t"] - win[0]["t"]
     hold, bad = span >= TOL["hold_s"] - 0.04, None
     for r0, r1 in zip(win[:-1], win[1:]):
         dt = max(r1["t"] - r0["t"], 1e-6); lin = ang = 0.0
         for k in PARTS:                                       # speeds by finite differences of the logged poses
             a, b = r0["parts"][k], r1["parts"][k]
             lin = max(lin, float(np.linalg.norm(np.array(b["pos"]) - np.array(a["pos"]))) / dt)
-            ang = max(ang, 2 * math.acos(min(1.0, abs(float(np.dot(a["quat_wxyz"], b["quat_wxyz"]))))) / dt)
+            if k != "old_washer":                                # it may stand on its edge in the bin and rock
+                ang = max(ang, 2 * math.acos(min(1.0, abs(float(np.dot(a["quat_wxyz"], b["quat_wxyz"]))))) / dt)
         tch = robot_on(r1); fs = [k for k, v in final_state(r1, sp).items() if not v["ok"]]
         if tch or fs or r1.get("attached") or lin >= TOL["still_lin_mps"] or ang >= TOL["still_ang_rps"]:
             hold = False; bad = {"t": r1["t"], "contacts": tch, "not_met": fs, "lin_mps": round(lin, 4), "ang_rps": round(ang, 4)}; break

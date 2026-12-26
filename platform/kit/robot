@@ -3,6 +3,7 @@
 Python). Every command prints the service's JSON reply. Every motion happens in the graded scene: there are no resets.
 
   ./robot spec                                    the robot, cameras, sensors, tools, limits
+  ./robot tools                                   the tool that is mounted, TCP offsets, your designs with the printer's verdict
   ./robot observe                                 robot state + wrist force/torque (+ object poses in privileged mode)
   ./robot look [CAM ...] [--no-depth] [--out DIR] images (+ depth, intrinsics, camera poses) saved to DIR (default views/<n>)
   ./robot move_hand X Y Z [--yaw D] [--tilt D] [--speed V] [--stop N]
@@ -12,7 +13,7 @@ Python). Every command prints the service's JSON reply. Every motion happens in 
   ./robot caption "TEXT"                          ./robot finish   (ends the episode: do it once, at the end)
   ./robot use_arm right|left                      two-arm tasks: the arm the next commands drive (default right)
 """
-import argparse, json, sys, time
+import argparse, json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -32,7 +33,7 @@ p = sp.add_parser("wait"); p.add_argument("seconds", type=float)
 p = sp.add_parser("request_tool"); p.add_argument("tool_id")
 p = sp.add_parser("caption"); p.add_argument("text")
 p = sp.add_parser("use_arm"); p.add_argument("arm", choices=["right", "left"])
-a = ap.parse_args()
+a = ap.parse_args([f"{float(x):.12f}" if re.fullmatch(r"-(\d+\.?\d*|\.\d+)[eE][-+]?\d+", x) else x for x in sys.argv[1:]])      # argparse takes -5e-05 for an option
 robot = connect()
 if a.cmd == "spec":
     r = robot.spec()

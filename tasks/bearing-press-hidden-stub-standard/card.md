@@ -19,22 +19,28 @@ bearing's hole, its top 2–14 mm above where the seated bearing's top will be. 
 **Declared mechanism** (`DECLARED_JOINTS`: `/World/Cell/Mech/`): the housing and the bearing are a fixed-base
 articulation (`/Mech/Press`: the housing its root link, anchored to the world; collisions between them off: the joint
 guides the bearing). The bearing slides down the bore on a prismatic joint along z (`/Mech/Press/Fit`, 0 to 11.5 mm
-in) with a friction drive (a saturated velocity-0 drive, damping 10⁵ N s/m, capped at the hidden press force).
+in) with a friction drive (a saturated velocity-0 drive, damping 10⁵ N s/m, capped at the hidden press force): below that
+force the bearing creeps, at less than 1 mm/s.
 
 ## 2. Goal sentence
 "Press the ball bearing down into its bore until it sits on the bore's floor."
 
 ## 3. Design intent
 Press on the right surface, around an obstacle of unknown height: a bearing is driven home by pressing on its rings, and
-the stub in its middle means the driver must be hollow, deeper than the stub stands; the press force is found only by
-pressing.
+the stub in its middle means the driver must be hollow or reach past the stub on one side, further than the stub stands; the press force is found only by
+pressing. The instruction gives both ranges (up to 14 mm, 40 to 60 N), so a hollow deeper than 14 mm fits every scene:
+a solved run shows the right tool and a controlled press, not that a hidden property was measured.
 
 ## 4. Why the stock gripper fails
-The bearing starts 8.5 mm proud of the housing's face; the stock fingers can push it down to flush, but the 9 mm
-fingertips do not fit the 8.6 mm between the stub and the bore's wall, so they stop on the face 3 mm short of home
-(`controls/stock_only.py`: closed, then open 12 mm either side of the stub, twice). A flat driver (`controls/wrong_tool.py`,
-`bearing_driver_solid`: a solid 20 × 20 mm block) presses the bearing down until its face meets the stub's top, 2–14 mm
-short of home.
+The bearing starts 8.5 mm proud of the housing's face; the upright stock fingers can push it down to flush, but
+the fingertips (18 × 15 mm) do not fit the 8.6 mm between the stub and the bore's wall, so they stop on the face 3 mm
+short of home (`controls/stock_only.py`: closed, then open 14 mm, one either side of the stub, twice). One finger alone fits into the bore over a stub lower than 3 mm, but it stops on the stub, still short of home. With the hand
+tilted 30–60° a corner of one finger goes in beside a low stub: with a 2.2 mm stub it stopped 0.7 mm short of home, with
+the lowest (2.0 mm) 0.1 mm short after 12 poses. So on a few percent of the scenes (stub below about 2.5 mm) a stock
+finger may just press the bearing home; that would be a real press, helped a little by the
+bearing's own weight (while the robot touches the housing it sinks by 0.003 mm/s). A flat driver (`controls/wrong_tool.py`,
+`bearing_driver_solid`: a solid 20 × 20 mm block) presses the bearing down until its face meets the stub's top, 2–11.5 mm
+short of home (a stub higher than 11.5 mm keeps it off the bearing); pushed on hard it skids on the stub and gets about 1 mm deeper, still short of home.
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 3 printed designs per episode (60 s each). Reference: T00 → `bearing_driver`
@@ -49,7 +55,7 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `bearing_home` | at the end the bearing has gone ≥ 11.0 mm of its 11.5 mm down the bore |
-| `released` | no robot/tool contact with it (> 5 mN) in the last row |
+| `released` | no robot/tool contact with it (from 0.29 N, its weight) in the last row |
 | `hold_1s_final` | for the last ≥ 1 s: home, untouched, speed < 1 cm/s |
 | `physics_integrity` | the bearing dynamic with gravity at the end; every joint on it declared |
 
@@ -67,4 +73,6 @@ backdrop is that of the bushing task (SimReady shelving, totes and drums from th
 
 ## 11. Risks
 The press fit is a friction drive on a prismatic joint, not contact friction; the bearing does not collide with the
-housing (the joint guides it), only with the tools. The bearing's balls and seals are visual.
+housing (the joint guides it), only with the tools. Its collider is one shape (a signed distance field): on a ring of convex
+sectors tools were thrown sideways and the bearing jumped. A push of 40–60 N bends the arm about 1 mm sideways, which is
+more than a wide driver's play in the bore. The bearing's balls and seals are visual.

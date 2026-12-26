@@ -1,0 +1,66 @@
+{
+ "success": false,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "blue_undisturbed": {
+   "ok": true,
+   "max_mm": 0.7028351181625967,
+   "first_violation_s": null
+  },
+  "simultaneous": {
+   "ok": false,
+   "max_spread_mm": 1.2101430968414206e-11,
+   "first_violation_s": null
+  },
+  "direct_transfer": {
+   "ok": false,
+   "first_violation_s": null,
+   "arrival_s": null
+  },
+  "no_intermediate_rest": {
+   "ok": true,
+   "first_violation_s": null,
+   "part": null
+  },
+  "five_seated": {
+   "ok": false,
+   "occupied": 0
+  },
+  "released_and_still": {
+   "ok": false,
+   "since_s": null
+  }
+ },
+ "tolerances": {
+  "red_spread_mm": 5.0,
+  "initial_mm": 2.5,
+  "blue_shift_mm": 4.0,
+  "seat_xy_mm": 7.5,
+  "seat_z_mm": 1.0,
+  "upright_deg": 5.0,
+  "release_N": 0.005,
+  "stable_s": 1.0,
+  "speed_mm_s": 3.0,
+  "angular_rad_s": 0.05,
+  "frame_gap_s": 0.04
+ },
+ "stages": [
+  {
+   "name": "five clear together",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "five seated",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ]
+}

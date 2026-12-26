@@ -30,16 +30,17 @@ velocity (5 cm/s toward −x ± 25°, re-set every row, angular velocity zero) u
 Events `tofu_rests_in_pan`, `bump_start`, `bump_blocked`, `bump_end`; each row carries the phase.
 
 Declared models (state in every trace row under `tofu`; events `tofu_crushed`, `tofu_cut`):
-- Oil: the station oils printed TPU95A surfaces. Contact points of such a tool with the pan with a pushing impulse, within
+- Oil: the station oils printed TPU95A surfaces. Contact points of such a tool with the pan, within
   3 mm of the cooking floor and 103 mm of the axis (pan frame) mark the hull of the points (+3 mm) oiled on a 4 mm grid
-  (1947 cells within 100 mm); 12 mm sheen tiles (234, children of the pan) become visible where ≥ half of their cells are
-  oiled.
+  (1947 cells within 100 mm); 12 mm sheen tiles (234, children of the pan, just above the floor) become visible where all of
+  their cells are oiled.
 - Crush: per trace row (30 Hz), from the last physics step's contacts of the robot/tools with the slices: the contacts of
   one tool body on one side of the block (dominant normal axis, the side of the block's centre) are summed over the
-  slices; pressure = force / the bounding box of their points in that side's plane (each side ≥ 5 mm, at most 120 × 55 mm).
-  Above the crush strength for 3 rows → the touched piece crumbles (its bonds are disabled, crumbled look). A slice
+  slices; pressure = normal force / the faces of the slices touched on that side (a long side 10 × 30 mm per slice, the
+  top 10 × 55 mm per slice, an end 55 × 30 mm). Above the crush strength for 6 rows (0.2 s) → the touched piece crumbles (its bonds are disabled, crumbled look). A slice
   falling faster than 0.55 m/s (row to row) crumbles too.
-- Cut: contacts of a printed tool (not T00) on the top of a slice whose points span ≤ 3 mm along the block are an edge;
+- Cut: contacts of a printed tool (not T00) on the top of a slice are an edge if all its points on that slice
+  and its two neighbours together span ≤ 3 mm, measured square to an edge up to 2° from square across the block;
   per boundary (the slice side the points are on), ≥ 1 N summed and ≥ 40 mm across the block → that bond is disabled and
   the tool's contacts with the two slices beside the cut are left out of the crush model until its TCP is 10 mm above the
   block's top.
@@ -57,12 +58,13 @@ found through contact (slip test) instead of being planned. A fourth stage (the 
 fingers, and the bump moves the pan after the tofu is in it, so the knife and the lid must use the pan's current pose.
 
 ## 4. Why the stock gripper fails (measured in the original setup)
-Oil: the stock fingers carry none. Tofu: the stock pads touch only a small patch of the block's side: the squeeze that
-lifts a wet block presses them above its crush strength (no grip window). Cutting: no edge. `controls/stock_only.py`.
-Small tongs (`controls/wrong_tool.py`: 36 × 30 mm pads) crush or drop the block.
+Oil: the stock fingers carry none. Tofu: the stock pads touch only two or three of the block's twelve slices: the
+squeeze that holds a wet block comes close to its crush strength or goes above it. Cutting: no edge. `controls/stock_only.py`.
+Small tongs (`controls/wrong_tool.py`: 16 × 30 mm pads on two or three slices) crush or drop the block; pads 36 mm wide can
+still do it (76 % of the crush strength on the public seed, the reference's 39 %).
 
 ## 5. Tool structure
-Open set. T00 → `oil_pad` (TPU95A flange tool: a Ø 70 × 8 mm pad on a 146 mm stem; TCP = the pad's face centre) →
+Open set. T00 → `oil_pad` (TPU95A flange tool: a Ø 70 × 8 mm pad 30 mm in front of a 146 mm stem; TCP = the pad's face centre) →
 `soft_tongs` (TPU95A finger pair: 120 × 30 mm pads at the stock gripping plane; TCP = the pad centre, 132 mm below the
 finger origin; grip ≤ 31.8 N per jaw) → `thin_knife` (PA12 flange tool: a 1.4 × 80 × 45 mm blade; TCP = the edge centre) → T00 (the lid by its knob).
 
@@ -71,8 +73,8 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 
 ## 7. Success predicates
 Oiled (≥ 90 %), tofu in the pan (every slice within 80 mm of the axis, underside −2…+4 mm from the floor, tilt < 10°), not
-crushed, three pieces (bonds after slices 3 and 7 cut, the others intact), lid on (≤ 10 mm off the axis, underside −2…+3 mm from the rim, < 3°, touching the pan), pan in place (< 25 mm from its
-rest pose after the bump, < 5 mm in z, never ≥ 5°), nothing dropped (no slice and not the lid below z 0.80), released and
+crushed, three pieces (bonds after slices 3 and 7, counted from 0, cut, the others intact; each cut while every slice's centre is within 110 mm of the pan's axis and below its rim), lid on (≤ 10 mm off the axis, underside −2…+5 mm from the rim (it rests on the handle's root, 3–5 mm above the rim), < 3°, touching the pan), pan in place (< 25 mm from its
+rest pose after the bump, < 5 mm in z, never ≥ 5°), nothing dropped (no slice and not the lid below z 0.80), released (no touch of 0.5 N or more) and
 still for the last ≥ 1 s (slices and lid < 1 cm/s), physics integrity (the bump block: gravity disabled, declared).
 
 ## 8. Stages

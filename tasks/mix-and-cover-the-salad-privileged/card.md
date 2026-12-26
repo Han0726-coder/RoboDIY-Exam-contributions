@@ -9,14 +9,15 @@
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
-The kitchen island (top measured at build time, nominal z 0.880). The deep salad bowl (the task's own: a 48-gon base
+The kitchen island (top z 0.870, measured at build time). The deep salad bowl (the task's own: a 48-gon base
 disc and 48 convex wall staves, inner radius 95 mm, 200 mm deep inside, inner floor 22 mm above its base, 6 mm wall;
-5 kg, μ 1.0 combine `min`; a free body) holds 24 red tomato cubes (17 mm, 2.5 mm chamfers, 4.5 g) and 24 green cucumber
-chunks (22 × 22 × 10 mm, 1.5 mm chamfers, 4 g), one convex hull each, μ 0.35, max depenetration velocity 0.3 m/s
-(declared solver setting); they spawn on a 24 mm grid on their colour's side of a line through the bowl's axis and settle.
+5 kg, μ 1.0 combine `min`; a free body; its wall is a compliant contact of 100 N/mm and 100 N s/m, a declared solver
+setting: a rigid one let the arm press a 4 g piece through it) holds 24 red tomato cubes (17 mm, 2.5 mm chamfers,
+4.5 g) and 24 green cucumber chunks (22 × 22 × 10 mm, 1.5 mm chamfers, 4 g), one convex hull each, μ 0.35,
+max depenetration velocity 0.3 m/s (declared solver setting); they spawn on a 24 mm grid on their colour's side of a line through the bowl's axis and settle.
 The lid (the task's own: a disc 224 × 6 mm, a knob 32 × 35 mm, a 24-sector lip ring 8 mm deep tapering from 186 to
 170 mm; 450 g, μ 0.5) lies on the island at (−0.32, −7.04). The arm stands on a 0.24 × 0.24 m pedestal at (−0.78, −6.50),
-base z = 0.86, facing −y; the tool station is at (−0.07, −6.45). Inspired by SwapBot (Zhang et al., 2026: stirring
+base z = 0.86, facing −y; the tool station is at (−0.25, −6.45). Inspired by SwapBot (Zhang et al., 2026: stirring
 salad with a swapped-in tool); here the agent designs its own stirrer.
 
 Declared disturbance: a padded block (0.12 × 0.08 × 0.07 m, 60 kg, gravity disabled) parked below the house. After the
@@ -39,7 +40,7 @@ ring of the floor must be swept too) without jamming pieces against the wall (th
 stock fingers for the lid, and a disturbance the agent cannot plan for: the lid must be placed by the sensed bowl pose.
 
 ## 4. Why the stock gripper fails (measured in the original setup)
-The hand (~200 mm along the jaw axis) does not fit in the 190 mm opening at any yaw; the stock fingertips reach 47 mm
+The hand (~200 mm along the jaw axis) does not fit in the 190 mm opening at any yaw; the stock fingertips reach 46 mm
 below the hand's lower face, so they stop ~150 mm above the floor and never touch the salad (M stays 0.01).
 `controls/stock_only.py`. A shorter paddle (`controls/wrong_tool.py`, 150 mm reach) brings the hand onto the rim before
 the blade reaches the pile.
@@ -53,10 +54,11 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 
 ## 7. Success predicates
 Mixed (final M ≥ 0.30 over all 48 pieces), no spill (all pieces in the bowl at the end; none ever farther than the outer
-wall + 10 mm from the axis), bowl in place (< 30 mm from its rest pose after the bump, tilt < 5° over the last 1 s),
+wall + 10 mm from the axis), bowl in place (< 30 mm from its start until the bump begins, < 30 mm from its rest pose
+after the bump until the end, tilt < 5° over the last 1 s),
 covered (lid ≤ 4 mm off the axis, underside within 2 mm of the rim, tilt < 3°, touching the bowl), released and still
-for the last ≥ 1 s (pieces < 2 cm/s, bowl and lid < 1 cm/s), physics integrity (bowl and lid dynamic with gravity; the
-block dynamic with gravity disabled, declared).
+for the last ≥ 1 s (pieces < 2 cm/s, bowl and lid < 1 cm/s; a touch counts from 0.5 N, on a piece from 0.03 N),
+physics integrity (bowl and lid dynamic with gravity; the block dynamic with gravity disabled, declared).
 
 ## 8. Stages
 Mixing under way (M ≥ 0.15) → mixed (M ≥ 0.30) → lid seated on the bowl → done.

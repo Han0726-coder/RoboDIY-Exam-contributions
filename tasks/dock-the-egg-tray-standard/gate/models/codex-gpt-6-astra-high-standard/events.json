@@ -1,0 +1,1304 @@
+[
+ {
+  "t": 9.35833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 13.78,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 29.58
+ },
+ {
+  "t": 63.34167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.4500005830433846,
+   -0.5452665971078174,
+   1.3586380651718262
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     2.702
+    ],
+    [
+     false,
+     2.702
+    ],
+    [
+     true,
+     2.708
+    ],
+    [
+     true,
+     2.708
+    ]
+   ],
+   "target": [
+    0.45,
+    -0.5453,
+    1.3586
+   ],
+   "quat": [
+    -0.2753,
+    0.6991,
+    0.5652,
+    0.3406
+   ],
+   "cmd": [
+    -0.812,
+    0.991,
+    -0.616,
+    -0.581,
+    1.204,
+    0.844,
+    -1.393
+   ]
+  }
+ },
+ {
+  "t": 76.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 42.43,
+  "stopped_by": "force",
+  "lag_mm": 5.04,
+  "held": [],
+  "remaining_mm": 30.96
+ },
+ {
+  "t": 100.74167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.45000568222995313,
+   -0.5851683030734051,
+   1.1221833305853766
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.927
+    ],
+    [
+     true,
+     2.927
+    ],
+    [
+     true,
+     2.927
+    ],
+    [
+     true,
+     2.927
+    ]
+   ],
+   "target": [
+    0.45,
+    -0.5852,
+    1.1222
+   ],
+   "quat": [
+    -0.2418,
+    0.6645,
+    0.6644,
+    0.2419
+   ],
+   "cmd": [
+    -0.853,
+    1.349,
+    -0.524,
+    -0.446,
+    0.864,
+    1.129,
+    -1.808
+   ]
+  }
+ },
+ {
+  "t": 114.64167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 37.36,
+  "stopped_by": "force",
+  "lag_mm": 0.7,
+  "held": [],
+  "remaining_mm": 44.09
+ },
+ {
+  "t": 120.20834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.6400243359426528,
+   -0.493192453834445,
+   1.1349011293785043
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.751
+    ],
+    [
+     false,
+     0.751
+    ],
+    [
+     true,
+     0.767
+    ],
+    [
+     true,
+     0.767
+    ]
+   ],
+   "target": [
+    0.64,
+    -0.4932,
+    1.1349
+   ],
+   "quat": [
+    0.0,
+    1.0,
+    -0.0,
+    0.0001
+   ],
+   "cmd": [
+    -0.478,
+    1.391,
+    -0.728,
+    -0.448,
+    0.725,
+    1.733,
+    0.011
+   ]
+  }
+ },
+ {
+  "t": 121.17501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.121,
+  "duration_s": 1.4
+ },
+ {
+  "t": 122.72501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slim_grip"
+ },
+ {
+  "t": 134.44167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.08,
+   0.58,
+   1.05
+  ]
+ },
+ {
+  "t": 135.44167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_slim_grip",
+  "name": "slim_grip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/slim_grip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 135.44167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slim_grip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 140.17501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slim_grip"
+ },
+ {
+  "t": 156.12501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 51.68,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [],
+  "remaining_mm": 11.73
+ },
+ {
+  "t": 157.20834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 67.96,
+  "stopped_by": "force",
+  "lag_mm": 7.48,
+  "held": [],
+  "remaining_mm": 121.95
+ },
+ {
+  "t": 158.32501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 68.96,
+  "stopped_by": "force",
+  "lag_mm": 6.59,
+  "held": [],
+  "remaining_mm": 212.21
+ },
+ {
+  "t": 170.80834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 74.09,
+  "stopped_by": "force",
+  "lag_mm": 9.88,
+  "held": [],
+  "remaining_mm": 62.79
+ },
+ {
+  "t": 198.07501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 40.91,
+  "stopped_by": "force",
+  "lag_mm": 6.53,
+  "held": [
+   "carton"
+  ],
+  "remaining_mm": 16.93
+ },
+ {
+  "t": 200.50834,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.6307299629979333,
+   -0.41887800040106987,
+   1.4075142758881836
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.009
+    ],
+    [
+     false,
+     0.009
+    ],
+    [
+     false,
+     0.009
+    ],
+    [
+     false,
+     0.009
+    ]
+   ],
+   "target": [
+    0.6307,
+    -0.4189,
+    1.4075
+   ],
+   "quat": [
+    0.0,
+    1.0,
+    -0.0002,
+    0.0001
+   ],
+   "cmd": [
+    -0.612,
+    0.934,
+    0.085,
+    -0.477,
+    -0.07,
+    1.412,
+    0.214
+   ]
+  }
+ },
+ {
+  "t": 209.57501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 125.15,
+  "stopped_by": "force",
+  "lag_mm": 18.73,
+  "held": [
+   "carton"
+  ],
+  "remaining_mm": 263.53
+ },
+ {
+  "t": 211.85834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 62.9,
+  "stopped_by": "force",
+  "lag_mm": 4.04,
+  "held": [],
+  "remaining_mm": 268.4
+ },
+ {
+  "t": 259.27501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.51,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [
+   "egg_orange"
+  ],
+  "remaining_mm": 1.98
+ },
+ {
+  "t": 275.04168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 406.38,
+  "stopped_by": "force",
+  "lag_mm": 1.09,
+  "held": [],
+  "remaining_mm": 16.18
+ },
+ {
+  "t": 286.97501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.94,
+  "stopped_by": "force",
+  "lag_mm": 0.2,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 3.27
+ },
+ {
+  "t": 300.82502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 94.32,
+  "stopped_by": "force",
+  "lag_mm": 0.82,
+  "held": [],
+  "remaining_mm": 69.98
+ },
+ {
+  "t": 302.64168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 42.23,
+  "stopped_by": "force",
+  "lag_mm": 4.82,
+  "held": [],
+  "remaining_mm": 333.06
+ },
+ {
+  "t": 332.37502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 84.47,
+  "stopped_by": "force",
+  "lag_mm": 1.86,
+  "held": [],
+  "remaining_mm": 48.84
+ },
+ {
+  "t": 489.54169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.39,
+  "stopped_by": "force",
+  "lag_mm": 0.7,
+  "held": [],
+  "remaining_mm": 19.03
+ },
+ {
+  "t": 551.1417,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.3298866019358393,
+   -0.46087043593746047,
+   1.3366187842697144
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.181
+    ],
+    [
+     true,
+     2.181
+    ],
+    [
+     true,
+     2.181
+    ],
+    [
+     true,
+     2.181
+    ]
+   ],
+   "target": [
+    0.3299,
+    -0.4609,
+    1.3366
+   ],
+   "quat": [
+    -0.0809,
+    0.9121,
+    0.2189,
+    0.337
+   ],
+   "cmd": [
+    -2.84,
+    -0.556,
+    1.583,
+    -1.977,
+    1.239,
+    1.609,
+    -1.296
+   ]
+  }
+ },
+ {
+  "t": 551.1417,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.32918716512640567,
+   -0.4612664238165915,
+   1.3381646369700821
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ]
+   ],
+   "target": [
+    0.3292,
+    -0.4613,
+    1.3382
+   ],
+   "quat": [
+    -0.0806,
+    0.9124,
+    0.2186,
+    0.3364
+   ],
+   "cmd": [
+    -2.84,
+    -0.556,
+    1.583,
+    -1.977,
+    1.239,
+    1.609,
+    -1.296
+   ]
+  }
+ },
+ {
+  "t": 551.1417,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.329192995344628,
+   -0.46126350688554807,
+   1.3381608082069594
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ]
+   ],
+   "target": [
+    0.3292,
+    -0.4613,
+    1.3382
+   ],
+   "quat": [
+    -0.0806,
+    0.9124,
+    0.2186,
+    0.3364
+   ],
+   "cmd": [
+    -2.84,
+    -0.556,
+    1.583,
+    -1.977,
+    1.239,
+    1.609,
+    -1.296
+   ]
+  }
+ },
+ {
+  "t": 551.1417,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.32919902117197647,
+   -0.4612602778814754,
+   1.3381593226212989
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ]
+   ],
+   "target": [
+    0.3292,
+    -0.4613,
+    1.3382
+   ],
+   "quat": [
+    -0.0806,
+    0.9124,
+    0.2186,
+    0.3364
+   ],
+   "cmd": [
+    -2.84,
+    -0.556,
+    1.583,
+    -1.977,
+    1.239,
+    1.609,
+    -1.296
+   ]
+  }
+ },
+ {
+  "t": 551.1417,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.32918782495047666,
+   -0.4612661085151571,
+   1.3382113717446307
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ]
+   ],
+   "target": [
+    0.3292,
+    -0.4613,
+    1.3382
+   ],
+   "quat": [
+    -0.0806,
+    0.9125,
+    0.2186,
+    0.3363
+   ],
+   "cmd": [
+    -2.84,
+    -0.556,
+    1.583,
+    -1.977,
+    1.239,
+    1.609,
+    -1.296
+   ]
+  }
+ },
+ {
+  "t": 551.1417,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.329192155728061,
+   -0.46126397157305066,
+   1.338173899057228
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ]
+   ],
+   "target": [
+    0.3292,
+    -0.4613,
+    1.3382
+   ],
+   "quat": [
+    -0.0806,
+    0.9125,
+    0.2186,
+    0.3364
+   ],
+   "cmd": [
+    -2.84,
+    -0.556,
+    1.583,
+    -1.977,
+    1.239,
+    1.609,
+    -1.296
+   ]
+  }
+ },
+ {
+  "t": 551.1417,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.32919646724479584,
+   -0.46126152941338433,
+   1.3381642952144888
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ],
+    [
+     true,
+     2.179
+    ]
+   ],
+   "target": [
+    0.3292,
+    -0.4613,
+    1.3382
+   ],
+   "quat": [
+    -0.0806,
+    0.9124,
+    0.2186,
+    0.3364
+   ],
+   "cmd": [
+    -2.84,
+    -0.556,
+    1.583,
+    -1.977,
+    1.239,
+    1.609,
+    -1.296
+   ]
+  }
+ },
+ {
+  "t": 583.35836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.11,
+  "stopped_by": "force",
+  "lag_mm": 3.09,
+  "held": [
+   "lid"
+  ],
+  "remaining_mm": 104.43
+ },
+ {
+  "t": 626.17503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.25,
+  "stopped_by": "force",
+  "lag_mm": 0.28,
+  "held": [
+   "carton"
+  ],
+  "remaining_mm": 14.21
+ },
+ {
+  "t": 655.4917,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.19,
+  "stopped_by": "force",
+  "lag_mm": 0.2,
+  "held": [
+   "egg_blue"
+  ],
+  "remaining_mm": 4.11
+ },
+ {
+  "t": 687.90837,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.43,
+  "stopped_by": "force",
+  "lag_mm": 0.31,
+  "held": [
+   "egg_green"
+  ],
+  "remaining_mm": 3.37
+ },
+ {
+  "t": 708.92504,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.5559993817138602,
+   -0.5410008922317647,
+   1.3466775206724182
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     1.583
+    ],
+    [
+     true,
+     1.583
+    ],
+    [
+     true,
+     1.583
+    ],
+    [
+     true,
+     1.583
+    ]
+   ],
+   "target": [
+    0.556,
+    -0.541,
+    1.3467
+   ],
+   "quat": [
+    0.0,
+    1.0,
+    0.0,
+    -0.0
+   ],
+   "cmd": [
+    -0.506,
+    1.293,
+    -1.662,
+    -0.427,
+    1.536,
+    1.284,
+    -0.165
+   ]
+  }
+ },
+ {
+  "t": 709.02504,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.96,
+  "duration_s": 2.45
+ },
+ {
+  "t": 715.92504,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.21,
+  "stopped_by": "force",
+  "lag_mm": 0.32,
+  "held": [
+   "egg_white"
+  ],
+  "remaining_mm": 5.7
+ },
+ {
+  "t": 736.32504,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.5513241149095952,
+   -0.44226851180589033,
+   1.5085422789722154
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     2.912
+    ],
+    [
+     false,
+     2.912
+    ],
+    [
+     false,
+     2.912
+    ],
+    [
+     false,
+     2.912
+    ]
+   ],
+   "target": [
+    -0.5513,
+    -0.4423,
+    1.5085
+   ],
+   "quat": [
+    0.0,
+    0.9833,
+    0.182,
+    -0.0001
+   ],
+   "cmd": [
+    0.46,
+    -0.808,
+    -2.454,
+    -0.499,
+    -0.51,
+    1.226,
+    -1.929
+   ]
+  }
+ },
+ {
+  "t": 738.07504,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 37.68,
+  "stopped_by": "force",
+  "lag_mm": 0.61,
+  "held": [],
+  "remaining_mm": 173.42
+ },
+ {
+  "t": 739.12504,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 40.44,
+  "stopped_by": "force",
+  "lag_mm": 4.09,
+  "held": [],
+  "remaining_mm": 249.13
+ },
+ {
+  "t": 747.15837,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 43.83,
+  "stopped_by": "force",
+  "lag_mm": 5.43,
+  "held": [],
+  "remaining_mm": 118.99
+ },
+ {
+  "t": 750.27504,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 0.0,
+  "stopped_by": "tracking_lag",
+  "lag_mm": 25.09,
+  "held": [
+   "lid"
+  ],
+  "remaining_mm": 218.18
+ },
+ {
+  "t": 752.00837,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_slim_grip",
+  "to_tool": "T00"
+ },
+ {
+  "t": 764.02504,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.08,
+   0.58,
+   1.05
+  ]
+ },
+ {
+  "t": 765.02504,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_slim_grip",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 768.82504,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 777.55837,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.5801662178548636,
+   -0.554991448171374,
+   1.2328851567540993
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     1.37
+    ],
+    [
+     false,
+     1.37
+    ],
+    [
+     false,
+     1.37
+    ],
+    [
+     false,
+     1.37
+    ]
+   ],
+   "target": [
+    -0.5802,
+    -0.555,
+    1.2329
+   ],
+   "quat": [
+    0.0,
+    0.9839,
+    0.1789,
+    -0.0
+   ],
+   "cmd": [
+    -2.127,
+    1.382,
+    -1.346,
+    -0.431,
+    1.291,
+    1.497,
+    -2.118
+   ]
+  }
+ },
+ {
+  "t": 778.62504,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.5803330322349488,
+   -0.549183165834565,
+   1.2317572815671651
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     3.071
+    ],
+    [
+     true,
+     3.071
+    ],
+    [
+     true,
+     3.071
+    ],
+    [
+     true,
+     3.071
+    ]
+   ],
+   "target": [
+    -0.5803,
+    -0.5492,
+    1.2318
+   ],
+   "quat": [
+    0.0004,
+    0.9841,
+    0.1778,
+    -0.0022
+   ],
+   "cmd": [
+    -2.128,
+    1.382,
+    -1.346,
+    -0.434,
+    1.286,
+    1.492,
+    -2.123
+   ]
+  }
+ },
+ {
+  "t": 778.89171,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.5793147144174029,
+   -0.5492451465730462,
+   1.2319245542468193
+  ],
+  "debug": {
+   "tried": [
+    [
+     true,
+     3.068
+    ],
+    [
+     true,
+     3.068
+    ],
+    [
+     true,
+     3.068
+    ],
+    [
+     true,
+     3.068
+    ]
+   ],
+   "target": [
+    -0.5793,
+    -0.5492,
+    1.2319
+   ],
+   "quat": [
+    -0.0001,
+    0.9841,
+    0.1774,
+    0.0003
+   ],
+   "cmd": [
+    -2.128,
+    1.381,
+    -1.346,
+    -0.436,
+    1.287,
+    1.486,
+    -2.124
+   ]
+  }
+ },
+ {
+  "t": 778.99171,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.701,
+  "duration_s": 2.13
+ },
+ {
+  "t": 803.52504,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   -0.07502821609423527,
+   -0.2250289882156138,
+   1.217455950725686
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.004
+    ],
+    [
+     false,
+     0.004
+    ],
+    [
+     false,
+     0.004
+    ],
+    [
+     false,
+     0.004
+    ]
+   ],
+   "target": [
+    -0.075,
+    -0.225,
+    1.2175
+   ],
+   "quat": [
+    -0.0001,
+    0.9763,
+    0.2166,
+    0.0006
+   ],
+   "cmd": [
+    0.274,
+    1.728,
+    -1.938,
+    -3.043,
+    1.215,
+    1.375,
+    -2.425
+   ]
+  }
+ },
+ {
+  "t": 806.47504,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 86.69,
+  "stopped_by": "force",
+  "lag_mm": 0.83,
+  "held": [],
+  "remaining_mm": 133.25
+ },
+ {
+  "t": 812.97504,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 55.18,
+  "stopped_by": "force",
+  "lag_mm": 0.4,
+  "held": [],
+  "remaining_mm": 3.91
+ }
+]

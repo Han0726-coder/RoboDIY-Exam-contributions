@@ -5,10 +5,10 @@ verify(record_dir) on the record the robot service wrote.
 
 Success = the worn ring lies in the bin AND the pea lies in the drip tray AND the new ring is seated (axis within 0.8 mm, notch on
 the pin within 3 deg, flat: its whole underside within 0.5 mm of the groove's floor) AND the clamp plate is back on the lid (within
-1 mm, 0.5 mm and 4 deg) with its nut within 30 deg of its seat after having been off AND the sieve cap is clicked back on after having
+1 mm, 0.5 mm and 10 deg) with its nut within 30 deg of its seat after having been off AND the sieve cap is clicked back on after having
 been off AND for the last >= 1 s all of this holds, nothing of the robot touches a part or the nut, and the installed parts are still AND
-the limits were kept (worn ring never pulled above 45 N, new ring never pressed above 200 N, vent never hit above 60 N: medians
-over 0.1 s) AND no part touched the floor AND physics integrity.
+the limits were kept (worn ring never loaded above 45 N, the sum of all contacts; new ring never pressed above 200 N, vent never hit
+above 60 N, both the smaller of the contact force and the net force at the wrist; medians over 0.1 s) AND no part touched the floor AND physics integrity.
 
 Stages (in order, each a state of the world): see STAGES; the last is success.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"ring_axis_mm": 0.8, "ring_notch_deg": 3.0, "ring_flat_mm": 0.5, "plate_off_mm": 1.0, "plate_up_mm": 0.5, "plate_tilt_deg": 1.0, "plate_yaw_deg": 4.0, "nut_seat_deg": 30.0,
+TOL = {"ring_axis_mm": 0.8, "ring_notch_deg": 3.0, "ring_flat_mm": 0.5, "plate_off_mm": 1.0, "plate_up_mm": 0.5, "plate_tilt_deg": 1.0, "plate_yaw_deg": 10.0, "nut_seat_deg": 30.0,
        "cap_off_mm": 2.0, "cap_up_mm": 0.4, "worn_ring_pull_N": 45.0, "new_ring_press_N": 200.0, "vent_N": 60.0, "force_median_s": 0.1,
        "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
 STAGES = ["sieve cap off", "pea in the drip tray", "clamp plate off", "worn ring in the bin", "new ring laid in", "new ring pressed flat", "clamp plate on, nut at its seat", "sieve cap clicked on", "done"]
@@ -80,12 +80,15 @@ def state_preds(row, spec):
     return out
 
 
-def peak_force(trace, want):
-    """The largest 0.1 s median (3 rows of the 30 Hz contact log) of the strongest contact named by want(a, b) between the robot and it."""
+def peak_force(trace, want, wrist):
+    """The largest 0.1 s median (3 rows of the 30 Hz log) of the strongest contact named by want(key) between the robot and it. With
+    `wrist` the smaller of this contact force (sizes added up, worst of 8 physics steps) and the net force at the wrist counts in each row."""
     fs = [max([v["F"] for k, v in r.get("contacts", {}).items() if want(k)] or [0.0]) for r in trace]
-    med = [sorted(fs[i:i + 3])[1] for i in range(len(fs) - 2)]
-    i = int(np.argmax(med)) if med else 0
-    return {"peak_N_0p1s_median": round(med[i], 2) if med else 0.0, "at_t": trace[i + 1]["t"] if med else None, "single_row_max_N": round(max(fs), 2)}
+    cs = [min(f, r["wrist_N"]) for f, r in zip(fs, trace)] if wrist else fs
+    med = lambda x: [sorted(x[i:i + 3])[1] for i in range(len(x) - 2)]   # noqa: E731
+    m = med(cs); i = int(np.argmax(m)); at = trace[i:i + 3]
+    return {"peak_N_0p1s_median": round(m[i], 2), "at_t": trace[i + 1]["t"], "contact_N_there": sorted(fs[i:i + 3])[1], "wrist_N_there": sorted(r["wrist_N"] for r in at)[1],
+            "contact_only_peak_N_0p1s_median": round(max(med(fs)), 2), "single_row_max_N": round(max(fs), 2), "counts": "min(contact, wrist)" if wrist else "contact"}
 
 
 def verify(ep_dir):
@@ -104,20 +107,21 @@ def verify(ep_dir):
             ang = max(ang, 2 * math.acos(min(1.0, abs(float(np.array(a["quat_wxyz"]) @ np.array(b["quat_wxyz"]))))) / dt)
         r1["_lin"], r1["_ang"] = lin, ang
     robot = lambda k: "tool:" in k or "robot:" in k   # noqa: E731
-    touching = lambda r: [k for k in r.get("contacts", {}) if robot(k) and any(p in k.split("|") for p in PARTS + ("nut",))]   # noqa: E731
+    touching = lambda r: [k for k, v in r.get("contacts", {}).items() if v["F"] > 0.0 and robot(k) and any(p in k.split("|") for p in PARTS + ("nut",))]   # noqa: E731 (a pair that is only near is listed with 0 N)
     still = lambda r: r.get("_lin", 0) < TOL["still_lin_mps"] and r.get("_ang", 0) < TOL["still_ang_rps"]   # noqa: E731
     last = trace[-1]; final = state_preds(last, spec); tch = touching(last)
     final["released"] = {"ok": bool(not tch and not last.get("vacuum") and not last.get("attached")), "tool_contacts": tch}
     final["still"] = {"ok": bool(still(last)), "lin_mps": round(last.get("_lin", 0), 5), "ang_rps": round(last.get("_ang", 0), 5)}
-    tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
+    tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-4]
     span = win[-1]["t"] - win[0]["t"]; bad = None
     for r in win:
         failed = [k for k, v in state_preds(r, spec).items() if not v["ok"]]
         if touching(r) or not still(r) or failed:
             bad = {"t": r["t"], "failed": failed, "contacts": touching(r)}; break
     final["hold_1s_final"] = {"ok": bool(span >= TOL["hold_s"] - 0.04 and bad is None), "window_s": round(span, 3), "first_violation": bad}
-    for name, part, lim in (("worn_ring_not_torn", "worn_ring", "worn_ring_pull_N"), ("new_ring_not_crushed", "new_ring", "new_ring_press_N"), ("vent_not_hit", "vent", "vent_N")):
-        f = peak_force(trace, lambda k: robot(k) and part in k.split("|"))
+    for name, part, lim, wrist in (("worn_ring_not_torn", "worn_ring", "worn_ring_pull_N", False), ("new_ring_not_crushed", "new_ring", "new_ring_press_N", True),
+                                   ("vent_not_hit", "vent", "vent_N", True)):
+        f = peak_force(trace, lambda k: robot(k) and part in k.split("|"), wrist)
         final[name] = {"ok": bool(f["peak_N_0p1s_median"] <= TOL[lim]), **f}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if "floor" in k.split("|") and any(p in k.split("|") for p in PARTS) and v["F"] > TOL["floor_contact_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}

@@ -18,9 +18,14 @@ import numpy as np
 from robodiy_sim import env as E
 from robodiy_sim import api as API
 from robodiy_sim import author as S
+from robodiy_sim import franka_kin as K
+
+def _is_robot(name):
+    return name.startswith("tool:") or name.startswith("robot:")
+
 
 PER_ARM = ("robot", "ctrl", "ik", "cmd", "cmd_vel", "tool", "vacuum", "suction_joint", "attached", "attach_rel", "groups",
-           "base_z", "base_xy", "robot_root", "station_key", "prints_done", "_yaw", "_tilt")
+           "base_z", "base_xy", "robot_root", "station_key", "prints_done", "_yaw", "_tilt", "_blocked", "_pressed", "_loose", "_cup_way", "_cup_free", "_cup_load", "_cup_side")
 GAINS = (np.array([4000.] * 4 + [1800.] * 3 + [6000.] * 2), np.array([180.] * 4 + [100.] * 3 + [80.] * 2))
 
 
@@ -49,7 +54,7 @@ class BimanualEnv(E.Env):
         super().__init__(H, spec, out_dir, task, render=render, log=log)
         self.arm = "right"
         self.base_xy = np.asarray(spec["robot_base"][:2], float); self.robot_root = "/World/Franka"; self.station_key = "station"
-        self.prints_done = []
+        self.prints_done = []; self._wr_other = []
         self.arms = {"right": {}, "left": {}}
         r2 = H["robot2"]; c2 = r2.get_articulation_controller(); c2.set_gains(kps=GAINS[0], kds=GAINS[1])
         ik2 = KinematicsSolver(r2, end_effector_frame_name="panda_hand")
@@ -57,9 +62,9 @@ class BimanualEnv(E.Env):
         cmd2 = np.asarray(r2.get_joint_positions(), float).copy()
         cfg = spec["arms"]["left"]
         self.arms["left"] = {"robot": r2, "ctrl": c2, "ik": ik2, "cmd": cmd2, "cmd_vel": np.zeros_like(cmd2), "tool": "T00", "vacuum": False,
-                             "suction_joint": None, "attached": None, "attach_rel": None, "groups": H["groups2"], "base_z": float(cfg["base"][2]),
+                             "suction_joint": None, "attached": None, "attach_rel": None, "_pressed": False, "_loose": 0, "_cup_way": [], "_cup_free": False, "_cup_load": None, "_cup_side": [], "groups": H["groups2"], "base_z": float(cfg["base"][2]),
                              "base_xy": np.asarray(cfg["base"][:2], float), "robot_root": "/World/Franka2", "station_key": cfg["station_key"],
-                             "prints_done": [], "_yaw": 0.0, "_tilt": 0.0}
+                             "prints_done": [], "_yaw": 0.0, "_tilt": 0.0, "_blocked": None}
         self._max_total = self.max_prints
         self.use_arm("left"); self.apply_tool_drive("T00"); self.use_arm("right")
 
@@ -79,11 +84,57 @@ class BimanualEnv(E.Env):
         nxt = self.arms[name]
         for k in PER_ARM:
             setattr(self, k, nxt[k])
-        self.arm = name
-        self._wr_hist = []                                              # the wrist sensor of the arm now active
+        self.arm = name; self._forget_pairs()                           # whose wrist a contact counts for has changed
+        self._wr_hist, self._wr_other = self._wr_other, self._wr_hist   # the wrist sensor of the arm now active
         self.max_prints = self._max_total - len(cur["prints_done"])     # print limit counts both arms' copies
         self.sync_yaw()
         return {"ok": True, "arm": name}
+
+    def _read_contacts(self):
+        super()._read_contacts()
+        self._wr_other.append(self._other_wrench())                     # the other arm's sensor goes on reading
+        if len(self._wr_other) > E.LOG_EVERY: del self._wr_other[0]
+
+    def _watch_other_cup(self):
+        """The arm that is not active may lose the part on its cup, too: the same check as env.Env._suction_update."""
+        from pxr import UsdPhysics
+        o = "left" if self.arm == "right" else "right"; b = self.arms[o]
+        if not b.get("attached"): return
+        p, q = b["robot"].end_effector.get_world_pose()
+        rel = E.quat_to_mat(np.asarray(q, float)).T @ (np.asarray(self.parts[b["attached"]].get_world_pose()[0], float) - np.asarray(p, float))
+        off = float(np.linalg.norm(rel - b["attach_rel"]))
+        if off > 0.004:
+            self.event("vacuum_seal_lost", part=b["attached"], drift_mm=round(off * 1000, 2), arm=o)
+            if b["suction_joint"]: UsdPhysics.Joint(self.stage.GetPrimAtPath(b["suction_joint"])).CreateJointEnabledAttr().Set(False)
+            b["suction_joint"] = b["attached"] = b["attach_rel"] = None
+
+    def _other_wrench(self):
+        """The step's contact wrench on the arm that is not active (see env.Env._read_contacts_fast)."""
+        from pxr import PhysicsSchemaTools
+        if self._arrays is not None:                                    # the sums of this step are there already
+            return np.zeros(6) if self._last is None else (self._last[1][:, 1:] * self._last[0][:, 3:4]).sum(0)
+        cn = self._cname; w = np.zeros(6); mine = self._other_side
+        rep = self.sim_if.get_full_contact_report() if self._friction_anchors else self.sim_if.get_contact_report()
+        headers, data = rep[0], rep[1]
+        for h in headers:
+            if h.num_contact_data == 0: continue
+            nm = []
+            for i in (h.collider0, h.collider1):
+                n = cn.get(i)
+                if n is None: n = cn[i] = self.name_of(str(PhysicsSchemaTools.intToSdfPath(i)))
+                nm.append(n)
+            r0, r1 = mine(nm[0]), mine(nm[1])
+            if r0 == r1: continue
+            sg = -1.0 if r1 else 1.0
+            for i in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+                im = data[i].impulse; ps = data[i].position
+                fx = sg * float(im[0]) / E.DT; fy = sg * float(im[1]) / E.DT; fz = sg * float(im[2]) / E.DT
+                px = float(ps[0]); py = float(ps[1]); pz = float(ps[2])
+                w += (fx, fy, fz, py * fz - pz * fy, pz * fx - px * fz, px * fy - py * fx)
+        return w
+
+    def _other_side(self, name):
+        return _is_robot(name) and name.startswith(("tool:L.", "robot:L.")) == (self.arm != "left")
 
     def _wrench_side(self, name):
         """The wrist sensor reads the ACTIVE arm's links, fingers and tool (the other arm counts as the outside world)."""
@@ -120,6 +171,12 @@ class BimanualEnv(E.Env):
         k = key.replace("tool:L.", "").replace("robot:L.", "")
         return "tool:" in k or "robot:" in k
 
+    def _clear_of_arm(self, points):
+        """At least 12 cm between these points of the active arm and the other arm (its joints, hand and tool tip, and the middle between neighbours)."""
+        o = self.other; p, q = o("robot").get_world_pose(); Rb = E.quat_to_mat(np.asarray(q, float)); T, _, P = K.fk(np.asarray(o("cmd"), float)[:7])
+        tip = T[:3, 3] + T[:3, 2] * S.TOOLS_PUBLIC_TCP[o("tool")]; A = np.vstack([P[1:], T[:3, 3], tip]); A = np.vstack([A, (A[1:] + A[:-1]) / 2]) @ Rb.T + np.asarray(p, float)
+        return float(np.linalg.norm(points[:, None] - A[None], axis=2).min()) >= 0.12
+
     def _my_tool(self, key):
         """Does contact key `key` involve the ACTIVE arm's tool (fingers or mounted tool)?"""
         return ("tool:L." in key) if self.arm == "left" else ("tool:" in key.replace("tool:L.", ""))
@@ -128,27 +185,22 @@ class BimanualEnv(E.Env):
         held = {self.attached} if self.attached else set()
         for k, v in self.contact_tick_prev.items():
             if self._my_tool(k) and v["force_max_N"] > 0.5:
-                held |= {p for p in E.PARTS if p in k}
+                held |= {p for p in E.PARTS if self._names(p, k)}
         return held
 
-    def tool_contact_force(self, exclude=()):
+    def tool_contact_force(self, exclude=(), group=()):
         """As env.Env.tool_contact_force, counting only the active arm's contacts (the other arm may be squeezing a
         part at its full grip force the whole time)."""
         f = 0.0
         for k, v in self.contact_tick_prev.items():
             robot_side = self._mine(k)
             other_side = ("tool:" in k or "robot:" in k) and not robot_side
-            held_side = any(p in k for p in exclude)
-            if (robot_side and not held_side) or (held_side and not robot_side and not other_side):
+            held_side = any(self._names(p, k) for p in exclude)
+            if (robot_side and not held_side) or (held_side and not robot_side and not other_side and not self._within(k, group or exclude)):
                 f = max(f, v["force_max_N"])
         return f
 
     # ------------------------------------------------------------------ geometry relative to the active arm's base
-    def via_point(self, p0, p1, r_min=0.30, r_via=0.46):
-        b = np.array([self.base_xy[0], self.base_xy[1], 0.0])
-        v = super().via_point(np.asarray(p0, float) - b, np.asarray(p1, float) - b, r_min, r_via)
-        return None if v is None else v + b
-
     def tool_service(self, tid, speed=0.25):
         """env.Env.tool_service at the active arm's station, with bearings measured from the active arm's base."""
         saved = self.spec["station"]
@@ -170,16 +222,16 @@ class BimanualEnv(E.Env):
             return {"ok": False, "reason": "unknown tool id"}
         if tid in self.printed and tid not in self.prints_done and self.prints_total() >= self._max_total:
             return {"ok": False, "reason": f"print limit reached ({self._max_total} prints per episode, both arms)"}
-        if self.attached or self.held_now():
-            return {"ok": False, "reason": f"the tool is holding/touching {sorted(self.held_now() | ({self.attached} if self.attached else set()))}; release it (open jaws / vacuum off) and move clear before requesting a tool"}
+        if self.attached or self.held_now(): return self._still_holds()
+        if self.vacuum: self.set_vacuum(False)                         # as in env.Env.tool_service
         st = self.spec["station"]; cx, cy = st["center_xy"]; top = st["top_z"]
         self.in_service = True; old = self.tool
         prev_phase = self.phase; self.phase = "tool_service"
         self.event("service_start", from_tool=old, to_tool=tid, arm=self.arm)
         if E.TOOL_KIND[old] == "fingers": self.set_jaw(min(0.08, 0.08 + E.JAW_OFFSET[old]) if old != "T78" else 0.009, 0.4)
         p, _ = self.hand_pose()
-        safe = max(self.base_z + 0.42, self.spec['clear_top_z'] + 0.12 + self.tcp_z(old))
-        above = top + 0.06 + max(self.tcp_z(old), 0.11)
+        safe = max(self.base_z + 0.42, self.spec['clear_top_z'] + 0.12 + self._tip(old))
+        above = top + 0.06 + max(self._tip(old), 0.11)
         cur, _t = self.measured_yaw_tilt()
         wrap = lambda a: (a + 180.0) % 360.0 - 180.0
         dB = math.degrees(math.atan2(cy - by, cx - bx) - math.atan2(p[1] - by, p[0] - bx)); dB = wrap(dB)
@@ -191,11 +243,9 @@ class BimanualEnv(E.Env):
             cands.append((abs(q7 - math.radians(dq)) > 2.75, abs(dq), sy0, dq))
         cands.sort()
         sy = arrive + cands[0][3]
-        self._move_hand_abs([p[0], p[1], max(p[2], safe)], cur, speed)
-        self._move_hand_abs([cx, cy, max(above, safe)], arrive, speed)
-        self._move_hand_abs([cx, cy, max(above, safe)], sy, speed)
-        tip_new = self.tcp_z(tid) + 0.012 if tid in S.TOOLS_PUBLIC_TCP else 0.12
-        ins = max(top - 0.03, top - st["depth"] + 0.015 + max(self.tcp_z(old) + 0.012, tip_new))
+        bad = self._over(p, cur, _t, safe, (cx, cy), above, arrive, sy, speed)
+        if bad: self.in_service = False; self.phase = prev_phase; return self._not_over(bad, old)
+        ins = max(top - 0.03, top - st["depth"] + 0.015 + max(self._tip(old), self._tip(tid)) + 0.012)
         self._move_hand_abs([cx, cy, ins], sy, 0.08)
         hp = self.hand_pose()[0]
         if abs(hp[0] - cx) > 0.03 or abs(hp[1] - cy) > 0.03 or hp[2] > ins + 0.02:
@@ -214,31 +264,16 @@ class BimanualEnv(E.Env):
         self.cmd[7:] = (0.03 if tid != "T78" else 0.0) if E.TOOL_KIND[tid] == "fingers" else 0.0
         self.event("service_swap_assumed", from_tool=old, to_tool=tid, arm=self.arm, label="assumed tool service (black box)")
         self.hold(1.2)
-        self._move_hand_abs([cx, cy, top + 0.06 + max(self.tcp_z(tid), 0.11)], sy, 0.08)
+        out = self._leave(cx, cy, top, tid, sy)
         self._yaw = sy
         self.event("service_done", tool=tid, arm=self.arm)
         self.in_service = False; self.phase = prev_phase
-        return {"ok": True, "tool": tid, "previous_tool": old, "arm": self.arm}
+        return {"ok": True, "tool": tid, "previous_tool": old, "arm": self.arm, **self._came_out(out)}
 
     # ------------------------------------------------------------------ suction joint on the active arm's hand
-    def _attach(self, part, check):
-        from pxr import UsdPhysics, Gf
-        self.cmd[:7] = np.asarray(self.robot.get_joint_positions(), float)[:7]; self.cmd_vel[:] = 0.0
-        hp, hq = self.hand_pose(); pp, pq = self.parts[part].get_world_pose()
-        Th = Gf.Matrix4d().SetRotateOnly(Gf.Quatd(float(hq[0]), Gf.Vec3d(*map(float, hq[1:])))); Th.SetTranslateOnly(Gf.Vec3d(*map(float, hp)))
-        Tp = Gf.Matrix4d().SetRotateOnly(Gf.Quatd(float(pq[0]), Gf.Vec3d(*map(float, pq[1:])))); Tp.SetTranslateOnly(Gf.Vec3d(*map(float, pp)))
-        rel = Tp * Th.GetInverse()
-        path = f"/World/SuctionJoint_{len(self.events)}"
-        j = UsdPhysics.FixedJoint.Define(self.stage, path)
-        j.CreateBody0Rel().SetTargets([self.robot_root + "/panda_hand"]); j.CreateBody1Rel().SetTargets([E.PARTS[part]])
-        j.CreateLocalPos0Attr().Set(Gf.Vec3f(rel.ExtractTranslation())); j.CreateLocalRot0Attr().Set(Gf.Quatf(rel.ExtractRotationQuat()))
-        j.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); j.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
-        cup = self.cups[self.tool]
-        j.CreateBreakForceAttr().Set(float(cup["holding_force_N"])); j.CreateBreakTorqueAttr().Set(float(cup["holding_force_N"]) * float(cup["radius"]))
-        self.suction_joint = path; self.attached = part
-        self.attach_rel = E.quat_to_mat(hq).T @ (np.asarray(pp, float) - hp)
-        self.event("vacuum_seal_ok_attach", part=part, joint=path, arm=self.arm, check={k: check[k] for k in ("target", "reasons")},
-                   label="modeled vacuum: declared attach after measured seal check")
+    def _hand_path(self): return self.robot_root + "/panda_hand"
+
+    def _which_arm(self): return {"arm": self.arm}
 
     # ------------------------------------------------------------------ audit: task-declared pose writes (T14 cap swap)
     def integrity_audit(self):
@@ -254,22 +289,24 @@ class BimanualEnv(E.Env):
     # ------------------------------------------------------------------ state log: both arms
     def snapshot_state(self):
         r = super().snapshot_state()
+        self._watch_other_cup()
         o = "left" if self.arm == "right" else "right"; b = self.arms[o]
         p, q = b["robot"].end_effector.get_world_pose()
         r["arm"] = self.arm
         r["other_arm"] = {"arm": o, "tool": b["tool"], "q": np.asarray(b["robot"].get_joint_positions(), float).round(6).tolist(),
-                          "hand_pos": np.asarray(p, float).round(6).tolist(), "hand_quat": np.asarray(q, float).round(6).tolist()}
+                          "hand_pos": np.asarray(p, float).round(6).tolist(), "hand_quat": np.asarray(q, float).round(6).tolist(),
+                          "vacuum": bool(b.get("vacuum")), "attached": b.get("attached")}
         return r
 
     def arm_state(self, name):
         """Public per-arm state for observe()."""
         b = self.arms[name] if name != self.arm else {k: getattr(self, k) for k in PER_ARM}
         p, q = b["robot"].end_effector.get_world_pose(); p = np.asarray(p, float); q = np.asarray(q, float)
-        tcp = p + E.quat_to_mat(q) @ np.array([0, 0, S.TOOLS_PUBLIC_TCP[b["tool"]]])
+        tcp = p + E.quat_to_mat(q) @ self.tcp_vec(b["tool"])
         qj = np.asarray(b["robot"].get_joint_positions(), float)
         jaw = float(qj[7] + qj[8] + E.JAW_OFFSET[b["tool"]]) if E.TOOL_KIND[b["tool"]] == "fingers" else None
         return {"tool": b["tool"], "tcp_xyz": tcp.round(5).tolist(), "hand_flange_xyz": p.round(5).tolist(), "hand_quat_wxyz": q.round(5).tolist(),
-                "joints_rad": qj[:7].round(5).tolist(), "jaw_opening_m": jaw, "vacuum_on": b["vacuum"], "vacuum_holding": b["attached"],
+                "joints_rad": qj[:7].round(5).tolist(), "jaw_opening_m": jaw, "vacuum_on": b["vacuum"], "vacuum_holding": b["attached"] if not self._v050 or b["suction_joint"] and b["suction_joint"] not in self._gone or b["_pressed"] and b["_loose"] <= 3 else None,
                 "base_xyz": [float(b["base_xy"][0]), float(b["base_xy"][1]), float(b["base_z"])]}
 
 
@@ -290,11 +327,11 @@ class BimanualAPI(API.RobotAPI):
         env = self._env
         o["arm"] = env.arm
         o["arms"] = {a: env.arm_state(a) for a in ("right", "left")}
-        o["prints_used"] = env.prints_total()
+        o["prints_used"] = env.prints_total(); o["prints_max"] = env._max_total
         return o
 
     def inspect_tools(self):
         r = super().inspect_tools()
-        r["prints_used"] = self._env.prints_total(); r["arm"] = self._env.arm
+        r["prints_used"] = self._env.prints_total(); r["prints_max"] = self._env._max_total; r["arm"] = self._env.arm
         r["note"] = "tools are per arm: request_tool() mounts on the ACTIVE arm; a design used on both arms is printed twice"
         return r

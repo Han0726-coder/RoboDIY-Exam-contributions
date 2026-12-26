@@ -28,6 +28,8 @@ CARD_L, CARD_W, CARD_H = 0.150,0.034,0.100
 TONGUE_X, TONGUE_DEPTH = -0.014,0.014
 SSD_L, SSD_W, SSD_T = 0.080,0.022,0.0035
 SSD_ANGLE = 22.5
+# The gold edge engages anywhere within SEAT_REACH of its seat and is drawn to within SEAT_PLAY of it (the verifier allows 2 mm).
+SEAT_REACH, SEAT_DEEP, SEAT_PLAY, SEAT_SQUARE = 0.0020, 0.00075, 0.0013, 3.0
 NODE = (0.260, 0.360, 0.135)                  # outer x, y, tall
 WALL, NFLOOR = 0.004, 0.004
 COVER = (0.250, 0.350, 0.003)
@@ -332,7 +334,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -386,7 +388,7 @@ def add_slot(A,sp):
         path=ROOT+"/"+group
         # A chamfered connector guides the 1.6 mm tongue over its last 8 mm.
         A.xform(path,(cx+TONGUE_X,cy,cz))
-        block(A,path+"/Floor",(0,0,-.0025),(.018,.127,.005),look,pm)
+        block(A,path+"/Floor",(0,0,-.0025),(.017,.127,.005),look,pm)   # 0.5 mm beside the seated SSD, which lies lower
         for side in (-1,1):
             lo,hi=sorted((side*.0018,side*.006))
             A.make_collider(A.chamfered_bar(path+f"/Rail{side+1}",(lo,-.063,0),(hi,.063,.008),0,-side,.0015,True,look),pm,.0003)
@@ -419,7 +421,11 @@ def add_slot(A,sp):
                 A.box(P+f"Fin{n}",(cx,y+lo+(hi-lo)*(n+.5)/6,z+.1016),(.021,.0015,.00025),black,.00005)
     lx,ly,lz=sp["latch_xyz"]
     lp=S.rigid(A,PARTS["latch"],(lx,ly,lz),0,.018)
-    block(A,PARTS["latch"]+"/Button",(0,0,-.002),(.009,.013,.004),A.mat("LatchIvory",(.87,.84,.68),.55),pm)
+    # The collider is .2 mm smaller all round, with a rest offset of .2 mm: it is felt where it is drawn. A narrow flat pin never
+    # enters the box then; when it did, by some hundredths of a millimetre, the solver threw it sideways with up to 60 N.
+    A.box(PARTS["latch"]+"/Button",(0,0,-.002),(.009,.013,.004),A.mat("LatchIvory",(.87,.84,.68),.55),.0005)
+    face=A.collider_box(PARTS["latch"]+"/ButtonCol",(0,0,-.002),(.0086,.0126,.0036),pm,.001)
+    PhysxSchema.PhysxCollisionAPI(face).GetRestOffsetAttr().Set(.0002)
     # The insulating guide has a small inspection opening above the recessed button.
     block(A,ROOT+"/Coolers/LatchGuide",(lx+.006,ly,lz+.025),(.005,.017,.003),black,pm)
     # Visible board furniture and stamped ventilation slots in the case wall.
@@ -466,6 +472,10 @@ def add_ssd(A,sp):
     block(A,P+"/SocketBack",(sx,sy-.0044,sz),(.029,.006,.008),black,pm)
     for side in (-1,1):
         block(A,P+f"/Guide{side+1}",(sx+side*.0128,sy+.002,sz),(.002,.008,.007),black,pm)
+    # The connector's lower lip carries the gold edge at seat height, so that a board lowered to a stop is level with the
+    # contacts and slides in without a step up to the black block. 0.1 mm of air under the flat board.
+    sec=((-.0015,-.0045),(-.0015,-.00185),(.0062,-.00185),(.0088,-.0045))
+    _hull(A,P+"/Lip",[[sx+dx,sy+u,sz+v] for u,v in sec for dx in (-.0117,.0117)],black,A.pmat("socket_lip",.15,.12,combine="min"))
     block(A,P+"/Standoff",(sx,sy+.075,sz-.0033),(.013,.011,.003),gold,pm)
     A.box(P+"/ClipLip",(sx,sy+.0807,sz+.00265),(.008,.006,.0016),tray,.0002)
     block(A,P+"/ClipFoot",(sx,sy+.084,sz-.001),(.008,.004,.006),tray,pm)
@@ -495,9 +505,10 @@ def post_build(H,sp):
 
 
 def name_of(p):
+    # No name contains a part's name: the guarded move looks for the held part's name inside the contact names.
     if "/Mech/Screw" in p: return "screw"+p.split("/Mech/Screw")[1][0]
-    for key,name in (("Node","case"),("Coolers","cooler"),("M2","ssd socket"),("Slot","slot"),("Bench","bench"),
-                     ("RedBin","red tray"),("Stand","card stand"),("SSDTray","ssd tray")):
+    for key,name in (("Node","case"),("Coolers","cooler"),("M2","m2 socket"),("Slot","slot"),("Bench","bench"),
+                     ("RedBin","red tray"),("Stand","card stand"),("SSDTray","m2 tray")):
         if "/"+key+"/" in p: return name
     return None
 
@@ -510,7 +521,7 @@ def _st(env):
             h=SingleRigidPrim(prim_path=MECH+f"/Screw{k}/Head",name=f"fastener{k}"); h.initialize(); heads.append(h)
         env._desktop={"heads":heads,"prev":[_yaw(h.get_world_pose()[1]) for h in heads],"acc":[0.,0.],
                       "clamp":CLAMP_J,"clamped":True,"opened":False,"n_clamp":0,
-                      "released":False,"button_caught":False,"old_out":False,"insert":False,"home":False,"socket":False,"clip":False,"changes":[]}
+                      "released":False,"button_caught":False,"old_out":False,"insert":False,"home":False,"socket":False,"edge":None,"clip":False,"changes":[]}
     return env._desktop
 
 
@@ -554,11 +565,12 @@ def update_cards(env,st,sp):
     tilt=_tilt(_R(n["quat_wxyz"])); yaw=abs(_yaw(n["quat_wxyz"]))
     if st["old_out"] and not st["home"]:
         near=max(abs(new[:2]))<.002 and tilt<4 and yaw<3
-        want=bool(near and new[2]<.00465)
+        want=bool(near and new[2]<.00465); was=st["insert"]
         if want!=st["insert"]:
             _enable(env,st,MECH+"/NewContacts",want,"card on connector contacts" if want else "contacts clear")
             st["insert"]=want
-        if near and abs(new[2])<.0005 and tilt<2 and yaw<1.8:
+        # Pressed home against the contacts: a card that only fell between two samples has not met them yet.
+        if was and near and abs(new[2])<.0005 and tilt<2 and yaw<1.8:
             _enable(env,st,MECH+"/NewContacts",False,"replacement seated")
             _fixed(env.stage,MECH+"/NewLatch",PARTS["new_card"],n["pos"],n["quat_wxyz"])
             _change(env,st,MECH+"/NewLatch","latched"); st["home"]=True
@@ -576,13 +588,18 @@ def update_cards(env,st,sp):
 def update_ssd(env,st,sp):
     s=env.part_state("ssd"); R=_R(s["quat_wxyz"]); d=np.array(s["pos"])-sp["ssd_socket_xyz"]
     angle=math.degrees(math.atan2(R[2,1],R[1,1]))
-    if not st["socket"] and np.linalg.norm(d)<.00075 and 20<=angle<=25 and abs(_yaw(s["quat_wxyz"]))<2 and abs(R[2,0])<.035:
-        # The socket captures the actual contact point within its seating clearance.
+    off=float(np.linalg.norm(d)); yaw=_yaw(s["quat_wxyz"]); was=st["edge"]; st["edge"]=d
+    slow=was is not None and np.linalg.norm(d-was)<.0002                          # by its path: a squeezed board reports a false velocity
+    # A moving edge slides on towards the seat; one that stops anywhere within reach of it engages there.
+    if not st["socket"] and off<=(SEAT_REACH if slow else SEAT_DEEP) and 20<=angle<=25 and abs(yaw)<SEAT_SQUARE and abs(R[2,0])<math.sin(math.radians(SEAT_SQUARE)):
+        # The hinge sits where the edge is, drawn in to the contacts' play, clear of the slot beside it, and high enough for
+        # the flat board to clear the lip.
+        at=d*min(1.,SEAT_PLAY/max(off,1e-9)); at[0]=max(at[0],-.0003); at[2]=max(at[2],-.00005)
         hinge=UsdPhysics.RevoluteJoint(env.stage.GetPrimAtPath(MECH+"/M2Socket"))
-        hinge.GetLocalPos0Attr().Set(Gf.Vec3f(*map(float,s["pos"])))
+        hinge.GetLocalPos0Attr().Set(Gf.Vec3f(*map(float,at+sp["ssd_socket_xyz"])))
         _enable(env,st,MECH+"/M2Socket",True,"angled board nose in socket")
         env.event("ssd_entered",angle_deg=round(angle,2),label="SSD edge engaged"); st["socket"]=True
-    if st["socket"] and not st["clip"] and abs(angle)<.55:
+    if st["socket"] and not st["clip"] and angle<.55:                             # also a tail that passed level between two samples
         _enable(env,st,MECH+"/M2Socket",False,"tail clipped")
         _fixed(env.stage,MECH+"/SSDClip",PARTS["ssd"],s["pos"],s["quat_wxyz"])
         _change(env,st,MECH+"/SSDClip","spring clip holds tail")
@@ -591,7 +608,7 @@ def update_ssd(env,st,sp):
 
 
 FRICTION_ANCHORS = True
-LOAD_PARTS = ("ssd","new_card","latch","case","ssd socket","slot","cooler")
+LOAD_PARTS = ("ssd","new_card","latch","case","m2 socket","slot","cooler")
 
 
 def on_contact_wants(n0,n1):
@@ -613,7 +630,7 @@ def extra_state(env):
     a,g=update_cover(env,st,sp); depth,new,tilt=update_cards(env,st,sp); angle,d=update_ssd(env,st,sp)
     loads={k:round(30*v,3) for k,v in getattr(env,"_pc_impulses",{}).items()}
     env._pc_impulses={}
-    return {"vertical_load_N":loads,"screw_deg":np.round(a,2).tolist(),"cover_held":st["clamped"],"cover_opened":st["opened"],
+    return {"vertical_load_N":loads,"wrist_N":round(float(np.linalg.norm(env.wrist_wrench()[0])),3),"screw_deg":np.round(a,2).tolist(),"cover_held":st["clamped"],"cover_opened":st["opened"],
             **{"cover_"+k:round(v,3) for k,v in g.items()},"latch_down":st["released"] and not st["home"],
             "latch_depth_mm":round(depth*1000,2),"old_out":st["old_out"],"new_latched":st["home"],
             "new_error_mm":np.round(new*1000,2).tolist(),"new_tilt_deg":round(tilt,2),
@@ -636,11 +653,15 @@ def privileged_observation(env):
     objs["cover"]["size_m"]=list(COVER); objs["ssd"]["size_m"]=[SSD_W,SSD_L,SSD_T]
     screws=[]
     for k,h in enumerate(st["heads"]):
-        p,q=h.get_world_pose()
+        p,q=h.get_world_pose(); a=math.radians(_yaw(q))
+        # slot_yaw_deg is the head's yaw; the slot runs across it, along the head's y axis.
         screws.append({"head_top_center_xyz":np.round(p,5).tolist(),"slot_yaw_deg":round(_yaw(q),3),
+                       "slot_direction_xy":[round(-math.sin(a),4),round(math.cos(a),4)],
                        "turned_deg":round(st["acc"][k],2),"head_diameter_m":HEAD_R*2,"slot_width_m":SLOT_W,"slot_depth_m":SLOT_D})
+    # The card slot's yaw_deg is that of its line, not of the seated card (whose yaw is 0).
+    b=math.radians(sp["slot"]["yaw_deg"]); slot={**sp["slot"],"slot_direction_xy":[round(math.cos(b),4),round(math.sin(b),4)]}
     return {"objects":objs,"fixtures":{"screws":screws,"node":{**sp["node"],"cover_seat_xyz":sp["cover"]["seat_xyz"]},
-             "cover_rest_area_xy":sp["cover"]["rest_xy"],"slot":sp["slot"],"red_bin":sp["bin"],"worktop_z":BT,
+             "cover_rest_area_xy":sp["cover"]["rest_xy"],"slot":slot,"red_bin":sp["bin"],"worktop_z":BT,
              "latch_xyz":sp["latch_xyz"],"ssd_socket_xyz":sp["ssd_socket_xyz"],"ssd_entry_deg":[20,25],
              "state":{"cover_held":st["clamped"],"old_released":st["released"],"old_out":st["old_out"],"new_latched":st["home"],
                       "ssd_inserted":st["socket"],"ssd_clipped":st["clip"]}}}

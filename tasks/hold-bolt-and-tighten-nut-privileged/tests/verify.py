@@ -4,6 +4,9 @@ nothing the agent wrote except through the simulator. The platform's verifier (p
 verify(record_dir) on the record the robot service wrote. The scene's extra state in every trace row: nut_tight_deg
 (the nut's turn on the bolt, + = the tightening way; 540 = seated), nut_seated, nut_max_deg, bolt_turned_deg.
 
+A touch counts from 0.5 N on the bolt and from 0.08 N (its weight) on the nut (`F`: the two jaws of a squeeze cancel in
+`N`).
+
 Success = at the end the nut is seated (within 3 deg of its seat, 540 deg the tightening way on the bolt) AND nothing
 of either arm or its tool touches the nut or the bolt in the last row AND, for the last >= 1 s, the nut stays seated and
 nothing of either arm touches the nut or the bolt AND physics integrity (the nut and the bolt dynamic with gravity at
@@ -17,18 +20,18 @@ import sys
 from pathlib import Path
 
 # every threshold, the same numbers as instruction.md
-TOL = {"seat_deg": 540.0, "seated_tol_deg": 3.0, "turning_deg": 90.0, "hold_s": 1.0}
+TOL = {"seat_deg": 540.0, "seated_tol_deg": 3.0, "turning_deg": 90.0, "hold_s": 1.0, "touch_N": {"nut": 0.08, "bolt": 0.5}}
 STAGES = ["nut turning", "nut seated", "done"]
 
 
 def robot_on(row):
-    """Contact pairs of either arm (or its tool) with the nut or the bolt that carry a force (> 5 mN); the left arm's
+    """Contact pairs of either arm (or its tool) with the nut or the bolt that count as a touch; the left arm's
     bodies are named robot:L.<link> / tool:L.<tool>."""
     keys = []
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
         names = k.split("|")
-        if ("nut" in names or "bolt" in names) and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if any(n in names and ff >= lim for n, lim in TOL["touch_N"].items()) and ("tool:" in k or "robot:" in k):
             keys.append(k)
     return keys
 

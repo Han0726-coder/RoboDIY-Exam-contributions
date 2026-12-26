@@ -1,0 +1,106 @@
+[
+ {
+  "t": 3.05833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_press4",
+  "arm": "left"
+ },
+ {
+  "t": 12.35833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 13.35833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_press4",
+  "name": "press4",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/press4/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 13.35833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_press4",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 17.525,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.08738812869519616,
+   1.0861751165818805,
+   1.2647570523643497
+  ]
+ },
+ {
+  "t": 17.525,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 1.986,
+  "duration_s": 2.48
+ },
+ {
+  "t": 20.14167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_press4",
+  "arm": "left"
+ },
+ {
+  "t": 21.375,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.19427557904746112,
+   1.047487859903866,
+   1.3143362685793376
+  ]
+ },
+ {
+  "t": 21.375,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.767,
+  "duration_s": 0.96
+ },
+ {
+  "t": 55.79167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.45,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [
+   "module"
+  ],
+  "remaining_mm": 6.37
+ }
+]

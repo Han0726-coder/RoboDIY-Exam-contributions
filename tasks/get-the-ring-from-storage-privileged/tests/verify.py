@@ -8,7 +8,7 @@ key_revealed, unlocked, lid_opened, ring_out.
 
 Success = the ring lies in the jewellery dish AND the lock was opened with the key AND the lid stands open or is closed again
 AND the tray lies flat on the felt mat AND the three pots stand on their saucers AND no pot was ever tipped over AND for the
-last >= 1 s all this holds, nothing of the robot or its tool touches a part, no vacuum holds one, and they are still AND no
+last >= 1 s all this holds, nothing of the robot or its tool touches a part (TOL touch_*), no vacuum holds one, and they are still AND no
 part ever touched the floor AND physics integrity.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
 """
@@ -22,10 +22,12 @@ import numpy as np
 # every threshold, the same numbers as instruction.md
 TOL = {"ring_dish_r_mm": 40.0, "ring_dish_up_mm": 10.0, "unlock_deg": 85.0, "lid_open_deg": 95.0, "lid_closed_deg": 3.0, "tray_off_mm": 40.0,
        "tray_up_mm": 3.0, "tray_tilt_deg": 3.0, "pot_off_mm": 15.0, "pot_up_mm": 3.0, "pot_tilt_deg": 5.0, "tipped_deg": 30.0, "pot_lifted_mm": 20.0,
-       "key_off_mm": 2.0, "key_seat_mm": 4.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "key_off_mm": 2.0, "key_seat_mm": 4.0, "key_open_off_mm": 5.0, "key_open_seat_mm": 18.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0,
+       "touch_N": 0.5, "touch_key_N": 0.25, "touch_ring_N": 0.07}          # a touch counts from these (key and ring: a little less than their weight)
 STAGES = ["pot lifted", "key in sight", "key in the lock", "lock open", "lid open", "tray on the mat", "ring in the dish", "pots back", "done"]
 POTS = ("pot0", "pot1", "pot2")
 PARTS = (*POTS, "key", "lock", "lid", "tray", "ring")
+TOUCH = {p: TOL.get(f"touch_{p}_N", TOL["touch_N"]) for p in PARTS}
 
 
 def ring_in_dish(r):
@@ -45,16 +47,27 @@ def pots_back(r):
 
 
 def key_in_lock(r):
-    return r["key_lock_off_mm"] <= TOL["key_off_mm"] and abs(r["key_seat_mm"]) <= TOL["key_seat_mm"]
+    """A stage only. Deeper than its seat counts too: in records from before the key had CCD, a dropped key could sink a few mm into the lock."""
+    return r["key_lock_off_mm"] <= TOL["key_off_mm"] and -10.0 <= r["key_seat_mm"] <= TOL["key_seat_mm"]
 
 
 def state_ok(r):
     return ring_in_dish(r) and lid_ok(r) and tray_on_mat(r) and pots_back(r)
 
 
+def opened_with_key(r):
+    """The key's blade (22 mm) is in the keyhole, seated or not: asked of the first row in which the lock is open."""
+    return r["key_lock_off_mm"] <= TOL["key_open_off_mm"] and abs(r["key_seat_mm"]) <= TOL["key_open_seat_mm"]
+
+
+def touches(r):
+    """The contact pairs of a row in which a part is touched hard enough to count."""
+    return [k for k, v in r.get("contacts", {}).items() if any(v["F"] >= TOUCH[n] for n in k.split("|") if n in TOUCH)]
+
+
 def robot_on(r):
-    """Contact pairs of the robot (or its tool) with a part that carry a force (> 5 mN)."""
-    return [k for k, v in r.get("contacts", {}).items() if any(p in k.split("|") for p in PARTS) and ("tool:" in k or "robot:" in k) and v["F"] > 0.005]
+    """Touches of the robot (or its tool) on a part."""
+    return [k for k in touches(r) if "tool:" in k or "robot:" in k]
 
 
 def verify(ep_dir):
@@ -75,7 +88,9 @@ def verify(ep_dir):
     pick = lambda *ks: {k: last[k] for k in ks}   # noqa: E731
     P = {}
     P["ring_in_dish"] = {"ok": ring_in_dish(last), **pick("ring_dish_r_mm", "ring_dish_up_mm")}
-    P["lock_opened"] = {"ok": any(r["unlocked"] for r in trace), "max_key_deg": max(abs(r["key_deg"]) for r in trace)}
+    opened = next((r for r in trace if r["unlocked"]), None); by_key = opened is not None and opened_with_key(opened)
+    P["lock_opened"] = {"ok": by_key, "max_key_deg": max(abs(r["key_deg"]) for r in trace),
+                        "at_opening": None if opened is None else {k: opened[k] for k in ("t", "key_lock_off_mm", "key_seat_mm")}}
     P["lid_open_or_closed"] = {"ok": lid_ok(last), **pick("lid_deg")}
     P["tray_on_mat"] = {"ok": tray_on_mat(last), **pick("tray_mat_off_mm", "tray_mat_up_mm", "tray_tilt_deg")}
     P["pots_back"] = {"ok": pots_back(last), **pick(*(f"{k}_{f}" for k in POTS for f in ("off_mm", "up_mm", "tilt_deg")))}
@@ -84,13 +99,13 @@ def verify(ep_dir):
     bad = next(({"t": r["t"], "contacts": robot_on(r), "attached": r.get("attached"), "state_ok": state_ok(r), "still": r.get("_still", True)} for r in win
                 if robot_on(r) or r.get("attached") or not state_ok(r) or not r.get("_still", True)), None)
     P["released_and_still_1s"] = {"ok": bad is None and win[-1]["t"] - win[0]["t"] >= TOL["hold_s"] - 0.04, "first_violation": bad}
-    floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if any(p in k.split("|") for p in PARTS) and "floor" in k.split("|") and v["F"] > TOL["floor_contact_N"]})
+    floor = sorted({k for r in trace for k in touches(r) if "floor" in k.split("|")})
     P["nothing_dropped"] = {"ok": not floor, "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     P["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())
                               and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints), "parts": parts, "joints": joints}
     success = all(v["ok"] for v in P.values())
-    conds = [lambda r: max(r[k + "_up_mm"] for k in POTS) >= TOL["pot_lifted_mm"], lambda r: r["key_revealed"], key_in_lock, lambda r: r["unlocked"],
+    conds = [lambda r: max(r[k + "_up_mm"] for k in POTS) >= TOL["pot_lifted_mm"], lambda r: r["key_revealed"], key_in_lock, lambda r: r["unlocked"] and by_key,
              lambda r: r["lid_deg"] >= TOL["lid_open_deg"], tray_on_mat, ring_in_dish, pots_back]
     stages, t0 = [], 0.0
     for name, cond in zip(STAGES[:-1], conds):

@@ -6,7 +6,7 @@ A kitchen counter by the window. On it stands a closed egg box (118 x 170 mm, 35
 rows of three, 52 mm apart, each standing on a seat in its cup and reaching 47 mm above the box, with posts between
 the cups almost as tall as the eggs; the lid (55 mm tall) is hinged along the back (+x) and has a tab 36 mm long
 and 40 mm wide at the front of its top. One egg is orange. The eggs are wet (friction 0.15, combined as the lower of the
-two) and only 8 mm apart at their widest: the fingertips (9 mm thick) go down neither between them nor, past the posts,
+two) and only 8 mm apart at their widest: the fingertips (15 mm thick) go down neither between them nor, past the posts,
 diagonally, and pinched higher up, where there is room, a wet egg slides out of the fingers. A thin printed pair of
 tongs reaches its middle. Squeezed too hard, the shell cracks (hidden: 12-20 N in all). Beside the box stands an egg
 tray with two cups (a seat in a socket that fits an egg's lower part).
@@ -179,7 +179,7 @@ def _seat(A, P, x, y, pm, mat=None):
     h = A.hull(P, pts, mat); A.make_collider(h, pm, .0003)
 
 
-def _socket(A, P, x, y, pm, n=16):
+def _socket(A, P, x, y, pm, mat, n=16):
     """A tray cup's socket: n segments of two convex hulls each, its inside 1 mm outside an egg's lower part (SOCKET),
     from the counter up; outer radius TRAY_RO."""
     half = math.pi / n; zs = BT + SEAT_Z
@@ -194,7 +194,7 @@ def _socket(A, P, x, y, pm, n=16):
                 c_, s_ = math.cos(a + da), math.sin(a + da)
                 for rr, z in prof:
                     pts.append([x + rr / math.cos(half) * c_, y + rr / math.cos(half) * s_, z])
-            h = A.hull(f"{P}/Seg{k:02d}_{m}", pts, None); A.make_collider(h, pm, .0003); UsdGeom.Imageable(h).MakeInvisible()
+            h = A.hull(f"{P}/Seg{k:02d}_{m}", pts, mat); A.make_collider(h, pm, .0003)       # seen as it is: an open cup
 
 
 def add_task(A, spec):
@@ -207,7 +207,11 @@ def add_task(A, spec):
     pm = A.pmat("egg_box", .6, .55); pm_egg = A.pmat("egg_shell_wet", EGG_MU, EGG_MU, combine="min")
     P = ROOT + "/Box"
     x0, y0 = bx - X / 2, by - Y / 2
-    A.box(P + "/Body", (bx, by, BT + (H - 0.002) / 2), (X, Y, H - 0.002), card, .003)
+    # the body one sees: a floor and four walls, open inside, so that a cup without its egg shows its seat
+    A.box(P + "/Body", (bx, by, BT + 0.004), (X, Y, 0.008), card, .003)
+    for n_, c, sz in (("F", (x0 + 0.001, by), (0.002, Y)), ("B", (x0 + X - 0.001, by), (0.002, Y)),
+                      ("N", (bx, y0 + 0.001), (X, 0.002)), ("P", (bx, y0 + Y - 0.001), (X, 0.002))):
+        A.box(P + f"/Wall{n_}Vis", (*c, BT + (H - 0.002) / 2), (*sz, H - 0.002), card, .0005)
     # the top plate round the cups: strips between the square openings
     xs = [x0] + sum([[c[0] - HOLE / 2, c[0] + HOLE / 2] for c in b["cups_xy"][::COLS]], []) + [x0 + X]
     ys = [y0] + sum([[c[1] - HOLE / 2, c[1] + HOLE / 2] for c in b["cups_xy"][:COLS]], []) + [y0 + Y]
@@ -222,8 +226,8 @@ def add_task(A, spec):
             c = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, top - 0.001); sz = (hi[0] - lo[0], hi[1] - lo[1], 0.002)
             A.collider_box(P + f"/Top{k:02d}", c, sz, pm, .0003); A.box(P + f"/Top{k:02d}Vis", c, sz, card, .0003); k += 1
     for n_, (x, y) in enumerate(b["cups_xy"]):
-        _seat(A, P + f"/Seat{n_}", x, y, pm)
-        A.prism(P + f"/Cup{n_}", (x, y, top - 0.0005), HOLE / 2 - 0.001, 0.001, dark, 24)
+        _seat(A, P + f"/Seat{n_}", x, y, pm, card)
+        A.prism(P + f"/Cup{n_}", (x, y, BT + 0.0085), HOLE / 2 - 0.001, 0.001, dark, 24)
         if n_ == spec["egg"]["index"]:
             continue
         Q = ROOT + f"/Eggs/E{n_}"
@@ -263,12 +267,9 @@ def add_task(A, spec):
     A.collider_box(T + "/BaseCol", (tx, ty, BT + 0.004), (0.064, 0.124, 0.008), pm, .0003)
     for s_, key in (("L", "left_xy"), ("R", "right_xy")):
         x, y = t[key]
-        _seat(A, T + f"/Seat{s_}", x, y, pm)
-        _socket(A, T + f"/Socket{s_}", x, y, pm)
-        ht = SEAT_Z + SOCKET[-1][1]
-        A.prism(T + f"/Cup{s_}Vis", (x, y, BT + ht / 2), TRAY_RO, ht, tm, 32)
-        A.prism(T + f"/Cup{s_}In", (x, y, BT + ht - 0.0004), SOCKET[-1][0], 0.001, A.mat("TrayInner", (.55, .55, .53), .6), 32)
-    A.box(T + "/LeftMark", (tx - 0.029, t["left_xy"][1], BT + 0.0081), (0.004, 0.010, 0.0002), A.mat("MarkBlue", (.15, .30, .75), .5), .0001)
+        _seat(A, T + f"/Seat{s_}", x, y, pm, A.mat("TrayInner", (.55, .55, .53), .6))
+        _socket(A, T + f"/Socket{s_}", x, y, pm, tm)
+    A.box(T + "/LeftMark", (tx + 0.029, t["left_xy"][1], BT + 0.0081), (0.004, 0.010, 0.0002), A.mat("MarkBlue", (.15, .30, .75), .5), .0001)   # on the side the cameras see
     return {"box": P, "egg": E, "lid": L, "tray": T}
 
 
@@ -387,7 +388,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

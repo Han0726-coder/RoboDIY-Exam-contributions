@@ -33,6 +33,11 @@ GUIDE_END = 170
 GUIDE_BORE_RADIUS = 13.5
 GUIDE_OUTER_RADIUS = 23
 GUIDE_SEGMENTS = 24
+# Fixed lug on the sleeve end. It keeps the palm of a tilted hand off the bare leg while the fingers hold the caps in.
+LUG_START = 29
+LUG_END = 45
+LUG_WIDTH = 16
+LUG_TOP = 40
 
 
 def make_spec(seed, variant=None):
@@ -41,7 +46,7 @@ def make_spec(seed, variant=None):
         seed=int(seed),
         task=TASK_ID,
         units="m",
-        clear_top_z=BT + 0.15,
+        clear_top_z=BT + 0.165,
         robot_base=[0.0, 0.0, BT + 0.008],
         station={
             "center_xy": [-0.02, -0.60],
@@ -206,6 +211,9 @@ def build_scene(A, spec, backdrop=True):
     box(fixed + "/Support", (-47, 0, -56), (20, 52, 82), ink)
     box(fixed + "/EndTower", (253, 0, -35), (12, 54, 124), ink)
     bore = shell(A, fixed + "/Barrel", (13, 15), -65, 39, [0, 25], 5, steel, glide)
+    # The nose overhangs the leg by 6 mm: a lug that ends with the sleeve leaves room for the palm at a tilt of 60 to 70 deg.
+    box(fixed + "/LugFoot", (34, 0, 16.5), (10, 10, 5), steel)
+    box(fixed + "/Lug", ((LUG_START + LUG_END) / 2, 0, (18 + LUG_TOP) / 2), (LUG_END - LUG_START, LUG_WIDTH, LUG_TOP - 18), steel)
     shaft = body("shaft", 0.21)
     # The slide enforces concentricity. Only the latch heads can touch the bore
     # across the 0.5 mm radial gap between the two guided tube surfaces.
@@ -290,7 +298,7 @@ def add_lights(A, spec):
 def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
-        "top": ((0.46, 0.041, 1.51), (0.46, 0.04, 0.97), 46.0),
+        "top": ((0.46, 0.041, 1.51), (0.46, 0.04, 0.97), 36.0),
         "lock": ((0.43, -0.27, 1.12), (0.4, 0.04, 0.98), 60.0),
     }
 
@@ -329,6 +337,10 @@ def privileged_observation(env):
             "shaft_end_x_m": 0.175,
             "outer_radius_m": 0.015,
             "outer_end_x_m": 0.039,
+            "lug_start_x_m": LUG_START * MM,
+            "lug_end_x_m": LUG_END * MM,
+            "lug_width_m": LUG_WIDTH * MM,
+            "lug_top_z_m": LUG_TOP * MM,
             "guide_start_x_m": GUIDE_START * MM,
             "guide_end_x_m": GUIDE_END * MM,
             "guide_bore_radius_m": GUIDE_BORE_RADIUS * MM,

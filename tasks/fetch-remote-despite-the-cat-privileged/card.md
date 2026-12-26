@@ -9,17 +9,20 @@
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
-The BEHAVIOR-1K sofa `sofa_xhxdqf` (the house's own, scale as in the house) is loaded again 66 mm higher and stands on six
-58 mm feet (the task's own, fixed; declared scene edit: the stock model sits 19 mm above the floor, so nothing could be
-under it); its front edge is at y = 8.786 and the gap under it about 60 mm. It is a dynamic part (it must not be pushed
-more than 30 mm). The TV remote (the task's own: 180 × 48 × 18 mm, 0.12 kg, a smooth case, μ 0.3 with friction combine
-`min`, so a fingertip pressed on top can never out-pull the floor) lies on the floor under it, its centre 108–125 mm
-behind the front edge (its pose is reported in the privileged mode). The coffee table
+The BEHAVIOR-1K sofa `sofa_xhxdqf` (the house's own, scale as in the house) is loaded again 66 mm higher and stands on
+six 58 mm feet (the task's own, fixed; declared scene edit: the stock model sits 19 mm above the floor, so nothing could
+be under it); its front edge is at y = 8.786, and the gap under it is about 100 mm right behind the edge and narrows to
+62 mm from 80 mm behind it on. It is dynamic (it must not be pushed more than 30 mm), but not one of the parts: a
+guarded move takes a part that the tool touches for one that it carries, and would stop on the sofa's own weight. Its
+place is in every trace row. The TV remote (the task's own: 180 × 48 × 18 mm, 0.12 kg, a smooth case, μ 0.3 with
+friction combine `min`, so a fingertip pressed on top can never out-pull the floor) lies on the floor under it, its
+centre 108–125 mm behind the front edge (its pose is reported in the privileged mode). The coffee table
 `coffee_table_fqluyq_0` (top z 0.387) carries a rimmed tray (the task's own: outer 244 × 100 mm, inner 236 × 92 mm, rim
-16 mm, floor 2 mm, 0.35 kg, μ 0.6 combine `min`): the remote fits only within about ±14° of its long axis. The arm stands
-on a 0.24 × 0.24 × 0.30 m pedestal at (3.02, 8.16), its base turned to face +x (so the hand's yaws for the sofa side and for
-the tray behind the robot are all within the API's range); the tool station (opening 500 × 500 mm: the rake is 235 × 200
-mm) is south-west of it at (2.55, 7.80). The armchair `armchair_qplklw_0` is removed (it loads sunk into the floor).
+16 mm, floor 2 mm, 0.35 kg, μ 0.6 combine `min`): the remote fits only within about ±16° of its long axis. The arm
+stands on a 0.24 × 0.24 × 0.30 m pedestal at (3.02, 8.16), its base turned to face +x (so the hand's yaws for the sofa
+side and for the tray are all within the API's range); the tool station (opening 500 × 500 mm: the rake
+is 235 × 200 mm) is south-west of it at (2.55, 7.80). The armchair `armchair_qplklw_0` is removed (it loads sunk into
+the floor).
 Inspired by SwapBot (Zhang et al., 2026: closed-loop tool use and recovery); here the agent designs its own tool.
 
 Declared disturbance (the cat): a padded paw (the task's own, 50 × 40 × 35 mm, 3 kg, gravity disabled, μ 0.6) is a part
@@ -40,13 +43,17 @@ have got it out, it may bat it back under the sofa."
 Deep reach through a clearance the hand cannot enter (a long, low rake), a change back to the stock fingers, a carry
 round the arm's base and a placement aligned with a narrow tray, plus a disturbance the agent cannot plan for: after the
 remote first comes out, the cat may bat it back. A program that assumes "raked once = out" fails; the agent must keep
-sensing the remote and redo the raking (and a tool change) when it happens.
+sensing the remote and redo the raking (and a tool change) when it happens. A solved run need not have met the cat: it
+strikes only while the remote lies untouched on the floor, so a tool that grips the remote and lifts it at once never
+gives it the chance. `verify.py` reports what happened (`paw`: when it struck, and `outcome` "pushed" or "blocked").
 
-## 4. Why the stock gripper fails (measured in the original setup)
-The hand does not fit under the sofa; the stock fingertips reach about 110 mm under the front edge, short of
-reaching behind the remote (its far side 130–150 mm deep), and pressing on the smooth case from above cannot drag it. `controls/stock_only.py`:
-tilted and straight fingertip pushes and drags on three lanes. A sturdier rake (`controls/wrong_tool.py`: an 18 mm shaft
-and a 48 mm bar) does not fit between the remote and the sofa's underside.
+## 4. Why the stock gripper fails
+The hand (63 mm thick) does not fit under the sofa, and low in front of it the arm is nearly stretched out: 50 mm above
+the floor the stock fingers get to 10–65 mm behind the front edge at x = 2.70–2.85 and not even to the edge at x = 2.60,
+far short of reaching behind the remote (its far side 130–150 mm deep), and pressing on the smooth case from above
+cannot drag it. `controls/stock_only.py`: tilted fingers pushed in and lowered as far as the arm goes, and dragged back,
+on three lanes. A sturdier rake (`controls/wrong_tool.py`: an 18 mm shaft and a 48 mm bar) stops at the sofa's underside
+about 55 mm behind the edge: it does not fit between the remote and the sofa.
 
 ## 5. Tool structure
 Open set. T00 → `hook200` (PA12 flange tool: a vertical shank, a 235 mm shaft 6 mm tall and a 200 mm bar hanging 12 mm;
@@ -57,10 +64,12 @@ the cat bats the remote back, the rake again (re-mounted without a new print if 
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
 
 ## 7. Success predicates
-In the tray (touching only the tray), inside (the whole footprint inside the tray's inner rectangle), resting (underside
-within −2…+5 mm of the tray's floor, tilt < 8°), released and still for the last ≥ 1 s, tray stays (< 25 mm, < 10°,
-touching only the table), sofa stays (< 30 mm), cleared (at some moment the whole footprint in front of the sofa's edge),
-physics integrity (the paw: dynamic, gravity disabled, declared). The paw's start and end times are reported.
+In the tray (touching only the tray; a touch counts from 0.5 N), inside (the whole footprint, with the case's 10 mm
+corner radius, inside the tray's inner rectangle, 1 mm allowed), resting (underside within −2…+5 mm of the tray's floor,
+tilt < 8°), released and still for the last ≥ 1 s, tray stays (< 25 mm, < 10° from its place after the settling,
+touching only the table), sofa stays (< 30 mm, likewise), cleared (at some moment the whole footprint in front of the
+sofa's edge), physics integrity (the paw: dynamic, gravity disabled, declared). The paw's times and outcome are
+reported, not judged.
 
 ## 8. Stages
 Remote in sight (its centre ≥ 20 mm in front of the edge) → cleared → lifted (50 mm above the floor) → in the tray →

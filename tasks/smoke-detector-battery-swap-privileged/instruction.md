@@ -14,14 +14,14 @@ contacts, gravity on), south of the office desk (top z 0.7892), facing north (+y
 - On the desk lies a smoke detector, face-down in a service cradle fixed to the desk (it cannot move): a disc 130 mm
   across and 40 mm tall, its battery side up. Its frame: origin at the centre of its footprint on the desk, +x along the
   cover's opening direction, z up.
-- The battery cover is flush with the top face (x −36…+36 mm, y −25.3…+25.3 mm, 2.5 mm thick (0.3 mm clear of the channel floor)) and slides in a channel
-  toward +x (fully open at 66 mm); its top is smooth and it is stiff in its rails. Its only handle is a slot through it:
-  x −32.5…−30.9 mm (1.6 mm wide), y −10…+10 mm, 2.5 mm deep.
+- The battery cover is flush with the top face (x −36…+36 mm, y −25.3…+25.3 mm, 2.5 mm thick, 0.3 mm above the channel's floor) and slides in a channel
+  toward +x (fully open at 66 mm); its top is smooth and it is stiff in its rails. Its only handle is a slot in its top,
+  closed at the bottom: x −32.5…−30.9 mm (1.6 mm wide), y −10…+10 mm, 2.3 mm deep.
 - Under the cover: the battery bay, x −29…+29 mm, y −14.25…+14.25 mm, its floor 23.5 mm below the top face (z 16.5 mm);
   a battery's top sits 3 mm below the channel floor and there is 1 mm beside it on each side. A spring latch at one end
   of the bay overhangs that end of the battery by a few mm and holds it down; it can be pushed back along the bay's axis
-  toward its end wall and springs back. A thin lever notch in the floor sits next to it. Which end the latch is at is
-  not reported.
+  toward its end wall and springs back. A thin lever notch in the floor lies below it. Which end the latch is at is
+  not reported; the cover hides it until it is open (the small pocket beside the closed cover is there whichever end the latch is at).
 - The old 9 V battery (black, 48.5 × 26.5 × 17.5 mm, 45 g) lies in the bay. The new one (orange, the same size) lies on
   the desk, turned any way. A battery's terminals are at its +x end; the new one must go in with its terminals toward
   the detector's +x end. A small open bin (100 × 100 mm, 50 mm tall) stands on the desk.
@@ -40,13 +40,14 @@ Success is judged on the episode:
   of the detector's +x.
 - **Latched:** at the end the latch has sprung back over it (within 0.5 mm of its rest position).
 - **Cover closed:** at the end the cover is within 2 mm of closed.
-- **Old battery in the bin:** at the end the old battery's centre is inside the bin (3 mm in from its walls) and it
+- **Old battery in the bin:** at the end the old battery's centre is inside the bin (its walls are 3 mm thick) and it
   touches only the bin.
 - **Released and still:** for at least the last 1 s of the episode both batteries are still (speed below 1 cm/s),
-  nothing of the robot or its tool touches either, and the new one touches only the detector.
+  nothing of the robot or its tool touches either, and the new one touches only the detector (a touch counts from
+  0.4 N, just under a battery's weight).
 - **Never dropped:** neither battery ever touches the floor.
 
-None of these conditions holds at the start.
+At the start the cover is closed and the latch is at rest; both must be so again at the end.
 
 What differs from scene to scene: which end of the bay holds the latch and how strong its spring is (hidden, in either
 mode), where the detector lies on the desk (within 30 mm) and how it is turned (within 30°), where the new battery lies
@@ -62,14 +63,15 @@ Conventions:
   (cos ψ, sin ψ, 0). Because the robot faces +y, its wrist is mid-range at `yaw_deg` near 90: `move_hand` accepts a
   yaw within 170° of 90 (that is, any yaw except −100…−80). `tilt_deg` tilts the tool axis about the jaw axis: at yaw
   90, a positive tilt leans the tool's lower end toward +y.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaw
-  drive pushes with up to its force limit in either direction (closing or opening).
-- A guarded move (`--stop N`) stops when the tool touches anything; `observe` lists the contacts of the last instant
-  under `recent_contacts` (the detector's parts are named `detector`, `cover` and `latch`).
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the flange; they open to 80 mm.
+  A finger tool's jaw drive pushes with up to its force limit in either direction (closing or opening).
+- A guarded move (`--stop N`) stops when the tool touches anything. In the privileged mode only, `observe` also lists
+  what the robot and its tool touch under `recent_contacts` (the detector's parts are named `detector`, `cover` and
+  `latch`).
 
 ## How you control the robot
 
@@ -89,8 +91,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

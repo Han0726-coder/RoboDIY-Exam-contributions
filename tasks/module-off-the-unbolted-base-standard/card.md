@@ -51,12 +51,13 @@ The private package contains the program, designs, controls and test records.
 ## 7. Success predicates
 
 - End at least 40 mm clear of the socket body with no module-to-socket contact. The bearing
-  face must be within ±1.5 mm of riser height, centred within 10 mm on each axis, tilt under 10°.
+  face's lowest corner over the riser must be at most 1.5 mm above and 2.5 mm below its top (a module
+  off the axis leans over the edge), centred within 10 mm on each axis, tilt under 10°.
 - Throughout the episode, base rise at most 2 mm, shift at most 5 mm and tilt at most 2°.
 - At least 1.5 mm rise at the lip while a detent still touches it and the base stays seated.
   Detents finish in their 0–3 mm travel range with 0.05 mm numerical allowance. Both transport
   buttons return within 0.5 mm of their stops.
-- No tool or robot contact with either body, both speeds below 0.01 m/s and 0.10 rad/s.
+- No tool or robot contact with either body (from 0.5 N), both speeds below 0.01 m/s and 0.10 rad/s.
   Hold separation, placement, release and stillness for the last second.
 - No bench or floor contact by the module and no descent more than 25 mm below riser height.
   Gravity and dynamics stay enabled with no undeclared joint or pose write on the module.
@@ -74,7 +75,7 @@ and preload are withheld in both modes.
 
 ## 10. Assets and licences
 
-Own geometry (bench, socket base, dogs, module, ribs, lugs, riser, walls, floor) authored in `scene.py`. From the
+Own geometry (bench, socket base, detents, transport locks, module, ribs, lugs, riser, floor) authored in `scene.py`. From the
 platform image: the Franka (Apache-2.0); NVIDIA Skies `carpentry_shop_01_4k.hdr` (NVIDIA Isaac Sim additional
 software and materials terms).
 

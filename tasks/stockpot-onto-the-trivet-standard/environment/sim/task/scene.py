@@ -4,8 +4,8 @@ Move the full stockpot from the hob onto the trivet, touching it only by its han
 
 A kitchen. Two Franka arms stand side by side on the counter (right arm /World/Franka at y = -0.32, left arm
 /World/Franka2 at y = +0.32, both facing +x; robodiy_sim.bimanual), each with its own tool station. In front of them, on
-a black glass hob (6 mm), a full stockpot of soup just off the boil: 240 mm across, 200 mm tall, 5.0-5.8 kg in all
-(hidden). Its two loop handles stick out toward the arms (-y and +y). Beyond the hob (+x) a cork trivet, 230 mm across
+a black glass hob (6 mm), a full stockpot of soup just off the boil: 240 mm across, 200 mm tall, 5.8-6.6 kg in all
+(hidden; two handles of 0.4 kg included). Its two loop handles stick out toward the arms (-y and +y). Beyond the hob (+x) a cork trivet, 230 mm across
 and 12 mm thick, on the counter. Each handle is a steel loop 150 mm up the pot's wall: two posts and a bar 46 mm long,
 6 mm thick and 10 mm tall whose inner face is 8 mm off the wall, so the gap between the bar and the wall is narrower
 than a fingertip; under the bar there is nothing but air down to the hob. Each handle is riveted on: what its rivets hold is
@@ -17,8 +17,8 @@ handle's bar and posts); the kitchen around is visual only.
 
 Declared mechanism (DECLARED_JOINTS: /World/Cell/Mech/): the rivets, a fixed joint pot -> handle for each handle
 (/World/Cell/Mech/RivetR, /World/Cell/Mech/RivetL). The runtime hook measures the lift of the robot and its tools on
-each handle (the vertical contact impulses, averaged over the last 0.5 s) and disables that handle's joint once, if the
-lift exceeds the rivets' hidden strength: the handle comes off and falls. (PhysX's own breakForce on these joints broke
+each handle (the upward part of their push on it, averaged over the last 0.5 s; a push down does not count) and disables
+that handle's joint once, if the lift exceeds the rivets' hidden strength: the handle comes off and falls. (PhysX's own breakForce on these joints broke
 them at loads well under the setting: the solver's joint force carries the position-correction spikes.)
 """
 import math
@@ -84,7 +84,7 @@ def make_spec(seed, variant=None):
     j = lambda s: float(rng.uniform(-s, s))   # noqa: E731
     px, py, pyaw = HOB[0] + j(0.010), HOB[1] + j(0.010), j(4.0)
     tx, ty = TRIVET[0] + j(0.010), j(0.010)
-    mass = float(rng.uniform(5.0, 5.8))       # hidden: the full pot (kg)
+    mass = float(rng.uniform(5.0, 5.8))       # hidden: the full pot without its handles (kg)
     rivet = float(rng.uniform(40.0, 47.0))    # hidden: what one handle's rivets hold (N)
     r5 = lambda v: [round(float(x), 5) for x in v]   # noqa: E731
     hob_top = BT + HOB[4]
@@ -104,7 +104,7 @@ def make_spec(seed, variant=None):
         "handles": handles, "rivet_N": round(rivet, 3),
         "station": {"center_xy": [-0.05, -0.92], "top_z": BT + 0.30, "opening": [0.25, 0.15], "depth": 0.27},
         "station_left": {"center_xy": [-0.05, 0.92], "top_z": BT + 0.30, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["pot.mass_kg (the full pot's mass)", "rivet_N (what one handle's rivets hold)"],
+        "hidden": ["pot.mass_kg (the full pot's mass, without its two handles of 0.4 kg)", "rivet_N (what one handle's rivets hold)"],
     }
     return spec
 
@@ -184,6 +184,18 @@ def _prism_pts(poly_xy, z0, z1):
     return [[x, y, z] for x, y in poly_xy for z in (z0, z1)]
 
 
+def _tube(A, path, ro, ri, z0, z1, mat, n=64, outer=True, ends=True):
+    """Visual tube about the local z axis: its inner wall, and its outer wall and the two annular ends if wanted."""
+    pts = [[x, y, z] for r in (ro, ri) for z in (z0, z1) for x, y in _poly(r, n)]
+    faces = []
+    for k in range(n):
+        q = (k + 1) % n
+        faces.append([2 * n + q, 2 * n + k, 3 * n + k, 3 * n + q])
+        if outer: faces.append([k, q, n + q, n + k])
+        if ends: faces += [[n + k, n + q, 3 * n + q, 3 * n + k], [q, k, 2 * n + k, 2 * n + q]]
+    return A.mesh(path, pts, faces, mat)
+
+
 def _hull(A, path, pts, look=None, pm=None, offset=0.0006):
     """A convex hull: a collider (invisible) when pm is given, else a visual."""
     if pm is not None:
@@ -230,10 +242,10 @@ def add_task(A, spec):
     _hull(A, PP + "/BodyCol", _prism_pts(_poly(POT_R, 32), 0.0, POT_H), pm=pm_pot, offset=0.0006)
     steel = A.mat("PotSteel", (.78, .79, .80), .18, .95); dark = A.mat("PotBase", (.22, .22, .23), .4, .8)
     soup = A.mat("Soup", (.62, .38, .12), .35, 0.0, emissive=(0.06, 0.03, 0.0))
-    A.prism(PP + "/Body", (0.0, 0.0, 0.006 + (POT_H - 0.012) / 2), POT_R, POT_H - 0.012, steel, 64)
+    _tube(A, PP + "/Body", POT_R, POT_R - 0.004, 0.006, POT_H - 0.006, steel)         # open at the top: the soup shows
     A.prism(PP + "/Base", (0.0, 0.0, 0.003), POT_R - 0.004, 0.006, dark, 64)
-    A.prism(PP + "/Rim", (0.0, 0.0, POT_H - 0.003), POT_R + 0.002, 0.006, steel, 64)
-    A.prism(PP + "/Inside", (0.0, 0.0, POT_H - 0.0005), POT_R - 0.004, 0.0002, A.mat("PotInside", (.40, .40, .42), .3, .9), 64)
+    _tube(A, PP + "/Rim", POT_R + 0.002, POT_R - 0.004, POT_H - 0.006, POT_H, steel)
+    _tube(A, PP + "/Inside", POT_R, POT_R - 0.0042, POT_H - 0.032, POT_H - 0.006, A.mat("PotInside", (.40, .40, .42), .3, .9), outer=False, ends=False)
     A.prism(PP + "/Soup", (0.0, 0.0, POT_H - 0.030), POT_R - 0.004, 0.002, soup, 64)
     for k in range(5):                                    # a few vegetables floating in it (visual)
         a = 2 * math.pi * k / 5 + 0.4
@@ -320,37 +332,23 @@ def pot_geom(env):
     return tilt, pos, off
 
 
-def on_contact_wants(n0, n1):
-    return ("handle_r" in (n0, n1) or "handle_l" in (n0, n1)) and any(n.startswith("tool:") or n.startswith("robot:") for n in (n0, n1))
-
-
-def on_contact(env, n0, n1, pts, friction=None):
-    """The push of the robot and its tools on each handle: the contact impulses of each pair, summed (as vectors) until
-    the next 1/30 s row."""
-    st = _st(env)
-    side = "r" if "handle_r" in (n0, n1) else "l"
-    key = n0 + "|" + n1
-    acc = st["imp"][side].setdefault(key, np.zeros(3))
-    for _, imp in pts:
-        acc += np.asarray(imp, float)
-
-
 def _st(env):
     st = getattr(env, "_pt", None)
     if st is None:
-        st = env._pt = {"tmax": 0.0, "torn": [], "lifted": False, "on": False, "imp": {"r": {}, "l": {}}, "t_prev": None,
+        st = env._pt = {"tmax": 0.0, "torn": [], "lifted": False, "on": False,
                         "load_max": {"r": 0.0, "l": 0.0}, "changes": [], "hist": {"r": [], "l": []}}
     return st
 
 
 def handle_loads(env, st):
-    """Each handle's load (N): the robot's and its tools' push on it, averaged since the previous row."""
-    t = float(env.world.current_time); dt = None if st["t_prev"] is None else t - st["t_prev"]; st["t_prev"] = t
+    """Each handle's load (N): the vertical push of the robot and its tools on it, up +, averaged over the row's 1/30 s. The
+    platform keeps, per contact pair, the force on the body named first (in the alphabet: the handle, before robot: and
+    tool:), added up over the row's physics steps."""
+    from robodiy_sim.env import LOG_EVERY
     out = {}
     for side in ("r", "l"):
-        f = sum(abs(float(v[2])) for v in st["imp"][side].values())        # the lift (vertical) on the handle
-        out[side] = f / dt if dt and dt > 1e-6 else 0.0
-        st["imp"][side] = {}
+        out[side] = sum(float(v["net"][2]) for k, v in env.contact_tick.items()
+                        if k.startswith(("handle_%s|robot:" % side, "handle_%s|tool:" % side))) / LOG_EVERY
         h = st["hist"][side]; h.append(out[side])
         if len(h) > LOAD_ROWS:
             h.pop(0)
@@ -360,7 +358,8 @@ def handle_loads(env, st):
 def extra_state(env):
     """30 Hz: pot_tilt_deg, pot_tilt_max_deg, pot_dx_mm / pot_dy_mm (its base's middle from the trivet's centre),
     pot_up_mm (its base above the trivet's top), pot_lift_mm (above the hob's top), handle_r_off_mm / handle_l_off_mm
-    (each handle's offset from its riveted place in the pot's frame), torn (latched: a handle came off). Events:
+    (each handle's offset from its riveted place in the pot's frame), handle_r_load_N / handle_l_load_N (the robot's vertical
+    push on each handle, up +), torn (latched: a handle came off). Events:
     pot_lifted, pot_on_trivet, handle_torn."""
     sp = env.spec; st = _st(env)
     tilt, pos, off = pot_geom(env); load = handle_loads(env, st)
@@ -394,8 +393,8 @@ def audit_extra(env):
     st = getattr(env, "_pt", None) or {}
     return {"declared_joint_changes": st.get("changes", []), "handle_load_max_N": st.get("load_max", {}),
             "note": "the pot and its two handles are free rigid bodies; each handle is riveted on by a declared fixed joint "
-                    "(/Mech/RivetR, /Mech/RivetL), disabled once by the runtime hook if the push of the robot and its tools on that handle "
-                    "(averaged over 1/30 s) exceeds the rivets' hidden strength. No pose writes to parts."}
+                    "(/Mech/RivetR, /Mech/RivetL), disabled once by the runtime hook if the robot and its tools lift that handle (their "
+                    "upward push, averaged over 0.5 s) with more than the rivets' hidden strength. No pose writes to parts."}
 
 
 def hud(env):
@@ -449,7 +448,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers), on BOTH arms",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

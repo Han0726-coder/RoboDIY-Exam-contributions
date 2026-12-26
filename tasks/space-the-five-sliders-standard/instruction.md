@@ -8,9 +8,9 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Set all five stops on the optical rail to their matching marks in one coordinated stroke, then release them.
 
-An optical calibration bench carries one dark rail along world x. Five small metal carriages slide along it.
+An optical calibration bench carries one dark rail along world x. Five small metal carriages (the stops) slide along it.
 A coloured cylindrical post rises from each carriage. Two matching painted ticks on opposite margins of the rail
-give the target for each post. Align the centre of each post with the line between its two ticks. Use the rail
+give the target (the mark) for each post. Align the centre of each post with the line between its two ticks. Use the rail
 camera for a view from above. The carriages cannot pass one another. They have no return springs.
 
 The position of the rail, the starting spacing and the target spacing vary. Each guide also has its own viscous
@@ -23,12 +23,13 @@ Success is judged on the recorded motion.
   along the rail. For example, at half travel each post should be halfway from its own start to its own mark.
   The fraction may pause but never decrease. This applies throughout the episode.
 - From the first post leaving its starting band (2.5 mm either side) until all five first reach their marks
-  (within 2.5 mm each), the hand centre must follow one straight stroke. It must stay within 3 mm of the line
-  through its two endpoint positions and may backtrack by at most 2 mm along that line. You may use multiple
-  commands. Approach and withdrawal are free.
+  (within 2.5 mm each), the wrist flange (`hand_flange_xyz` in `observe`) must follow one straight stroke. It must
+  stay within 3 mm of the line through its two endpoint positions and may backtrack by at most 2 mm along that
+  line. The hand may turn by at most 3 degrees from its orientation at the start of the stroke. You may use
+  multiple commands. Approach and withdrawal are free.
 - For the last second, all five post centres must stay within 2.5 mm of their own mark along the rail, moving
-  at most 3 mm/s and turning at most 0.05 rad/s. Release all five. Contact with a stop above 0.005 N counts as
-  touching during that final second. The check uses the simulator record at 30 Hz.
+  at most 3 mm/s and turning at most 0.05 rad/s. Release all five. A contact force above 0.5 N between a stop
+  and the robot or its tool counts as touching during that final second. The check uses the simulator record at 30 Hz.
 
 ## How you control the robot
 
@@ -48,8 +49,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

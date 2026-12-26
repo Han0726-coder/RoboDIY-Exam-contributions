@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/keyed-cover-off-the-tank-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-23T02:12:56",
- "finished": "2026-12-23T02:35:24",
+ "started": "2026-12-25T03:37:55",
+ "finished": "2026-12-25T04:07:34",
  "machine": {
-  "gpu": "NVIDIA GeForce RTX 3090, 575.51.03",
-  "cpu": "Intel(R) Xeon(R) CPU E5-2673 v4 @ 2.30GHz",
-  "cpus": "9",
-  "os": "Linux-6.8.0-59-generic-x86_64-with-glibc2.35",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
+  "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
+  "cpus": "32",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -43,43 +43,43 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 5.2
+   "trial_minutes": 3.8
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 4.1
+   "trial_minutes": 3.8
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.3
+   "trial_minutes": 2.8
   },
   {
    "label": "hooks_only",
    "check": "control hooks_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 3.6
+   "trial_minutes": 2.6
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 4.9
+   "trial_minutes": 3.1
   },
   {
    "label": "straight_lift",
    "check": "control straight_lift.py (privileged): fails",
    "reward": 0.0,
-   "stage_progress": 0.25,
-   "trial_minutes": 2.5
+   "stage_progress": 0.75,
+   "trial_minutes": 3.0
   }
  ],
- "private_digest": "cc1a4572c6dfc3d1394af47abc492991a5aa8fdce5a5c744c58dd25c2fe015c2"
+ "private_digest": "7117e410ec6649ba681e1c6e18c16191c01634cd339bfe335b498c8c0352dc59"
 }

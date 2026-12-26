@@ -9,6 +9,7 @@ the model answers DONE or the turn limit is reached. Replace `ask_model` (or the
 The agent operates the robot of a live episode with ./robot (or robot_client.py) and designs tools in designs/; what
 is graded is the episode, when the agent sends `./robot finish` or its time is up. The task's time limit applies.
 """
+import asyncio
 import re
 from pathlib import Path
 
@@ -44,7 +45,7 @@ class ExampleAgent(BaseAgent):
         messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": instruction}]
         log = Path(self.logs_dir) / "turns.md"
         for turn in range(MAX_TURNS):
-            reply = self.ask_model(messages)
+            reply = await asyncio.to_thread(self.ask_model, messages) or "(empty)"      # in a thread: the task's time limit can stop it
             messages.append({"role": "assistant", "content": reply})
             with open(log, "a") as f:
                 f.write(f"\n## turn {turn}\n{reply}\n")
@@ -54,6 +55,9 @@ class ExampleAgent(BaseAgent):
             if not m:
                 messages.append({"role": "user", "content": "Reply with one ```bash block, or DONE."})
                 continue
-            res = await environment.exec(command=f"cd /app/output && {m.group(1)}", timeout_sec=1200)
-            out = (f"exit code {res.return_code}\n{res.stdout or ''}{res.stderr or ''}")[-OUTPUT_CHARS:]
+            try:
+                res = await environment.exec(command=f"cd /app/output && {m.group(1)}", timeout_sec=1200)
+                out = (f"exit code {res.return_code}\n{res.stdout or ''}{res.stderr or ''}")[-OUTPUT_CHARS:]
+            except (TimeoutError, RuntimeError) as e:           # the command took more than 20 minutes
+                out = f"the command was stopped: {type(e).__name__}: {e}"
             messages.append({"role": "user", "content": out})

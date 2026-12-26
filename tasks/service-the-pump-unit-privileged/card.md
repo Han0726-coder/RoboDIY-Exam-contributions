@@ -44,16 +44,18 @@ high), a light grey mat (120 × 250 mm). Tool station at (−0.02, −0.60).
   (hidden) and one-way limits (the thread hand, hidden; three turns at most). The thread's hold is a fixed joint world → cap
   (`CapThread`), disabled when the nut has turned 720° the loosening way. The nut does not rise.
 - Circlip (`Circlip`): a floating articulation, each lug on a prismatic slide with a spring drive (hidden stiffness, preloaded
-  0.5 mm closed); the groove is a fixed joint world → band (`RingGroove`), lowered to 0.3 N once both lugs have been spread
+  0.5 mm closed); the groove is a fixed joint world → band (`RingGroove`), which lets go once both lugs have been spread
   0.7 mm.
 - Press fit (`PressFit_*`): Coulomb friction made by a D6 joint world → pulley with all axes free and saturated velocity-0
   drives: along the shaft (the hidden force), about it (1.5 N·m) and across it (0.3 N·m). It exists only while a pulley is within
-  10 mm of its seat on the shaft: disabled when the old pulley leaves, created when a pulley enters.
+  10 mm of its seat on the shaft: disabled when the old pulley leaves, created when a pulley enters (watched at every physics
+  step, so a pulley let go above it is caught by the fit too).
 - Old key's seat (`KeySeat`): a breakable D6 joint world → key that resists only lifting (hidden force).
 - The paper label is a collider named `Label`: the platform's seal check fails when the cup's rim probes land on it.
 
 **Measured, not simulated:** the load on the new pulley outside its hub. The vertical part of every robot contact impulse (normal
-and friction) on its top face more than 18 mm from its axis is summed into the trace (`hub_out_impulse_Ns`).
+and friction) on its top face more than 18 mm from its axis is summed into the trace (`hub_out_impulse_Ns`). The load of robot and tool on the vent boss (in each 1/30 s
+row the smaller of the contact force and the net force at the wrist, `wrist_N`; the median over 0.1 s) is printed by `verify.py`, not judged.
 
 ## 2. Goal sentence
 "Service the pump unit; two jobs are due in one visit. On its valve: open the vent plug, replace the gasket under the cover (the
@@ -65,14 +67,15 @@ The longest dependent chain of the set: two service jobs, each a chain in which 
 one arm, one bench, one tool station and a budget of eight prints. The budget is exactly the number of access problems, so an
 agent has to plan its tools over the whole visit: the vent plug (a pocket 65 mm deep) and the captive nut (a well only 24 mm wide)
 are both 13 mm hexes, and only a socket that is long and slim enough for both leaves a print for everything else. Four thread
-hands must be found by touch, the cup's spot by a failed seal, and the first job has to be undone in reverse order at its end.
+hands must be found by touch, the cup's spot from the pictures or by a failed seal, and the first job has to be undone in reverse
+order at its end.
 
 ## 4. Why the stock gripper fails (measured)
-The closed fingertips are 18 × 26 mm and the hand is 200 × 63 mm. On the valve they do not go down the Ø 28 mm vent pocket (they stop
+The closed fingertips are 18 × 30 mm and the hand is 200 × 63 mm. On the valve they do not go down the Ø 28 mm vent pocket (they stop
 at its rim, 55–65 mm above the plug), cannot straddle the flush Ø 90 mm cover, turn a 2 mm slot, or reach the sunken gasket. On the
 shaft they stop on the edge of the 24 mm well (28 mm above the nut), the cap, held by its thread, neither turns nor lifts, and the
-47 mm fingers do not get past the 47 mm tall cap to the pulley's rim; further down the chain their 9 mm tips do not go into the 2 mm
-lug holes, flat pads slip on the oiled rim, and 26 mm wide fingers do not go into the 12 mm ring where the key stands.
+46 mm fingers do not get past the 47 mm tall cap to the pulley's rim; further down the chain their 15 mm tips do not go into the 2 mm
+lug holes, flat pads slip on the oiled rim, and fingers 18 × 15 mm do not go into the 12 mm ring where the key stands.
 `controls/stock_only.py` tries the pocket (closed and straddling, with a wrist turn), the cover, both screw heads, the cover's edge,
 the well at three wrist angles, twisting and pulling the cap, and the pulley's rim: the plug, the screws and the nut turn 0°, the cap
 and the pulley lift 0.0 mm. `controls/wrong_tool.py` uses a 13 mm socket of ordinary proportions (45 mm long, 26 mm across corners): in
@@ -94,15 +97,14 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `old_gasket_in_bin` | centre inside the bin's inner footprint, below its rim |
-| `new_gasket_seated` | axis ≤ 0.4 mm from the groove axis, bottom within 0.4 mm of the groove floor, tilt < 1.5° |
-| `cover_closed` | on its seat within 0.4 mm, axis ≤ 1 mm, tilt < 1°, yaw within 4° of the valve's (mod 180°) |
+| `new_gasket_seated` | axis ≤ 0.4 mm from the groove axis, bottom within 0.4 mm of the groove floor, tilt < 1.5° (either face up) |
+| `cover_closed` | on its seat within 0.4 mm, axis ≤ 1 mm, tilt < 1°, yaw within 5° of the valve's (mod 180°; the screw heads in its slots stop it at 4.6°) |
 | `screws_tight` | both within 30° of their seat, the clamp re-engaged after having been released |
 | `vent_closed` | at the end within 30° of its seat, after having been opened ≥ 360° |
 | `cap_on_mat`, `old_pulley_on_mat` | the part's middle over the mat, at most 60 mm above it |
 | `circlip_in_tray`, `old_key_in_tray` | the part's middle inside the parts tray's walls, at most 15 mm above its floor |
-| `new_key_in` | its foot within 1.5 mm of the pocket's floor and middle, leaning at most 10° |
-| `new_pulley_seated` | underside within 0.5 mm of the seat, axis within 1 mm, tilt at most 1°, slot within 6° of the key |
-| `vent_pocket_undamaged` | robot/tool ↔ vent boss contact force ≤ 150 N as the median over every 0.1 s window |
+| `new_key_in` | its foot within 1.5 mm of the pocket's floor and middle, leaning at most 10° (either end up) |
+| `new_pulley_seated` | middle of the underside within 0.8 mm of the seat, axis within 1 mm, tilt at most 2° (pressed home and let go it leans by up to 1.4°; the bore's play allows 1.9°), slot within 15° of the key (pressed home it was measured up to 10.6° off, from the play of slot, key and bore; beside the key the pulley stands 4.5 mm proud) |
 | `pressed_on_hub_only` | robot load on the new pulley's top face outside r = 18 mm at most 40 N, mean over any 0.1 s |
 | `released_and_still_1s` | for the last ≥ 1 s all the end conditions above, no robot contact (> 5 mN) with a part or the vent plug, no vacuum, every part slower than 1 cm/s and 0.1 rad/s |
 | `nothing_dropped` | no contact of a part with the floor above 0.5 N |
@@ -134,6 +136,10 @@ terms).
   many small colliders are in contact all the time, so the simulation runs two to three times slower than real time.
 - The new gasket can come to hang on the edge of its groove when it is let go; it has to be looked at and pushed in. Lying on the
   groove's floor it is at most about 0.35 mm off its axis (the play round the island), inside the 0.4 mm allowed.
+- The vent plug: a socket turned on against its seat and not turned back all the way can wedge on the hex; lifted like that it levers against
+  the pocket's wall, and the solver reads 500 to 3000 N there. That is why the load on the boss is not judged.
+- The cover in its recess (0.3 mm play): now and then a contact there knocks it off the cup in the last or first millimetres (on the way in
+  in about a third of the test runs, on the way out rarely). It then lies on its seat, or hangs tilted until its proud side is pressed down (a push in the middle does not free it).
 - The captive nut: a socket turned on hard against the way that does not loosen wedges on the nut, and one lifted off without being
   turned back a little can take the freed cap with it.
 - The press fit is a friction drive, not contact pressure; under the pulley's own weight it creeps by 0.04 mm/s.

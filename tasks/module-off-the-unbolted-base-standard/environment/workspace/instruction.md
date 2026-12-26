@@ -16,8 +16,8 @@ The robot stands at a switchgear assembly bench in a workshop (Isaac Sim 5.1, Ph
 - On either side a spring-loaded **transport lock** keeps the module from shaking loose. A square nose
   overhangs a lower shoulder on the module. Each brass button moves in toward the socket and springs back
   when released. The two buttons operate independently and stay with the socket.
-- Two spring-loaded **detents** in the seat engage a lip inside the module. The sloped detent faces resist
-  withdrawal even when both transport locks are clear. Their spring preload varies and is not reported.
+- Two spring-loaded **detents** in the seat, hidden under the module, engage a lip inside it. The sloped detent faces
+  resist withdrawal even when both transport locks are clear. Their spring preload varies and is not reported.
 - A **staging riser**, a rubber-capped block, stands on the bench beside the base. That is where the module must end
   up. Its top is narrower across than the module, so the module overhangs it and has to be set down squarely.
 - A tool-station cabinet with a black box on top stands next to the bench. The robot starts with its stock fingers
@@ -29,17 +29,17 @@ The position and orientation of the assembly and the position of the riser also 
 Success is judged on the episode:
 
 - **Off the base:** at the end, the module's footprint is at least **40 mm** clear of the base's footprint, and
-  nothing of the module is touching the base.
-- **On the riser:** the module's bearing face is within **±1.5 mm** of the riser's top — standing on it, neither held
-  above it nor pressed into it — and its bottom-face centre is within **10 mm** of the riser's axis in both
-  directions along the bench.
+  nothing of the module is touching the base (here and below, a forbidden touch counts from **0.5 N**).
+- **On the riser:** the module stands on the riser: the lowest corner of its bearing face over the riser is at most
+  **1.5 mm** above and at most **2.5 mm** below the riser's top (off the axis it leans a little over the edge), and its
+  bottom-face centre is within **10 mm** of the riser's axis in both directions along the bench.
 - **Upright:** the module's tilt from vertical is at most **10°**.
 - **The base undisturbed:** this is judged **over the whole episode, not only at the end**. At no sample may the base
   have risen more than **2.0 mm** off the bench, shifted more than **5.0 mm**, or tilted more than **2.0°**. One
   sample over any of the three fails the episode, however it ends.
 - **Transport locks:** both buttons must end within **0.5 mm** of their original stops.
 - **The latch worked:** there must be positive evidence that the module's **lip** rose at least **1.5 mm** — the
-  overlap of the dogs' faces — **while a detent nose was still touching it and the base was still within its budget
+  overlap of the detents' faces — **while a detent nose was still touching it and the base was still within its budget
   above**. Both detents must also end with their travel inside **0 to 3.0 mm**. Lifting the module after the detents have
   let go does not satisfy this; the rise has to be measured while they were still engaged.
 - **Released and still:** nothing of the robot or its tool touches the module or the base, and both the module and
@@ -69,8 +69,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

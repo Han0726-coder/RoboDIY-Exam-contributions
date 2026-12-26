@@ -16,13 +16,15 @@ holds. The two arms are real bodies: keep them out of each other's way.
 - In front of the arms, between them, a black glass hob (240 mm along x, 300 mm along y, 6 mm thick, its top at
   z = 0.806) stands on the counter, centred at (0.39, 0). On it stands a full stockpot of soup, just off the boil:
   240 mm across, 200 mm tall, open at the top, centred on the hob (± 10 mm). How heavy it is (soup and all) is not
-  reported: between 5.0 and 5.8 kg.
+  reported: between 5.8 and 6.6 kg, handles included.
 - The pot has two loop handles, one toward each arm (toward −y and +y, give or take 4°), 150 mm up its wall (the
   underside of each handle's bar is 150 mm above the pot's base). A handle is a steel bar 46 mm long (along the wall),
   6 mm thick and 10 mm tall, whose inner face is 8 mm off the wall, joined to the wall by two posts 6 mm wide at its
   ends (their middles 20 mm either side of the handle's middle). Below the bar there is nothing but air.
 - Each handle is riveted on. What one handle's rivets hold is not reported: less than the whole pot weighs, more than
-  half of it. Pulled harder than that (for half a second), the handle comes off.
+  half of it. Pulled or pushed, up or down, harder than that (averaged over half a second), the handle comes off.
+  What counts is the push up or down that the wrist sensor reads: on a sloping surface squeezed against the bar it can be
+  more than the weight carried.
 - Beyond the hob (toward +x) a stainless sink is set into the counter: its basin, 280 mm along x and 360 mm across,
   centred at (0.66, 0), is 160 mm deep (its floor at z = 0.640, its rim flush with the counter top), with a drain in
   the middle of its floor.
@@ -30,7 +32,8 @@ holds. The two arms are real bodies: keep them out of each other's way.
 - Each arm has its own tool station (a black box with brush seals on a grey pedestal) beyond its end of the counter.
   Both arms start with their stock fingers (T00). At its station an arm gets the stock fingers back
   (`request_tool T00`) or has one of your designs printed and mounted (`request_tool D:<name>`): the active arm goes to
-  its own station. The prints of both arms count toward one limit; a design used on both arms is printed twice.
+  its own station. The prints of both arms count toward one limit; a design used on both arms is printed twice. No
+  object here can be held by a vacuum cup.
 
 Success is judged on the episode:
 
@@ -38,7 +41,8 @@ Success is judged on the episode:
   centre, its base within 2 mm of the floor, tilted at most 2°.
 - **Never tilted:** the pot never tilts more than 5° (the soup).
 - **Handles on:** neither handle ever comes off (each stays within 3 mm of its place on the pot).
-- **Only by its handles:** nothing of either arm or its tools ever touches the pot itself.
+- **Only by its handles:** nothing of either arm or its tools ever touches the pot itself. Here and below, a touch
+  counts from 0.5 N.
 - **Not on the counter, clear of the sink:** the pot never touches the counter or the sink's walls.
 - **Released:** for at least the last 1 s of the episode nothing of either arm or its tools touches the pot or its
   handles, and the pot stays put (it moves at most 2 mm).
@@ -46,7 +50,7 @@ Success is judged on the episode:
 None of these conditions holds at the start.
 
 What differs from scene to scene: where the pot stands (± 10 mm in x and in y) and how it is turned (± 4°), how heavy
-the pot is (5.0 to 5.8 kg) and what one handle's rivets hold (40 to 47 N). The pot's mass and the rivets' strength are
+the pot is (5.8 to 6.6 kg) and what one handle's rivets hold (40 to 47 N). The pot's mass and the rivets' strength are
 hidden: they are not reported in either mode.
 
 Conventions:
@@ -63,17 +67,17 @@ Conventions:
   `yaw_deg = ψ` a finger tool's jaws close along world (−sin ψ, cos ψ, 0). Both arms face +x, so `move_hand` accepts a
   yaw within 170° of 0. `tilt_deg` (at most 75°) tilts the tool axis about the jaw axis: at yaw ψ, a positive tilt
   leans the tool's lower end toward (cos ψ, sin ψ, 0).
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - Each hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit; stopped by something while opening, they push outward the same way.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach
+  112 mm below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening,
+  and closed on something wider than the commanded opening they push with a force that grows with the difference, up
+  to the tool's force limit; stopped by something while opening, they push outward the same way.
 - A station's box opening is 250 mm along world x and 150 mm along world y and the box is 270 mm deep; the hand enters
-  it from above pointing down, its long axis along world x, with the jaws fully open. A tool that does not fit inside
-  that opening with the jaws open, or that reaches more than about 240 mm below the wrist flange, touches the box.
+  it from above pointing down, its long axis along world x, with the jaws fully open. A design too wide for that
+  opening is refused before it is printed (`max_reach_mm` in `./robot spec`).
 
 ## How you control the robot
 
@@ -93,8 +97,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

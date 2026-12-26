@@ -40,6 +40,8 @@ def platform_build(which=("isaac51", "agent"), no_cache=False):
         if r.returncode:
             raise SystemExit(f"building {tag} failed")
     sh(docker() + ["volume", "create", SIM_CACHE], capture_output=True)      # tasks mount it as an external volume
+    if have_image(ISAAC) and have_image(AGENT):                              # tasks synced for an earlier, compatible version run on these images too
+        platform_alias()
 
 
 SIM_CACHE = "robodiy_isaac51_sim_cache"        # the robot service's cache volume (shaders, prints), external to Harbor
@@ -101,7 +103,7 @@ def compat(task):
     print(f"{task.name}: platform {platform_version()} against its gate on {task.platform}: reward {rw}, final state "
           + (f"{'within' if same else 'NOT within'} {1000 * COMPAT_TOL_M:.0f} mm of the gate's (largest deviation "
              f"{1000 * dev:.3f} mm)" if dev is not None else "MISSING or with other parts"), flush=True)
-    return bool(same and rw == 1.0)
+    return bool(same and rw and (rw.get("reward") if isinstance(rw, dict) else rw) == 1.0)
 
 
 def need_images():
@@ -140,7 +142,9 @@ def materialize(task, mode, seed, dst):
     else:
         shutil.copytree(task.dir, dst, ignore=shutil.ignore_patterns("media", "__pycache__", "gate", "solution", "controls"))
     for rel in ("environment/sim/task/episode.json", "tests/episode.json"):
-        (dst / rel).write_text(json.dumps({"seed": int(seed)}) + "\n")
+        p = dst / rel; p.write_text(json.dumps({"seed": int(seed)}) + "\n")
+        t = time.time_ns() - int.from_bytes(os.urandom(4), "big"); os.utime(p, ns=(t, t))       # Docker takes files of the same name, size and time for the same file: two tasks
+        # built at the same moment would get one scene's seed (the verifier sees it, but the episode is lost)
     (dst / "tests/seeds.json").unlink(missing_ok=True)
     return dst
 
@@ -171,7 +175,7 @@ def harbor_bin():
 def harbor_trial(path, agent, jobs_dir, job_name, env=None, model=None, extra=()):
     """One Harbor trial of the task folder `path` with an agent (oracle, nop, the program agent, or a model's agent);
     returns (reward dict, trial dir, return code)."""
-    sh(docker() + ["volume", "create", SIM_CACHE], capture_output=True)
+    need_images()
     cmd = [harbor_bin(), "run", "-p", path, "-a", agent, "--jobs-dir", jobs_dir, "--job-name", job_name, "-n", "1", "--yes"]
     if model:
         cmd += ["-m", model]
@@ -220,10 +224,12 @@ def grade_cmd(task, program, designs=None, seeds=None, mode="privileged", video=
     rows = []
     for s in seeds:
         rw, trial = run_program(task, program, designs, s, mode, video=video)
+        rw = None if (rw or {}).get("infra_error") else rw                # the machine's fault: it says nothing about the program
         rows.append({"seed": seed_label(task, s), "reward": (rw or {}).get("reward"), "stage_progress": (rw or {}).get("stage_progress"), "trial": str(trial)})
-        print(f"seed {seed_label(task, s)}: reward {rows[-1]['reward']}  stages {rows[-1]['stage_progress']}  ({trial})", flush=True)
-    ok = sum(1 for r in rows if r["reward"] == 1.0)
-    print(f"{ok}/{len(rows)} seeds solved")
+        print(f"seed {seed_label(task, s)}: " + (f"reward {rows[-1]['reward']}  stages {rows[-1]['stage_progress']}" if rw else "no result (infrastructure error): run it again")
+              + f"  ({trial})", flush=True)
+    ok = sum(1 for r in rows if r["reward"] == 1.0); lost = sum(1 for r in rows if r["reward"] is None)
+    print(f"{ok}/{len(rows) - lost} seeds solved" + (f", {lost} without a result" if lost else ""))
     return rows
 
 
@@ -259,6 +265,15 @@ def _final_state(trial):
         return None
 
 
+def _stopped(trial):
+    """The last line of the error that ended the program of this trial, or None."""
+    try:
+        s = (trial / "agent/program.log").read_text()
+        return None if s.startswith("exit code 0") else (s.strip().splitlines()[-1][:200] or "no message")
+    except Exception:
+        return None
+
+
 def check(task, jobs_dir=None):
     """The gate: lint; the reference solution (privileged twin) succeeds on the public seed in two episodes that end in
     the same state; nothing done (Harbor's nop agent, standard) fails; every control (privileged twin) fails; the
@@ -272,6 +287,11 @@ def check(task, jobs_dir=None):
     report["checks"]["lint"] = {"ok": not probs, "problems": probs}
     if probs:
         print("lint:\n  " + "\n  ".join(probs))
+        old = task.dir / "gate/report.json"
+        if old.is_file():                                          # an earlier pass is not of the task as it is now
+            d = json.loads(old.read_text())
+            if d.get("ok"):
+                old.write_text(json.dumps({**d, "ok": False, "why": "robodiy lint fails on the task as it is now"}, indent=1) + "\n")
         return report
     need_images()
     jobs_dir = Path(jobs_dir or REPO / ".robodiy/jobs")
@@ -305,6 +325,9 @@ def check(task, jobs_dir=None):
             rw, trial, rc = harbor_trial(priv, PROGRAM_AGENT, jobs_dir, f"check-{task.base}-{ctrl.stem}-{stamp}", env=env)
             report["checks"][f"control {ctrl.name} (privileged): fails"] = {"ok": bool(rw) and rw.get("reward") == 0.0 and not rw.get("infra_error"),
                                                                             "reward": rw, "trial": str(trial)}
+            stop = _stopped(trial)
+            if stop:                                                # a control that breaks off at once shows nothing
+                print(f"NOTE control {ctrl.name} ended with an error after {(rw or {}).get('n_actions')} requests ({stop}): make sure that it did what it is meant to show")
     ok = all(c["ok"] for c in report["checks"].values())
     report["ok"] = ok
     from .evidence import write_evidence

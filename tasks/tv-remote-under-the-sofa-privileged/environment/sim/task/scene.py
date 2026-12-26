@@ -5,9 +5,9 @@ Coordinates: metres, Z up, the house's frame (Merom_1_int; only its living room 
 stands on a low pedestal (0.30 m) between the sofa (north of it) and the coffee table (south-east of it), its base turned
 to face +x (east). The BEHAVIOR-1K sofa stands raised on six 58 mm feet (declared scene edit: the stock model sits too low for anything
 to be under it), which leaves a gap of about 60 mm under its front edge (y = 8.786): the hand cannot enter it. The TV
-remote (the task's own, 180 x 48 x 18 mm, a smooth case) lies on the floor under the sofa, its whole far side 135-185 mm
+remote (the task's own, 180 x 48 x 18 mm, a smooth case) lies on the floor under the sofa, its far side 168-196 mm
 behind the front edge; observe() reports no pose for it while it is under the sofa. On the coffee table: a rimmed tray
-(the task's own; inner 236 x 92 mm, rim 16 mm). Hidden: where the remote lies (across a 0.34 m span, depth, turn).
+(the task's own; inner 236 x 92 mm, rim 16 mm). Hidden: where the remote lies (its centre across a 0.32 m span, depth, turn).
 Dynamic parts: the remote, the tray and the sofa (on its feet).
 """
 import math
@@ -57,8 +57,8 @@ def make_spec(seed, variant=None):
         "sofa_front_y": FRONT, "table_top_z": TABLE_TOP,
         "remote": {"xy": [rx, FRONT + depth], "z": FLOOR_Z + 0.004, "yaw_deg": ryaw, **REMOTE},
         "tray": {"xy": [3.535 + tdx, 8.000 + tdy], "z": TABLE_TOP + 0.001, "yaw_deg": tyaw, **TRAY},
-        "station": {"center_xy": [2.55, 7.80], "top_z": BASE[2] + 0.22, "opening": [0.50, 0.50], "depth": 0.34},   # the rake is 235 x 200 mm
-        "clear_top_z": TABLE_TOP + 0.05,
+        "station": {"center_xy": [2.55, 7.80], "top_z": BASE[2] + 0.22, "opening": [0.50, 0.50], "depth": 0.34},   # the rake is 249 x 218 mm
+        "clear_top_z": BASE[2] + 0.25,             # above the station's rim (0.52) and the sofa's seat (0.45), not only the table: the arm changes its configuration only above it
         "hidden": ["remote.xy", "remote.yaw_deg"],
     }
 
@@ -295,6 +295,12 @@ def remote_hidden(spec, pos):
     return float(pos[1]) > spec["sofa_front_y"] - 0.020
 
 
+def _sofa_now(env):
+    """The sofa is a body of its own: its front edge as it stands now, and how far it has moved."""
+    b = env.parts["sofa"]; d = np.asarray(b.get_world_pose()[0], float)[:2] - np.asarray(SOFA["pos"][:2]) if b is not None else np.zeros(2)
+    return {"sofa_front_edge_y": round(float(env.spec["sofa_front_y"] + d[1]), 4), "sofa_moved_mm": np.round(1000 * d, 1).tolist()}
+
+
 def privileged_observation(env):
     sp = env.spec; R, T = sp["remote"], sp["tray"]
     rnd = lambda v: np.round(np.asarray(v, float), 5).tolist()
@@ -310,7 +316,7 @@ def privileged_observation(env):
     return {"objects": {"remote": rem,
                         "tray": {"pos": rnd(tr["pos"]), "quat_wxyz": rnd(tr["quat_wxyz"]),
                                  "note": "origin = the centre of its underside; its long axis is its local x"}},
-            "fixtures": {"floor_z": sp["floor_z"], "sofa_front_edge_y": sp["sofa_front_y"],
+            "fixtures": {"floor_z": sp["floor_z"], **_sofa_now(env),
                          "sofa_gap_under_front_edge_m": 0.060,
                          "remote": {"size_mm": [1000 * R["L"], 1000 * R["W"], 1000 * R["H"]],
                                     "note": "TV remote; out of sight while under the sofa: objects['remote'] has no pose until it is out"},
@@ -325,7 +331,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -345,6 +351,6 @@ def pip_focus(env):
 def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
-        "sofa_front": ((3.05, 8.05, 0.85), (2.60, 8.80, 0.10), 26.0),
+        "sofa_front": ((1.95, 8.35, 0.95), (2.60, 8.70, 0.05), 26.0),      # beside the arm, not in it; so steep that it cannot see the remote under the sofa
         "coffee_table": ((3.10, 8.40, 1.05), (3.55, 8.00, 0.39), 30.0),
     }

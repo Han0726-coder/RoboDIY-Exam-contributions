@@ -112,12 +112,16 @@ BLOCK = (0.068, 0.026, 0.052)                 # each block (x, y, height); the s
 SLOT_GAP = 0.016
 SOCK_H, SOCK_CAV = 0.014, (0.0248, 0.0128, 0.010)
 PLUG = (0.024, 0.012, 0.022)
+PLUG_REST = 0.0003                            # the body's and the ribs' colliders are this much smaller and have this rest offset: faces as drawn, edges round by it;
+#                                               a thin tool pressed hard on the light plug sinks in a little, and once it is inside a collider it is pushed out sideways
+PLUG_COM, PLUG_I = (0.0, -0.00014, -0.00021), (7.11e-7, 1.273e-6, 9.00e-7)   # of the plug's outer shape at 15 g (its colliders overlap)
 KEY = {"rib_w": 0.0020, "rib_protrusion": 0.0016, "rib_top_below_mouth": 0.0020, "groove_w": 0.0044, "groove_depth": 0.0019}
 # ---- reset button
 RST_LOCAL, RST_BODY = (0.060, -0.095), (0.040, 0.040, 0.050)
 HOLE_R, SINK_R, SINK_H = 0.0027, 0.0042, 0.0010
 BTN_R, BTN_H, BTN_TRAVEL, BTN_SPRING = 0.0022, 0.0030, 0.0006, 5000.0
 HOLD_S, PRESSED_MM = 3.0, 0.45
+LAP = 0.0025                                  # flush colliders reach this far into each other (no seam that a thin tool can enter)
 
 
 def _rot(yaw_deg, x, y):
@@ -297,10 +301,19 @@ def build_scene(A, spec, backdrop=True):
 
 
 # ----------------------------------------------------------------------------------------------------- small helpers
-def _solid(A, path, c, sz, mat, pm, bevel=.0006, offset=.0005):
-    """A static (or a body's) box: visual + collider."""
+def _solid(A, path, c, sz, mat, pm, bevel=.0006, offset=.0005, grow=(0, 0, 0, 0, 0, 0)):
+    """A static (or a body's) box: visual + collider. grow: how far the collider reaches beyond the drawn box (at -x, +x, -y,
+    +y, -z, +z), into the neighbour it is flush with: a thin tool pressed on a seam where two colliders only meet is pushed
+    out of each of them sideways and sinks in. The outside of the whole stays as drawn."""
     A.box(path, c, sz, mat, bevel)
-    return A.collider_box(path + "_col", c, sz, pm, offset)
+    g = np.array(grow, float); lo, hi = np.array(c, float) - np.array(sz) / 2 - g[::2], np.array(c, float) + np.array(sz) / 2 + g[1::2]
+    return A.collider_box(path + "_col", (lo + hi) / 2, hi - lo, pm, offset)
+
+
+def _lap(A, path, lo, hi, pm):
+    """An invisible collider inside a solid of several pieces, across the seams between them."""
+    lo, hi = np.array(lo, float), np.array(hi, float)
+    return A.collider_box(path, (lo + hi) / 2, hi - lo, pm, .0003)
 
 
 def _hull(A, path, pts, mat=None, pm=None, offset=.0003):
@@ -365,10 +378,13 @@ def add_enclosure(A, spec):
                                   ("Yn", (-L / 2 + WALL, -W / 2), (L / 2 - WALL, -W / 2 + WALL), 1, 1), ("Yp", (-L / 2 + WALL, W / 2 - WALL), (L / 2 - WALL, W / 2), 1, -1)):
         A.make_collider(A.chamfered_bar(P + "/Wall" + n, (ex + lo[0], ey + lo[1], F), (ex + hi[0], ey + hi[1], RIM), axis, sign, .0015, True, coat), pm, .0005)
     z0, z1 = RIM - LID_T - 0.004, RIM - LID_T; ix, iy = L / 2 - WALL, W / 2 - WALL; w = LEDGE_W
+    for s, t in ((-1, "n"), (1, "p")):                                  # the short walls into the long ones, below the chamfers
+        _lap(A, P + f"/LapY{t}", (ex - ix - LAP, ey + min(s * (iy + .0005), s * W / 2), F), (ex + ix + LAP, ey + max(s * (iy + .0005), s * W / 2), RIM - .0015), pm)
     for s, t in ((-1, "n"), (1, "p")):
         _solid(A, P + f"/LedgeX{t}", (ex + s * (ix - w / 2), ey, (z0 + z1) / 2), (w, 2 * iy, z1 - z0), zinc, pm)
         for q, tt in ((-1, "a"), (1, "b")):                             # the short sides' ledges leave the screw free
-            _solid(A, P + f"/LedgeY{t}{tt}", (ex + q * (0.016 + ix - w) / 2, ey + s * (iy - w / 2), (z0 + z1) / 2), (ix - w - 0.016, w, z1 - z0), zinc, pm)
+            _solid(A, P + f"/LedgeY{t}{tt}", (ex + q * (0.016 + ix - w) / 2, ey + s * (iy - w / 2), (z0 + z1) / 2), (ix - w - 0.016, w, z1 - z0), zinc, pm,
+                   grow=(LAP * (q < 0), LAP * (q > 0), 0, 0, 0, 0))
         zb = RIM - 0.0005 - HEAD_H - 0.001
         _solid(A, P + f"/Boss{t}", (ex, ey + s * (iy - 0.011), (F + zb) / 2), (0.024, 0.022, zb - F), zinc, pm)
     # wire duct and cable glands (the duct collides, the glands are visual)
@@ -436,7 +452,7 @@ def add_lid(A, spec):
                                                        for s, t in ((-1, "n"), (1, "p")) for a, q in ((-1, "a"), (1, "b"))]
     for n, lo, hi in pieces:
         c, sz = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, LID_T / 2), (hi[0] - lo[0], hi[1] - lo[1], LID_T)
-        A.box(P + "/" + n, c, sz, alu, .0002); A.collider_box(P + f"/{n}_col", c, sz, pm, .0003)
+        _solid(A, P + "/" + n, c, sz, alu, pm, .0002, .0003, grow=(0, 0, LAP * n.startswith("Endp"), LAP * n.startswith("Endn"), 0, 0))
     (lx, ly), (sx, sy) = ld["label"]["local_xy"], ld["label"]["size"]
     paper = A.box(P + "/Label", (lx, ly, LID_T + 0.0001), (sx, sy, 0.0002), A.mat("LabelPaper", (.93, .92, .88), .85), .00005)
     A.make_collider(paper, A.pmat("paper", .5, .45), .0002)
@@ -496,7 +512,12 @@ def _deck(A, P, x0, x1, y0, y1, pockets, mat, pm, chamfer=0.0):
         if chamfer > 0 and sign:
             A.make_collider(A.chamfered_bar(path, lo, hi, axis, sign, chamfer, True, mat), pm, .0003)
         else:
-            _solid(A, path, (lo + hi) / 2, hi - lo, mat, pm, .0003, .0003)
+            g = LAP * n.startswith("Y"); _solid(A, path, (lo + hi) / 2, hi - lo, mat, pm, .0003, .0003, grow=(g, g, 0, 0, LAP, 0))
+    if chamfer > 0:                                                     # one pocket: inside the solid, below the chamfers, 0.5 mm behind the pocket's walls
+        cx, cy = pockets[0]; ax, ay, zl, zh = px + .0005, py + .0005, -dz - LAP, -chamfer
+        for n, lo, hi in (("W", (x0, cy - py - LAP), (cx - ax, cy + py + LAP)), ("E", (cx + ax, cy - py - LAP), (x1, cy + py + LAP)),
+                          ("S", (x0, y0), (x1, cy - ay)), ("N", (x0, cy + ay), (x1, y1))):
+            _lap(A, P + f"/DeckLap{n}", (*lo, zl), (*hi, zh), pm)
 
 
 def add_fuses(A, spec):
@@ -513,7 +534,7 @@ def add_fuses(A, spec):
     rx = (COLS - 1) / 2 * COL_PITCH + FHEAD[0] / 2 + RIM_GAP; ry = (ROWS - 1) / 2 * ROW_PITCH + FHEAD[1] / 2 + RIM_GAP
     for n, c, sz in (("Xn", (-rx - RIM_T / 2, 0), (RIM_T, 2 * (ry + RIM_T))), ("Xp", (rx + RIM_T / 2, 0), (RIM_T, 2 * (ry + RIM_T))),
                      ("Yn", (0, -ry - RIM_T / 2), (2 * rx, RIM_T)), ("Yp", (0, ry + RIM_T / 2), (2 * rx, RIM_T))):
-        _solid(A, P + "/Rim" + n, (*c, RIM_H / 2), (*sz, RIM_H), pa66, pm, .0006, .0003)
+        g = LAP * n.startswith("Y"); _solid(A, P + "/Rim" + n, (*c, RIM_H / 2), (*sz, RIM_H), pa66, pm, .0006, .0003, grow=(g, g, 0, 0, 0, 0))
     for so in fb["sockets"]:
         if (so["row"], so["col"]) != (fb["target"]["row"], fb["target"]["col"]):
             Q = P + f"/Fuses/F{so['row']}_{so['col']}"
@@ -543,7 +564,7 @@ def add_bin(A, spec):
     _solid(A, P + "/Floor", (cx, cy, BT + ft / 2), (ix + 2 * wt, iy + 2 * wt, ft), red, pm)
     for n, c, sz in (("Xn", (cx - ix / 2 - wt / 2, cy), (wt, iy + 2 * wt)), ("Xp", (cx + ix / 2 + wt / 2, cy), (wt, iy + 2 * wt)),
                      ("Yn", (cx, cy - iy / 2 - wt / 2), (ix, wt)), ("Yp", (cx, cy + iy / 2 + wt / 2), (ix, wt))):
-        _solid(A, P + "/Wall" + n, (*c, BT + ft + wh / 2), (*sz, wh), red, pm)
+        g = LAP * n.startswith("Y"); _solid(A, P + "/Wall" + n, (*c, BT + ft + wh / 2), (*sz, wh), red, pm, grow=(g, g, 0, 0, LAP, 0))
     return P
 
 
@@ -584,6 +605,10 @@ def add_coin_cell(A, spec):
             _hull(A, H + f"/Wall{n:02d}", _sector(bx, by, POCKET_R, WALL_R, a0, a1, btop, btop + WALL_H), black, pm)
             _hull(A, H + f"/Lip{n:02d}", _sector(bx, by, LIP_R, POCKET_R + 0.0002, a0, a1, btop + LIP_Z0, btop + WALL_H), black, pm)
             n += 1
+        for k, a in enumerate(e[1:-1]):                                 # across the seams between the hulls, just inside their faces
+            d = math.radians(11.0); r1 = WALL_R * .995
+            for q, r0, z0 in (("Wall", POCKET_R, 0.0), ("Lip", LIP_R, LIP_Z0)):
+                _hull(A, H + f"/Lap{q}{n + k:02d}", _sector(bx, by, r0 / math.cos(d) + .0001, r1, a - d, a + d, btop + z0, btop + WALL_H), None, pm)
     px0, px1, py0, py1, t = PAD; zr = c["clip_rest_z"] + PAD_DROP
     A.box(H + "/ClipArm", (bx + (px0 - WALL_R) / 2, by + (py0 + py1) / 2, zr + t + 0.0004), (WALL_R + px0 + 0.004, 0.004, 0.0004), steel, .0001)
     pp = S.rigid(A, PARTS["clip"], (bx, by, zr), 0.0, 0.004); _inertia(pp, 2e-7)
@@ -602,7 +627,7 @@ def add_coin_cell(A, spec):
     _solid(A, T + "/Floor", (bx + (tx0 + tx1) / 2, by, F + tf / 2), (tx1 - tx0, 2 * hy, tf), red, pm, .0002)
     _solid(A, T + "/WallXp", (bx + tx1 + w / 2, by, F + th / 2), (w, 2 * hy + 2 * w, th), red, pm, .0002)
     for s, q in ((-1, "n"), (1, "p")):
-        _solid(A, T + "/WallY" + q, (bx + (tx0 + tx1) / 2, by + s * (hy + w / 2), F + th / 2), (tx1 - tx0, w, th), red, pm, .0002)
+        _solid(A, T + "/WallY" + q, (bx + (tx0 + tx1) / 2, by + s * (hy + w / 2), F + th / 2), (tx1 - tx0, w, th), red, pm, .0002, grow=(0, w, 0, 0, 0, 0))
     return P
 
 
@@ -619,15 +644,15 @@ def add_switches(A, spec):
     pm = A.pmat("dip_housing", .4, .35); cols = []
     bx, wy = sw_x(N_SW) + WIN_X / 2 + MARGIN, WIN_Y / 2; by = wy + MARGIN
 
-    def piece(n, lo, hi, z0, z1, mat, off=.0003):
-        cols.append(_solid(A, P + "/" + n, (cx + (lo[0] + hi[0]) / 2, cy + (lo[1] + hi[1]) / 2, (z0 + z1) / 2), (hi[0] - lo[0], hi[1] - lo[1], z1 - z0), mat, pm, .0001, off))
+    def piece(n, lo, hi, z0, z1, mat, grow=(0, 0, 0, 0)):
+        cols.append(_solid(A, P + "/" + n, (cx + (lo[0] + hi[0]) / 2, cy + (lo[1] + hi[1]) / 2, (z0 + z1) / 2), (hi[0] - lo[0], hi[1] - lo[1], z1 - z0), mat, pm, .0001, .0003, grow=(*grow, 0, 0)))
     piece("BodyS", (-X / 2, -Y / 2), (X / 2, -by), F, zt, black); piece("BodyN", (-X / 2, by), (X / 2, Y / 2), F, zt, black)
-    piece("BodyW", (-X / 2, -by), (-bx, by), F, zt, black); piece("BodyE", (bx, -by), (X / 2, by), F, zt, black)
+    piece("BodyW", (-X / 2, -by), (-bx, by), F, zt, black, (0, 0, LAP, LAP)); piece("BodyE", (bx, -by), (X / 2, by), F, zt, black, (0, 0, LAP, LAP))
     piece("Base", (-bx, -by), (bx, by), F, zf, A.mat("WinFloor", (.02, .02, .02), .7))
-    piece("Front", (-bx, -by), (bx, -wy), zf, zt, red); piece("Back", (-bx, wy), (bx, by), zf, zt, red)
+    piece("Front", (-bx, -by), (bx, -wy), zf, zt, red, (LAP, LAP, LAP, 0)); piece("Back", (-bx, wy), (bx, by), zf, zt, red, (LAP, LAP, 0, LAP))
     edges = [-bx] + [v for k in range(1, N_SW + 1) for v in (sw_x(k) - WIN_X / 2, sw_x(k) + WIN_X / 2)] + [bx]
     for k in range(N_SW + 1):
-        piece(f"Rib{k}", (edges[2 * k], -wy), (edges[2 * k + 1], wy), zf, zt, red)
+        piece(f"Rib{k}", (edges[2 * k], -wy), (edges[2 * k + 1], wy), zf, zt, red, (LAP * (k == 0), LAP * (k == N_SW), LAP, LAP))
     A.box(P + "/OnBar", (cx, cy + by + 0.0022, zt + 0.0001), (2 * bx, 0.0025, 0.0002), A.mat("LabelRed", (.75, .05, .04), .5), .00005)
     A.box(P + "/FirstMark", (cx - bx - 0.0030, cy, zt + 0.0001), (0.0030, 0.0080, 0.0002), A.mat("LabelBlue", (.05, .15, .70), .5), .00005)
     zk = zf + LIFT + KNOB[2] / 2
@@ -654,6 +679,8 @@ def add_socket(A, spec):
     for n, lo, hi, axis, sign in (("Xn", (-bx / 2, -by / 2), (-cx / 2, by / 2), 0, 1), ("Xp", (cx / 2, -by / 2), (bx / 2, by / 2), 0, -1),
                                   ("Yn", (-cx / 2, -by / 2), (cx / 2, -by / 2 + ty), 1, 1), ("Yp", (-cx / 2, by / 2 - ty), (cx / 2, by / 2), 1, -1)):
         A.make_collider(A.chamfered_bar(P + "/Wall" + n, (sx + lo[0], sy + lo[1], z0), (sx + hi[0], sy + hi[1], z1), axis, sign, .0012, True, green), pm, .0005)
+    for q, n in ((-1, "Yn"), (1, "Yp")):                                # through the end walls and the base, below the chamfers, 0.5 mm behind the cavity's wall
+        y = sorted((sy + q * (cy / 2 + .0005), sy + q * by / 2)); _lap(A, P + "/Lap" + n, (sx - bx / 2, y[0], z0 - LAP), (sx + bx / 2, y[1], z1 - .0012), pm)
     sg = 1.0 if s["key_side"] == "+y" else -1.0; zr = z1 - KEY["rib_top_below_mouth"]
     _solid(A, P + "/KeyRib", (sx, sy + sg * (cy - KEY["rib_protrusion"]) / 2, (z0 + zr) / 2), (KEY["rib_w"], KEY["rib_protrusion"], zr - z0), green, pm, .0002, .0003)
     return P
@@ -662,14 +689,25 @@ def add_socket(A, spec):
 def add_connector(A, spec):
     """The terminal plug of refit-keyed-control-box: a key groove down its local +y face, a ribbed grip top."""
     cn = spec["connector"]; X, Y, Z = PLUG; P = PARTS["connector"]; green = A.mat("TerminalGreen", (.08, .38, .16), .45)
-    S.rigid(A, P, (*cn["start_xy"], BT + Z / 2), cn["start_yaw_deg"], cn["mass"])
+    ma = UsdPhysics.MassAPI(S.rigid(A, P, (*cn["start_xy"], BT + Z / 2), cn["start_yaw_deg"], cn["mass"]))
+    ma.CreateCenterOfMassAttr(Gf.Vec3f(*PLUG_COM)); ma.CreateDiagonalInertiaAttr(Gf.Vec3f(*PLUG_I))
     pm = A.pmat("connector_pa", cn["mu"], cn["mu"] - .05); rib, lead = 0.0012, 0.002; gw, gd = KEY["groove_w"], KEY["groove_depth"]
+
+    def col(n, lo, hi, e=PLUG_REST):                                    # a collider felt at lo..hi: e smaller, with the rest offset e
+        lo, hi = np.array(lo) + e, np.array(hi) - e
+        c = A.collider_box(P + f"/{n}_col", (lo + hi) / 2, hi - lo, pm, e + .0005)
+        PhysxSchema.PhysxCollisionAPI(c).CreateRestOffsetAttr(float(e))
     for inset, z0, z1, n in ((0.0, -Z / 2 + lead, Z / 2 - rib, "Body"), (0.001, -Z / 2, -Z / 2 + lead, "Nose")):   # the nose is 1 mm slimmer all round
         x2, y2, g2 = X / 2 - inset, Y / 2 - inset, Y / 2 - gd
         for q, lo, hi in (("L", (-x2, -y2), (-gw / 2, y2)), ("R", (gw / 2, -y2), (x2, y2)), ("M", (-gw / 2, -y2), (gw / 2, g2))):
-            _solid(A, P + f"/{n}{q}", ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (z0 + z1) / 2), (hi[0] - lo[0], hi[1] - lo[1], z1 - z0), green, pm, 0.0)
+            A.box(P + f"/{n}{q}", ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (z0 + z1) / 2), (hi[0] - lo[0], hi[1] - lo[1], z1 - z0), green, 0.0)
+        # the colliders: one box behind the groove over the full width, a strip on each side of the groove let into it; the nose let into the body
+        zh = z1 + LAP * (n == "Nose")
+        for q, lo, hi in (("M", (-x2, -y2), (x2, g2)), ("L", (-x2, g2 - LAP), (-gw / 2, y2)), ("R", (gw / 2, g2 - LAP), (x2, y2))):
+            col(n + q, (*lo, z0), (*hi, zh), PLUG_REST * (n == "Body"))     # the nose keeps sharp edges: it stands on the key rib by 0.2 mm only
     for r in range(6):
-        _solid(A, P + f"/Rib{r}", (-X / 2 + 0.002 + r * (X - 0.004) / 5, 0, Z / 2 - rib / 2), (0.0012, Y - 0.001, rib), green, pm, .0003, .0003)
+        c, sz = (-X / 2 + 0.002 + r * (X - 0.004) / 5, 0, Z / 2 - rib / 2), (0.0012, Y - 0.001, rib)
+        A.box(P + f"/Rib{r}", c, sz, green, .0003); col(f"Rib{r}", np.subtract(c, np.array(sz) / 2), np.add(c, np.array(sz) / 2))
     for r in range(3):
         A.prism(P + f"/Screw{r}", (-0.008 + r * 0.008, -Y / 2 - 0.0003, 0.004), 0.0018, 0.0008, A.mat("ZincSteel", (.62, .63, .65), .35, .9), 12, axis="Y")
     return P
@@ -684,9 +722,14 @@ def add_reset(A, spec):
     zb = btn_z - BTN_TRAVEL - 0.0004
     cols = [_solid(A, P + "/Base", (cx, cy, (F + zb) / 2), (X, Y, zb - F), grey, pm, .0005)]
     for n, lo, hi in (("S", (-X / 2, -Y / 2), (X / 2, -q)), ("N", (-X / 2, q), (X / 2, Y / 2)), ("W", (-X / 2, -q), (-q, q)), ("E", (q, -q), (X / 2, q))):
-        cols.append(_solid(A, P + "/Body" + n, (cx + (lo[0] + hi[0]) / 2, cy + (lo[1] + hi[1]) / 2, (zb + zt) / 2), (hi[0] - lo[0], hi[1] - lo[1], zt - zb), grey, pm, .0001))
+        g = LAP * (n in "WE")
+        cols.append(_solid(A, P + "/Body" + n, (cx + (lo[0] + hi[0]) / 2, cy + (lo[1] + hi[1]) / 2, (zb + zt) / 2), (hi[0] - lo[0], hi[1] - lo[1], zt - zb), grey, pm, .0001, grow=(0, 0, g, g, LAP, 0)))
     cols += S.ring_colliders(A, P + "/Hole", (cx, cy), HOLE_R, q * 1.4, zb, zt - SINK_H, pm, n=16, visual_mat=grey)
     cols += S.cone_ring_colliders(A, P + "/Sink", (cx, cy), HOLE_R, SINK_R, q * 1.4, zt - SINK_H, zt, pm, n=16, visual_mat=grey)
+    # across the seams of the two rings: overlapping slabs all round the hole and, up to the top, all round the countersink, just inside the solid
+    for n, r0, z in (("Hole", HOLE_R, zt - SINK_H), ("Sink", SINK_R, zt)):
+        for k in range(8):
+            cols.append(_hull(A, P + f"/{n}Lap{k}", [[cx + dx, cy + dy, h] for dx, dy in (_rot(45 * k, x, y) for x in (r0 + .0001, .014) for y in (-.005, .005)) for h in (zb, z)], None, pm))
     white = A.mat("LabelWhite", (.85, .85, .82), .6)
     A.box(P + "/ResetMark", (cx + 0.0125, cy, zt + 0.0001), (0.004, 0.018, 0.0002), white, .00005)
     A.prism(P + "/Lamp/Off", (cx - 0.013, cy + 0.013, zt + 0.0006), 0.0025, 0.0012, A.mat("LampOff", (.10, .16, .10), .3), 20)
@@ -914,7 +957,7 @@ def privileged_observation(env):
                       "slot_depth_m": SLOT_D, "turned_deg": round(st["acc"][k], 1)})
     fx = {"enclosure": {"center_xy": sp["enclosure"]["center_xy"], "outer_m": list(ENC), "rim_z": sp["enclosure"]["rim_z"], "floor_z": sp["enclosure"]["floor_z"],
                         "lid_seat_z": sp["lid"]["seat_z"], "lid_side_play_m": LID_GAP, "yaw_deg": 0.0},
-          "screws": heads, "screws_note": "turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hands are not reported",
+          "screws": heads, "screws_note": "the slot runs along slot_yaw_deg + 90 deg; turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hands are not reported",
           "lid_clamp": "holds the lid" if st["clamp"] else "released", "lid_rest_area_xy": list(REST_XY),
           "fuse_box": {"center_xy": fb["center_xy"], "yaw_deg": fb["yaw_deg"], "deck_z": fb["deck_z"], "col_pitch_m": round(COL_PITCH, 5), "row_pitch_m": round(ROW_PITCH, 5),
                        "sockets": [{k: s[k] for k in ("row", "col", "xy", "rating_A")} for s in fb["sockets"]],
@@ -943,7 +986,7 @@ def privileged_observation(env):
 def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)", "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70, "payload_kg": 3.0,
          "notes": "default end effector at episode start; the jaw drive pushes with up to its force limit in either direction (closing or opening)"},

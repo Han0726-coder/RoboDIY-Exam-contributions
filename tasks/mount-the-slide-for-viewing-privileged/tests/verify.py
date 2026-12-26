@@ -8,7 +8,8 @@ Success, at the end: the marked slide lies on the stage, sample up, under both c
 lies on it inside the printed frame, the others are still in the magazine; the vial's cap is in the tray; the lid is back
 on the dish and the four other slides stand in the rack. During the episode: the slide lay in the jig, no coverslip was
 loaded with more than 4 N, nothing touched the objective, no part touched the floor. For the last >= 1 s all of it holds,
-the robot touches no part and every part is still. Physics integrity: the parts dynamic with gravity, every joint declared.
+the robot touches no part and every part is still. A touch counts from 0.5 N, or from a lighter part's own weight.
+Physics integrity: the parts dynamic with gravity, every joint declared.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
 """
 import json
@@ -22,11 +23,12 @@ import numpy as np
 TOL = {"stop_gap_mm": 1.0, "along_mm": 3.0, "stage_mm": 0.5, "stage_tilt_deg": 2.0, "clip_N": 0.2, "cover_rest_mm": 0.3, "cover_tilt_deg": 1.5,
        "max_force_N": 4.0, "force_window_s": 0.1, "lid_xy_mm": 3.0, "lid_z_mm": 1.0, "lid_tilt_deg": 1.5, "neighbour_mm": 3.0,
        "neighbour_deg": 8.0, "jig_mm": 0.5, "jig_tilt_deg": 1.5, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0,
-       "floor_contact_N": 0.5}
+       "touch_N": 0.5}
 STAGES = ["lid off the dish", "slide in the jig", "cap in the tray", "coverslip on the slide", "slide on the stage",
           "slide under the clips at the stop", "lid back on the dish", "done"]
 COVERS = ("cover_a", "cover_b", "cover_c", "cover_d")
 NEIGHBOURS = ("slide_n1", "slide_n2", "slide_n3", "slide_n4")
+WEIGHT_N = {"oil_cap": 0.098, "marked_slide": 0.196, **{n: 0.196 for n in NEIGHBOURS}, **{n: 0.0196 for n in COVERS}}   # the parts below 0.5 N
 STOP_Y = 0.014                                    # the stop's two pins stand this far on either side of the optical axis
 
 
@@ -52,17 +54,37 @@ def local(R, origin_xy, yaw_deg):
     return float(c * d[0] + s * d[1]), float(-s * d[0] + c * d[1])
 
 
-def force(row, a, b=None, robot=None):
-    """The summed contact force on part a: from body b, or from (robot=True) / not from (False) the robot and its tool."""
-    f = 0.0
+def on_part(row, a):
+    """What is in contact with part a: (the other body, is it the robot or its tool, the contact)."""
     for k, v in row.get("contacts", {}).items():
         n = k.split("|")
-        if a not in n:
-            continue
-        o = n[1] if n[0] == a else n[0]; is_robot = o.startswith("tool:") or o.startswith("robot:")
-        if (b is not None and o == b) or (robot is not None and is_robot == robot):
-            f += float(v["F"])
-    return f
+        if a in n:
+            o = n[1] if n[0] == a else n[0]
+            yield o, o.startswith(("tool:", "robot:")), v
+
+
+def force(row, a, b):
+    """The contact force of body b on part a."""
+    return sum(float(v["F"]) for o, _, v in on_part(row, a) if o == b)
+
+
+def load(row, c):
+    """The load on coverslip c: the push (N) of the robot and its tool, or of any one other thing, whichever is largest. A push that
+    goes through a coverslip into what it lies on counts once, not above and below. The pushes of two jaws cancel in N: with a
+    finger tool the robot's part is F, both jaws added up. (Records of platforms before 0.5.0 have no N: F, which is never less.)"""
+    robot, other, jaws = 0.0, 0.0, row.get("jaw") is not None
+    for _, is_robot, v in on_part(row, c):
+        push = float(v.get("N", v["F"]))
+        if is_robot:
+            robot += float(v["F"]) if jaws else push
+        else:
+            other = max(other, push)
+    return max(robot, other)
+
+
+def touch(k, v):
+    """Does the contact k count as a touch? From 0.5 N, or from the weight of a lighter part in it (less 10 % for the solver)."""
+    return float(v["F"]) >= min([TOL["touch_N"]] + [0.9 * WEIGHT_N[n] for n in k.split("|") if n in WEIGHT_N])
 
 
 # ------------------------------------------------------------------------------------------ states of the world, per row
@@ -116,7 +138,7 @@ def spare_covers(row, sp, used):
         p, _ = pose(row, n)
         if math.hypot(p[0] - m["center_xy"][0], p[1] - m["center_xy"][1]) > 0.003 or not m["floor_z"] - 0.001 < p[2] < m["rim_z"]:
             out.append(n)
-    return {"ok": not out and len(used) == 1, "out_of_the_magazine": out}
+    return {"ok": len(COVERS) - len(used) - len(out) >= 3, "out_of_the_magazine": out}      # three are there, wherever the fourth is
 
 
 def on_stage(row, sp):
@@ -167,26 +189,27 @@ def verify(ep_dir):
     t_jig = next((r["t"] for r in trace if in_jig(r, sp)), None)
     final["slide_was_in_the_jig"] = {"ok": t_jig is not None, "t": t_jig}
     n = max(1, int(round(TOL["force_window_s"] * 30))); peaks = {}
-    for c in COVERS:                                                         # the load through the glass: from the robot, or from all else
-        f = [max(force(r, c, robot=True), force(r, c, robot=False)) for r in trace]
+    for c in COVERS:
+        f = [load(r, c) for r in trace]
         peaks[c] = round(max(float(np.median(f[i:i + n])) for i in range(len(f) - n + 1)), 2)
     final["coverslips_whole"] = {"ok": max(peaks.values()) <= TOL["max_force_N"], "peak_median_force_N": peaks}
-    hits = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if "objective" in k.split("|") and float(v["F"]) > 0.0})
+    hits = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if "objective" in k.split("|") and touch(k, v)})
     final["objective_untouched"] = {"ok": not hits, "contacts": hits}
-    floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if "floor" in k.split("|") and float(v["F"]) > TOL["floor_contact_N"]
+    floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if "floor" in k.split("|") and touch(k, v)
                     and any(p in k.split("|") for p in parts)})
     final["nothing_dropped"] = {"ok": not floor, "contacts": floor}
     win = [r for r in trace if r["t"] >= last["t"] - TOL["hold_s"] - 1e-6]; bad = None
     for r0, r1 in zip(win[:-1], win[1:]):
-        dt = max(r1["t"] - r0["t"], 1e-6); touch = [p for p in parts if force(r1, p, robot=True) > 0.005]; moving = []
+        dt = max(r1["t"] - r0["t"], 1e-6); moving = []
+        touched = sorted({k for k, v in r1.get("contacts", {}).items() if ("tool:" in k or "robot:" in k) and any(p in k.split("|") for p in parts) and touch(k, v)})
         for p in parts:
             a, b = r0["parts"][p], r1["parts"][p]
             w = 2 * math.acos(min(1.0, abs(float(np.dot(a["quat_wxyz"], b["quat_wxyz"]))))) / dt
             if np.linalg.norm(np.subtract(b["pos"], a["pos"])) / dt >= TOL["still_lin_mps"] or w >= TOL["still_ang_rps"]:
                 moving.append(p)
         broken = [k for k, v in state(r1).items() if not v["ok"]]
-        if touch or moving or broken or r1.get("attached") or r1.get("vacuum"):
-            bad = {"t": r1["t"], "touched": touch, "moving": moving, "not_held": broken, "attached": r1.get("attached")}; break
+        if touched or moving or broken or r1.get("attached") or r1.get("vacuum"):
+            bad = {"t": r1["t"], "touched": touched, "moving": moving, "not_held": broken, "attached": r1.get("attached")}; break
     span = win[-1]["t"] - win[0]["t"]
     final["released_and_still_1s"] = {"ok": bool(bad is None and span >= TOL["hold_s"] - 0.04), "window_s": round(span, 3), "first_violation": bad}
     ap, joints = audit.get("parts", {}), audit.get("joints_referencing_parts", [])

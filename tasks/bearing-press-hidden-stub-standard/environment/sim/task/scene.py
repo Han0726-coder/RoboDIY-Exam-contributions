@@ -6,14 +6,14 @@ A maintenance bay in a warehouse (concrete floor, block wall, steel shelving). O
 bearing housing (120 x 100 x 50 mm, bolted down). In its top face is a bore 30.2 mm across and 12 mm deep; a ball
 bearing (30 mm outside, 14 mm bore, 9 mm wide) has been started into it, its underside 0.5 mm in. From the middle of
 the bore's floor a shaft stub 13 mm across stands up through the bearing's bore: how far its top stands above the
-seated bearing (2-14 mm) is hidden, and so is how hard the bearing goes in (a press fit, 40-60 N). The stock fingertips
-(9 mm thick) do not fit between the stub and the bore's wall (8.6 mm), so they cannot follow the bearing below the
+seated bearing (2-14 mm) is hidden, and so is how hard the bearing goes in (a press fit, 40-60 N). The upright stock
+fingertips (18 x 15 mm) do not fit between the stub and the bore's wall (8.6 mm), so they cannot follow the bearing below the
 housing's face; a flat driver stops on the stub's top before the bearing is home: a hollow driver that presses only on
 the bearing's rings, deep enough to clear the stub, does.
 
 Coordinates: metres, Z up; bench top z = 0.80, robot base on a riser plate at z = 0.812. Everything a tool can touch is
 a real PhysX collider (bench, the housing: four blocks round a square round the bore, a ring of convex sectors for the
-bore's wall, the bore's floor and the stub; the bearing: a ring of convex sectors); the bay around is visual only.
+bore's wall, the bore's floor and the stub; the bearing: a tube, one shape); the bay around is visual only.
 
 Declared mechanism (DECLARED_JOINTS: /World/Cell/Mech/): the housing and the bearing are a fixed-base articulation
 (/World/Cell/Mech/Press: the housing its root link, fixed to the world by /Mech/Press/Anchor; their collisions with
@@ -232,6 +232,23 @@ def _ring(A, path, r_in, r_out, z0, z1, pm=None, look=None, n=24):
         _hull(A, path + f"{k:02d}", pts, look=look, pm=pm)
 
 
+def _tube_collider(A, path, ro, ri, h, pm, n=48):
+    """The bearing's collider: a tube as one shape (a signed distance field of a closed mesh). On the seams of a ring of
+    convex sectors a tool's edge met side faces that threw it sideways and made the bearing jump up to 2 mm."""
+    ang = [2 * math.pi * k / n for k in range(n)]
+    pts = [Gf.Vec3f(r * math.cos(a), r * math.sin(a), z) for r, z in ((ro, 0.0), (ro, h), (ri / math.cos(math.pi / n), 0.0), (ri / math.cos(math.pi / n), h)) for a in ang]
+    tri = []
+    for k in range(n):
+        q = (k + 1) % n
+        for a, b, c, d in ((k, q, n + q, n + k), (2 * n + q, 2 * n + k, 3 * n + k, 3 * n + q), (n + k, n + q, 3 * n + q, 3 * n + k), (q, k, 2 * n + k, 2 * n + q)):
+            tri += [a, b, c, a, c, d]
+    m = UsdGeom.Mesh.Define(A.stage, path); m.CreatePointsAttr(pts); m.CreateSubdivisionSchemeAttr("none")
+    m.CreateFaceVertexIndicesAttr(tri); m.CreateFaceVertexCountsAttr([3] * (len(tri) // 3))
+    A.make_collider(m.GetPrim(), pm, 0.0003); m.MakeInvisible()
+    UsdPhysics.MeshCollisionAPI(m.GetPrim()).CreateApproximationAttr("sdf")
+    PhysxSchema.PhysxSDFMeshCollisionAPI.Apply(m.GetPrim()).CreateSdfResolutionAttr(256)
+
+
 def add_task(A, spec):
     h = spec["housing"]; hx, hy = h["center_xy"]; yaw = h["yaw_deg"]; HX, HY, HZ = HOUS
     st = A.stage
@@ -275,7 +292,7 @@ def add_task(A, spec):
     b = spec["bearing"]; BP = PARTS["bearing"]
     bp = S._rigid(A, BP, (float(hx), float(hy), float(b["start_bottom_z"])), yaw, 0.03)
     UsdPhysics.MassAPI(bp).CreateDiagonalInertiaAttr(Gf.Vec3f(5e-6, 5e-6, 5e-6))
-    _ring(A, BP + "/Col", BRG_RI, BRG_RO, 0.0, BRG_W, pm=A.pmat("bearing_steel", .35, .3), n=24)
+    _tube_collider(A, BP + "/Col", BRG_RO, BRG_RI, BRG_W, A.pmat("bearing_steel", .35, .3))
     chrome = A.mat("BearingChrome", (.80, .81, .83), .15, 1.0); seal = A.mat("SealBlack", (.06, .06, .07), .5, .2)
     _tube(A, BP + "/Outer", BRG_RO, BRG_RO - 0.0022, 0.0, BRG_W, chrome)
     _tube(A, BP + "/Inner", BRG_RI + 0.0022, BRG_RI, 0.0, BRG_W, chrome)
@@ -351,7 +368,7 @@ def privileged_observation(env):
           "bore": {"center_xy": sp["bore"]["center_xy"], "diameter_m": 2 * BORE_R, "floor_z": sp["bore"]["floor_z"]},
           "stub": {"diameter_m": 2 * STUB_R, "note": "a shaft stub from the middle of the bore's floor up through the bearing; "
                                                    "how far it stands up is not reported"},
-          "press_fit": {"note": "the bearing goes down the bore only when pushed harder than a force that is not reported"},
+          "press_fit": {"note": "pushed harder than a force that is not reported, the bearing slides down the bore; pushed less, it only creeps"},
           "worktop_z": BT, "robot_base_xyz": sp["robot_base"],
           "tool_station_center_xy": sp["station"]["center_xy"], "tool_station_top_z": sp["station"]["top_z"]}
     return {"objects": objs, "fixtures": fx}
@@ -361,7 +378,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

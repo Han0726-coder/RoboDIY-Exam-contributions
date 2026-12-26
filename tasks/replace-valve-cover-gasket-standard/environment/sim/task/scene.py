@@ -33,7 +33,7 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 FOOTER = ("Tool change and 3D print = assumed black-box service · screws = declared joints (friction torque, seat stop) · "
           "cover clamp = declared, released/re-engaged by the measured screw turns")
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Hidden: each screw's thread hand, the label spot, the groove depth, the screw torque."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Not reported: each screw's thread hand, the label spot, the groove depth, the screw torque."
 BENCH_Z = 0.80
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((1.26, 0.92, 1.52), (0.40, 0.0, 0.90), 25.0)
@@ -252,10 +252,14 @@ def add_valve(A, spec):
     # colliders: the block below the deepest groove/notch, the rim around the recess, the recess wall, the seat face
     zb_core = zf - NOTCH_EXTRA - 0.004
     _prism_hull(A, P + "/CoreCol", [W(-0.07, -0.06), W(0.07, -0.06), W(0.07, 0.06), W(-0.07, 0.06)], bz0, zb_core, None, pm, invisible=True)
-    # rim outside the recess: square block top minus the circular recess
-    for h_ in S.ring_colliders(A, P + "/RecessWall", (cx, cy), RECESS_R, 0.075, zs, zt - 0.0008, pm, n=36) + \
-              S.cone_ring_colliders(A, P + "/RecessMouth", (cx, cy), RECESS_R, RECESS_R + 0.0008, 0.075, zt - 0.0008, zt, pm, n=36):
-        PhysxSchema.PhysxCollisionAPI(h_ if isinstance(h_, Usd.Prim) else h_.GetPrim()).CreateContactOffsetAttr(0.00015)
+    # rim outside the recess: 36 segments, each ONE hull of wall and 0.8 mm mouth chamfer. As two stacked hulls, the seam 0.8 mm
+    # below the top kicked a cover that slid up along the wall sideways (up to 600 N, about one lift in five): the cup lost it
+    half = math.pi / 36
+    for k in range(36):
+        am = 2 * math.pi * k / 36
+        prof = [(RECESS_R / math.cos(half), zs), (RECESS_R / math.cos(half), zt - 0.0008), ((RECESS_R + 0.0008) / math.cos(half), zt), (0.075, zs), (0.075, zt)]
+        h = A.hull(P + f"/RecessWall/Seg{k:02d}", [[cx + r * math.cos(a), cy + r * math.sin(a), z] for a in (am - half, am + half) for r, z in prof], None)
+        A.make_collider(h, pm, .00015); UsdGeom.Imageable(h).MakeInvisible()
     # seat face (z_seat) from the groove outer radius to the recess wall, with the notch cut out (body angle 0)
     nh = g["notch"]["half_deg"]; n = 36; step = 360.0 / n
     for k in range(n):
@@ -278,24 +282,31 @@ def add_valve(A, spec):
         notch = (a0, a1) == (-nh, nh)
         _prism_hull(A, P + f"/NotchFloor/F{k}", _sector(cx, cy, yaw, NOTCH_R0 - 0.0005, (NOTCH_R1 if notch else GR_RO + 0.001), a0, a1),
                     zb_core, zf - (NOTCH_EXTRA if notch else 0.0), None, pm, offset=.0003, invisible=True)
-    # island inside the groove (one convex 72-gon up to the seat face)
-    isl = [[cx + x, cy + y, z] for x, y in _poly(GR_RI, 72) for z in (zb_core, zs - CH)] + [[cx + x, cy + y, zs] for x, y in _poly(GR_RI - CH, 72)]
-    h = A.hull(P + "/Island", isl, None); A.make_collider(h, pm, .0002); UsdGeom.Imageable(h).MakeInvisible()
+    # island inside the groove, up to the seat face: 12 wedges of 6 facets. As one 72-gon hull (216 points) PhysX simplified it
+    # to 64, and at some valve yaws its top stood 0.15 mm proud: the closed cover rocked on that one point
+    for k in range(12):
+        arc = [math.radians(30.0 * k + 5.0 * i) for i in range(7)]
+        h = A.hull(P + f"/Island/W{k:02d}", [[cx + r * math.cos(a), cy + r * math.sin(a), z] for a in arc for r, z in ((GR_RI, zb_core), (GR_RI, zs - CH), (GR_RI - CH, zs))] + [[cx, cy, zb_core], [cx, cy, zs]], None)
+        A.make_collider(h, pm, .0002); UsdGeom.Imageable(h).MakeInvisible()
     # visuals of the machined seat: seat face ring, groove (dark), notch (dark), island face
     dark = A.mat("GrooveDark", (.08, .08, .09), .6, .3)
-    _ring_visual(A, P + "/SeatFaceVis", cx, cy, GR_RO, RECESS_R, zs + 0.0001, mach)
-    _ring_visual(A, P + "/GrooveVis", cx, cy, GR_RI, GR_RO, zf + 0.0001, dark)
+    _ring_visual(A, P + "/SeatFaceVis", cx, cy, NOTCH_R1, RECESS_R, zs + 0.0001, mach)
+    _ring_visual(A, P + "/SeatFaceInnerVis", cx, cy, GR_RO, NOTCH_R1, zs + 0.0001, mach, span=(yaw + nh, yaw + 360.0 - nh))   # open over the notch
+    _ring_visual(A, P + "/GrooveVis", cx, cy, GR_RI, NOTCH_R0, zf + 0.0001, dark)
+    _ring_visual(A, P + "/GrooveOuterVis", cx, cy, NOTCH_R0, GR_RO, zf + 0.0001, dark, span=(yaw + nh, yaw + 360.0 - nh))
     _ring_visual(A, P + "/IslandVis", cx, cy, 0.0, GR_RI, zs + 0.0001, mach)
     _prism_hull(A, P + "/NotchVis", _sector(cx, cy, yaw, NOTCH_R0, NOTCH_R1, -nh, nh), zf - NOTCH_EXTRA, zf - NOTCH_EXTRA + 0.0002, dark)
+    for nm, (r0, r1, a0, a1) in {"L": (GR_RO, NOTCH_R1, nh, nh + 0.3), "R": (GR_RO, NOTCH_R1, -nh - 0.3, -nh), "End": (NOTCH_R1, NOTCH_R1 + 0.0002, -nh, nh)}.items():
+        _prism_hull(A, P + f"/NotchWallVis{nm}", _sector(cx, cy, yaw, r0, r1, a0, a1), zf - NOTCH_EXTRA, zs, dark)
     # the block's top face around the recess (visual)
     _ring_visual(A, P + "/TopFaceVis", cx, cy, RECESS_R + 0.0008, 0.0595, zt + 0.0001, body)
     return {"valve": P}
 
 
-def _ring_visual(A, path, cx, cy, r0, r1, z, mat, n=72):
-    pts, faces = [], []
+def _ring_visual(A, path, cx, cy, r0, r1, z, mat, n=72, span=(0.0, 360.0)):
+    pts, faces = [], []; s0, s1 = map(math.radians, span)
     for k in range(n):
-        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        a0, a1 = s0 + (s1 - s0) * k / n, s0 + (s1 - s0) * (k + 1) / n
         q = [[cx + r0 * math.cos(a0), cy + r0 * math.sin(a0)], [cx + r1 * math.cos(a0), cy + r1 * math.sin(a0)],
              [cx + r1 * math.cos(a1), cy + r1 * math.sin(a1)], [cx + r0 * math.cos(a1), cy + r0 * math.sin(a1)]]
         i0 = len(pts); pts += [[x, y, z] for x, y in q]; faces.append([i0, i0 + 1, i0 + 2, i0 + 3])
@@ -565,12 +576,12 @@ def privileged_observation(env):
         heads.append({"head_top_center_xyz": np.round(p, 5).tolist(), "slot_yaw_deg": round(hy, 2), "head_diameter_m": 2 * HEAD_R,
                       "slot_width_m": SLOT_W, "slot_depth_m": SLOT_D, "turned_deg": round((st["acc"][k] if st else 0.0), 1),
                       "note": "turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand "
-                              "(right: loosens counter-clockwise, left: clockwise) is not reported; turned the tightening way the screw is at its seat"})
+                              "(right: loosens counter-clockwise, left: clockwise) is not reported; the slot runs along slot_yaw_deg + 90 deg; turned the tightening way the screw is at its seat"})
     o["fixtures"] = {
         "valve": {"axis_xy": [round(x, 5) for x in v["center_xy"]], "yaw_deg": round(v["yaw_deg"], 3), "top_z": round(v["top_z"], 5),
                   "cover_seat_z": round(v["seat_z"], 5), "recess_diameter_m": 2 * RECESS_R,
                   "groove": {"inner_diameter_m": 2 * GR_RI, "outer_diameter_m": 2 * GR_RO,
-                             "note": "gasket groove in the seat face; its depth (2.6-3.0 mm) is not reported; a removal notch (about 5 mm wide, 3.2 mm deeper than the groove, from 25.5 to 36 mm from the axis) "
+                             "note": "gasket groove in the seat face; its depth differs from scene to scene (2.6-3.0 mm); a removal notch (about 5 mm wide, 3.2 mm deeper than the groove, from 25.5 to 36 mm from the axis) "
                                      "cuts through its outer wall at the valve's local +x direction"},
                   "notch_center_xy": [round(x, 5) for x in body_to_world(sp, [(NOTCH_R0 + NOTCH_R1) / 2, 0.0])]},
         "screws": heads,
@@ -586,7 +597,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -603,6 +614,6 @@ def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
         "valve": ((0.65, 0.19, 1.02), (0.50, 0.02, 0.87), 38.0),
-        "valve_top": ((0.52, 0.03, 1.09), (0.50, 0.02, 0.87), 40.0),   # from above, onto the cover
+        "valve_top": ((0.52, 0.03, 1.09), (0.50, 0.02, 0.87), 28.0),   # from above: the whole cover, wherever the seed puts the valve
         "tray_and_bin": ((0.98, 0.0, BENCH_Z + 0.42), (0.36, 0.0, BENCH_Z + 0.02), 23.0),
     }

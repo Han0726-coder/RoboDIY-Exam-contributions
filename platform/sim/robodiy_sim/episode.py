@@ -135,6 +135,9 @@ if args.render != "none":
 if BI:
     from robodiy_sim import bimanual as BIM
 env = (BIM.BimanualEnv if BI else E.Env)(H, spec, OUT, T, render=render_cb)
+_cfg = Path(args.task_dir) / "robodiy.json"; _cfg = json.loads(_cfg.read_text()) if _cfg.is_file() else {}
+env.max_prints = env._max_total = int(_cfg.get("max_prints") or 3)              # the task's own limits, as in live.py: a
+args.sim_budget = max(args.sim_budget, float(_cfg.get("sim_budget_s") or 900.0))   # replay goes on after 3 prints and 900 s
 for par in printed_params:
     env.register_printed(par)
 env.caption = ""; env.show_pip = False
@@ -191,6 +194,10 @@ if pending:
         name = str(tool_id)[2:] if str(tool_id).startswith("D:") else None
         if name in pending and name not in designs:
             tid, pout, pub, ok = pending[name]
+            if ok and env._v050:                      # as in live.py: a tool too wide for the station is not printed
+                fit = env.station_fit(pub["mount"], pub["properties"]["bbox_mm"])
+                if not fit["ok"]:
+                    ok = pub["printable"] = False; pub["failed_checks"].append(f"fits_station: {json.dumps(fit)[:200]}")
             designs[name] = {"tid": tid, "public": pub}
             if ok:
                 par = S.add_printed_tool(H["author"], "/World/Franka", H["groups"], tid, pout)

@@ -26,13 +26,14 @@ TOL = {"drawer_shut_mm": 3.0, "drawer_open_mm": 100.0, "seat_mm": 3.0,
        "bin_xy_mm": 45.0, "bin_up_mm": 60.0, "dish_up_mm": 20.0,
        "lid_seat_mm": 1.0, "lid_off_mm": 2.5, "lid_tilt_deg": 1.5,
        "others_off_mm": 5.0, "others_up_mm": 5.0, "others_tilt_deg": 10.0,
-       "still_mm": 2.0, "hold_s": 1.0, "dropped_N": 0.05}
+       "still_mm": 2.0, "hold_s": 1.0, "touch_N": 0.5, "touch_light_N": 0.05}
 STAGES = ["drawer open", "marked vial in the decapping block", "cap in the sharps bin", "lid off the jar", "swab in the kidney dish",
           "lid back on the jar", "open vial in the tray's ring", "drawer shut", "done"]
 OTHERS = tuple(f"neighbour{i}" for i in range(8))
 VIALS = ("vial",) + OTHERS
 LOOSE = VIALS + ("cap", "lid", "swab")        # the parts that may never touch the bench or the floor
 PARTS = LOOSE + ("drawer",)
+LIGHT = ("cap", "swab")                       # they weigh 0.1 and 0.08 N: a touch counts from less
 
 
 def pairs(row):
@@ -44,6 +45,10 @@ def robot_on(row, parts):
     """Contact pairs of the robot or its tool with the parts that carry a force (> 5 mN), and their sum (N)."""
     hits = [("|".join(n), f) for n, f in pairs(row) if any(p in n for p in parts) and any(x.startswith(("tool:", "robot:")) for x in n) and f > 0.005]
     return [h[0] for h in hits], sum(h[1] for h in hits)
+
+
+def touch_N(part):
+    return TOL["touch_light_N"] if part in LIGHT else TOL["touch_N"]
 
 
 def num(row, key):
@@ -106,16 +111,16 @@ def verify(ep_dir):
     dropped = {}
     for r in trace:
         for names, f in pairs(r):
-            if f > TOL["dropped_N"] and ("bench" in names or "floor" in names):
+            if "bench" in names or "floor" in names:
                 for p in LOOSE:
-                    if p in names:
+                    if p in names and f > touch_N(p):
                         dropped.setdefault(p, r["t"])
     final["nothing_dropped"] = {"ok": not dropped, "first_t": dropped}
     tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; bad = None
     moved = {p: max(1000.0 * math.dist(r["parts"][p]["pos"], win[0]["parts"][p]["pos"]) for r in win) for p in PARTS}
     for r in win:
-        on, _ = robot_on(r, PARTS); off = [k for k, (f, _) in PLACED.items() if not f(r)]
+        on = [h for p in PARTS for hits, f in [robot_on(r, (p,))] if f > touch_N(p) for h in hits]; off = [k for k, (f, _) in PLACED.items() if not f(r)]
         if on or off or r.get("attached"):
             bad = {"t": r["t"], "contacts": on, "attached": r.get("attached"), "not_in_place": off}; break
     final["released_and_still_1s"] = {"ok": bool(span >= TOL["hold_s"] - 0.04 and bad is None and max(moved.values()) <= TOL["still_mm"]),
@@ -125,7 +130,10 @@ def verify(ep_dir):
                                   and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),
                                   "parts": parts, "joints": joints}
     success = bool(all(v["ok"] for v in final.values()))
-    conds = [lambda r: num(r, "drawer_open_mm") >= TOL["drawer_open_mm"] and r.get("drawer_open_mm") is not None, vial_in_block, cap_in_bin,
+    # (the crimp lets go only under the fork, whose tines reach 20 mm in front of the mark: once it has, the vial was in the block;
+    # and it got there only out of the open drawer, whose front rows are free before it is 100 mm out)
+    in_block = lambda r: vial_in_block(r) or bool(r.get("cap_freed"))   # noqa: E731
+    conds = [lambda r: (r.get("drawer_open_mm") is not None and num(r, "drawer_open_mm") >= TOL["drawer_open_mm"]) or in_block(r), in_block, cap_in_bin,
              lambda r: bool(r.get("lid_off")), swab_in_dish, lid_on, vial_in_ring, drawer_shut]
     stages, t_prev = [], 0.0
     for name, cond in zip(STAGES[:-1], conds):

@@ -10,9 +10,9 @@ STAGES = ["dust cap off", "nut in dish", "washer out",
 PARTS = {"dust_cap","nut","collar","washer","worn_bearing","new_bearing"}
 TOL = {"removed_axis_mm":35., "nut_loose_deg":720., "dish_xy_mm":[74.,28.], "dish_z_mm":1.5,
        "bearing_z_mm":.35, "bearing_xy_mm":.5, "bearing_tilt_deg":.6,
-       "hardware_xy_mm":1.25,"hardware_z_mm":.8,"hardware_tilt_deg":2.5,"nut_tight_deg":30.,
+       "washer_xy_mm":1.25,"collar_xy_mm":2.2,"cap_xy_mm":3.4,"hardware_z_mm":.8,"hardware_tilt_deg":2.5,"nut_tight_deg":30.,
        "bin_xy_margin_mm":20., "bin_center_height_mm":[5.,22.],"inner_radius_mm":13.5,
-       "inner_mean_N":40., "force_window_s":.1,"hold_s":1., "motion_mm":.5, "motion_deg":1.,
+       "inner_ring_N":40., "force_window_s":.1,"hold_s":1., "motion_mm":.5, "motion_deg":1.,
        "floor_force_N":.005, "released_force_N":.005}
 
 
@@ -26,20 +26,22 @@ def verify(ep_dir):
     sp=json.loads((ep/"scene_spec.json").read_text())
     audit=json.loads((ep/"audit.json").read_text())
     h=sp["housing"]; xy=h["center_xy"]; dish=sp["dish"]; bin_=sp["bin"]
-    stage=0; loosened=False; floor=set(); forces=[]; max_load=0.; peak_at=None; tail=[]
+    stage=0; loosened=False; floor=set(); forces=[]; max_load=0.; peak_at=peak_wrist=None; tail=[]
     def dist(p,q): return math.hypot(p[0]-q[0],p[1]-q[1])
     def seated(r,k,z,axial,lateral,tilt):
-        obj=r["parts"][k]; p=obj["pos"]; w,x,y,b=obj["quat_wxyz"]
-        return (dist(p,xy)*1000<=lateral and abs(p[2]-z)*1000<=axial and
-                1-2*(x*x+y*y)>=math.cos(math.radians(tilt)))
+        obj=r["parts"][k]; p=obj["pos"]; w,x,y,b=obj["quat_wxyz"]; up=1-2*(x*x+y*y)
+        # The washer and the bearing are the same both ways up; the washer's origin is on one of its faces.
+        if k=="washer" and up<0: z+=.002
+        if k in ("washer","new_bearing"): up=abs(up)
+        return dist(p,xy)*1000<=lateral and abs(p[2]-z)*1000<=axial and up>=math.cos(math.radians(tilt))
     def final_conditions(r):
         p=r["parts"]["worn_bearing"]["pos"]
         in_bin=all(abs(p[i]-bin_["center_xy"][i])<=bin_["inner"][i]/2-TOL["bin_xy_margin_mm"]/1000 for i in range(2)) and TOL["bin_center_height_mm"][0]<=1000*(p[2]-bin_["floor_z"])<=TOL["bin_center_height_mm"][1]
         return [in_bin, seated(r,"new_bearing",sp["bore"]["shoulder_z"]+.006,TOL["bearing_z_mm"],TOL["bearing_xy_mm"],TOL["bearing_tilt_deg"]),
-                seated(r,"washer",h["washer_z"],TOL["hardware_z_mm"],TOL["hardware_xy_mm"],TOL["hardware_tilt_deg"]),
+                seated(r,"washer",h["washer_z"],TOL["hardware_z_mm"],TOL["washer_xy_mm"],TOL["hardware_tilt_deg"]),
                 r.get("thread")=="engaged" and abs(r.get("nut_loosened_deg",1e6))<=TOL["nut_tight_deg"] and
-                seated(r,"collar",h["collar_z"],TOL["hardware_z_mm"],TOL["hardware_xy_mm"],TOL["hardware_tilt_deg"]) and seated(r,"nut",h["collar_z"]+.010,TOL["hardware_z_mm"],TOL["hardware_xy_mm"],TOL["hardware_tilt_deg"]),
-                bool(r.get("snap")) and seated(r,"dust_cap",h["cap_z"],TOL["hardware_z_mm"],TOL["hardware_xy_mm"],TOL["hardware_tilt_deg"])]
+                seated(r,"collar",h["collar_z"],TOL["hardware_z_mm"],TOL["collar_xy_mm"],TOL["hardware_tilt_deg"]) and seated(r,"nut",h["collar_z"]+.010,TOL["hardware_z_mm"],TOL["collar_xy_mm"],TOL["hardware_tilt_deg"]),
+                bool(r.get("snap")) and seated(r,"dust_cap",h["cap_z"],TOL["hardware_z_mm"],TOL["cap_xy_mm"],TOL["hardware_tilt_deg"])]
     valid_force=True
     with (ep/"trace.jsonl").open() as f:
         for line in f:
@@ -60,12 +62,14 @@ def verify(ep_dir):
                 names=set(pair.split("|"))
                 if "floor" in names and PARTS & names and v["F"]>TOL["floor_force_N"]: floor.add(pair)
             valid_force &= "inner_ring_axial_impulse_Ns" in r
-            forces.append(r.get("inner_ring_axial_impulse_Ns",0.))
+            # Mean force of each 1/30 s row, median of three rows: a one-step contact spike does not count.
+            # The wrist reading is only reported: it does not feel friction, which loads this ring too.
+            forces.append((r.get("inner_ring_axial_impulse_Ns",0.)*3/TOL["force_window_s"],r.get("wrist_N"),t))
             if len(forces)>3: forces.pop(0)
-            load=sum(forces)/TOL["force_window_s"]
-            if load>max_load: max_load=load;peak_at=t
+            load=sorted(forces,key=lambda f:f[0])[1] if len(forces)==3 else (0.,)
+            if load[0]>max_load: max_load,peak_wrist,peak_at=load
             tail.append((r,final))
-            while tail and tail[0][0]["t"]<t-TOL["hold_s"]-.00001: tail.pop(0)
+            while tail and tail[0][0]["t"]<t-TOL["hold_s"]-1e-4: tail.pop(0)
     preds={}
     for st in stages[:-1]: preds[st["name"]]={"ok":st["ok"],"first_t":st["t"]}
     if not tail: return {"success":False,"predicates":{"record":{"ok":False}},"stages":stages,"tolerances":TOL}
@@ -86,7 +90,7 @@ def verify(ep_dir):
             angle=max(angle,2*math.degrees(math.acos(min(1.,dot))))
     preds["released and still"]={"ok":span>=TOL["hold_s"]-1e-4 and not touches and not vac and travel<=TOL["motion_mm"] and angle<=TOL["motion_deg"],
                                 "seconds":round(span,4),"max_motion_mm":round(travel,4),"max_rotation_deg":round(angle,3),"contacts":sorted(touches)}
-    preds["inner ring load"]={"ok":valid_force and max_load<=TOL["inner_mean_N"],"max_0p1s_mean_N":round(max_load,3),"time_s":peak_at}
+    preds["inner ring load"]={"ok":valid_force and max_load<=TOL["inner_ring_N"],"max_0p1s_median_N":round(max_load,3),"wrist_N_then":peak_wrist,"time_s":peak_at}
     preds["nothing on floor"]={"ok":not floor,"contacts":sorted(floor)}
     bodies=audit.get("parts",{}); joints=audit.get("joints_referencing_parts",[])
     preds["physics_integrity"]={"ok":set(bodies)==PARTS and all(not a["kinematic"] and not a["gravity_disabled"] and a.get("rigid_body_enabled",True) for a in bodies.values())

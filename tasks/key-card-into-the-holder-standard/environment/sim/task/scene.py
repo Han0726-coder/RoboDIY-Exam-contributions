@@ -4,7 +4,7 @@ card that lies flat on a glass desk top and put it into the card holder's slot.
 Coordinates: metres, Z up, the house's frame (hotel_suite_small; only its bedroom_0 is loaded). The arm stands on a
 pedestal east of the room's desk (top z 0.820), facing west (-x). On the desk lies a 10 mm glass top in a wooden frame
 that stands 5 mm proud of the glass; on it, a hotel key
-card (ISO ID-1: 85.6 x 54 x 0.8 mm, PVC, 5-6 g, friction 0.4) lies flat, and a heavy card holder (1.2 kg, felt pad)
+card (ISO ID-1: 85.6 x 54 x 0.8 mm, PVC, 5-6 g, friction 0.4) lies flat inside a low fixed frame, and a heavy card holder (1.2 kg, felt pad)
 stands north of it with one slot (3 x 64 mm, 32 mm deep) leaning back by 15-18 deg. Dynamic parts: the card and the
 holder. No declared mechanism.
 """
@@ -26,6 +26,7 @@ DESK_Z = 0.820                                # hotel_suite_small desk_sjugsf_0 
 GLASS_T = 0.010
 TOP_Z = DESK_Z + GLASS_T
 CARD = (0.0856, 0.054, 0.0008)
+CARD_FRAME = {"gap": 0.0015, "width": 0.006, "height": 0.003}   # fixed on the glass round the card: no fingertip gets beside its edges
 BASE = [-4.28, 0.10, 0.86]
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((-3.95, -0.45, 1.45), (-4.82, 0.15, 0.84), 26.0)
@@ -114,9 +115,19 @@ def build_scene(A, spec, backdrop=False):
                      ("W", (gx - hx - 0.006, gy, zr), (0.012, 2 * hy, GLASS_T + 0.005))):
         A.box(ROOT + f"/GlassTop/Rim{n}", c, sz, rim, .001)
         A.collider_box(ROOT + f"/GlassTop/RimCol{n}", c, sz, rpm)
+    add_card_frame(A, spec, rim, rpm)
     info["card"] = add_card(A, spec)
     info["holder"] = add_holder(A, spec)
     return info
+
+
+def add_card_frame(A, spec, mat, pm):
+    """A low frame fixed on the glass round the card. It lies where the card lies (no draw of its own)."""
+    cd = spec["card"]; f = CARD_FRAME; a = math.radians(cd["yaw_deg"]); c, s = math.cos(a), math.sin(a)
+    x0, y0 = CARD[0] / 2 + f["gap"], CARD[1] / 2 + f["gap"]; x1, y1 = x0 + f["width"], y0 + f["width"]; z = TOP_Z + 0.0002
+    for n, xs, ys in (("A", (x0, x1), (-y1, y1)), ("B", (-x1, -x0), (-y1, y1)), ("C", (-x0, x0), (y0, y1)), ("D", (-x0, x0), (-y1, -y0))):
+        pts = [[cd["xy"][0] + c * x - s * y, cd["xy"][1] + s * x + c * y, h] for x in xs for y in ys for h in (z, z + f["height"])]
+        A.make_collider(A.hull(ROOT + "/CardFrame/" + n, pts, mat), pm, .0004)
 
 
 def add_card(A, spec):
@@ -156,6 +167,7 @@ def add_lights(A, spec):
 def name_of(p):
     if "/Pedestal" in p: return "pedestal"
     if "/GlassTop" in p: return "glass_top"
+    if "/CardFrame" in p: return "card_frame"
     if "/World/scene_" in p:
         parts = p.split("/")
         return "house:" + (parts[3] if len(parts) > 3 else "?")
@@ -175,6 +187,8 @@ def privileged_observation(env):
                         "card_holder": {"pos": rnd(hold["pos"]), "quat_wxyz": rnd(hold["quat_wxyz"])}},
             "fixtures": {"glass_top_z": round(TOP_Z, 4), "desk_area": {"x": [-5.10, -4.56], "y": [-0.98, 1.0]},
                          "card_size_m": list(CARD),
+                         "card_frame": {"center_xy": rnd(sp["card"]["xy"]), "yaw_deg": round(sp["card"]["yaw_deg"], 3), "gap_round_the_card_m": CARD_FRAME["gap"],
+                                        "bar_width_m": CARD_FRAME["width"], "top_z": round(TOP_Z + 0.0002 + CARD_FRAME["height"], 4)},
                          "holder": {"slot_mouth_centre": rnd(g["mouth"]), "slot_along_axis": rnd(g["u"]), "slot_depth_axis_up": rnd(g["w"]),
                                     "slot_normal": rnd(g["v"]), "slot_width_m": 0.003, "slot_length_m": 0.064, "slot_depth_m": 0.032,
                                     "slot_tilt_from_vertical_deg": sp["holder"]["slot_deg"]},
@@ -186,7 +200,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -206,6 +220,6 @@ def pip_focus(env):
 def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
-        "desk": ((-4.55, 0.10, 1.35), (-4.82, 0.15, 0.83), 30.0),
+        "desk": ((-4.55, 0.10, 1.35), (-4.82, 0.15, 0.83), 18.0),       # wide enough for the card and the holder of every seed
         "holder_side": ((-4.85, -0.25, 1.00), (-4.85, 0.40, 0.86), 36.0),
     }

@@ -8,10 +8,10 @@ scene's hidden value in scene_spec.json.
 
 Success = at the end the orange egg stands in the tray's left slot (its middle within 10 mm of the slot's axis, its
 bottom within 6 mm of the slot's seat, tilted less than 30 deg) AND it was never squeezed with more than its hidden
-strength (the median over any 0.1 s window of the 30 Hz contact log of the robot's and its tools' contacts on it, all
-summed) AND the box is closed (its lid open less than 3 deg) AND, for the last >= 1 s, all this holds, nothing of the
-robot or its tool touches the egg or the lid, and the egg is still (|v| < 1 cm/s, |w| < 0.1 rad/s) AND the egg never
-touched the counter or the floor AND physics integrity (the egg and the lid dynamic with gravity at the end; every joint declared).
+strength (F of the contact log, a squeeze: all contacts of the robot and its tools on it added up, so both jaws count, each
+1/30 s with its highest value; the median over any 0.1 s, 3 rows) AND the box is closed (its lid open less than 3 deg) AND, for the last >= 1 s, all this holds, nothing of the
+robot or its tool touches the egg or the lid (a touch counts from 0.49 N, the egg's weight), and the egg is still (|v| < 1 cm/s, |w| < 0.1 rad/s) AND the egg never
+touched the counter or the floor (from 0.49 N, so an egg that lies there counts) AND physics integrity (the egg and the lid dynamic with gravity at the end; every joint declared).
 
 Stages (in order, each a state of the world): box open (90 deg), egg lifted (20 mm), egg in the left slot, box closed
 again, done.
@@ -26,16 +26,18 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"slot_r_mm": 10.0, "slot_up_mm": 6.0, "tilt_deg": 30.0, "closed_deg": 3.0, "open_deg": 90.0, "lifted_mm": 20.0,
-       "force_window_s": 0.1, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "force_window_s": 0.1, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.49}
 STAGES = ["box open", "egg lifted", "egg in the left slot", "box closed again", "done"]
 
 
 def robot_on(row, names):
+    """The robot's and its tools' contacts on these parts: the pairs that touch, and the force F of all pairs added up."""
     keys, f = [], 0.0
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k) and ff > 0.005:
-            keys.append(k); f += ff
+        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k):
+            f += ff
+            if ff >= TOL["touch_N"]: keys.append(k)
     return keys, f
 
 
@@ -77,7 +79,7 @@ def verify(ep_dir):
             hold_ok = False; bad = {"t": r["t"], "contacts": k_, "lid_deg": r.get("lid_deg")}; break
     final["released_and_still_1s"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if "egg" in k.split("|") and ("floor" in k or "counter" in k) and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    if "egg" in k.split("|") and {"floor", "counter"} & set(k.split("|")) and isinstance(v, dict) and v.get("F", 0.0) >= TOL["touch_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

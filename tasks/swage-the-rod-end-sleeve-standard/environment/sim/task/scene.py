@@ -1,7 +1,7 @@
 """Scene module of the RoboDIY Exam task swage-the-rod-end-sleeve.
 
 Swage the aluminium sleeve onto the rod end, then lift the assembly by the sleeve: the proof weight must come up with
-it. A rigging shop's bench. A 12 mm steel rod stands in a holder, a 2.1 kg proof ring hanging on the collar near its
+it. A rigging shop's bench. A 12 mm aluminium rod stands in a holder, a 0.36 kg proof ring resting on the step near its
 foot. Over the rod, 250 mm up, a soft aluminium sleeve is a loose sliding fit: 13 mm bore, 3 mm wall, 28 mm long. Swaged
 properly it clamps the rod hard enough to carry the ring; a sleeve squeezed flat on two sides only pinches it.
 
@@ -14,8 +14,9 @@ for the plastic work of swaging, which is not simulated. Everything the proof lo
 segments bearing on the rod carry 6 x F x mu of contact friction, nothing is welded, nothing is attached, and the lift
 is judged from the ring's height.
 
-The stock fingers close on the sleeve with up to 70 N per jaw and squash it oval: two flats move, four cannot, and two
-segments carry only 2 x F x mu, which is less than the ring weighs. A split die -- a half-hex cavity in each finger, the
+The stock fingers close on the sleeve with up to 70 N per jaw and squash it oval: a flat pad reaches one flat, or the two
+beside a corner, so a pair of them moves two or four walls, and the palm of the hand can push in a fifth; a set needs
+all six. A split die -- a half-hex cavity in each finger, the
 printer mirroring the left one -- closes on all six flats at once.
 
 Coordinates: metres, Z up; bench top z = 0.80, robot base on a riser plate at z = 0.812. Everything the rod, the sleeve,
@@ -91,8 +92,14 @@ RING_MASS = 0.360                                # step. A 71 x 12 mm steel wash
                                                  # deliver, not the other way round -- see SEG_N_RANGE.
 SLEEVE_WALL, SLEEVE_LEN = 0.0030, 0.028       # the sleeve's wall and length; its bore varies by seed
 SLEEVE_Z = 1.106                              # the middle of the sleeve, near the rod's top. Not lower: the stock
-                                              # hand's lower face sits 47 mm above its fingertips, so with the sleeve
+                                              # hand's lower face sits 46 mm above its fingertips, so with the sleeve
                                               # 80 mm down the rod the hand would strike the rod above it.
+SOLVER_ITERS = 255                            # position iterations of the solver for every part. With the platform's 32
+                                              # the 3 g walls gave way between the jaws and the rod: the stock pads
+                                              # sank 2 mm into them, reached five walls and solved the task, and a push
+                                              # on the sleeve drove it 1 mm into the rod's collar at 20 N and right
+                                              # through it at 80 N. With 255 the pads stop on the seated walls and the
+                                              # collar holds over 100 N.
 SEG_INTERFERE = 0.0007                        # how far past the rod's surface a segment is pressed: the residual
                                               # squeeze that makes the swage grip. The travel is set per seed to
                                               # (bore - rod) + this, so a looser sleeve simply needs more squeezing --
@@ -113,7 +120,7 @@ KEY_ANG = (0.0, 180.0)                        # TWO anti-rotation lugs on the st
 KEY_W = 0.0010                                # reaction on the core is balanced, each KEY_W wide either side of its
 KEY_RI, KEY_RO = ROD_R, 0.0072                # angle and standing KEY_H proud of the shoulder. They sit in a keyway
 KEY_H = 0.0035                                # cut through the lower bearing land, and they are what stops the sleeve
-LAND_N = 48                                   # TURNING on the rod. Without them the die does not seat the sleeve on
+LAND_N = 48                                   # TURNING on the rod (the rod itself can turn in its holder, and does). Without them the die does not seat the sleeve on
 KEY_SLOT_HALF = 11.25                         # its flats at all: it drives it HALF A PITCH round, 30 deg, until the
                                               # hexagon's vertices wedge in the cavity's vertices, and stays there
                                               # (measured on seed 22: born correctly clocked at 30.2 deg, driven to
@@ -169,16 +176,17 @@ SEG_N_RANGE = (4.3, 4.9)                      # how hard each wall segment moves
                                               #   die arms a segment       16.8 N available vs 4.9 N needed   3.4x
                                               #   FIVE flats carry it       5 x mu x 4.3 = 7.5 N vs 4.60 N    1.64x
                                               #   two flats do not          2 x mu x 4.9 = 3.4 N vs 4.60 N    0.75x
-                                              # Five, not six: a rigid hexagonal cavity never reaches the sixth face,
-                                              # which is why SWAGE_CONFINE is 5. Counting six here overstated the grip
-                                              # by a fifth and cost four seeds in ten.
+                                              # A set needs all six at once (SWAGE_CONFINE): the stock fingers press
+                                              # four walls and the hand's own face, tilted 75 deg and pushed on until the
+                                              # holder stops the rod's lean, a fifth (measured: with five asked for, that
+                                              # set the sleeve without a print).
                                               # The load is rod + ring (3.04 + 2.30 N), not the ring alone: lifting by
                                               # the sleeve draws the rod out of its holder and the ring rides its step.
                                               # The tools are separated by how many flats each can REACH, never by how
                                               # hard either can press -- on this gripper the flat pad presses harder.
 SWAGE_FRAC = 0.60                             # a segment counts as pressed once the die has closed it this far
-SWAGE_CONFINE = 5                             # toward the rod, and it is swaged -- the declared, irreversible change
-                                              # -- only while at least SWAGE_CONFINE of the six are pressed AT THE
+SWAGE_CONFINE = 6                             # toward the rod, and it is swaged -- the declared, irreversible change
+                                              # -- only while SWAGE_CONFINE of the six, all of them, are pressed AT THE
                                               # SAME TIME.
                                               #   Aluminium flows only while it is confined. Squeeze two faces of a
                                               # tube and it goes oval: the displaced metal has to go somewhere, and it
@@ -196,8 +204,8 @@ SEG_DAMP = 20.0                               # N s/m on a segment's drive. Crit
                                               # is under 0.1 N.
 CORE_MASS, SEG_MASS = 0.004, 0.003
 HOLDER_TOP = 0.870                            # the rod's holder: its top face
-HOLDER_GRIP = 0.060                           # how deep the rod is clamped in it. 30 mm of loose socket let a 320 mm
-                                              # rod carrying 2.4 kg topple at spawn; a rigging shop clamps the rod.
+HOLDER_GRIP = 0.060                           # how deep the rod stands in it. 30 mm of loose socket let a 320 mm
+                                              # rod carrying 2.4 kg topple at spawn.
 HOLDER_CLEAR = 0.0005                         # the bore's radial clearance on the rod: over the 60 mm grip that
                                               # still allows only 0.48 deg of tilt, and it clears CONTACT_OFF
 LIFT_MM = 60.0                                # the ring's underside must end this far above where it hangs
@@ -229,7 +237,7 @@ def seg_angle(i):
     cavity is. With the +30 each flat spans 16.8 to 43.2 deg of arc, its centre 6.20 mm off the parting plane and even
     its near corner 3.58 mm off it, so all six are driven. Without it two flats sit at 0 and 180 deg, inside the band,
     and read 0.0 mm of travel while carrying the highest contact force in the scene. The anti-rotation lugs (KEY_ANG)
-    are what hold this clocking; the cavity itself tolerates about +-13 deg of it before a corner crosses a vertex."""
+    keep the sleeve to the rod, which can itself turn in its holder; the cavity itself tolerates about +-13 deg of it before a corner crosses a vertex."""
     return 60.0 * i + 30.0
 
 
@@ -456,6 +464,8 @@ def add_task(A, spec):
         h = A.hull(PL + "/Wall", pts, alu)
         A.make_collider(h, pm_alu, CONTACT_OFF)
         segs.append(PL)
+    for p in PARTS.values():
+        PhysxSchema.PhysxRigidBodyAPI(A.stage.GetPrimAtPath(p)).GetSolverPositionIterationCountAttr().Set(SOLVER_ITERS)
     return {"holder": H, "rod": PR, "ring": PG, "sleeve": PS, "segments": segs}
 
 
@@ -539,7 +549,7 @@ def _rotm(q):
 def swage_geom(env):
     """From the recorded poses: how far each wall segment is pressed in (mm, measured as the drop in its radial offset
     from the sleeve's core), how far the ring has risen above where it hangs (mm), how far the rod has slid through the
-    sleeve (mm, along the sleeve's own axis) and the rod's tilt (deg)."""
+    sleeve (mm, along the rod's own axis, so a tilt does not read as a slip) and the rod's tilt (deg)."""
     sp = env.spec; sl = sp["sleeve"]
     cs = env.part_state("sleeve")
     c = np.asarray(cs["pos"], float); Rc = _rotm(cs["quat_wxyz"])
@@ -558,7 +568,7 @@ def swage_geom(env):
     lift = 1000.0 * (gs[2] - sp["ring"]["bottom_z"])
     # the rod's foot relative to the sleeve's middle: at the start that distance is fixed, so a change is a slip
     slip0 = sp["sleeve"]["center_z"] - sp["rod"]["bottom_z"]
-    slip = 1000.0 * ((c[2] - rp[2]) - slip0)
+    slip = 1000.0 * (float((c - rp) @ R[:, 2]) - slip0)
     return pressed, lift, slip, tilt
 
 
@@ -666,7 +676,7 @@ def privileged_observation(env):
                 "r_m": ROD_R, "main_r_m": ROD_MAIN_R, "top_z": sp["rod"]["top_z"], "mass_kg": sp["rod"]["mass"],
                 "foot_top_z": sp["rod"]["foot_top_z"], "stop_z": sp["rod"]["stop_z"],
                 "tilt_deg": round(tilt, 3), "slip_mm": round(slip, 2),
-                "note": "pos = the bottom of its foot; it is clamped 60 mm into the holder. Stepped: a 15 mm foot, a "
+                "note": "pos = the bottom of its foot; it stands 60 mm deep in the holder. Stepped: a 15 mm foot, a "
                         "12 mm middle the proof ring rides, a 15 mm stop the sleeve sits on, and the 12 mm spigot "
                         "inside the sleeve"},
         "ring": {"pos": np.round(g["pos"], 5).tolist(), "ri_m": sp["ring"]["ri"], "ro_m": sp["ring"]["ro"],
@@ -675,8 +685,7 @@ def privileged_observation(env):
                          "bottom"},
     }
     fx = {"holder": {"xy": sp["rod"]["xy"], "top_z": sp["holder"]["top_z"], "socket_r_m": sp["holder"]["socket_r"],
-                     "note": "static; the rod's foot stands 30 mm into its socket"},
-          "tray": {"center_xy": sp["tray"]["center_xy"], "yaw_deg": sp["tray"]["yaw_deg"]},
+                     "note": "static; the rod's foot stands 60 mm deep in its socket"},
           "worktop_z": BT, "robot_base_xyz": sp["robot_base"],
           "tool_station_center_xy": sp["station"]["center_xy"], "tool_station_top_z": sp["station"]["top_z"]}
     return {"objects": objs, "fixtures": fx}
@@ -686,8 +695,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9,
-                         "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15,
+                         "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0,
          "grip_force_limit_N": 70, "payload_kg": 3.0,
@@ -707,10 +716,11 @@ def pip_focus(env):
 
 
 def CAMERAS(spec):
-    """The shop's fixed cameras (640 x 480, RGB + depth); they do not follow the seed."""
-    rx, ry = spec["rod"]["xy"]
+    """The shop's fixed cameras (640 x 480, RGB + depth). They do not follow the seed: both sleeve cameras are aimed at the
+    middle of the rod's range (make_spec), wide enough to show the sleeve wherever the rod stands."""
+    x, y = 0.46, 0.02
     return {
         "overview": MAIN_CAM,
-        "sleeve_side": ((rx + 0.20, ry - 0.16, SLEEVE_Z + 0.01), (rx, ry, SLEEVE_Z), 45.0),
-        "sleeve_top": ((rx + 0.02, ry, SLEEVE_Z + 0.22), (rx, ry, SLEEVE_Z), 32.0),
+        "sleeve_side": ((x + 0.20, y - 0.16, SLEEVE_Z + 0.01), (x, y, SLEEVE_Z), 38.0),
+        "sleeve_top": ((x + 0.02, y, SLEEVE_Z + 0.22), (x, y, SLEEVE_Z), 28.0),
     }

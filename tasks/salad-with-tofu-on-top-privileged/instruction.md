@@ -11,7 +11,7 @@ of silken tofu from the cutting board on top of the salad, in one piece and with
 with its lid. The kitchen is busy: someone may bump the bowl while you work.
 
 The robot stands on a pedestal in a kitchen (a BEHAVIOR-1K house in OmniGibson 3.9.2 on Isaac Sim 5.1, PhysX: real
-contacts, gravity on), north of the kitchen island (top z ≈ 0.88), facing south (−y) over it.
+contacts, gravity on), north of the kitchen island (top z ≈ 0.87), facing south (−y) over it.
 
 - On the island in front of the robot stands a deep salad bowl (blue stoneware outside, cream inside): a straight inner
   wall, 190 mm across from the floor to the rim, 200 mm deep inside (its inner floor 22 mm above its base), a 6 mm wall;
@@ -27,10 +27,11 @@ contacts, gravity on), north of the kitchen island (top z ≈ 0.88), facing sout
   a block of silken tofu on it: 120 × 55 × 30 mm, 200 g, lying flat, its long axis roughly along y.
 - The tofu (declared model): the block is modelled as 12 slices of 10 mm along its length, bonded together. Silken tofu
   is wet and weak: it **crumbles** where the contact pressure of the robot or a tool on it stays above its crush strength
-  for 0.1 s or more (pressure = the force of one tool body on one side of the block divided by the region of that side
-  it touches), and a slice that falls faster than 0.55 m/s crumbles too. How wet (slippery) and how strong this block is
-  is not given and differs between blocks: a wetter block is weaker. A crumbled piece falls apart into its slices.
-- A disturbance (declared): once your robot has started working in the salad, a padded orange block, like a
+  for 0.2 s or more (pressure = the force of one tool body on one side of the block divided by the area of that side of
+  the slices it touches: 10 × 30 mm per slice on a long side, 10 × 55 mm on the top or the underside, the whole
+  55 × 30 mm of an end), and a slice that falls faster than 0.55 m/s crumbles too. How wet (slippery) and how strong this block
+  is is not given and differs between blocks: a more slippery block is stronger. A crumbled piece falls apart into its slices.
+- A disturbance (declared): once your robot has started working in the salad, a padded yellow block, like a
   passer-by's hip, may push the bowl along the island by a few centimetres (toward −x, within about 20°). When it
   happens, its exact direction and how far are not given and differ between scenes. It happens at most once per episode, only while your tool's working point is
   out of the bowl (above its rim or away from it) and nothing of the robot touches the bowl, and it stops pushing as soon
@@ -49,16 +50,17 @@ Success is judged on the episode:
   between its inner floor − 3 mm and its rim's top), and no piece ever leaves the bowl (its centre farther than the
   outer wall + 10 mm from the axis).
 - **Bowl in place:** at the end it stands upright (tilted less than 5° over the last 1 s) and has moved less than 30 mm
-  on the island from where it came to rest after the bump (1.5 s after the bump ended; from its start if there was no
-  bump). Bumped or not, do not push it around.
+  on the island from where it came to rest after the bump (1.5 s after the bump ended, or where it ends if the episode
+  is over before that; from its start if there was no bump). Bumped or not, do not push it around.
 - **Tofu on the salad:** at the end every slice of the tofu lies in the bowl on the salad: its centre within 85 mm of the
   bowl's axis, its underside at least 6 mm above the bowl's inner floor, its top at least 40 mm below the rim, tilted less
-  than 30°; the tofu never crumbled and is still in one piece.
+  than 30° (either face up); the tofu never crumbled and is still in one piece.
 - **Covered:** at the end the lid is seated on the bowl: its centre within 4 mm of the bowl's axis, the underside of its
   disc within 2 mm of the rim's top, tilted less than 3°, touching the bowl.
 - **Released and still:** for at least the last 1 s of the episode nothing of the robot or its tool touches the bowl,
-  the lid, any piece or the tofu; every piece moves slower than 2 cm/s, the tofu's slices, the bowl and the lid slower
-  than 1 cm/s.
+  the lid, any piece or the tofu (a touch counts from 0.5 N; on the pieces from 0.04 N, on a slice of the tofu from
+  0.16 N, about their weight); every piece moves slower than 2 cm/s, the tofu's slices, the bowl and the lid slower than
+  1 cm/s.
 
 The start fails the mixing, the tofu and the covering conditions.
 
@@ -77,14 +79,15 @@ Conventions:
   mid-range at `yaw_deg` near −90: `move_hand` accepts a yaw within 170° of −90 (that is, any yaw except 80…100).
   `tilt_deg` tilts the tool axis about the jaw axis: at yaw ψ, a positive tilt leans the tool's lower end toward
   (cos ψ, sin ψ, 0). There is no roll: the jaw axis stays horizontal.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaw
-  drive pushes with up to its force limit in either direction (closing or opening); `observe` reports the jaw opening.
-- A guarded move (`--stop N`) stops when the tool touches anything; `observe` lists the contacts of the last instant
-  under `recent_contacts` (the salad pieces are named `salad`).
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaw drive pushes with up to its force limit in either direction
+  (closing or opening); `observe` reports the jaw opening.
+- The tofu never counts as held: with the block in the jaws a guarded move (`--stop N`) feels the grip on it too, so a
+  small N stops the move at once. A vacuum cup does not seal on the tofu, the lid, the bowl or the board.
 
 ## How you control the robot
 
@@ -104,8 +107,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

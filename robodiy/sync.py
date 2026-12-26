@@ -37,7 +37,7 @@ def new_task(dest, setting, title=None):
         toml = toml.replace('# setting_other = ""                    # only with setting = "other": where it happens (a greenhouse, a ship\'s galley)',
                             'setting_other = "<where it happens: a greenhouse, a ship\'s galley, ...>"')
     if title:
-        toml = toml.replace('title = "<Short title, as on the site>"', f'title = "{title}"')
+        toml = toml.replace('title = "<Short title, as on the site>"', f'title = {json.dumps(title, ensure_ascii=False)}')
         for rel in ("instruction.md", "README.md", "card.md"):
             f = dest / rel
             f.write_text(f.read_text().replace("<Title>", title, 1))
@@ -164,7 +164,7 @@ def sync_task(task, quiet=False):
     if (d / "instruction.md").is_file():
         write("instruction.md", platform_sections(task, (d / "instruction.md").read_text()))
         write("environment/workspace/instruction.md", (d / "instruction.md").read_text())
-    write("environment/workspace/api_reference.md", api_reference(task))
+    write("environment/workspace/api_reference.md", api_reference(task, ver))
     (d / "environment/workspace/designs").mkdir(parents=True, exist_ok=True)
     if not (d / "environment/workspace/designs/.gitkeep").exists():
         write("environment/workspace/designs/.gitkeep", "")

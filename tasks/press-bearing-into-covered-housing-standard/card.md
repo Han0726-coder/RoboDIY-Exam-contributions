@@ -26,10 +26,12 @@ beside the bench.
   `replace-valve-cover-gasket` (a Coulomb friction torque 0.35–0.60 N·m with a one-sided stop at the seat, each screw's
   thread hand hidden; the clamp released when both screws have been loosened 720°, re-created when the cover is
   seated and both screws are back within 30° of their seat).
-- The paper label is a collider named `Label`: the platform's seal check fails when the cup's rim probes land on it.
+- The paper label is a collider named `Label`: the platform's seal check fails when the cup's rim probes land on it. No
+  cup seals on the bearing (recessed shields, open bore; `SEALABLE`).
 
 **Measured, not simulated:** brinelling. Every robot/tool contact on the bearing within 16 mm of its axis contributes
-the z component of its normal and friction impulses to the trace (`inner_ring_axial_impulse_Ns`, `inner_ring_axial_N`).
+the z component of its normal and friction impulses to the trace (`inner_ring_axial_impulse_Ns`, `inner_ring_axial_N`); so
+does the cover's contact with it while the robot or a tool touches or holds the cover.
 
 ## 2. Goal sentence
 "Take the cover off the bearing housing, press the new bearing into the housing bore, then put the cover back and screw
@@ -41,12 +43,12 @@ touch, the cup spot found by a failed seal) and closed again afterwards, so the 
 printed tools and two change-backs.
 
 ## 4. Why the stock gripper fails (measured)
-The cover is flush in its recess: the stock fingers opened over it land on the rim, and the closed fingertips (26 mm)
+The cover is flush in its recess: the stock fingers opened over it land on the rim, and the closed fingertips (18 x 30 mm)
 can neither turn a 2 mm slot nor pinch the cover edge. The bearing lies 0.4 mm below the tray top in a close pocket, so
 the fingers cannot reach its outer ring, and the closed pair cannot enter its 20 mm bore. `controls/stock_only.py` tries
 all of these (and presses with the fingertips at the housing in case the bearing came along): nothing moves.
-`controls/wrong_tool.py` runs the reference program with a Ø 70 mm vacuum cup: wherever it is put its rim lands on the
-label or reaches into the screw slots, so it never seals and the cover stays on.
+`controls/wrong_tool.py` runs the reference program with a Ø 70 mm vacuum cup: at the cover's centre its lip reaches
+into the two screw slots, at the two other spots it hangs over the cover's edge, so it does not seal and the cover stays on.
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 4 printed designs per episode (`max_prints = 4`, 60 s each). Reference
@@ -59,11 +61,11 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 ## 7. Success predicates
 | predicate | condition |
 |---|---|
-| `bearing_seated` | final lower face within ±0.3 mm of the shoulder, axis within 0.5 mm of the bore axis, tilt < 0.5° |
-| `no_brinelling` | axial force of robot/tool contacts at r < 16 mm from the bearing axis (normal + friction) ≤ 40 N as the mean over any 1/30 s window (one log row: impulse / time) |
-| `cover_closed` | cover on its seat within 0.4 mm, axis ≤ 1 mm, tilt < 1°, yaw within 4° (mod 180°) |
+| `bearing_seated` | final lower face within ±0.3 mm of the shoulder, axis within 0.5 mm of the bore axis, tilt < 0.5°; either side up |
+| `no_brinelling` | axial force of robot/tool contacts, and of a press through the cover, at r < 16 mm from the bearing axis (normal + friction) ≤ 40 N as the mean over any 1/30 s window (one log row: impulse / time) |
+| `cover_closed` | cover on its seat within 0.4 mm, axis ≤ 1 mm, tilt < 1°, yaw within 5.5° (mod 180°; the screw heads let the seated cover turn up to 5.3°) |
 | `screws_tight` | both within 30° of their seat, the clamp re-engaged after having been released |
-| `released` | no robot/tool contact with the bearing or the cover, no vacuum hold, in the last row |
+| `released` | no robot/tool contact of 0.5 N or more with the bearing or the cover, no vacuum hold, in the last row |
 | `still` | bearing and cover: speed < 1 cm/s, angular speed < 0.1 rad/s (finite differences of the logged poses) |
 | `hold_1s_final` | seated, cover predicates, released and still in every row of the last ≥ 1 s |
 | `never_dropped` | no bearing/cover–floor contact above 0.5 N; the bearing never below the bench top − 20 mm |

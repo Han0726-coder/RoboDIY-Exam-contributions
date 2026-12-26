@@ -38,11 +38,11 @@ Success is judged on the episode:
 - **Tube upright in its rack hole:** the tube's axis within 1.5 mm of its hole's axis, its bottom within 2 mm of where
   it started, tilted less than 3°.
 - **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of either arm or its
-  tool touches the cap or the tube, no vacuum holds one, and both are still (speed below 1 cm/s, angular speed below
+  tool touches the cap or the tube, no vacuum is on, and both are still (speed below 1 cm/s, angular speed below
   0.1 rad/s).
 - **Nothing dropped:** neither the cap nor the tube ever touches the floor.
 
-None of these conditions holds at the start.
+A touch counts from 0.4 N (a little less than either part weighs). The conditions on the cap do not hold at the start.
 
 What differs from scene to scene: where the rack and the tray stand, which hole holds the capped tube, how the tube is
 turned at the start, the cap's thread hand and its friction torque. The thread hand and the friction torque are hidden:
@@ -61,17 +61,18 @@ Conventions:
   `yaw_deg = 0` the jaws close along world y; at `yaw_deg = ψ` a finger tool's jaws close along world
   (−sin ψ, cos ψ, 0). Both arms face +x, so `move_hand` accepts a yaw within 170° of 0. `tilt_deg` (at most 75°) tilts
   the tool axis about the jaw axis: at yaw ψ, a positive tilt leans the tool's lower end toward (cos ψ, sin ψ, 0).
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - Each hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach
+  112 mm below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening,
+  and closed on something wider than the commanded opening they push with a force that grows with the difference, up to
+  the tool's force limit.
 - A station's box opening is 250 mm along world x and 150 mm along world y and the box is 270 mm deep; the hand enters
-  it from above pointing down, its long axis along world x, with the jaws fully open. A tool that does not fit inside
-  that opening with the jaws open, or that reaches more than about 240 mm below the wrist flange, touches the box.
+  it from above pointing down, its long axis along world x, with the jaws fully open. A design that is too wide for
+  the opening is refused before it is printed (`max_reach_mm` in `./robot spec`); a tool that reaches more than about
+  240 mm below the wrist flange touches the box.
 
 ## How you control the robot
 
@@ -91,8 +92,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

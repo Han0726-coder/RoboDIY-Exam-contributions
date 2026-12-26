@@ -16,20 +16,19 @@ The robot stands at a steel fitter's bench in a maintenance bay (Isaac Sim 5.1, 
   and four underside bosses, so it stands on those, and its top face carries cast anti-slip ribs and a raised perimeter curb to contain solvent. The casting
   weighs 1.914–1.916 kg — a declared interval, the same in every scene; this instance's own mass is not reported.
 - Four orange L-shaped hold-downs keep the cover seated during vibration. Each straddles a corner and
-  slides independently along the diagonal of the tank. A spring returns it toward the centre. Each wing
+  slides independently along the diagonal of the cover. A spring returns it toward the centre. Each wing
   has a low toe over the edge of the cover and a raised tab farther out. Fixed grey splash hoods
   on the plate shield the slide guides. The tabs travel under these hoods.
-- Four cast pockets are sunk into the cover's top face, one towards each of its four sides. All four mouths look
-  identical from above, and each necks part-way down before bottoming out. One opposed pair of them is undercut
-  beneath the outboard edge of its neck and will take a load from below; the other pair is plain and will not. What
-  lies below a neck cannot be seen from above.
+- Four cast pockets are sunk into the cover's top face, one towards each of its four sides. From straight above all
+  four look identical. One opposed pair of them is undercut beneath the outboard edge of its neck, part-way down, and
+  will take a load from below; the other pair goes straight down and will not.
 - The tank and the cover are flooded with degreasing solvent, so every wetted surface of both is slippery:
   mu_s 0.05, mu_d 0.045. That is a declared property of the scene, stated here rather than hidden — it is not
   something you have to discover.
 - A grey bench mat lies on the bench beside the tank. That is where the cover must end up.
 - A grey tool-station cabinet with a black box on top stands next to the bench. The robot starts with its stock
   fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your designs
-  printed and mounted (`request_tool D:<name>`).
+  printed and mounted (`request_tool D:<name>`). No object here can be held by a vacuum cup.
 
 Success is judged on the episode:
 
@@ -41,23 +40,24 @@ Success is judged on the episode:
 - **Flat:** the cover's tilt from horizontal is at most 5°.
 - **Released and still:** nothing of the robot or its tool touches the cover above 0.5 N, no vacuum and no attachment
   hold it, the TCP is at least 25 mm clear of the cover's box, and its pose changes by less than 1.0 mm/s and 2.0°/s.
-- **Held:** placement, rest, release and clearance hold at *every* sample of the last 1 s, not only at the final one. A cover still
+- **Held:** all conditions from "Off the tank" to "Released and still" hold at *every* sample of the last 1 s, not only at the final one. A cover still
   settling during that second fails, even if it is correct when the log ends.
 - **Carried level:** the cover comes out of the tank flooded with solvent, and its cast pockets and anti-slip ribbing
   hold that solvent on the top face; tilt it far enough and the solvent goes onto the bench. So while the cover is
   carried, its tilt from horizontal stays within 12° — in *any* direction, not about one chosen axis. The carry
   begins the moment the cover comes **out of its rebate** — its underside up to the tank's top plate, an 18 mm rise
-  of the top face — and from then on every sample in which a tool bears on the cover above 0.5 N is judged, however
+  of its centre, also when it is tilted — and from then on every sample in which a tool bears on the cover above 0.5 N is judged, however
   high or low the cover is being held. Taking it down early does not end the carry: the whole way across and down to
   the mat counts. If the cover never leaves the rebate there is no carry to judge, but then the conditions above
   have already failed.
-- **Nothing driven into the fixtures:** two separate one-sided caps. Each is the maximum over the episode of the
-  median of 3 consecutive 30 Hz samples (a 0.1 s window), never an instantaneous reading, and each is taken per tick
-  as the largest single contact rather than the sum across fixtures.
-  - The **cover's** force against the tank's top plate (including the hoods), the tank, the mat, the bench or the floor never exceeds 150 N.
-  - **Your tool's or the robot's** force against the machined top plate (including its fixed hoods) never exceeds 60 N. This cap watches the tool,
-    not the cover: a reaction foot, a prying fulcrum or a jack bearing on the machined sealing face is what it
-    measures. The cover's own force on that face is already covered by the 150 N cap above.
+- **Nothing driven into the fixtures:** two separate caps (each on the net push on the thing named, averaged over 1/30 s, as
+  the median over any 0.1 s).
+  - The **cover** never presses with more than 150 N on any one of these, each taken by itself: the machined top plate
+    (with its rebate and the fixed hoods), the tank body (with the orange hold-downs and their spring housings), the
+    mat, the bench, the floor.
+  - **Your tool and the robot**, added up, never press with more than 60 N on the machined top plate (with its rebate and
+    the fixed hoods). This cap watches the tool, not the cover: a reaction foot, a prying fulcrum or a jack bearing on
+    the plate is what it measures.
 - **Not dropped:** the cover never touches the floor, and its lowest point never goes more than 5 mm below the mat's
   top face at any sample.
 - **Physics integrity:** the cover is a dynamic rigid body with gravity on and not kinematic, and any joint that
@@ -77,12 +77,13 @@ Conventions:
 - `move_hand` moves the working point (TCP) of the mounted tool: for the stock fingers the centre between the pads,
   for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
   `yaw_deg = 0` the jaws close along world y; with `yaw_deg = 90`, along world x. `tilt_deg` rotates the hand about
-  the jaw axis itself. `tcp_mm`'s x and y components are not used: every tool's working point lies on the hand axis.
+  the jaw axis itself. For a finger pair the working point is the point at the height of `tcp_mm` on the hand's axis (x
+  and y are not used); for a flange tool all three components count.
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange. A finger tool's jaw drive pushes with
-  up to its force limit in either direction (closing or opening). `set_jaws` returns both
-  `commanded_opening_m` and `measured_opening_m`, and `observe()` reports `jaw_opening_m`: what the jaws reached is
-  not always what was commanded.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange. A finger tool's jaw drive pushes with up to its force limit in either direction (closing or
+  opening). `set_jaws` returns both `commanded_opening_m` and `measured_opening_m`, and `observe()` reports
+  `jaw_opening_m`: what the jaws reached is not always what was commanded.
 - Friction between two surfaces is combined as the *minimum* of their two coefficients, so a grip cannot be made
   grippier than the part it holds.
 
@@ -104,8 +105,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

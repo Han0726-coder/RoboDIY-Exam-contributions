@@ -38,7 +38,7 @@ FOOTER = "BEHAVIOR-1K kitchen (OmniGibson 3.9.2) · tool change and 3D print = a
 INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). The tofu's wetness and strength, and the bump, are not reported."
 BASE = [-0.78, -6.50, 0.86]
 HEADING = -90.0
-ISLAND_TOP_Z = 0.880                       # nominal (countertop_tpuwys_4); measured when the scene is built
+ISLAND_TOP_Z = 0.880                       # nominal (countertop_tpuwys_4); measured when the scene is built: 0.870
 BOWL_XY = (-0.78, -7.10)
 LID_XY = (-0.32, -7.04)
 BOARD_XY = (-1.16, -7.085)
@@ -93,7 +93,7 @@ def make_spec(seed, variant=None):
     """The scene of a seed. Varies: the bowl's place on the island (+-30 mm, +-15 mm), the direction of the line that
     separates the tomato from the cucumber (any), the pieces' spawn grid (and so how they settle). Hidden: the bump (its
     delay after the tool first touches the salad 8-30 s, its direction -x +-20 deg, its distance 40-70 mm); the tofu's
-    wetness (friction 0.12-0.26) and crush strength (a wetter block is weaker). Varies too: the board's place (+-15 mm,
+    wetness (friction 0.12-0.26) and crush strength (a more slippery block is stronger). Varies too: the board's place (+-15 mm,
     +-6 mm) and the tofu's on it (+-20 mm, +-15 mm, its axis 90 +-15 deg)."""
     rng = np.random.default_rng(3100 + int(seed))
     U = lambda a, b: float(rng.uniform(a, b))
@@ -120,8 +120,7 @@ def make_spec(seed, variant=None):
             "yaw_deg": round(90.0 + V(-15.0, 15.0), 2), "size": [0.120, 0.055, 0.030], "mass": 0.200, "mu": round(mu, 4),
             "crush_pa": round(sigma, 1)}
     bump["angle"] = round(math.pi + V(-0.35, 0.35), 4)          # always from the +x side (the board lies on the -x side)
-    W = {"x": [round(min(bx - 0.40, gx - 0.20), 2), round(max(bx + 0.40, STATION_XY[0] + 0.10), 2)],
-         "y": [round(by - 0.30, 2), round(max(by + 0.60, STATION_XY[1] + 0.25), 2)],
+    W = {"x": [-1.38, 0.03], "y": [-7.42, -6.20],            # the same for every seed (it is reported): room for every bowl and board place
          "z": [round(isl + 0.012, 3), round(isl + 0.80, 3)]}
     h = math.radians(HEADING) / 2
     return {
@@ -429,10 +428,7 @@ def k_bowl_lid(A, name, pos, yaw_deg, r_disc, t_disc, r_lip_in, r_lip_out, h_lip
 #    >= 0.2 s (6 trace rows). Pressure = the normal force of one tool body on one side of the block (summed over the
 #    slices it touches) / the area of the faces it touches on that side (the touched slices' faces: a long side
 #    10 mm x 30 mm per slice, the top 10 x 55 mm per slice, an end 55 x 30 mm). A crushed piece loses its bonds. A slice falling faster than 0.55 m/s crumbles too.
-#  - CUT: a printed edge (the contact points of a printed tool on the block's top narrower than 3 mm along the block)
-#    pressing >= 1 N down on the top across >= 40 mm of its 55 mm width cuts the block at the slice boundary nearest to
-#    the edge: that bond is disabled, and until the tool is lifted 10 mm clear of the block, its contacts with the two
-#    slices beside the cut do not count toward crushing (the blade passes through the cut).
+#  - No cutting in this task: an edge that presses on the block counts toward crushing like any other contact.
 #  - OIL: the tool station oils the TPU95A surfaces of a printed tool (TPU stands in for a silicone brush). Oil is
 #    deposited on the pan's cooking floor where such a surface touches it (contact points touching it, within
 #    3 mm of the floor and 100 mm of the pan's axis): the hull of the touching points (+3 mm) is marked oiled on a 4 mm
@@ -517,11 +513,16 @@ def on_contact_wants(n0, n1):
 
 
 def on_contact(env, n0, n1, pts, friction=None):
-    """Keep the contact points of the last physics step for the pairs the models need (tofu-robot, pan-tool)."""
+    """Keep the contact points of the last physics step for the pairs the models need (tofu-robot, pan-tool). Called once per
+    pair of collision shapes: a tool has several (both fingers, ribs, teeth) under one name, and each is kept on its own (joined,
+    the opposite forces of the two fingers would cancel)."""
     st = getattr(env, "_kitchen_contacts", None)
     if st is None:
         st = env._kitchen_contacts = {}
-    st[(n0, n1)] = (env.world.current_time_step_index, pts)
+    k = env.world.current_time_step_index
+    if st.get((n0, n1), (None,))[0] != k:
+        st[(n0, n1)] = (k, [])
+    st[(n0, n1)][1].append(pts)
 
 
 def _last_contacts(env):
@@ -529,7 +530,7 @@ def _last_contacts(env):
     if not st:
         return []
     k = max(v[0] for v in st.values())
-    out = [(a, b, pts) for (a, b), (kk, pts) in st.items() if kk == k]
+    out = [(a, b, pts) for (a, b), (kk, shapes) in st.items() if kk == k for pts in shapes]
     st.clear()
     return out
 
@@ -597,7 +598,7 @@ def tofu_state(env):
     """The kitchen models' state of this episode (one Env per process)."""
     T = getattr(env, "_tofu", None)
     if T is None:
-        T = env._tofu = dict(view=None, bond=[True] * (N_SLAB - 1), crushed=False, cuts=[], over=[0] * N_SLAB, passing=set(),
+        T = env._tofu = dict(view=None, bond=[True] * (N_SLAB - 1), crushed=False, over=[0] * N_SLAB,
                              oil=np.zeros(len(OIL_G), bool), tiles=set(), oil_cov=0.0, p_now=0.0, p_max=0.0, prev=None, rows=0,
                              crush_events=0)
     return T
@@ -651,7 +652,7 @@ def tofu_tick(env, spec):
     sigma = float(spec["tofu"]["crush_pa"])
     contacts = _last_contacts(env)
     c_blk = P.mean(axis=0)
-    edge_hits, acc = {}, {}
+    acc = {}
     over_now = [False] * N_SLAB
     pan_pts = []
     for a, b, pts in contacts:
@@ -670,16 +671,7 @@ def tofu_tick(env, spec):
         if F <= 1e-4 or len(X) == 0:
             continue
         n = I.sum(axis=0); n = n / (np.linalg.norm(n) + 1e-12)
-        R = _rot(Q[i]); loc = (X - P[i]) @ R
-        on_top = abs(float(n[2])) > math.cos(math.radians(35)) and float(X[:, 2].mean()) > P[i][2]
-        if (tool, i) in T["passing"]:
-            continue
-        if on_top and tool.startswith("tool:") and tool != "tool:T00" and float(loc[:, 0].max() - loc[:, 0].min()) <= 0.003:
-            bnd = i if float(loc[:, 0].mean()) >= 0.0 else i - 1
-            if 0 <= bnd < N_SLAB - 1:
-                L = min(float(loc[:, 1].max()), TOFU_W / 2) - max(float(loc[:, 1].min()), -TOFU_W / 2)
-                h = edge_hits.setdefault(bnd, [0.0, 0.0, tool]); h[0] += F; h[1] = max(h[1], L)
-            continue
+        R = _rot(Q[i])
         la = int(np.argmax(np.abs(n @ R)))                         # the face it presses on (slice axes: length, width, height)
         side = 1 if float((X.mean(axis=0) - c_blk) @ R[:, la]) >= 0.0 else -1
         Fn = abs(float((I @ R[:, la]).sum())) / DT_PHYS            # the normal force on that face (friction is not pressure)
@@ -695,20 +687,6 @@ def tofu_tick(env, spec):
             for i in sls:
                 over_now[i] = True
     T["p_now"] = p_now; T["p_max"] = max(T["p_max"], p_now)
-    for bnd, (F, L, tool) in edge_hits.items():
-        if T["bond"][bnd] and F >= 1.0 and L >= 0.040:
-            _set_bond(env, T, bnd, False)
-            T["passing"] |= {(tool, bnd), (tool, bnd + 1)}
-            T["cuts"].append(int(bnd))
-            env.event("tofu_cut", boundary=int(bnd), after_slice=int(bnd), tool=tool, force_N=round(F, 2), label="declared cut model")
-    if T["passing"]:                                              # the blade is lifted 10 mm clear of the block: it collides again
-        try:
-            tz = float(np.asarray(env.tcp(), float)[2]); top = float(P[:, 2].max()) + TOFU_H / 2
-            cur = "tool:" + _san_tid(env.tool)
-            if tz > top + 0.010 or not any(tl == cur for tl, _ in T["passing"]):
-                T["passing"] = set()
-        except Exception:                                        # noqa: BLE001
-            T["passing"] = set()
     hit = None
     for i in range(N_SLAB):
         T["over"][i] = T["over"][i] + 1 if over_now[i] else 0
@@ -729,7 +707,7 @@ def tofu_tick(env, spec):
         _oil(env, T, spec, np.array(pan_pts, float))
     if T["rows"] % 12 == 0:
         _oil_tiles(env, T)
-    rec = {"oil": round(T["oil_cov"], 4), "bonds": [int(b) for b in T["bond"]], "crushed": int(T["crushed"]), "cuts": list(T["cuts"]),
+    rec = {"oil": round(T["oil_cov"], 4), "bonds": [int(b) for b in T["bond"]], "crushed": int(T["crushed"]),
            "p": round(p_now, 1), "vmax": round(vmax, 4)}
     if T["rows"] % 3 == 0:
         rec["xyz_mm"] = np.round(P * 1000.0).astype(int).tolist()
@@ -1116,7 +1094,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -1134,11 +1112,12 @@ def pip_focus(env):
 
 
 def CAMERAS(spec):
-    bx, by = spec["bowl"]["xy"]; isl = spec["island_top_z"]
+    """Fixed: aimed at the nominal places, not at this seed's (their poses are reported to the agent)."""
+    (bx, by), (gx, gy) = BOWL_XY, BOARD_XY; isl = ISLAND_TOP_Z
     floor = isl + BOWL["base_t"]; rim = floor + BOWL["depth"]
     return {
         "overview": MAIN_CAM,
         "bowl": ((bx + 0.55, by + 0.40, isl + 0.55), (bx, by, isl + 0.10), 26.0),
         "into_bowl": ((bx, by - 0.15, rim + 0.60), (bx, by, floor), 26.0),
-        "board": ((spec["board"]["xy"][0] - 0.30, spec["board"]["xy"][1] + 0.45, isl + 0.45), (spec["board"]["xy"][0], spec["board"]["xy"][1], isl + 0.02), 30.0),
+        "board": ((gx - 0.30, gy + 0.45, isl + 0.45), (gx, gy, isl + 0.02), 28.0),
     }

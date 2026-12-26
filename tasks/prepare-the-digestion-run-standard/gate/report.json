@@ -1,11 +1,11 @@
 {
  "task": "robodiy-exam/prepare-the-digestion-run-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 13,
- "started": "2026-12-22T07:15:03",
- "finished": "2026-12-22T08:12:03",
+ "started": "2026-12-25T20:24:56",
+ "finished": "2026-12-25T21:06:55",
  "machine": {
   "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
@@ -43,43 +43,43 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 18.2
+   "trial_minutes": 13.3
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 20.4
+   "trial_minutes": 12.3
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.3
+   "trial_minutes": 2.1
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 5.5
+   "trial_minutes": 4.7
   },
   {
    "label": "thick_fingers",
    "check": "control thick_fingers.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 2.7
+   "trial_minutes": 2.8
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.091,
-   "trial_minutes": 8.2
+   "trial_minutes": 6.0
   }
  ],
- "private_digest": "b6773cb979ce7b27cb1006e0f9a3b49b63ed8e1da19b01d55844452259a3bc71"
+ "private_digest": "37860428e79f1ff4eed101cab140bda562d57b197d32249761e6623bbb82a6a6"
 }

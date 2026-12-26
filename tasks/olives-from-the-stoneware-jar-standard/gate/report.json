@@ -1,11 +1,11 @@
 {
  "task": "robodiy-exam/olives-from-the-stoneware-jar-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-17T02:27:04",
- "finished": "2026-12-17T03:24:25",
+ "started": "2026-12-25T14:04:57",
+ "finished": "2026-12-25T15:38:19",
  "machine": {
   "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
@@ -29,6 +29,9 @@
   "control stock_only.py (privileged): fails": {
    "ok": true
   },
+  "control stock_pour.py (privileged): fails": {
+   "ok": true
+  },
   "control wrong_tool.py (privileged): fails": {
    "ok": true
   }
@@ -40,36 +43,43 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 16.1
+   "trial_minutes": 10.9
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 15.4
+   "trial_minutes": 17.7
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 2.0
+   "trial_minutes": 6.3
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.2,
-   "trial_minutes": 4.7
+   "trial_minutes": 11.6
+  },
+  {
+   "label": "stock_pour",
+   "check": "control stock_pour.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.6,
+   "trial_minutes": 12.7
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
-   "stage_progress": 0.2,
-   "trial_minutes": 18.8
+   "stage_progress": 0.4,
+   "trial_minutes": 26.8
   }
  ],
- "private_digest": "5f86dab6453ecfef9b0f807b2668e81918ea52769420eb6f3998b0c64da3d05e"
+ "private_digest": "dc1512e5d2c6683648d4ed79901697c21af9811ea149a2e3f83ddc4a1ae7cee2"
 }

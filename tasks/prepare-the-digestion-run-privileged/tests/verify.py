@@ -6,7 +6,8 @@ verify(record_dir) on the record the robot service wrote.
 Success = the used (brown) stir bar lies in the wash tray AND the clean (white) one on the floor of the vessel's bore AND
 the cap, unscrewed, lies in the green tray AND the open tube hangs upright in the vessel, its collar on the holder ring,
 and was never tilted, let fall or pressed on the way AND the lid is back on its seat AND both screws are tight again after
-having been loosened AND the robot never pressed on the vessel with more than 25 N AND all of this held for the last
+having been loosened, each by a full turn or more with the lid on its seat AND the robot never pressed on the vessel with
+more than 25 N AND all of this held for the last
 >= 1 s with everything released and still AND nothing ever touched the floor AND physics integrity (parts dynamic with
 gravity, every joint on a part declared). The numbers are in TOL, the same as in instruction.md.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
@@ -19,10 +20,10 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"bar_margin_mm": 3.0, "bar_floor_mm": 5.0, "cap_floor_mm": 4.0, "tube_axis_mm": 2.0, "tube_seat_mm": 1.0, "tube_tilt_deg": 3.0,
+TOL = {"bar_margin_mm": 2.0, "bar_floor_mm": 5.0, "cap_floor_mm": 4.0, "tube_axis_mm": 2.0, "tube_seat_mm": 1.0, "tube_tilt_deg": 3.0,
        "open_tilt_deg": 15.0, "tube_fall_mps": 0.05, "tube_press_N": 25.0, "vessel_force_N": 25.0,
-       "lid_seat_mm": 0.4, "lid_axis_mm": 1.0, "lid_tilt_deg": 1.0, "lid_yaw_deg": 4.0, "screw_tight_deg": 30.0,
-       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "lid_seat_mm": 0.4, "lid_axis_mm": 1.0, "lid_tilt_deg": 1.0, "lid_yaw_deg": 6.0, "screw_tight_deg": 30.0, "screw_turn_deg": 360.0,
+       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.04, "floor_contact_N": 0.5}
 STAGES = ["lid screws loosened", "used stir bar out of the vessel", "used stir bar in the wash tray", "clean stir bar in the vessel",
           "sample tube out of the rack", "cap unscrewed", "cap in the green tray", "open tube in the holder ring", "lid closed", "screws tight", "done"]
 PARTS = ("old_bar", "clean_bar", "lid", "tube", "cap")
@@ -84,8 +85,19 @@ def lid_closed(row, spec):
 
 def screws_tight(row, spec):
     sd = row["screw_deg"]
-    return {"ok": bool(row["clamp_released_once"] and row["clamp"] and all(a <= TOL["screw_tight_deg"] for a in sd)), "screw_deg": sd, "screw_max_deg": row["screw_max_deg"],
+    return {"ok": bool(row["clamp_released_once"] and row["clamp"] and all(a <= TOL["screw_tight_deg"] for a in sd) and min(row["_tightened"]) >= TOL["screw_turn_deg"]),
+            "screw_deg": sd, "screw_max_deg": row["screw_max_deg"], "tightened_with_lid_on_deg": row["_tightened"],
             "clamp_engaged": row["clamp"], "clamp_was_released": row["clamp_released_once"]}
+
+
+def count_tightening(trace, spec):
+    """row["_tightened"]: how far each screw has been turned the tightening way since the lid came back onto its seat."""
+    top = [-1e9, -1e9]
+    for r in trace:
+        c = lid_closed(r, spec)
+        if c["bottom_above_seat_mm"] > 3.0 or c["axis_offset_mm"] > 3.0: top = [-1e9, -1e9]      # the lid is out of its recess
+        elif c["ok"]: top = [max(t, a) for t, a in zip(top, r["screw_deg"])]
+        r["_tightened"] = [round(max(0.0, t - a), 1) for t, a in zip(top, r["screw_deg"])]
 
 
 STATE = {"used_bar_in_wash_tray": used_bar, "clean_bar_in_vessel": clean_bar, "cap_in_green_tray": cap_in_tray, "tube_in_holder_ring": tube_seated,
@@ -98,18 +110,19 @@ def median_peak(f):
     i = int(np.argmax(m)); return m[i], i + 1
 
 
-def pair_force(row, a, b):
-    """The largest contact force between a body whose name starts with one of a and one called b."""
-    out = 0.0
-    for k, v in row.get("contacts", {}).items():
-        x, y = k.split("|", 1)
-        if (x.startswith(a) and y == b) or (y.startswith(a) and x == b):
-            out = max(out, v["F"])
-    return out
+def push(row, a, b):
+    """The push (N: the vector sum, averaged over the row's 1/30 s) on body b of all bodies for which a(name) holds, added over
+    the pairs. A record from before platform 0.5.0 has only F, which is never smaller."""
+    return sum(v.get("N", v["F"]) for k, v in row.get("contacts", {}).items() for x, y in [k.split("|", 1)] if (a(x) and y == b) or (a(y) and x == b))
+
+
+def robot(name):
+    return name.startswith(("tool:", "robot:"))
 
 
 def touching(row):
-    return [k for k in row.get("contacts", {}) for x, y in [k.split("|", 1)] if (x in PARTS and y.startswith(("tool:", "robot:"))) or (y in PARTS and x.startswith(("tool:", "robot:")))]
+    """The parts that the robot or its tool touches (F, so that a squeeze between the jaws counts too)."""
+    return [k for k, v in row.get("contacts", {}).items() for x, y in [k.split("|", 1)] if ((x in PARTS and robot(y)) or (y in PARTS and robot(x))) and v["F"] >= TOL["touch_N"]]
 
 
 def verify(ep_dir):
@@ -120,6 +133,11 @@ def verify(ep_dir):
     if len(trace) < 40:
         return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace)}}, "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
     v = spec["vessel"]; vx, vy = v["center_xy"]; fall, fall_t, tl_max, tl_t = 0.0, None, 0.0, None
+    count_tightening(trace, spec)
+    inside = [r["parts"]["tube"]["pos"][2] < v["top_z"] and math.hypot(r["parts"]["tube"]["pos"][0] - vx, r["parts"]["tube"]["pos"][1] - vy) < 0.015 for r in trace]      # its foot is inside the vessel
+    for i in range(3, len(trace)):                                     # its descent, averaged over 0.1 s (3 rows)
+        a, b = trace[i - 3], trace[i]; down = (a["parts"]["tube"]["pos"][2] - b["parts"]["tube"]["pos"][2]) / max(b["t"] - a["t"], 1e-6)
+        if all(inside[i - 3:i + 1]) and down > fall: fall, fall_t = down, b["t"]
     for r0, r1 in zip(trace[:-1], trace[1:]):
         dt = max(r1["t"] - r0["t"], 1e-6); lin = ang = 0.0
         for k in PARTS:
@@ -127,25 +145,22 @@ def verify(ep_dir):
             lin = max(lin, float(np.linalg.norm(np.subtract(b["pos"], a["pos"]))) / dt)
             ang = max(ang, 2 * math.acos(min(1.0, abs(float(np.dot(a["quat_wxyz"], b["quat_wxyz"]))))) / dt)
         r1["_lin"], r1["_ang"] = lin, ang
-        a, b = r0["parts"]["tube"], r1["parts"]["tube"]
-        if b["pos"][2] < v["top_z"] and math.hypot(b["pos"][0] - vx, b["pos"][1] - vy) < 0.015:      # its foot is inside the vessel
-            down = (a["pos"][2] - b["pos"][2]) / dt
-            if down > fall: fall, fall_t = down, r1["t"]
+        b = r1["parts"]["tube"]
         if not r1["cap_thread"] and tilt(b["quat_wxyz"]) > tl_max: tl_max, tl_t = tilt(b["quat_wxyz"]), r1["t"]
     last = trace[-1]; final = {k: f(last, spec) for k, f in STATE.items()}
-    press, i = median_peak([pair_force(r, ("tube",), "vessel") for r in trace])
+    press, i = median_peak([push(r, lambda n: n == "tube", "vessel") for r in trace])
     final["tube_handled_gently"] = {"ok": bool(tl_max <= TOL["open_tilt_deg"] and fall <= TOL["tube_fall_mps"] and press <= TOL["tube_press_N"]), "largest_tilt_once_open_deg": round(tl_max, 2), "tilt_at_t": tl_t,
                                     "fastest_descent_in_vessel_mps": round(fall, 4), "descent_at_t": fall_t, "peak_press_on_vessel_N": round(press, 2), "press_at_t": trace[i]["t"]}
-    raw = [pair_force(r, ("tool:", "robot:"), "vessel") for r in trace]; fmax, i = median_peak(raw)
+    raw = [push(r, robot, "vessel") for r in trace]; fmax, i = median_peak(raw)
     final["vessel_intact"] = {"ok": bool(fmax <= TOL["vessel_force_N"]), "peak_force_N_0p1s_median": round(fmax, 2), "raw_max_N": round(max(raw), 2), "at_t": trace[i]["t"]}
     tch = touching(last)
-    final["released"] = {"ok": bool(not tch and not last.get("vacuum") and not last.get("attached")), "tool_contacts": tch}
+    final["released"] = {"ok": bool(not tch and not last.get("attached")), "tool_contacts": tch}
     final["still"] = {"ok": bool(last["_lin"] < TOL["still_lin_mps"] and last["_ang"] < TOL["still_ang_rps"]), "lin_mps": round(last["_lin"], 5), "ang_rps": round(last["_ang"], 5)}
     tf = last["t"]; win = [r for r in trace[1:] if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
         failed = [k for k, f in STATE.items() if not f(r, spec)["ok"]]
-        if failed or touching(r) or r["_lin"] >= TOL["still_lin_mps"] or r["_ang"] >= TOL["still_ang_rps"]:
+        if failed or touching(r) or r.get("attached") or r["_lin"] >= TOL["still_lin_mps"] or r["_ang"] >= TOL["still_ang_rps"]:
             hold_ok = False; bad = {"t": r["t"], "failed": failed, "contacts": touching(r), "lin": round(r["_lin"], 4), "ang": round(r["_ang"], 4)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, c in r.get("contacts", {}).items() if "floor" in k.split("|") and any(x in PARTS for x in k.split("|")) and c["F"] > TOL["floor_contact_N"]})

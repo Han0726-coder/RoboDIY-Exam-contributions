@@ -15,7 +15,7 @@ PhysX: real contacts, gravity on), between the sofa and the coffee table.
   y = 8.786; the gap between the floor and the sofa's underside at the front is about 60 mm, too low for the hand.
 - The TV remote (180 × 48 × 18 mm, 0.12 kg, a smooth plastic case) lies flat on the floor somewhere under the sofa, out
   of sight. Where exactly is not reported: in the privileged mode `observe()` gives no pose for it while it is under
-  the sofa (its centre less than 20 mm in front of the front edge); it shows up once it is out.
+  the sofa (its centre less than 20 mm in front of the front edge); it shows up once it is out. Its buttons face up.
 - South-east of the robot stands the coffee table (top z 0.387) with a rimmed wooden tray on it: outer 244 × 100 mm,
   inner 236 × 92 mm, a 16 mm rim, a 2 mm floor. The remote fits inside only lying along the tray's length (within about
   14°).
@@ -26,20 +26,22 @@ PhysX: real contacts, gravity on), between the sofa and the coffee table.
 Success is judged on the episode:
 
 - **In the tray:** at the end the remote touches only the tray (nothing of the robot or its tool, not the table, not
-  the floor), its whole footprint (180 × 48 mm at its final pose) lies inside the tray's inner rectangle, and it rests on
-  the tray's floor: its underside within −2 to +5 mm of the floor's top, tilted less than 8°.
+  the floor; a touch counts from 0.5 N), its whole footprint (180 × 48 mm at its final pose) lies inside the tray's inner
+  rectangle, and it rests on the tray's floor with its buttons up: its underside within −2 to +5 mm of the floor's top,
+  tilted less than 8°.
 - **Released and still:** for at least the last 1 s of the episode it touches only the tray and is still (speed below
   1 cm/s).
-- **Tray stays:** the tray has moved less than 25 mm and turned less than 10°, and at the end it touches only the coffee
-  table (and the remote).
-- **Sofa stays:** the sofa never moves more than 30 mm.
+- **Tray stays:** at the end the tray has moved less than 25 mm and turned less than 10° from where it stood when you
+  started, and it touches only the coffee table and the remote (again from 0.5 N).
+- **Sofa stays:** the sofa's centre, seen from above, is never more than 30 mm from where it stood when you started.
 - **Cleared:** at some moment the remote's whole footprint was in front of the sofa's front edge.
 
-None of these conditions holds at the start.
+At the start only the tray and the sofa are as they should be.
 
 What differs from scene to scene: where the remote lies under the sofa (hidden, in either mode: its centre anywhere
-across about 0.34 m of the sofa's front, 136 to 150 mm behind the front edge, turned 5 to 15° either way; its far side is
-always more than 135 mm behind the edge), and the tray's place (within 12 mm) and turn on the table.
+between x = 2.42 and 2.74, 136 to 150 mm behind the front edge, its length along the sofa's front but turned 5 to 15°
+either way, so that its far side is 168 to 196 mm behind the edge), and the tray's place (within 12 mm) and turn on the
+table.
 
 Conventions:
 
@@ -51,14 +53,15 @@ Conventions:
   (cos ψ, sin ψ, 0). The robot faces +x, so `move_hand` accepts a yaw within 170° of 0 (any yaw except the 20° behind
   it, around ±180). `tilt_deg` tilts the tool axis about the jaw axis: at yaw 0, a positive tilt leans the tool's lower
   end toward +x.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaw
-  drive pushes with up to its force limit in either direction (closing or opening).
-- A guarded move (`--stop N`) stops when the tool touches anything; `observe` lists the contacts of the last instant
-  under `recent_contacts`.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaw drive pushes with up to its force limit in either
+  direction (closing or opening).
+- A guarded move (`--stop N`) stops when the tool touches anything; in the privileged mode `observe` also lists what the
+  robot and its tool touch, under `recent_contacts`.
 
 ## How you control the robot
 
@@ -78,8 +81,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

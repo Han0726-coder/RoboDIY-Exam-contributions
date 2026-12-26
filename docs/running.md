@@ -2,7 +2,7 @@
 
 Set up once (README): the GPU driver with its graphics libraries, Docker with the NVIDIA Container Toolkit, Harbor
 0.28.0, `pip install -e .`, `robodiy platform build`. A trial needs one GPU; run one trial at a time per GPU
-(`n_concurrent_trials: 1`).
+(`robodiy run` does; the configurations say `n_concurrent_trials: 1`).
 
 ## The official models
 
@@ -90,8 +90,8 @@ We run the configuration ourselves for the leaderboard; results we have not run 
 ## Running a program without an agent
 
 `robodiy grade tasks/<name>-standard path/to/program.py --designs path/to/designs` runs a program `run(api)` in one
-episode of the task (privileged mode, public seed; `--standard` for the standard mode, `--seeds F` for every seed of a
-seeds file, `--video` to render it), through Harbor with the program agent (`agents/program_agent.py`).
+episode of the task (privileged mode, public seed; `--standard` for the standard mode, `--seeds 21,22,23` for one episode per
+seed, `--video` to render it), through Harbor with the program agent (`agents/program_agent.py`).
 
 ## Troubleshooting
 
@@ -101,3 +101,8 @@ seeds file, `--video` to render it), through Harbor with the program agent (`age
 - The first episode on a machine is slow: Isaac Sim compiles its shaders into the `robodiy_isaac51_*_cache` volumes.
 - An infrastructure error (`infra_error` 1): see `verifier/test-stdout.txt` and the robot service's log
   (`kit/kit.log` in the record); rerun the trial.
+- A trial that ends without a reward was stopped by the machine, not by the agent; run it again. Two causes on a busy machine:
+  `The execution phase network policy differs from a broader setup ...` (Docker took more than 30 s to answer Harbor's check at the
+  start of the trial), and `all predefined address pools have been fully subnetted` (Docker's default settings allow about 30 networks
+  at a time, and every trial uses one or two: run fewer trials at once, or remove the networks that broken-off trials left behind with
+  `docker network prune`).

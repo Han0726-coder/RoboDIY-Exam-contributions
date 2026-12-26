@@ -8,9 +8,9 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Extend the crutch by one setting and leave both buttons locked under the test load.
 
-A returned crutch is held horizontally on a hospital service bench with the worn rubber tip removed. The dark outer sleeve is fixed. The silver leg slides along the sleeve axis through a fixed teal guide towards the orange spring plate. A section of the leg is exposed between the sleeve and the guide. Two opposed gold buttons secure it in the first pair of holes. The orange pushers on the bench slide inwards to depress the buttons. The second pair of holes is towards the spring plate. Bench position varies, and the spring preload is hidden.
+A returned crutch is held horizontally on a hospital service bench with the worn rubber tip removed. The dark outer sleeve is fixed, and a fixed lug stands on top of its end. The silver leg slides along the sleeve axis through a fixed teal guide towards the orange spring plate. A section of the leg is exposed between the sleeve and the guide. Two opposed gold buttons secure it in the first pair of holes. The orange pushers on the bench slide inwards to depress the buttons. The second pair of holes is towards the spring plate. Bench position varies, and the spring preload is hidden.
 
-Depress both buttons by at least 4 mm together while the leg is within 2 mm of its starting position. Extend the leg by 23.6 to 26.4 mm. Let both buttons spring out to within 0.45 mm of their full height in the next holes. The plate must follow the leg within 0.45 mm. Withdraw the hand. For the last second the assembly must stay locked in that range and clear of the robot and tool (contacts above 0.005 N count). Each moving piece must stay below 0.01 m/s and 0.1 rad/s. Distances are along the corresponding slide from the initial position. World +z is up and +x points towards the plate. Robot coordinates are in metres.
+Depress both buttons by at least 4 mm together while the leg is within 2 mm of its starting position (4 mm is only what is scored: the heads come free of the sleeve a little deeper, at about 4.5 mm). Extend the leg by 23.6 to 26.4 mm. Let both buttons spring out to within 0.45 mm of their full height in the next holes. The plate must follow the leg within 0.45 mm. Withdraw the hand. For the last second the assembly must stay locked in that range and clear of the robot and tool (a touch counts above 0.05 N, the weight of one button). Each moving piece must stay below 0.01 m/s and 0.1 rad/s. Distances are along the corresponding slide from the initial position. World +z is up and +x points towards the plate. Robot coordinates are in metres.
 
 ## How you control the robot
 
@@ -30,8 +30,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

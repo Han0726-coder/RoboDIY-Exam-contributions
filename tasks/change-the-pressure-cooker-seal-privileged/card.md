@@ -21,25 +21,25 @@ The lid of a pressure cooker lies upside down in a stand on the counter (top z =
   2 mm below the groove's edge. The new ring lies on a round holder (Ø 135 mm, 30 mm high) with a centring hub.
 - Pea: a ball of Ø 6.8 mm (15 g, see the risks). Drip tray (Ø 110 mm) under the vent; bin (inner 210 × 210 mm, 45 mm walls); a mat with a
   cork (Ø 25 × 13 mm).
-The rings are rigid bodies.
+The rings are rigid bodies (their colliders are 0.2 mm smaller all round, with a rest offset of 0.2 mm: they touch where the visible ring is).
 
 **Declared mechanisms** (`DECLARED_JOINTS`: everything under `/World/Cell/Mech/`):
 - `Crimp`, `Crimp_<n>`: the sieve cap's clip, a breakable D6 joint world → cap that only resists a pull up. PhysX breaks it above the hidden
   force; a new one is made when the cap has been pressed onto its seat (event `cap_clicked`).
-- `CapDetent_<n>`: made when the loose cap comes near its seat: a D6 joint with only a lower limit, which holds the cap 1.2 mm above its
+- `CapDetent_<n>`: made when the loose cap lies on the vent (within 5 mm, straight, cocked or already flat): a D6 joint with only a lower limit, which holds the cap 1.2 mm above its
   seat until it is pushed down with more than the hidden click force; then PhysX breaks it.
 - `Stick`: the worn ring sticks in its groove: a breakable D6 joint that only resists a pull up.
 - `Spring_<n>_<k>`: the new ring's springiness (its body is rigid). When it lies in the groove's mouth, six D6 joints world → ring, 60°
   apart, each with a linear spring along z, push it up to 1.6 mm above its seat; pressed down to the seat, each pushes back with its hidden
-  force. They are switched off (event `ring_home`) when at one moment the ring is down to 0.4 mm or less at all six places and a tool is on
-  its top within 15° of each of them. This rule stands for a soft ring, which goes down only where it is pressed; a rigid body alone would
+  force. They are switched off (event `ring_home`) when at one moment (any physics step) the ring is down to 0.5 mm or less at all six places and a tool is on
+  its top in the sixth of the circle (± 30°) round each of them; either face of the ring may be up. This rule stands for a soft ring, which goes down only where it is pressed; a rigid body alone would
   let one or two points seat it. If the ring is taken away again, the springs are switched off, and made anew at the next approach.
 - `PeaWedge`: a breakable D6 joint that only resists a push down on the pea.
 - `PlateArt/NutTurn`: plate and nut are one free articulation; the nut turns on a revolute joint with a Coulomb friction torque (a saturated
-  damping drive; hidden on the thread, 0.005 N·m off it) and a one-sided stop at its seat. The nut ignores contact with the stud.
+  damping drive; hidden on the thread, 0.005 N·m off it) and, on the thread, a one-sided stop at its seat. The nut ignores contact with the stud.
 - `PlateClamp_<n>`: while the nut is on the thread, a fixed joint world → plate. It is switched off when the nut has been loosened 360°,
-  and a new one is made when the plate is back in place (1 mm, 0.5 mm, 1°, 4°) and the nut has been turned 20° clockwise (event
-  `thread_caught`). The nut's travel along the thread is not modelled.
+  and a new one is made when the plate is down over the stud again (1 mm, 0.5 mm, 1° of tilt; any yaw) and the nut has been turned 20° clockwise (event
+  `thread_caught`); its seat is then 340° further, however far the nut was turned while it was off the thread. The nut's travel along the thread is not modelled.
 
 ## 2. Goal sentence
 "Change the sealing ring of the pressure cooker's lid and clear its vent: the worn ring into the bin, the pea out of the vent, the new
@@ -52,11 +52,12 @@ the new difficulty: it has to be taken at two opposite places at once, kept leve
 
 ## 4. Why the stock gripper fails
 - Sieve cap: pinched at its glossy side (μ 0.15, 70 N per jaw) it holds at most about 21 N against a clip of 40–60 N; the slot under its
-  edge is 3 mm, the fingertips are 9 mm thick.
-- Vent: a 7 mm hole. Nut: in a collar of 26 mm, the fingers are 26 mm wide and 9 mm thick each: they do not fit round it.
-- Worn ring: 150 mm across against 80 mm of opening, its top below the groove's edge; the gaps are 19.7 mm wide, a finger 26 mm.
-- New ring: the closed fingertips (26 × 18 mm) bridge the 9.8 mm groove, so they cannot follow the ring below the groove's edge; and one fingertip
-  covers at most one of the six places that have to be down at the same moment.
+  edge is 3 mm, the fingertips are 15 mm thick.
+- Vent: a 7 mm hole. Nut: 6.5 mm of room round it in its collar, the fingertips are 18 mm wide and 15 mm thick: they do not fit round it.
+- Worn ring: 150 mm across against 80 mm of opening, its top below the groove's edge; the gaps leave 12 mm free outside
+  the ring, a fingertip is 15 mm thick.
+- New ring: a fingertip (18 × 15 mm, the closed pair 18 × 30 mm) bridges the 9.8 mm groove, so it cannot follow the ring below the groove's edge; and one fingertip
+  reaches at most two of the six sixths of the circle that have to be pressed at the same moment.
 `controls/stock_only.py` tries the cap (its side and its slot), the nut and the ring's gap: the cap does not move, the rest is out of reach (the
 vent stays under the cap); `controls/wrong_tool.py` runs the reference program with a claw whose tines are too thick for
 the slot.
@@ -64,9 +65,9 @@ the slot.
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 5 printed designs per episode (60 s each). Reference sequence: T00 → D:claw → D:punch → D:key → T00
 (plate off) → D:lifter (worn ring out, new ring in) → D:pressring → T00 (plate and cap on) → D:key: eight tool changes. No tool does another
-one's step in the reference: the claw's tines are 32 mm apart and too short for the ring, the pin has no socket, the socket is wider than the
+one's step in the reference: the claw's tines are 30.4 mm apart and too short for the ring, the pin has no socket, the socket is wider than the
 vent, the lifter spans 140 mm and more, and the press is a flat ring.
-Pressing the new ring with the lifter's toes was tried in development: they cover two of the six places, and the ring springs up again.
+Pressing the new ring with the lifter's toes was tried in development: over the gaps they reach two of the six places, and the ring springs up again.
 
 ## 6. Reference solution
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
@@ -78,12 +79,12 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | `vent_clear` | the pea's centre inside the drip tray's outline, below its rim |
 | `new_ring_in_groove` | axis ≤ 0.8 mm off, notch within 3° of the pin, in the groove's mouth or deeper |
 | `new_ring_flat` | every point of its underside within 0.5 mm of the groove's floor |
-| `plate_on` | ≤ 1 mm sideways, ≤ 0.5 mm in height, tilt < 1°, yaw ≤ 4° |
+| `plate_on` | ≤ 1 mm sideways, ≤ 0.5 mm in height, tilt < 1°, yaw ≤ 10° (the key, slipping over the nut, can kick the loose plate round by 5°) |
 | `nut_seated` | on the thread, ≤ 30° from its seat, after ≥ 360° of loosening |
 | `cap_clicked_on` | clicked after having been off, ≤ 2 mm sideways, ≤ 0.4 mm in height |
-| `worn_ring_not_torn` | robot–worn ring contact ≤ 45 N (0.1 s median of the 30 Hz log) |
-| `new_ring_not_crushed` | robot–new ring contact ≤ 200 N (same) |
-| `vent_not_hit` | robot–vent contact ≤ 60 N (same) |
+| `worn_ring_not_torn` | robot–worn ring contact, all contacts added up, ≤ 45 N (0.1 s median of the 30 Hz log) |
+| `new_ring_not_crushed` | the smaller of robot–new ring contact and net force at the wrist ≤ 200 N (same) |
+| `vent_not_hit` | the smaller of robot–vent contact and net force at the wrist ≤ 60 N (same) |
 | `released`, `still`, `hold_1s_final` | no robot contact with a part or the nut; cap, plate and new ring < 1 cm/s and < 0.1 rad/s; all of the state above, for the last ≥ 1 s |
 | `nothing_dropped` | no part–floor contact above 0.5 N |
 | `physics_integrity` | parts dynamic with gravity; every joint on a part is declared |
@@ -114,4 +115,4 @@ Own geometry (lid, stand, parts, holder, bin, mat, counter, kitchen) authored in
 - The pea weighs 15 g instead of 0.3 g: a rod sank into a 3 g pea instead of pushing it (measured).
 - A pin with much play in the vent slides off the pea's round top to one side and rubs on the wall.
 - The press limit: once the ring is home the press stands on the groove's floor, and a move that is not guarded by force goes on pushing
-  (160 N measured with 2 mm of extra depth; the guarded press of the reference reached at most 86 N, 0.1 s median, on six seeds).
+  (160 N measured with 2 mm of extra depth; the guarded press of the reference reached at most 87 N of contact, 65 N as judged, 0.1 s median, on four seeds).

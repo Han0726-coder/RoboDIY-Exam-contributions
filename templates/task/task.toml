@@ -23,7 +23,7 @@ stages = ["<stage 1: what is true in the world when it is done>"]
 hidden_property = ["<what the agent must find by looking or touching (it is not reported)>"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 900                        # simulated seconds per episode
-# max_prints = 3                          # prints per episode; 4 only if the reference needs a fourth tool
+# max_prints = 3                          # prints per episode; more only if the reference prints more tools (up to 8)
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
 workspace_bounds = { x = [-0.35, 0.95], y = [-0.80, 0.85], z = [0.86, 1.56] }   # as the scene's workspace(spec)
 authors = ["<Your Name>"]

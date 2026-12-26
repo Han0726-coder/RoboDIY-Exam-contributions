@@ -10,7 +10,7 @@ spills.
 
 Coordinates: metres, Z up; bench top z = 0.80, robot base on a riser plate at z = 0.812. Everything the beaker and the
 tools can touch is a real PhysX collider (the bench top; the hot plate's body and top, static; the beaker: one convex
-piece, a rigid body); the lab around and the solution are visual only.
+piece, solid up to its rim, a rigid body); the lab around and the solution are visual only.
 No declared mechanism.
 """
 import math
@@ -311,7 +311,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

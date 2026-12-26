@@ -10,7 +10,10 @@ STAGES=["rose released","rose removed","cam aligned","clamp backed out","old cyl
 TOL={"loose_deg":720.,"seat_deg":30.,"rose_clear_mm":80.,"cam_deg":84.,"axis_mm":.75,"depth_mm":.65,
      "shell_tilt_deg":1.5,"shell_yaw_deg":3.,"bolt_out_mm":18.,"key_test_deg":82.,"bolt_in_mm":2.,
      "key_return_deg":6.,"rose_axis_mm":1.,"rose_height_mm":.4,"rose_tilt_deg":1.,"rose_yaw_deg":4.,
-     "surface_load_N":150.,"median_window_s":.1,"floor_contact_N":.5,"still_mps":.01,"still_rad_s":.10,"hold_s":1.}
+     "bin_mm":1.,"surface_load_N":150.,"median_window_s":.1,"floor_contact_N":.5,"still_mps":.01,"still_rad_s":.10,"hold_s":1.}
+# The shell's outline (m): its narrow toe and cut corners, full from 2 mm above its lower end, chamfered below.
+OUTLINE=[(-.0058,-.0165),(.0058,-.0165),(.0085,-.006),(.0085,.0115),(.0055,.0165),(-.0055,.0165),(-.0085,.0115),(-.0085,-.006)]
+SHELL=[(x,y,z) for x,y in OUTLINE for z in (.002,.060)]+[(.82*x,.91*y,0.) for x,y in OUTLINE]
 PARTS={"old","old_key","new","new_key","bolt","cover"}
 
 def rotation(q):
@@ -29,20 +32,18 @@ def fits(e,limits):
     return all(abs(v)<=l for v,l in zip(e,limits))
 
 def in_bin(part,b):
-    # The eight corners of the cylinder's bounding box must all clear the four bin walls.
-    R=rotation(part["quat_wxyz"]); p=part["pos"]; lower=b["floor_z"]
-    for x in (-.0085,.0085):
-        for y in (-.0165,.0165):
-            for z in (0.,.060):
-                q=[v+x*a+y*d+z*c for v,(a,d,c) in zip(p,R)]
-                if abs(q[0]-b["center_xy"][0])>b["inner"][0]/2 or abs(q[1]-b["center_xy"][1])>b["inner"][1]/2: return False
-                if not lower-.001<=q[2]<=lower+b["wall_h"]+.001: return False
+    # Every corner of the shell must lie between the four walls, the floor and the rim, however it stands, leans or lies.
+    R=rotation(part["quat_wxyz"]); p=part["pos"]; lower=b["floor_z"]; tol=TOL["bin_mm"]/1000
+    for x,y,z in SHELL:
+        q=[v+x*a+y*d+z*c for v,(a,d,c) in zip(p,R)]
+        if any(abs(q[i]-b["center_xy"][i])>b["inner"][i]/2+tol for i in (0,1)): return False
+        if not lower-tol<=q[2]<=lower+b["wall_h"]+tol: return False
     return True
 
 def verify(record_dir):
     ep=Path(record_dir); spec=json.loads((ep/"scene_spec.json").read_text())
     audit=json.loads((ep/"audit.json").read_text()) if (ep/"audit.json").exists() else {}
-    c=spec["case"]; xy=c["center_xy"]; stamp=[]; loads=deque(maxlen=3); peak=0.; hit=None
+    c=spec["case"]; xy=c["center_xy"]; stamp=[]; loads=[deque(maxlen=3) for _ in range(3)]; peak=[0.,0.,0.]; hit=None
     stage_values=[]; hold_from=None; worst_speed=[0.,0.]; r={}; tf=0.; max_throw=0.
     for line in (ep/"trace.jsonl").open():
         r=json.loads(line); t=tf=r["t"]; p=r["parts"]; sd=r["screw_deg"]; a=r["clamp_deg"]
@@ -69,8 +70,12 @@ def verify(record_dir):
             if robot and any(n in PARTS|{"screw0","screw1","clamp_screw"} for n in names): touch=True
             if robot and any(n in {"door","new_key","old_key"} for n in names): f=max(f,contact["F"])
             if "floor" in names and any(n in PARTS for n in names) and contact["F"]>TOL["floor_contact_N"] and not hit: hit=[t,pair]
-        loads.append(f)
-        if len(loads)==3: peak=max(peak,sorted(loads)[1])
+        # A contact force adds up the sizes at all contact points: a pure twist or a tight fit reads high without a push.
+        # The smaller of it and the net force at the wrist counts. Kept: what counts, the contact force, the wrist force.
+        wrist=r["wrist_N"] if f>0. else 0.
+        for i,v in enumerate((min(f,wrist),f,wrist)):
+            loads[i].append(v)
+            if len(loads[i])==3: peak[i]=max(peak[i],sorted(loads[i])[1])
         lin=max(math.hypot(*v["linvel"]) for v in p.values())
         ang=max(math.hypot(*v["angvel"]) for v in p.values())
         quiet=(inside and reset and rose and tight and not touch and not r["attached"] and not r["vacuum"]
@@ -87,10 +92,11 @@ def verify(record_dir):
         predicates[f"{i+1:02} {name}"]={"ok":i<len(stamp),"t":stamp[i] if i<len(stamp) else None,
                                         "measured":stage_values[i] if i<len(stamp) else None}
     duration=0. if hold_from is None else tf-hold_from
-    predicates.update({"12 final assembly released and still":{"ok":duration>=TOL["hold_s"],"duration_s":duration,
+    predicates.update({"12 final assembly released and still":{"ok":duration>=TOL["hold_s"]-1e-4,"duration_s":duration,
                        "max_speed_mps_rad_s":worst_speed,"final_shell_mm_deg":e if r else None,
                        "final_rose_mm_deg":re if r else None,"max_clamped_bolt_travel_mm":max_throw},
-                       "13 surfaces protected":{"ok":peak<=TOL["surface_load_N"],"peak_median_N":peak},
+                       "13 surfaces protected":{"ok":peak[0]<=TOL["surface_load_N"],"peak_median_N":peak[0],
+                                               "peak_contact_median_N":peak[1],"peak_wrist_median_N":peak[2]},
                        "14 nothing dropped":{"ok":hit is None,"first_floor_contact":hit},
                        "physics_integrity":{"ok":integrity}})
     success=all(p["ok"] for p in predicates.values())

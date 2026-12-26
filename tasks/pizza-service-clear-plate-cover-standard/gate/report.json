@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/pizza-service-clear-plate-cover-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-10T01:25:42",
- "finished": "2026-12-10T02:06:12",
+ "started": "2026-12-25T08:04:29",
+ "finished": "2026-12-25T08:57:55",
  "machine": {
-  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.178.04\nNVIDIA RTX 6000 Ada Generation, 580.178.04",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
   "cpus": "32",
-  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -40,36 +40,36 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 11.7
+   "trial_minutes": 13.0
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 10.4
+   "trial_minutes": 11.2
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.7
+   "trial_minutes": 3.9
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 4.8
+   "trial_minutes": 7.7
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 11.4
+   "trial_minutes": 14.6
   }
  ],
- "private_digest": "fb82bbc3d670c91362b0ed29b1f3ae81859de9425a488346a9cc728a660d3e2c"
+ "private_digest": "3282b935eb6d952706e13b3376026c4a2196446ac4eb0177b40274a4e02dab95"
 }

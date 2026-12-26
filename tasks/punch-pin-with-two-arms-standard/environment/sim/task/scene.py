@@ -7,10 +7,10 @@ steel fitter's bench (right arm /World/Franka at y = -0.32, left arm /World/Fran
 robodiy_sim.bimanual), each with its own tool station. In front of the left arm a steel block (70 x 36 x 24 mm, 0.47 kg)
 lies loose on the bench. Through it, at its centre, runs a reamed hole 6 mm across; a hardened dowel pin (6 mm, 13-16
 mm long) is pressed into it, its top 4-7 mm down the hole and its bottom 4 mm up from the block's underside. In front
-of the right arm stands an open steel bin. Lying on the bench, the block's underside closes the hole: the pin can only
-come out if the block is held up off the bench, over the bin, while it is driven out. Nothing sticks out to grip, and
-the 6 mm hole is far narrower than the stock fingertips (9 x 26 mm). How far down the pin sits and how hard the press
-fit holds it are hidden.
+of the right arm stands an open steel bin. While the block lies on the bench, the bench closes the hole from
+below: the pin can only come out if the block is held up off the bench, over the bin, while it is driven out. Nothing sticks out to grip, and
+the 6 mm hole is far narrower than the stock fingertips (18 x 15 mm). How hard the press fit holds the pin is
+hidden, and in the standard mode how far down it sits (the privileged mode reports its length, which gives the depth).
 
 Coordinates: metres, Z up; bench top z = 0.80, the arms' bases on riser plates at z = 0.812. Everything a part can
 touch is a real PhysX collider (bench, the bin, the block: four convex blocks round a ring of convex sectors for the
@@ -391,7 +391,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers), on BOTH arms",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

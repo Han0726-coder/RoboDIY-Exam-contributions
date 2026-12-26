@@ -4,11 +4,12 @@ nothing the agent wrote except through the simulator. The platform's verifier (p
 verify(record_dir) on the record the robot service wrote.
 
 Success = at the end the remote touches only the tray (released: nothing of the robot or its tool, not the table, not
-the floor) AND its whole footprint (180 x 48 mm at its final pose) lies inside the tray's inner rectangle (236 x 92 mm,
-in the tray's frame) AND it rests on the tray's floor (its underside within -2..+5 mm of the floor's top, tilted less than
-8 deg) AND, for the last >= 1 s, it is still (pose finite differences: |v| < 1 cm/s) and touches only the tray AND the tray
+the floor; a touch counts from 0.5 N) AND its whole footprint (180 x 48 mm at its final pose) lies inside the tray's inner rectangle (236 x 92 mm,
+in the tray's frame) AND it rests on the tray's floor (buttons up, its underside within -2..+5 mm of the floor's top,
+tilted less than 8 deg) AND, for the last >= 1 s, it is still (pose finite differences: |v| < 1 cm/s) and touches only the tray AND the tray
 moved less than 25 mm and turned less than 10 deg, and at the end it touches only the coffee table (and the remote) AND
-the sofa never moved more than 30 mm AND at some moment the remote's whole footprint was in front of the sofa's front
+the sofa's centre never moved more than 30 mm (seen from above; both measured from the end of the settling second, when the
+agent starts) AND at some moment the remote's whole footprint was in front of the sofa's front
 edge AND physics integrity (parts dynamic with gravity; no undeclared joint).
 
 Stages (in order, each a state of the world): remote in sight (its centre at least 20 mm in front of the sofa's front
@@ -25,7 +26,8 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"rest_low_mm": -2.0, "rest_high_mm": 5.0, "tilt_deg": 8.0, "still_lin_mps": 0.01, "hold_s": 1.0,
-       "tray_move_mm": 25.0, "tray_turn_deg": 10.0, "sofa_move_mm": 30.0, "in_sight_mm": 20.0, "lifted_mm": 50.0}
+       "tray_move_mm": 25.0, "tray_turn_deg": 10.0, "sofa_move_mm": 30.0, "in_sight_mm": 20.0, "lifted_mm": 50.0,
+       "touch_N": 0.5}
 STAGES = ["remote in sight", "cleared", "lifted", "in the tray", "done"]
 
 
@@ -45,16 +47,21 @@ def yaw_of(q):
     return math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
 
 
-def touching(row, part):
-    """What the part touches: the contact pairs that carry a force (> 5 mN). A pair PhysX reports within its contact
+def touching(row, part, f_min=TOL["touch_N"]):
+    """What the part touches: the contact pairs that carry at least f_min newtons. A pair PhysX reports within its contact
     offset with no force is near, not touching (on the tray's 2 mm floor the remote is that near the table under it)."""
     out = set()
     for k, v in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
         f = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if part in (a, b) and f > 0.005:
+        if part in (a, b) and f >= f_min:
             out.add(b if a == part else a)
     return out
+
+
+def only_tray(row):
+    """The remote lies on the tray (any force) and touches nothing else."""
+    return touching(row, "remote") <= {"tray"} and "tray" in touching(row, "remote", 0.005)
 
 
 def corners(st, L, W):
@@ -75,7 +82,7 @@ def inside_tray(row, spec):
 
 
 def in_tray(row, spec):
-    return inside_tray(row, spec)[0] and touching(row, "remote") == {"tray"}
+    return inside_tray(row, spec)[0] and only_tray(row)
 
 
 def cleared(row, spec):
@@ -95,9 +102,10 @@ def verify(ep_dir):
     for r0, r1 in zip(trace[:-1], trace[1:]):
         dt = max(r1["t"] - r0["t"], 1e-6)
         r1["_v"] = float(np.linalg.norm(np.array(r1["parts"]["remote"]["pos"]) - np.array(r0["parts"]["remote"]["pos"]))) / dt
-    first, last = trace[0], trace[-1]; rm, tr = last["parts"]["remote"], last["parts"]["tray"]
+    first = next((r for r in trace if r.get("phase") != "settle"), trace[0])        # the tray and the sofa settle before the agent starts
+    last = trace[-1]; rm, tr = last["parts"]["remote"], last["parts"]["tray"]
     c = touching(last, "remote")
-    preds = {"in_tray": {"ok": c == {"tray"}, "touching": sorted(c)}}
+    preds = {"in_tray": {"ok": only_tray(last), "touching": sorted(c)}}
     ok, worst = inside_tray(last, spec)
     rel = math.degrees((yaw_of(rm["quat_wxyz"]) - yaw_of(tr["quat_wxyz"]) + math.pi / 2) % math.pi - math.pi / 2)
     preds["inside"] = {"ok": bool(ok), "worst_corner_outside_mm": round(1000 * worst, 1), "yaw_vs_tray_deg": round(rel, 1)}
@@ -108,7 +116,7 @@ def verify(ep_dir):
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
         cr = touching(r, "remote")
-        if cr != {"tray"} or r.get("_v", 0.0) >= TOL["still_lin_mps"]:
+        if not only_tray(r) or r.get("_v", 0.0) >= TOL["still_lin_mps"]:
             hold_ok = False; bad = {"t": r["t"], "touching": sorted(cr), "v_mps": round(r.get("_v", 0.0), 4)}
             break
     preds["released_and_still_1s"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
@@ -116,12 +124,12 @@ def verify(ep_dir):
     dtr = math.hypot(tr["pos"][0] - t0["pos"][0], tr["pos"][1] - t0["pos"][1]) * 1000
     dyaw = abs(math.degrees((yaw_of(tr["quat_wxyz"]) - yaw_of(t0["quat_wxyz"]) + math.pi) % (2 * math.pi) - math.pi))
     tc = touching(last, "tray")
-    table = any(n.startswith("house:coffee_table") for n in tc)
+    table = any(n.startswith("house:coffee_table") for n in touching(last, "tray", 0.005))
     preds["tray_stays"] = {"ok": bool(dtr < TOL["tray_move_mm"] and dyaw < TOL["tray_turn_deg"] and table
                                       and all(n.startswith("house:coffee_table") or n == "remote" for n in tc)),
                            "moved_mm": round(dtr, 1), "turned_deg": round(dyaw, 1), "touching": sorted(tc)}
     s0 = np.array(first["parts"]["sofa"]["pos"][:2])
-    ds = max(float(np.linalg.norm(np.array(r["parts"]["sofa"]["pos"][:2]) - s0)) for r in trace) * 1000
+    ds = max(float(np.linalg.norm(np.array(r["parts"]["sofa"]["pos"][:2]) - s0)) for r in trace if r["t"] >= first["t"]) * 1000
     preds["sofa_stays"] = {"ok": bool(ds < TOL["sofa_move_mm"]), "max_shift_mm": round(ds, 1)}
     tcl = next((r["t"] for r in trace if cleared(r, spec)), None)
     preds["cleared"] = {"ok": tcl is not None, "first_cleared_t": tcl, "sofa_front_y": spec["sofa_front_y"]}

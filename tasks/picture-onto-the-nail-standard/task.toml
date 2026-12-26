@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/picture-onto-the-nail-standard"
-description = "Hang a framed picture on a nail in the wall by its hanging wire: hung, the wire rests on the 14 mm nail, so the frame's back must come within about 10 mm of the wall, and a hand pinching the frame stops on the wall 90 mm short; how high the nail is is hidden."
+description = "Hang a framed picture on a nail in the wall by its hanging wire: hung, the wire rests on the 14 mm nail, so the frame's back must come within about 15 mm of the wall, and a hand pinching the frame stops on the wall 90 mm short; how high the nail is is not reported."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 1                                   # tools the reference solution prints
 tool_changes = 1                          # tool changes in the reference solution
 stages = ["frame lifted", "frame at the wall", "frame on the nail", "done"]
-hidden_property = ["how high the nail is (300-360 mm above the desk)"]
+hidden_property = ["how high the nail is (300-360 mm above the desk): not reported, found with the cameras or by touch"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 600                        # simulated seconds per episode
 workspace_bounds = { x = [-0.45, 0.70], y = [-0.80, 0.80], z = [0.775, 1.53] }   # as the scene's workspace(spec)

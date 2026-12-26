@@ -1,0 +1,34 @@
+{
+ "task": "robodiy-exam/change-the-milling-collet-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 2300.0,
+ "max_prints": 6,
+ "stages": [
+  "spindle locked",
+  "nut off",
+  "stub in the bin",
+  "old collet in the bin",
+  "chip in the bin",
+  "new collet seated",
+  "cutter at its height",
+  "nut tight",
+  "spindle released",
+  "done"
+ ],
+ "workspace_bounds": {
+  "x": [
+   -0.35,
+   0.95
+  ],
+  "y": [
+   -0.8,
+   0.8
+  ],
+  "z": [
+   0.8,
+   1.5
+  ]
+ },
+ "platform": "0.5.0"
+}

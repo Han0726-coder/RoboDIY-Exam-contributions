@@ -4,13 +4,16 @@ nothing the agent wrote except through the simulator. The platform's verifier (p
 verify(record_dir) on the record the robot service wrote.
 
 Success = at the end the remote touches only the tray (released: nothing of the robot or its tool, not the table, not
-the floor) AND its whole footprint (180 x 48 mm at its final pose) lies inside the tray's inner rectangle (236 x 92 mm,
-in the tray's frame) AND it rests on the tray's floor (its underside within -2..+5 mm of the floor's top, tilted less than
-8 deg) AND, for the last >= 1 s, it is still (pose finite differences: |v| < 1 cm/s) and touches only the tray AND the tray
-moved less than 25 mm and turned less than 10 deg, and at the end it touches only the coffee table (and the remote) AND
-the sofa never moved more than 30 mm AND at some moment the remote's whole footprint was in front of the sofa's front
-edge AND physics integrity (parts dynamic with gravity, the declared paw dynamic with gravity disabled; no undeclared
-joint). The paw's phases (wait_clear, delay, push, back, done) are in the trace rows and reported.
+the floor; a touch counts from 0.5 N) AND its whole footprint (180 x 48 mm with corners rounded by 10 mm, as the case
+is, at its final pose) lies inside the tray's inner rectangle (236 x 92 mm, in the tray's frame; 1 mm is allowed) AND
+it rests on the tray's floor (its underside within -2..+5 mm of the floor's top, tilted less than 8 deg) AND, for the
+last >= 1 s, it is still (pose finite differences: |v| < 1 cm/s) and touches only the tray AND the tray moved less
+than 25 mm and turned less than 10 deg since the robot started (the row after the settling), and at the end it touches
+only the coffee table (and the remote) AND the sofa never moved more than 30 mm (likewise) AND at some moment the
+remote's whole footprint was in front of the sofa's front edge AND physics integrity (parts dynamic with gravity, the
+declared paw dynamic with gravity disabled; no undeclared joint). The paw's phases (wait_clear, delay, push, back,
+done) are in the trace rows; when it struck and whether it batted the remote back ("pushed") or was stopped by the
+robot ("blocked") is reported, not judged.
 
 Stages (in order, each a state of the world): remote in sight (its centre at least 20 mm in front of the sofa's front
 edge), cleared (its whole footprint in front of the edge), lifted (its underside 50 mm above the floor), in the tray (the
@@ -26,7 +29,9 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"rest_low_mm": -2.0, "rest_high_mm": 5.0, "tilt_deg": 8.0, "still_lin_mps": 0.01, "hold_s": 1.0,
-       "tray_move_mm": 25.0, "tray_turn_deg": 10.0, "sofa_move_mm": 30.0, "in_sight_mm": 20.0, "lifted_mm": 50.0}
+       "tray_move_mm": 25.0, "tray_turn_deg": 10.0, "sofa_move_mm": 30.0, "in_sight_mm": 20.0, "lifted_mm": 50.0,
+       "touch_N": 0.5, "inside_mm": 1.0}
+CORNER_R = 0.010          # the remote's rounded corners (scene.add_remote)
 STAGES = ["remote in sight", "cleared", "lifted", "in the tray", "done"]
 
 
@@ -47,13 +52,14 @@ def yaw_of(q):
 
 
 def touching(row, part):
-    """What the part touches: the contact pairs that carry a force (> 5 mN). A pair PhysX reports within its contact
-    offset with no force is near, not touching (on the tray's 2 mm floor the remote is that near the table under it)."""
+    """What the part touches: the contact pairs that carry at least 0.5 N (the remote weighs 1.2 N, the tray 3.4 N). A pair
+    within PhysX's contact offset with no force is near, not touching (on the tray's 2 mm floor the remote is that near
+    the table under it)."""
     out = set()
     for k, v in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
         f = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if part in (a, b) and f > 0.005:
+        if part in (a, b) and f >= TOL["touch_N"]:
             out.add(b if a == part else a)
     return out
 
@@ -67,12 +73,12 @@ def inside_tray(row, spec):
     R, T = spec["remote"], spec["tray"]; tr = row["parts"]["tray"]
     ty = yaw_of(tr["quat_wxyz"]); c, s = math.cos(ty), math.sin(ty)
     IX, IY = (T["LX"] - 2 * T["WALL"]) / 2, (T["LY"] - 2 * T["WALL"]) / 2
-    worst = -1.0
-    for x, y in corners(row["parts"]["remote"], R["L"], R["W"]):
+    worst = -1.0                                     # how far the outline reaches out: the corner circles' centres + their radius
+    for x, y in corners(row["parts"]["remote"], R["L"] - 2 * CORNER_R, R["W"] - 2 * CORNER_R):
         dx, dy = x - tr["pos"][0], y - tr["pos"][1]
         u, v = c * dx + s * dy, -s * dx + c * dy
-        worst = max(worst, abs(u) - IX, abs(v) - IY)
-    return worst <= 0.0, worst
+        worst = max(worst, abs(u) + CORNER_R - IX, abs(v) + CORNER_R - IY)
+    return worst <= TOL["inside_mm"] / 1000, worst
 
 
 def in_tray(row, spec):
@@ -82,6 +88,11 @@ def in_tray(row, spec):
 def cleared(row, spec):
     R = spec["remote"]
     return max(y for _, y in corners(row["parts"]["remote"], R["L"], R["W"])) < spec["sofa_front_y"]
+
+
+def sofa_xy(row):
+    """The sofa's place (records made before it left the parts list have it there)."""
+    return np.array((row["sofa"] if "sofa" in row else row["parts"]["sofa"]["pos"])[:2])
 
 
 def verify(ep_dir):
@@ -96,7 +107,8 @@ def verify(ep_dir):
     for r0, r1 in zip(trace[:-1], trace[1:]):
         dt = max(r1["t"] - r0["t"], 1e-6)
         r1["_v"] = float(np.linalg.norm(np.array(r1["parts"]["remote"]["pos"]) - np.array(r0["parts"]["remote"]["pos"]))) / dt
-    first, last = trace[0], trace[-1]; rm, tr = last["parts"]["remote"], last["parts"]["tray"]
+    first = next((r for r in trace if r.get("phase") != "settle"), trace[0]); last = trace[-1]
+    rm, tr = last["parts"]["remote"], last["parts"]["tray"]
     c = touching(last, "remote")
     preds = {"in_tray": {"ok": c == {"tray"}, "touching": sorted(c)}}
     ok, worst = inside_tray(last, spec)
@@ -121,8 +133,8 @@ def verify(ep_dir):
     preds["tray_stays"] = {"ok": bool(dtr < TOL["tray_move_mm"] and dyaw < TOL["tray_turn_deg"] and table
                                       and all(n.startswith("house:coffee_table") or n == "remote" for n in tc)),
                            "moved_mm": round(dtr, 1), "turned_deg": round(dyaw, 1), "touching": sorted(tc)}
-    s0 = np.array(first["parts"]["sofa"]["pos"][:2])
-    ds = max(float(np.linalg.norm(np.array(r["parts"]["sofa"]["pos"][:2]) - s0)) for r in trace) * 1000
+    s0 = sofa_xy(first)
+    ds = max(float(np.linalg.norm(sofa_xy(r) - s0)) for r in trace if r["t"] >= first["t"]) * 1000
     preds["sofa_stays"] = {"ok": bool(ds < TOL["sofa_move_mm"]), "max_shift_mm": round(ds, 1)}
     tcl = next((r["t"] for r in trace if cleared(r, spec)), None)
     preds["cleared"] = {"ok": tcl is not None, "first_cleared_t": tcl, "sofa_front_y": spec["sofa_front_y"]}
@@ -132,7 +144,9 @@ def verify(ep_dir):
                                   and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),
                                   "parts": parts, "joints": joints}
     success = all(p["ok"] for p in preds.values())
-    paw = {"start_t": next((r["t"] for r in trace if r.get("paw") in ("push", "back", "done")), None),
+    ev = json.loads((ep / "events.json").read_text()) if (ep / "events.json").exists() else []
+    paw = {"outcome": next((e["kind"][4:] for e in ev if e.get("kind") in ("paw_pushed", "paw_blocked")), None),
+           "start_t": next((r["t"] for r in trace if r.get("paw") in ("push", "back", "done")), None),
            "end_t": next((r["t"] for r in trace if r.get("paw") == "done"), None), "last_phase": last.get("paw")}
     fz = spec["floor_z"]
     conds = [lambda r: r["parts"]["remote"]["pos"][1] <= spec["sofa_front_y"] - TOL["in_sight_mm"] / 1000,

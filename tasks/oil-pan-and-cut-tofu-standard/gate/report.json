@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/oil-pan-and-cut-tofu-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-10T03:31:41",
- "finished": "2026-12-10T03:52:27",
+ "started": "2026-12-25T20:03:53",
+ "finished": "2026-12-25T21:14:10",
  "machine": {
-  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.178.04\nNVIDIA RTX 6000 Ada Generation, 580.178.04",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
   "cpus": "32",
-  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -24,6 +24,9 @@
    "ok": true
   },
   "stages of verify.py = [metadata] stages": {
+   "ok": true
+  },
+  "control cut_on_board.py (privileged): fails": {
    "ok": true
   },
   "control stock_only.py (privileged): fails": {
@@ -40,36 +43,43 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 4.9
+   "trial_minutes": 12.7
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 5.0
+   "trial_minutes": 11.4
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.5
+   "trial_minutes": 4.2
+  },
+  {
+   "label": "cut_on_board",
+   "check": "control cut_on_board.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.4,
+   "trial_minutes": 10.9
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 3.5
+   "trial_minutes": 8.4
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
-   "stage_progress": 0.2,
-   "trial_minutes": 5.5
+   "stage_progress": 0.6,
+   "trial_minutes": 10.5
   }
  ],
- "private_digest": "92a636a99fb1e4b16f32c6a01e7b6689237349a857f06650f33810ad3c61bff1"
+ "private_digest": "b91defe5a221a9df8fb53b2339c760b6b52d0cd28b423c42c6d58c901f049f47"
 }

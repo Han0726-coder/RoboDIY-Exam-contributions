@@ -55,7 +55,7 @@ COUNTER_X0, COUNTER_X1 = -0.34, 1.08          # counter top: x and y
 COUNTER_Y0, COUNTER_Y1 = -0.45, 0.80
 # ---- the cake: its board, the cake, the ring, the candle holder, the cover; the mat and the sink tray
 BOARD_R, BOARD_T = 0.118, 0.004
-CAKE_R, CAKE_H = 0.075, 0.0645                # the cake's top is level with the ring's rim
+CAKE_R, CAKE_H = 0.075, 0.0645                # the cake's top is 4 mm above the ring's rim
 RING_RIN, RING_ROUT, RING_H, RING_MASS = 0.078, 0.0795, 0.060, 0.25
 HANG = 0.0005                                 # the ring hangs this far above the board while it sticks
 STICK = (6.0, 14.0)                           # the ring's break-away force (N; hidden)
@@ -589,7 +589,7 @@ def privileged_observation(env):
         "tray": {**pose("tray"), "size_m": list(TRAY), "mass_kg": TRAY_MASS, "friction": TRAY_MU, "slot_top_xyz": L(t["slot"]), "slot_size_m": [SLOT[2], SLOT[1]], "back_edge_out_m": round(t["back_out"], 5),
                  "note": "pos = the middle of its underside; hot: only a printed tool may touch it; slot_top_xyz = the middle of its handle slot (its size along world x, y) at the sheet's top; "
                          "how hard it is stuck is not reported"}}
-    fx = {"cake": {**sp["cake"], "note": "static; it fills the ring to its rim, 3 mm clear of the ring's wall"},
+    fx = {"cake": {**sp["cake"], "note": "static; its top is 4 mm above the ring's rim; 3 mm clear of the ring's wall"},
           "candle_holder": {**sp["holder"], "r_m": HOLD_R}, "mat": sp["mat"], "sink_tray": {**sp["sink"], "rim_w_m": SINK[2], "rim_h_m": SINK[3]},
           "candle_box": {**{a: sp["box"][a] for a in ("center_xy", "plate_top_z", "floor_z", "wells_xy", "colours")}, "size_m": list(CBOX[:2]), "pitch_m": CPITCH, "index": sp["candle"]["index"],
                          "note": "the other candles do not move"},
@@ -602,7 +602,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

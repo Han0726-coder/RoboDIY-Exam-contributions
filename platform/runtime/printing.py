@@ -57,6 +57,7 @@ def print_one(dd, out, cache_dir=None, log=None):
             p = subprocess.run([PRINTER_PY, PRINTER, "check", str(src), "--out", str(Path(tmp) / "out")],
                                capture_output=True, text=True, timeout=PRINT_TIMEOUT_S, env=env)
             note = (p.stdout + p.stderr)[-2000:]
+            if "No module named 'networkx'" in note: note = "the mesh is not closed (watertight_manifold): it has open edges, or bodies that only touch. Let them overlap and join them into one"
         except subprocess.TimeoutExpired:
             note = f"the printer took longer than {PRINT_TIMEOUT_S} s"
         finally:

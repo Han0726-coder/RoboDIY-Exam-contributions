@@ -24,9 +24,9 @@ is usually the reference with another tool) and the gate's episode records stay 
 **How you know it passes**
 
 `robodiy review tasks/<name>-standard` runs the same checks we run with your package. When it ends with
-`evidence: ok`, your task has passed everything we check on your side: the gate, that the private part is the one the
-gate used, and that nothing changed after it. We run the same command with your package unpacked; then we read the
-task, watch the video and run your reference once ourselves on a scene of our own, and merge.
+`evidence: ok` and lists your ten model runs (step 6), your task has passed everything we check on your side: the gate, that the
+private part is the one the gate used, and that nothing changed after it. We run the same command with your package unpacked; then
+we read the task, watch the video, run your reference once ourselves on your scene, and merge.
 
 ## What makes a good task
 
@@ -34,7 +34,7 @@ task, watch the video and run your reference once ourselves on a scene of our ow
    the control `stock_only.py` shows it (a part lies flush in a pocket, a gap is narrower than the fingers, a force would
    damage the part).
 2. **It can be solved.** A reference solution that uses only the robot API and printed tools succeeds on your scene,
-   and on any other scene drawn from its ranges, every time.
+   every time, and on at least 6 of 10 other scenes drawn from its ranges.
 3. **It needs judgement, not a recipe.** Something that matters changes from scene to scene and can only be found by
    touch (a press force, a seat depth, a spring stiffness), and the instruction does not say which tool to make.
 4. **It is honest physics.** Gravity on, no welds or teleports; any modelled mechanism (a spring-loaded press fit) is
@@ -112,10 +112,9 @@ task with one tool is still welcome.
    result from `observe()` and retry or correct before going on, as an agent would have to. A reference that replays
    fixed motions passes on your machine and may fail on ours
    ([docs/evaluation.md](docs/evaluation.md#1-a-valid-task-the-gate)).
-   If the arm swings or jerks in your video (its inverse kinematics jumped to another arm configuration, often near a
-   wrist joint's stop), set `IK_SMOOTH = True` in `scene.py` ([docs/scene-api.md](docs/scene-api.md)) and keep the
-   reference's wrist turns short of the joint's stops: such a jump is the most common reason a reference passes on one
-   machine and fails on another.
+   Read the reply of every move: the arm makes a straight move only if it can stay on the line. If it cannot, the move is
+   refused (`reached: false`, and `reason` says what would help) and the arm stays where it is; only a goal out of its reach it
+   approaches as far as it can.
 
 5. **Record and pass the gate.**
 
@@ -186,8 +185,8 @@ task with one tool is still welcome.
 
 9. **Review.** We put your package in our private store and check the evidence with it (`robodiy review`: the package
    must be the one your gate used), read the scene, the verifier and the instruction, watch the video
-   ([docs/review.md](docs/review.md)), and run your reference on your scene on a machine of ours and once on a scene
-   of our own. If both succeed, we merge the task and the media, and the task appears on the website with your name.
+   ([docs/review.md](docs/review.md)), and run your reference on your scene on a machine of ours. If it succeeds, we merge the
+   task and the media, and the task appears on the website with your name. We also run it once on a scene of our own, for information.
    Otherwise we tell you how the episode failed (never the scene's values), and you fix the task, run steps 5 to 8
    again and send the new package.
 

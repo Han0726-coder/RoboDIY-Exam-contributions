@@ -16,7 +16,8 @@ touch is a real PhysX collider; the room around is visual only.
 Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   LatchA, LatchB  prismatic joints world -> latch button, a spring up (stiffness hidden);
   GuardLock       fixed joint world -> guard. The runtime hook takes it off when both buttons are pushed 2.5 mm down at once,
-                  and turns GuardSpring on (a D6 joint, sideways and turns locked, a spring to 5 mm up) until the guard has been lifted 8 mm;
+                  and turns GuardSpring on (a D6 joint, sideways and turns locked, a spring to 5 mm up) until the guard has been lifted 8 mm
+                  or is pushed home again (against the same spring force as GuardPress): it clicks;
   GuardPress      D6 joint world -> guard, free, a spring up within 5 mm of the seat, while the guard is put back;
                   pushed home it clicks: a new GuardLock;
   WheelSnap       D6 joint world -> wheel unit that stops it rising and tilting, breaks at the hidden pull. WheelPress and a new
@@ -58,6 +59,7 @@ LOCK_J, POP_J, GPRESS_J = MECH + "/GuardLock", MECH + "/GuardSpring", MECH + "/G
 SNAP_J, WPRESS_J, HAIR_J, SLIDE_J = MECH + "/WheelSnap", MECH + "/WheelPress", MECH + "/HairGrip", MECH + "/HairSlide"
 HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 FAST_CONTACTS = True
+FRICTION_ANCHORS = True                       # on_contact needs the friction on the hair ring: pinched and pulled it comes off too
 IK_SMOOTH = True
 TX0, TX1, TY0, TY1 = -0.34, 0.86, -0.46, 0.66  # table top: x and y
 
@@ -78,7 +80,8 @@ GUARD, GUARD_T, GUARD_MASS = (0.200, 0.116), 0.004, 0.16
 WIN_X, WIN_Y = 0.075, (0.006, 0.019)          # its two windows over the roller, either side of the rib
 RIB = (0.064, 0.012, 0.018)                   # the rib it is carried by: x, y, its top above the guard's underside
 BOSS, SLOT = (0.024, 0.014, 0.018), (0.014, 0.007)   # a latch boss: x, y, top; the slot through it: x, y
-POP, GUARD_FREE = 0.005, 0.008
+POP, GUARD_FREE, POP_K = 0.005, 0.008, 600.0
+GUARD_HOLD = 0.012                            # GuardPress acts this high on the guard, above its centre of mass (0.004): it stands on the spring and does not tip over
 # ---- the brush roller (its frame: on its axis, x along it, 170 long)
 SQ = (-0.085, -0.075, 0.0050)                 # square end: x0, x1, half its side
 FLANGE, NECK, COL_A = (-0.075, -0.072, 0.0090), (-0.072, -0.066, 0.0050), (-0.066, -0.052, 0.0090)
@@ -311,7 +314,10 @@ def add_vacuum(A, spec):
         c, s = math.cos(k * math.pi / 2), math.sin(k * math.pi / 2)
         for nm, x0, x1, h0, h1 in (("Wall", DRV_BACK, DRV_FACE - 0.0013, DRV_H, DRV_H), ("Mouth", DRV_FACE - 0.0013, DRV_FACE, DRV_H, DRV_H + 0.001)):
             pts = [[x, c * a - s * t, s * a + c * t] for x, h in ((x0, h0), (x1, h1)) for a, t in ((h, -h), (h, h), (DRV_OUT, -DRV_OUT), (DRV_OUT, DRV_OUT))]
-            _hull(A, D + f"/{nm}{k}", pts, dark, pd)
+            _hull(A, D + f"/{nm}{k}", pts, dark)
+        # its collider: one solid from the floor to the mouth, over the full width, so that no seam lies where the square end slides (seams threw it back)
+        pts = [[x, c * a - s * t, s * a + c * t] for x, h in ((DRV_BACK, DRV_H), (DRV_FACE - 0.0013, DRV_H), (DRV_FACE, DRV_H + 0.001)) for a in (h, DRV_OUT) for t in (-DRV_OUT, DRV_OUT)]
+        _hull(A, D + f"/Side{k}", pts, None, pd)
     _solid(A, D + "/Back", (BED[0], -DRV_OUT, -DRV_OUT), (DRV_BACK, DRV_OUT, DRV_OUT), dark, pd)
     A.box(D + "/Mark", ((DRV_BACK + DRV_FACE) / 2, 0, DRV_OUT), (0.0085, 0.002, 0.0003), A.mat("PaintWhite", (.93, .93, .90), .6), .0001)
     # the cradle for the shaft's end: a U, its slot's mouth chamfered
@@ -482,8 +488,9 @@ def post_build(H, spec):
     """The declared joints as the scene starts (the latch buttons' slides are built with them)."""
     st = H["stage"]; v = spec["vacuum"]; q = _qz(v["yaw_deg"]); g0 = (*v["center_xy"], v["guard_seat_z"]); w0 = (*spec["wheel"]["center_xy"], ZS)
     _joint(st, LOCK_J, PARTS["guard"], g0, q, locked=XYZ + ROTS)
-    k = 600.0; _drive(_joint(st, POP_J, PARTS["guard"], g0, q, locked=("transX", "transY") + ROTS, enabled=False), "transZ", k, 12.0, POP + GUARD_MASS * 9.81 / k)
-    _drive(_joint(st, GPRESS_J, PARTS["guard"], g0, q, enabled=False), "transZ", spec["guard"]["press_N"] / POP, 20.0, POP)
+    k = POP_K; _drive(_joint(st, POP_J, PARTS["guard"], g0, q, locked=("transX", "transY") + ROTS, enabled=False), "transZ", k, 12.0, POP + GUARD_MASS * 9.81 / k)
+    j = _joint(st, GPRESS_J, PARTS["guard"], (*g0[:2], g0[2] + GUARD_HOLD), q, enabled=False); j.GetLocalPos1Attr().Set(Gf.Vec3f(0, 0, GUARD_HOLD))
+    _drive(j, "transZ", spec["guard"]["press_N"] / POP, 20.0, POP)
     _wheel_snap(st, SNAP_J, w0, q, spec["wheel"]["pull_N"])
     _drive(_joint(st, WPRESS_J, PARTS["wheel"], w0, q, enabled=False), "transZ", spec["wheel"]["press_N"] / WPRESS_UP, 20.0, WPRESS_UP)
     for path, locked, lim in ((HAIR_J, XYZ + ("rotX",), {"rotY": (-HAIR_CANT, HAIR_CANT), "rotZ": (-HAIR_CANT, HAIR_CANT)}), (SLIDE_J, ("transY", "transZ") + ROTS, {"transX": (-0.002, 0.2)})):
@@ -512,11 +519,11 @@ def on_contact_wants(n0, n1):
 
 def on_contact(env, n0, n1, points, friction=()):
     """Between two trace rows: what the robot presses on the roller's bristles (the normal impulses of its contacts within
-    their length, more than 10 mm off the axis) and what it pushes the hair ring along the shaft, right and left of it."""
+    their length, more than 10 mm off the axis) and what it pushes or drags (friction) the hair ring along the shaft, right and left of it."""
     s = env.part_state("roller"); p = np.asarray(s["pos"], float); R = _R(s["quat_wxyz"])
     if "hair" in (n0, n1):
         y = np.cross([0.0, 0.0, 1.0], R[:, 0]); push = env.__dict__.setdefault("_hair_push", [0.0, 0.0])        # level, across the shaft
-        for pos, imp in points:
+        for pos, imp in [*points, *friction]:
             push[int(float((np.asarray(pos, float) - p) @ y) > 0.0)] += float(np.dot(np.asarray(imp, float), R[:, 0]))
         return
     for pos, imp in points:
@@ -530,11 +537,11 @@ def in_frame(xy, yaw, pos):
 
 
 def seat_geom(spec, name, st):
-    """The guard or the wheel unit from its seat: mm sideways and up, tilt and yaw (deg)."""
+    """The guard or the wheel unit from its seat: mm sideways and up, tilt and yaw (deg; both are the same turned by 180)."""
     v = spec["vacuum"]; xy, z = (v["center_xy"], v["guard_seat_z"]) if name == "guard" else (spec["wheel"]["center_xy"], ZS)
     p, R = np.asarray(st["pos"], float), _R(st["quat_wxyz"])
     return {"off": 1000 * math.hypot(p[0] - xy[0], p[1] - xy[1]), "up": 1000 * float(p[2] - z), "tilt": _tilt(R),
-            "yaw": abs(_wrap(math.degrees(math.atan2(R[1, 0], R[0, 0])) - v["yaw_deg"]))}
+            "yaw": abs(_wrap(math.degrees(math.atan2(R[1, 0], R[0, 0])) - v["yaw_deg"], 180.0))}
 
 
 def roller_geom(spec, st):
@@ -554,7 +561,7 @@ def roll_deg(R):
 def _st(env):
     st = getattr(env, "_vac", None)
     if st is None:
-        st = env._vac = {"lock": LOCK_J, "pop": False, "gpress": False, "opened": False, "snap": SNAP_J, "wpress": False, "wheel_out": False,
+        st = env._vac = {"lock": LOCK_J, "pop": None, "popped": False, "stiff": False, "gpress": False, "opened": False, "snap": SNAP_J, "wpress": False, "wheel_out": False,
                          "hair_on": True, "hair_loose": False, "hair_N": 0.0, "hair_side_N": [0.0, 0.0], "n": 0, "changes": []}
     return st
 
@@ -569,24 +576,46 @@ def _made(env, st, path, why):
 
 
 def _near_home(g, up):
-    return g["off"] < 2.5 and g["tilt"] < 4.0 and g["yaw"] < 3.0 and g["up"] < up
+    """On its springs: wider than any pose the recess or the socket allows (the wheel: 2.83 mm into a corner, turned by 6 deg)."""
+    return g["off"] < 3.0 and g["tilt"] < 4.0 and g["yaw"] < 8.0 and g["up"] < up
+
+
+def _guard_spring(env, st, sp, s):
+    """The spring under the guard as it is let go: GuardSpring, and a new one where the guard lies if it was put back in between."""
+    path = POP_J
+    if st["opened"]:
+        st["n"] += 1; path = f"{POP_J}_{st['n']}"
+        j = _joint(env.stage, path, PARTS["guard"], (*s["pos"][:2], sp["vacuum"]["guard_seat_z"]), s["quat_wxyz"], locked=("transX", "transY") + ROTS, enabled=False)
+        _drive(j, "transZ", POP_K, 12.0, POP + GUARD_MASS * 9.81 / POP_K); _made(env, st, path, "the guard let go again")
+    _enable(env, st, path, True, "both latches down"); st.update(pop=path, popped=False, stiff=False, opened=True)
+
+
+def _click_guard(env, st, s, g, off_path, why):
+    _enable(env, st, off_path, False, why); st["n"] += 1; st["lock"] = f"{LOCK_J}_{st['n']}"; st["gpress"] = False; st["pop"] = None
+    _joint(env.stage, st["lock"], PARTS["guard"], s["pos"], s["quat_wxyz"], locked=XYZ + ROTS); _made(env, st, st["lock"], why)
+    env.event("guard_clicked", up_mm=round(g["up"], 2), label="both latches click: the guard is held")
 
 
 def _update_guard(env, st, sp, down):
     s = env.part_state("guard"); g = seat_geom(sp, "guard", s)
     if st["lock"] and min(down) >= 1000 * LATCH_FREE:
-        why = "both latches down"; _enable(env, st, st["lock"], False, why); _enable(env, st, POP_J, True, why); st["lock"] = None; st["pop"] = True; st["opened"] = True
+        _enable(env, st, st["lock"], False, "both latches down"); st["lock"] = None; _guard_spring(env, st, sp, s)
         env.event("guard_released", latches_mm=[round(v, 2) for v in down], label="both latches down: the guard springs up")
     elif st["pop"] and g["up"] >= 1000 * GUARD_FREE:
-        st["pop"] = False; _enable(env, st, POP_J, False, "the guard lifted 8 mm")
+        _enable(env, st, st["pop"], False, "the guard lifted 8 mm"); st["pop"] = None
+    elif st["pop"]:                                                        # it has sprung up: pushed down again it meets the latches' springs, and clicks
+        st["popped"] = st["popped"] or (g["up"] >= 800 * POP and min(down) < 1000 * LATCH_FREE); stiff = st["popped"] and g["up"] < 800 * POP; was = st["stiff"]
+        if stiff != st["stiff"]:
+            k = sp["guard"]["press_N"] / POP if stiff else POP_K; d = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(st["pop"]), "transZ"); st["stiff"] = stiff
+            d.GetStiffnessAttr().Set(float(k)); d.GetTargetPositionAttr().Set(float(POP + GUARD_MASS * 9.81 / k))
+        if stiff and was and min(down) < 1000 * LATCH_FREE and g["up"] <= 1000 * CLICK_UP and g["tilt"] < 0.6:
+            _click_guard(env, st, s, g, st["pop"], "the guard pushed home again")
     elif not st["lock"] and not st["pop"]:
-        on = _near_home(g, 1000 * POP)
+        on = _near_home(g, 1000 * POP); was = st["gpress"]                 # no click in the row the spring comes on: a part that fell home is pushed up again first
         if on != st["gpress"]:
             st["gpress"] = on; _enable(env, st, GPRESS_J, on, "the guard on its latches" if on else "off its latches")
-        if on and g["up"] <= 1000 * CLICK_UP and g["tilt"] < 0.6:
-            why = "the guard pushed home"; st["n"] += 1; st["lock"] = f"{LOCK_J}_{st['n']}"; st["gpress"] = False; _enable(env, st, GPRESS_J, False, why)
-            _joint(env.stage, st["lock"], PARTS["guard"], s["pos"], s["quat_wxyz"], locked=XYZ + ROTS); _made(env, st, st["lock"], why)
-            env.event("guard_clicked", up_mm=round(g["up"], 2), label="both latches click: the guard is held")
+        if on and was and g["up"] <= 1000 * CLICK_UP and g["tilt"] < 0.6:
+            _click_guard(env, st, s, g, GPRESS_J, "the guard pushed home")
     return g
 
 
@@ -597,10 +626,10 @@ def _update_wheel(env, st, sp):
             _enable(env, st, st["snap"], False, "pulled out of its snap"); st["snap"] = None
             env.event("wheel_unsnapped", label="the wheel's snap lets go")
     else:
-        on = _near_home(g, 1000 * WPRESS_UP) and st["wheel_out"]
+        on = _near_home(g, 1000 * WPRESS_UP) and st["wheel_out"]; was = st["wpress"]     # as for the guard
         if on != st["wpress"]:
             st["wpress"] = on; _enable(env, st, WPRESS_J, on, "the wheel on its snap" if on else "off its snap")
-        if on and g["up"] <= 1000 * CLICK_UP and g["tilt"] < 1.5:
+        if on and was and g["up"] <= 1000 * CLICK_UP and g["tilt"] < 1.5:
             why = "the wheel pushed home"; st["n"] += 1; st["snap"] = f"{SNAP_J}_{st['n']}"; st["wpress"] = False; _enable(env, st, WPRESS_J, False, why)
             _wheel_snap(env.stage, st["snap"], s["pos"], s["quat_wxyz"], sp["wheel"]["pull_N"]); _made(env, st, st["snap"], why)
             env.event("wheel_clicked", up_mm=round(g["up"], 2), label="the wheel clicks in")
@@ -625,13 +654,14 @@ def extra_state(env):
     """30 Hz: latch_mm (each button down), guard_latched, guard_opened (it was let go once), guard_seat / wheel_seat (off, up,
     tilt, yaw), wheel_latched, wheel_out (latched: it was out of its socket once), roller_seat (roller_geom), hair_mm (the ring
     along the shaft from its place), hair_push_N (twice the weaker
-    side's push), hair_side_N, hair_loose, hair_on, bristle_Ns (the robot's push on the bristles since the last row). The declared
+    side's push), hair_side_N, hair_loose, hair_on, bristle_Ns (the robot's push on the bristles since the last row), wrist_N (the net
+    force at the wrist, mean over the row). The declared
     mechanisms are switched here."""
     st, sp = _st(env), env.spec
     down = [1000 * (sp["latches"]["button_top_z"] - float(env.part_state(k)["pos"][2])) for k in ("latch_a", "latch_b")]
     g, w, h = _update_guard(env, st, sp, down), _update_wheel(env, st, sp), _update_hair(env, st, sp); rd = lambda d: {k: round(float(x), 3) for k, x in d.items()}   # noqa: E731
     br = getattr(env, "_bristle", 0.0); env._bristle = 0.0
-    return {"latch_mm": [round(v, 3) for v in down], "guard_latched": bool(st["lock"]), "guard_opened": st["opened"], "guard_seat": rd(g), "wheel_seat": rd(w),
+    return {"wrist_N": round(float(np.linalg.norm(env.wrist_wrench()[0])), 3), "latch_mm": [round(v, 3) for v in down], "guard_latched": bool(st["lock"]), "guard_opened": st["opened"], "guard_seat": rd(g), "wheel_seat": rd(w),
             "wheel_latched": bool(st["snap"]), "wheel_out": st["wheel_out"], "roller_seat": rd(roller_geom(sp, env.part_state("roller"))),
             "hair_mm": round(h, 3), "hair_push_N": round(st["hair_N"], 2), "hair_side_N": [round(v, 2) for v in st["hair_side_N"]], "hair_loose": st["hair_loose"], "hair_on": st["hair_on"], "bristle_Ns": round(br, 5)}
 
@@ -694,7 +724,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

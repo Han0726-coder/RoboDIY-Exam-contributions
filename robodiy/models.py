@@ -108,8 +108,9 @@ def _harbor(cmd, env):
     return r
 
 
-def run_cmd(path, model, harness=None, version=None, effort=EFFORT, jobs_dir=None, job_name=None):
-    """`robodiy run`: one model on a task folder (one mode) or on tasks/ (every task, both modes)."""
+def run_cmd(path, model, harness=None, version=None, effort=EFFORT, jobs_dir=None, job_name=None, concurrent=1):
+    """`robodiy run`: one model on a task folder (one mode) or on tasks/ (every task, both modes). concurrent: trials at a
+    time; one per GPU (docs/protocol.md)."""
     from .run import need_images
     from .report import table
     if model.startswith("google/"):                                # Harbor knows Google's API as "gemini"
@@ -130,7 +131,7 @@ def run_cmd(path, model, harness=None, version=None, effort=EFFORT, jobs_dir=Non
     jobs_dir = Path(jobs_dir or "jobs")
     label = {v: k for k, v in ALIAS.items()}.get(harness, harness.replace(":", "-").replace(".", "-"))
     job_name = job_name or f"{label}-{model.split('/')[-1]}-{time.strftime('%Y%m%d-%H%M%S')}"
-    cmd = ["run", "-p", path, "-a", harness, "-m", model, "--jobs-dir", jobs_dir, "--job-name", job_name, "--yes"]
+    cmd = ["run", "-p", path, "-a", harness, "-m", model, "--jobs-dir", jobs_dir, "--job-name", job_name, "-n", str(int(concurrent)), "--yes"]
     if version and harness in pinned:
         cmd += ["--ak", f"version={version}"]
     if effort and harness in pinned:

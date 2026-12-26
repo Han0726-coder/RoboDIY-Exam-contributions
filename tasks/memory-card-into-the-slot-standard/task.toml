@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/memory-card-into-the-slot-standard"
-description = "Push a memory card into a card dock's push-push slot until it clicks and latches; the 7 mm mouth is too thin for the fingertips, which stop at flush, and how deep the click is is hidden."
+description = "Push a memory card into a card dock's push-push slot until it clicks and latches; the 7 mm mouth is too thin for the upright fingertips, which stop at flush, and how deep the click is is hidden."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

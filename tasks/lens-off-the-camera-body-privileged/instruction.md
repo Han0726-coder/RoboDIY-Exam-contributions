@@ -17,29 +17,30 @@ last pose and keeps squeezing whatever its jaws hold. The two arms are real bodi
   neither moves. Its top is 90 mm above the bench. A lens (a mount flange 58 mm across and 6 mm tall under a barrel
   62 mm across and 80 mm long; 0.4 kg) stands on its mount, front up, inside a 3 mm metal ring.
 - The lens is locked on its bayonet. It turns only counter-clockwise (seen from above), and only while the release
-  button beside the mount is held down at least 2 mm; once it has turned 8° the button can be let go. At 60° it stops,
-  and from 58° it lifts off. How hard it turns is not reported.
+  button beside the mount is held down at least 2 mm; once it has turned 8° the button can be let go. From 58° on
+  it can be lifted off. How hard it turns is not reported.
 - The release button (5.6 mm across) sits 4 mm down a square hole 8 mm wide in the body's top, 50 mm from the lens's
-  axis toward the left arm (+y). It goes down 3 mm against a spring; how stiff the spring is is not reported. Pressing
+  axis toward the left arm (+y). It goes down 3 mm against a spring; the stiffness of the spring is not reported. Pressing
   it harder than 25 N damages it.
 - In front of the right arm a cork lens pad stands on the bench: a disc 100 mm across and 3 mm thick with a rim 6 mm
   high round a pocket 72 mm across.
 - Each arm has its own tool station (a black box with brush seals on a grey pedestal) beyond its end of the bench. Both
   arms start with their stock fingers (T00). At its station an arm gets the stock fingers back (`request_tool T00`) or
   has one of your designs printed and mounted (`request_tool D:<name>`): the active arm goes to its own station. The
-  prints of both arms count toward one limit; a design used on both arms is printed twice.
+  prints of both arms count toward one limit; a design used on both arms is printed twice. No object here can be held
+  by a vacuum cup.
 
 Success is judged on the episode:
 
 - **Lens on the pad:** at the end the lens stands on the pad, mount down: its middle within 8 mm of the pad's middle,
   its underside within 3 mm of the pad's floor, tilted less than 10°.
-- **Button not forced:** the robots and their tools never press on the release button with more than 25 N (the median
-  over any 0.1 s of the 30 Hz contact log, all their contacts on it summed).
+- **Button not forced:** the robots and their tools never press on the release button with more than 25 N (the push on
+  it, averaged over 1/30 s, as the median over any 0.1 s).
 - **Released and still:** for at least the last 1 s of the episode the lens is on the pad, nothing of either arm or its
   tool touches it, and it is still (speed below 1 cm/s, angular speed below 0.1 rad/s).
-- **Nothing dropped:** the lens never touches the bench or the floor.
+- **Nothing dropped:** the lens never touches the bench or the floor. (Here and above a touch counts from 0.5 N.)
 
-None of these conditions holds at the start (the lens is on the body).
+At the start the lens is on the body, so the first and the third do not hold yet.
 
 What differs from scene to scene: where the camera and the pad are, how hard the lens turns and how stiff the button's
 spring is (both hidden: they are not reported in either mode).
@@ -58,17 +59,20 @@ Conventions:
   `yaw_deg = ψ` a finger tool's jaws close along world (−sin ψ, cos ψ, 0). Both arms face +x, so `move_hand` accepts a
   yaw within 170° of 0. `tilt_deg` (at most 75°) tilts the tool axis about the jaw axis: at yaw ψ, a positive tilt
   leans the tool's lower end toward (cos ψ, sin ψ, 0).
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`). After a guarded stop the arm springs back, by
+  about a millimetre from a hard stop, and presses less: `tcp_xyz` in the reply says where it then stands.
 - Each hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit; stopped by something while opening, they push outward the same way.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and
+  closed on something wider than the commanded opening they push with a force that grows with the difference, up to
+  the tool's force limit; stopped by something while opening, they push outward the same way.
 - A station's box opening is 250 mm along world x and 150 mm along world y and the box is 270 mm deep; the hand enters
-  it from above pointing down, its long axis along world x, with the jaws fully open. A tool that does not fit inside
-  that opening with the jaws open, or that reaches more than about 240 mm below the wrist flange, touches the box.
+  it from above pointing down, its long axis along world x, with the jaws fully open. A design may therefore reach at
+  most 72 mm to each side of the hand's axis along its own x and 122 mm along its own y, fingers with the jaws open (a
+  wider one is refused before it is printed); a tool that reaches more than about 240 mm below the wrist flange touches
+  the box.
 
 ## How you control the robot
 
@@ -88,8 +92,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

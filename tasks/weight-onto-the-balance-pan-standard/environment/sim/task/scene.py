@@ -6,7 +6,7 @@ A molecular-biology lab. On the bench stands an analytical balance: its weighing
 draft shield (170 x 170 mm inside, 150 mm tall) whose only way in is its top: a glass lid that slides back in rails
 (up to 130 mm). A 100 g calibration weight (26 mm across, 37 mm tall with its knob) stands on a felt pad on the bench.
 The opening is far smaller than the hand (about 200 x 63 mm) and the pan 140 mm below the lid: the stock fingers reach
-only 47 mm below the hand. A dropped weight is a damaged balance: it must be set down on the pan, not let fall.
+only 46 mm below the hand. A dropped weight is a damaged balance: it must be set down on the pan, not let fall.
 
 Coordinates: metres, Z up; bench top z = 0.80, robot base on a riser plate at z = 0.812. Everything a tool, the lid or
 the weight can touch is a real PhysX collider (the bench, the balance's housing, its glass walls, the rails, the pan,
@@ -53,6 +53,7 @@ INNER, WALL, SHIELD_H = 0.170, 0.004, 0.150   # the draft shield: inside (square
 LID_T, LID_GAP = 0.005, 0.0005                # the lid: glass thickness; above the walls' top
 SLIDE_MAX = 0.130                             # how far back the lid slides
 HANDLE = (0.010, 0.080, 0.012)                # the lid's handle bar near its front edge: x, y, z
+LID_BAND = 0.030                              # the metal front edge of the lid (visual): the renderer does not show a part that stands close in front of glass
 LID_MASS = 0.30
 FRICTION = (3.0, 8.0)                         # the lid's sliding friction (N; hidden)
 W_R, W_H = 0.013, 0.024                       # the weight: body radius, height
@@ -193,7 +194,8 @@ def add_task(A, spec):
     # the lid
     ld = spec["lid"]; L = PARTS["lid"]; Lx, Ly, Lt = ld["size"]
     S._rigid(A, L, (bx, by, ld["bottom_z"]), 0.0, LID_MASS)
-    A.box(L + "/Glass", (0.0, 0.0, Lt / 2), (Lx, Ly, Lt), glass, .001)
+    A.box(L + "/Glass", (LID_BAND / 2, 0.0, Lt / 2), (Lx - LID_BAND, Ly, Lt), glass, .001)
+    A.box(L + "/FrontBand", (-Lx / 2 + LID_BAND / 2, 0.0, Lt / 2), (LID_BAND, Ly, Lt), alu, .001)
     A.collider_box(L + "/GlassCol", (0.0, 0.0, Lt / 2), (Lx, Ly, Lt), pg, .0004)
     A.box(L + "/FrontFrame", (-Lx / 2 + 0.006, 0.0, Lt + 0.002), (0.012, Ly - 0.004, 0.004), alu, .001)
     hx = -Lx / 2 + 0.006
@@ -327,7 +329,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

@@ -12,13 +12,13 @@ The robot stands on a pedestal in a hotel room (a BEHAVIOR-1K house in OmniGibso
 contacts, gravity on), at the east side of the room's desk, facing west over it.
 
 - On the desk lies a glass top (10 mm thick, top surface at z = 0.830) in a wooden frame that stands 5 mm proud of the
-  glass all round. On the glass lies a white plastic hotel key card (85.6 × 54 × 0.8 mm, 5–6 g), flat.
+  glass all round. On the glass lies a white plastic hotel key card (85.6 × 54 × 0.8 mm, 5–6 g), flat,
+  inside a low wooden frame that is fixed to the glass: 6 mm wide, 3 mm high, 1.5 mm from the card's edges all round.
 - North of it, on the glass, stands a heavy dark card holder with one slot (3 mm wide, 64 mm long, 32 mm deep) that leans
   back, away from the robot.
 - A grey tool-station cabinet with a black box on top (red rim stripes) stands south of the robot. The robot starts with
   its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
-  designs printed and mounted (`request_tool D:<name>`). A printed design may be a vacuum cup (`printer.md`): the cup's
-  vacuum is modeled, and a part is held only when a measured seal check passes on a flat face.
+  designs printed and mounted (`request_tool D:<name>`).
 
 Success is judged on the episode:
 
@@ -26,14 +26,14 @@ Success is judged on the episode:
   1.5 mm of the slot's mid-plane, its centre within 6 mm of the middle of the slot (along the slot), and its plane within
   8° of the slot's plane.
 - **Released and still:** for at least the last 1 s of the episode the card touches only the holder, nothing of the
-  robot or its tool touches it, no vacuum holds it, and it is still (speed below 1 cm/s).
+  robot or its tool touches it, the vacuum is off, and it is still (speed below 1 cm/s).
 - **Never dropped:** the card never touches the floor.
 - **Holder stays:** the holder never moves more than 20 mm or tips more than 5°.
 
-None of these conditions holds at the start.
+A touch counts from 0.04 N, a little less than the card weighs. The first two conditions do not hold at the start.
 
-What differs from scene to scene: where the card lies and how it is turned, where the holder stands and how it is
-turned, how far the slot leans back (15–18°), and the card's mass.
+What differs from scene to scene: where the card and its frame lie and how they are turned, where the holder stands and
+how it is turned, how far the slot leans back (15–18°), and the card's mass.
 
 Conventions:
 
@@ -45,12 +45,13 @@ Conventions:
   (cos ψ, sin ψ, 0). Because the robot faces −x, its wrist is mid-range at `yaw_deg` near 180: `move_hand` accepts a
   yaw within 170° of 180 (that is, any yaw except −10…10). `tilt_deg` (at most 75° either way) turns the tool about the
   jaw axis (the hand's y axis): a positive tilt raises the tool's +x side, so the tool axis leans toward the tool's +x.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaw
-  drive pushes with up to its force limit in either direction (closing or opening).
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaw drive pushes with up to its force limit in either direction
+  (closing or opening).
 
 ## How you control the robot
 
@@ -70,8 +71,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

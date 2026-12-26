@@ -1,0 +1,242 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_rocker_press",
+  "arm": "left"
+ },
+ {
+  "t": 9.04167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 10.04167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_rocker_press",
+  "name": "rocker_press",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/rocker_press/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 10.04167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_rocker_press",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.30833,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "tool_service",
+  "target": [
+   -0.09467547734625488,
+   1.0732391699467474,
+   1.3008613945513987
+  ]
+ },
+ {
+  "t": 14.30833,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "tool_service",
+  "max_joint_change_rad": 2.228,
+  "duration_s": 2.79
+ },
+ {
+  "t": 17.25833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_rocker_press",
+  "arm": "left"
+ },
+ {
+  "t": 19.39167,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.2075934645810027,
+   1.0396818975257107,
+   1.3249891996383667
+  ]
+ },
+ {
+  "t": 19.39167,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.944,
+  "duration_s": 1.18
+ },
+ {
+  "t": 36.15834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_handle_cup",
+  "arm": "right"
+ },
+ {
+  "t": 44.19167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 45.19167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_handle_cup",
+  "name": "handle_cup",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/handle_cup/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 45.19167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_handle_cup",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 49.325,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_handle_cup",
+  "arm": "right"
+ },
+ {
+  "t": 64.19167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.02,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [],
+  "remaining_mm": 0.83
+ },
+ {
+  "t": 64.19167,
+  "frame": 0,
+  "kind": "vacuum_on",
+  "phase": "program",
+  "seal_check": {
+   "ok": false,
+   "target": "module",
+   "reasons": [
+    "module surface under the cup is not sealable (ribbed/finned)"
+   ]
+  }
+ },
+ {
+  "t": 64.49167,
+  "frame": 0,
+  "kind": "vacuum_off",
+  "phase": "program"
+ },
+ {
+  "t": 66.35834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_handle_cup",
+  "to_tool": "D_offset_grip",
+  "arm": "right"
+ },
+ {
+  "t": 75.40834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 76.40834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset_grip",
+  "name": "offset_grip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/offset_grip/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 76.40834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_handle_cup",
+  "to_tool": "D_offset_grip",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 80.44167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset_grip",
+  "arm": "right"
+ },
+ {
+  "t": 132.42501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.16,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [
+   "module"
+  ],
+  "remaining_mm": 0.65
+ }
+]

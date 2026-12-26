@@ -15,27 +15,26 @@ The robot stands on an ESD service bench in a warehouse bay (Isaac Sim 5.1, Phys
   −x side, the drive cage (as tall). Between them runs a gap 18 mm wide (along x) and 200 mm long, its middle at
   (0.52, 0.06) ± 12/15 mm; their tops are at z = 0.910.
 - At the bottom of the gap, on the board, lies an M5 screw (its head 8.5 mm across and 3.5 mm thick, its shank 5 mm
-  across and 12 mm long; 3 g), on its side, its shank roughly along y (turned up to 10° either way), within 1 mm of the
-  gap's middle line. A dab of thermal paste holds it until it is pulled up harder than the paste holds; how hard is
-  not reported.
+  across and 12 mm long; 3 g), loose, on its side, its shank roughly along y (turned up to 15° either way), its middle
+  within about 3 mm of the gap's middle line.
 - A small blue parts tray (80 x 60 mm, 18 mm tall, its floor at z = 0.782) stands on the bench at (0.44, −0.22) ±
   10/12 mm.
 - A tool station (a black box with brush seals on a grey pedestal) stands beside the bench. The robot starts with its
   stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
   designs printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening (250 x 150
-  mm).
+  mm). No object here can be held by a vacuum cup.
 
 Success is judged on the episode:
 
 - **In the tray:** at the end the screw lies in the parts tray.
-- **Never dropped:** the screw never touches the bench.
+- **Never dropped:** the screw never touches the bench itself (the PC and the parts tray do not count).
 - **Released and still:** for at least the last 1 s of the episode nothing of the robot or its tool touches the
   screw, and it stays put (it moves at most 1 mm).
 
-None of these conditions holds at the start.
+A touch counts from 0.02 N (the screw weighs 0.03 N). The screw is not in the tray at the start.
 
-What differs from scene to scene: where the PC and the parts tray stand, where the screw lies along the gap and how it
-is turned, and how hard the paste holds it (hidden: it is not reported in either mode).
+What differs from scene to scene: where the PC and the parts tray stand, where the screw lies in the gap and how it
+is turned.
 
 Conventions:
 
@@ -46,13 +45,13 @@ Conventions:
   `yaw_deg = 0` the jaws close along world y; with `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x
   axis points along world (cos ψ, sin ψ, 0). `tilt_deg` tilts the tool axis about the jaw axis, at most 75°. A flange
   tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
+  wider than the commanded opening they push with a force that grows with the difference, up to the tool's force
   limit.
 
 ## How you control the robot
@@ -73,8 +72,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

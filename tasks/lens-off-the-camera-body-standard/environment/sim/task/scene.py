@@ -4,10 +4,10 @@ Take the lens off the camera body and stand it, mount down, on the lens pad.
 
 An electronics service bench in a maintenance bay, two arms (right arm /World/Franka at y = -0.32, left arm
 /World/Franka2 at y = +0.32, both facing +x; each with its own tool station). A mirrorless camera body lies on its back
-on a foam cradle, a lens (68 mm across, 86 mm long, 0.4 kg) mounted on it, its front up. The lens is locked on its
+on a foam cradle, a lens (62 mm across, 86 mm long, 0.4 kg) mounted on it, its front up. The lens is locked on its
 bayonet: it turns (60 deg counter-clockwise seen from above) only while the release button beside the mount is held
-down, and once turned 8 deg the button can be let go; at 60 deg it lifts off. The button sits 3 mm down a 9 mm square
-hole in the body's top, 48 mm from the lens's axis toward the left arm: the fingertips (9 x 26 mm) do not enter it.
+down, and once turned 8 deg the button can be let go; at 60 deg it lifts off. The button sits 4 mm down an 8 mm square
+hole in the body's top, 50 mm from the lens's axis toward the left arm: the fingertips (15 x 18 mm) do not enter it.
 Turning takes some torque (hidden: 0.20-0.40 N m) and the button a firm press (hidden spring: 2-4 N per mm, 3 mm of
 travel). A lens pad (a cork ring) stands on the bench in front of the right arm.
 
@@ -416,7 +416,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers), on BOTH arms",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

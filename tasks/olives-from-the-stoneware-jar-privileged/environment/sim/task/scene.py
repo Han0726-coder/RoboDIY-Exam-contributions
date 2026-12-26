@@ -4,7 +4,7 @@ olives out of the narrow-neck stoneware jar into the bowl, then close the jar ag
 Coordinates: metres, Z up, the house's frame (Ihlen_1_int; its kitchen, living room, dining room and corridor are loaded).
 The arm stands on its pedestal in the kitchen aisle north of the peninsula (counter top z 0.900), facing -y. On the
 counter: the task's own opaque stoneware jar (88 mm body, 177 mm tall, a narrow neck; a free body) closed by a loose cork
-lid (plug, flange, knob; a free body), six BEHAVIOR-1K olives inside the jar (out of sight: observe() gives no pose for
+lid (plug, flange, knob; a free body), six BEHAVIOR-1K olives inside the jar (in the dark: observe() gives no pose for
 an olive while it is inside), and a BEHAVIOR-1K bowl. Hidden: the neck's inner diameter (38-44 mm) and the olives'
 friction (mu 0.08-0.13, bound to them before the simulation plays) and which olive models and sizes are in the jar.
 Dynamic parts: the jar, the lid, the bowl and the olives.
@@ -21,12 +21,12 @@ GOAL = "Get three olives out of the narrow-neck stoneware jar into the bowl, the
 LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT
-FOOTER = "BEHAVIOR-1K kitchen (OmniGibson 3.9.2) · tool change and 3D print = assumed black-box service (print time charged) · the olives are out of sight inside the jar"
+FOOTER = "BEHAVIOR-1K kitchen (OmniGibson 3.9.2) · tool change and 3D print = assumed black-box service (print time charged) · the olives lie in the dark inside the opaque jar"
 INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). The neck's width and the olives' slipperiness are not reported."
 COUNTER_Z = 0.900                             # kitchen peninsula top (countertop_tpuwys_5: x -2.72..-1.02, y 3.17..3.87)
 BASE = [-1.85, 4.15, 0.86]
 JAR_XY, BOWL_XY = (-1.85, 3.60), (-2.13, 3.58)
-STATION_XY = (-1.15, 4.25)
+STATION_XY = (-1.25, 4.25)                    # near enough that the arm lifts the longest printed tool over the jar's height and into the station
 # jar geometry (m; jar frame: origin at the centre of its base on the counter, z up)
 BODY_RI, WALL, BASE_T = 0.040, 0.004, 0.008
 BODY_H, SHOULDER_H, NECK_L, NECK_WALL, LIP_H, LIP_WALL = 0.115, 0.025, 0.025, 0.0035, 0.004, 0.0055
@@ -72,8 +72,8 @@ def make_spec(seed, variant=None):
         p = (rr * math.cos(a), rr * math.sin(a), z)
         if all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2 > 0.0285 ** 2 for q, _ in spawn):
             spawn.append((p, U(-math.pi, math.pi)))
-    W = {"x": [round(min(jx, bx) - 0.35, 2), round(max(max(jx, bx) + 0.35, STATION_XY[0] - 0.10), 2)],
-         "y": [round(min(jy, by) - 0.35, 2), round(max(max(jy, by) + 0.35, STATION_XY[1] + 0.10), 2)],
+    W = {"x": [round(BOWL_XY[0] - 0.35, 2), round(STATION_XY[0] - 0.10, 2)],      # the same for every seed: it is reported to the agent
+         "y": [round(BOWL_XY[1] - 0.36, 2), round(STATION_XY[1] + 0.10, 2)],
          "z": [round(COUNTER_Z + 0.012, 3), round(COUNTER_Z + 0.70, 3)]}
     return {
         "task": TASK_ID, "seed": int(seed), "units": "m", "counter_z": COUNTER_Z,
@@ -426,7 +426,7 @@ def privileged_observation(env):
         st = env.part_state(n); g = GEOM.get(n) or {"c": [0, 0, 0], "h": [0.013, 0.010, 0.010]}
         R = _rot(st["quat_wxyz"]); c = np.asarray(st["pos"], float) + R @ np.asarray(g["c"], float)
         if olive_hidden(sp, jar["pos"], c):
-            objs[n] = {"visible": False, "note": "inside the opaque jar: out of sight"}
+            objs[n] = {"visible": False, "note": "inside the opaque jar: its pose is not reported"}
         else:
             e = np.abs(R) @ np.asarray(g["h"], float)
             objs[n] = {"visible": True, "pos": rnd(st["pos"]), "quat_wxyz": rnd(st["quat_wxyz"]), "aabb": [rnd(c - e), rnd(c + e)],
@@ -440,14 +440,14 @@ def privileged_observation(env):
                                  "lip_top_z": round(j0[2] + Z_TOP, 4),
                                  "neck_inner_diameter_m": "not reported: narrow, differs between scenes (measure it by contact)",
                                  "neck_wall_m": NECK_WALL, "lip_outer_extra_m": LIP_WALL,
-                                 "note": "opaque glazed stoneware (you cannot see inside); a free body standing on the counter (not fixed)"},
+                                 "note": "opaque glazed stoneware; a free body standing on the counter (not fixed)"},
                          "lid": {"note": "loose cork stopper: a plug in the neck, a flange resting on the lip (a little wider than the lip) "
                                          "and a wooden knob on top; a free body",
                                  "knob_diameter_m": L["knob_d"], "knob_top_above_flange_underside_m": round(L["flange_t"] + L["knob_h"], 4),
                                  "flange_thickness_m": L["flange_t"], "plug_length_m": L["plug_len"],
                                  "origin": "centre of the flange's underside (on the lip when the jar is closed)"},
                          "bowl": bowl_geom(sp, bowl["pos"]),
-                         "olives": "olive_00 .. olive_%02d (each reported only while in sight)" % (N_OLIVES - 1),
+                         "olives": "olive_00 .. olive_%02d (each reported only while outside the jar)" % (N_OLIVES - 1),
                          "workspace": sp["workspace"],
                          "robot_base_xyz": sp["robot_base"], "robot_faces": "-y",
                          "tool_station_center_xy": sp["station"]["center_xy"], "tool_station_top_z": sp["station"]["top_z"]}}
@@ -457,7 +457,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15,
+                         "finger_from_35_mm_above_the_tip": "21 wide, 24 thick", "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -475,7 +476,7 @@ def pip_focus(env):
 
 
 def CAMERAS(spec):
-    jx, jy = spec["jar"]["xy"]
+    jx, jy = JAR_XY                                # the nominal place: the cameras do not follow the seed
     return {
         "overview": MAIN_CAM,
         "counter": ((-1.95, 4.05, 1.40), (-1.98, 3.60, 0.95), 26.0),

@@ -5,7 +5,7 @@ flush plastic disc pulled off the crimped neck of the one green-banded bottle be
 pulled off the drip set's spike, down between the narrow walls of its stand, without anything touching the sterile spike; the
 set taken by its two small wings, never by its fragile drip chamber, and the spike pushed upright through the marked port of the
 rubber stopper until the set's collar lands on the crimp; the air vent's lever turned over in its recess; and the roller of the clamp pushed
-down its narrow track to the closed end. The stock fingers fit none of these places: the disc is smooth and the slot under it 2 mm high,
+down its narrow track to the closed end. The stock fingers get no grip at any of these places: the disc is smooth and the slot under it 2 mm high,
 the gap between the stand's walls is narrower than two fingertips and a sleeve, the hand lands on the drip chamber before the
 fingers reach the wings, and the recess and the track are narrower than a fingertip. The reference solution prints five tools:
 a cap claw, a sleeve puller, a wing holder, a vent pin and a roller pusher. Between scenes the places of everything, the bottle, the

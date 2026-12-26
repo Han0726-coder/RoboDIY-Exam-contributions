@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/set-up-the-infusion-stand-privileged"
-description = "Make an infusion ready on a ward's trolley: pull the flush cap disc off the green-banded bottle between its neighbours, pull the sleeve off the drip set's sterile spike inside its stand, take the set by its wings and push the spike through the marked port of the rubber stopper, turn the air vent's lever in its recess and push the roller of the clamp down its narrow track. The stock fingers fit none of these places; how hard cap, sleeve, stopper, vent and roller resist and how long the spike is are hidden."
+description = "Make an infusion ready on a ward's trolley: pull the flush cap disc off the green-banded bottle between its neighbours, pull the sleeve off the drip set's sterile spike inside its stand, take the set by its wings and push the spike through the marked port of the rubber stopper, turn the air vent's lever in its recess and push the roller of the clamp down its narrow track. The stock fingers get no grip at any of these places; how hard cap, sleeve, stopper, vent and roller resist and how long the spike is are hidden."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

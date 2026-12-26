@@ -16,7 +16,7 @@ section 9 gives the ranges.
   3.5 mm deep. Under the marked bottle's disc the rubber **stopper**, level with the crimp: a solid collider except the marked port, a hole Ø9
   mm with its middle 5.5 mm off the bottle's axis.
 - **Stand** (static) at (0.47, 0.27): two walls 27 mm apart, 120 mm high and 56 mm long, open toward the robot, between them a plate 90 mm above the
-  trolley. On it, by its wings (30 × 12 × 3 mm), hangs the **drip set** (rigid, 120 g): a spike Ø6 mm with a tapered tip, a collar Ø14 × 5 mm under the wings, the clear chamber Ø15 mm
+  trolley with four small rails, 2.5 mm high, beside the wings' sides. On it, by its wings (30 × 12 × 3 mm), hangs the **drip set** (rigid, 120 g): a spike Ø6 mm with a tapered tip, a collar Ø14 × 5 mm under the wings, the clear chamber Ø15 mm
   (μ 0.08 combined as the minimum), the head with the vent, 73 mm above the wings; in the head a recess 6 × 5 mm and, 8 mm down in it,
   the **vent's lever** (rigid, 8 g). On the spike the **sleeve** (rigid, 15 g, Ø11 × 34 mm, a knob Ø14 mm at its lower end).
 - **Roller clamp** (static) at (0.35, −0.17): a track 10 mm wide, 25 mm deep, its mouth 7 mm wide, closed at one end; in it the **roller** (rigid, 100 g,
@@ -25,9 +25,9 @@ section 9 gives the ranges.
 
 **Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`); each joint that lets go is switched off once, by the runtime hook, when the
 measured contact force (mean over 50 ms) exceeds the hidden force:
-- `CapSeal0..2`: fixed joints world → cap disc (its solver iterations raised to 128); the force is the vertical contact force of a tool that reaches at least 0.8 mm in under the disc's edge;
+- `CapSeal0..2`: fixed joints world → cap disc (its solver iterations raised to 128); the force is the vertical contact force of a tool that reaches at least 0.8 mm in under the disc's edge (the whole contact patch, not only the corners that the solver reports), and it does not count while the tool bears down on the crimp with more than half of it (a lip too thick for the slot, jammed in);
 - `SleeveFit`: fixed joint drip set → sleeve; the force is what the stand's plate holds the set up with, less its weight and any push on the set
-  from above. So the sleeve comes off only while the set stands in its stand;
+  or the vent's lever, and it counts only while the tool touches the sleeve. So the sleeve comes off only while the set stands in its stand;
 - `PortGrip_n`: the rubber round the spike: when the spike's tip enters the marked port, a D6 joint world → drip set is made, every axis free, with
   velocity-0 drives capped at the hidden force along z (Coulomb friction), 5 N sideways, 0.15 N m about each axis; off when the spike is out;
 - `VentHinge`, `VentLatch`: the lever's hinge (revolute, 0–30°, friction 0.015 N m) and the latch that holds it shut (fixed joint);
@@ -46,12 +46,14 @@ resets, carries a part by the only place it may be held and pushes hard through 
 `controls/stock_only.py` (public scene):
 - cap disc: closed on its edge with the fingertips below its underside and pulled up, the fingers slip: it moves 0.00 mm. 70 N per jaw on μ
   0.15 hold at most 21 N, the seal takes 30–45 N. With the tips higher they slip up over the disc and shut above it;
-- sleeve: from the front, upright, the fingers stop 49 mm in front of it, tilted 25° 38 mm: two fingertips (9 mm each) and the sleeve (11 mm) are 29 mm
-  across, the walls 27 mm apart;
+- sleeve: from the front, upright, the fingers stop 49 mm in front of it, tilted 25° 38 mm: two fingertips (15 mm each) and the sleeve (11 mm) are 41 mm
+  across, the walls 27 mm apart. One finger alone fits: with the hand level (only by `move_joints`), the other finger outside the walls, it
+  pushes down on the knob's ledge and the sleeve comes off (tried once, public scene). The sleeve then stands on the stand's base under the plate,
+  where the two fingers do not fit round it; whether they could still bring it to the bin some other way was not tried;
 - wings: straight down over the set the hand stands on its head with the fingers' working point 38 mm above the wings (the set is 73 mm tall above
-  them, the fingers reach 47 mm below the hand). By the chamber (development, public scene): squeezed with 9, 15 and 21 N it did not leave the stand, only with
+  them, the fingers reach 46 mm below the hand). By the chamber (development, public scene): squeezed with 9, 15 and 21 N it did not leave the stand, only with
   29 N, and it breaks above 6 N;
-- clamp: a fingertip (9 mm) stops on the mouth (7 mm). The vent's recess (5 mm) is narrower still (not simulated).
+- clamp: a fingertip (18 x 15 mm) stops on the mouth (7 mm). The vent's recess (5 mm) is narrower still (not simulated).
 
 `controls/wrong_tool.py`: the disc taken off with the reference's claw, then a sleeve puller with arms 10 mm thick: open for the sleeve, the arms stop
 on the walls' front edges, 34 mm short; shut, on the sleeve. The sleeve stays on.
@@ -84,10 +86,10 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | `cap_disc_in_the_bin`, `sleeve_in_the_bin` | come off; at the end the middle ≤ 45 mm from the bin's middle in x and in y, ≤ 60 mm above its floor |
 | `other_bottles_closed` | at the end their cap discs ≤ 1 mm from where they were |
 | `spike_sterile` | nothing but the marked bottle and the sleeve ever touches the spike with more than 0.05 N |
-| `chamber_whole` | robot/tool contacts on the chamber and its head (median over any 0.1 s) never above 6 N |
-| `neck_whole` | the set's and the tool's contacts with the marked bottle plus the rubber's grip while the set is pushed (median over any 0.1 s) never above 150 N |
-| `other_bottles_untouched` | no robot/tool contact with the two other bottles or their discs above 1 N |
-| `nothing_dropped` | no contact of a cap disc, the sleeve, the set or its lever with the trolley or the floor (> 0.05 N) |
+| `chamber_whole` | robot/tool contacts on the chamber and its head (both jaws together, median over any 0.1 s) never above 6 N; the lever does not count, nor side loads on the recess's walls up to the push on the lever |
+| `neck_whole` | the smaller of (the set's and the tool's contacts with the marked bottle plus the rubber's grip whenever the tool presses on the set) and the net force at the wrist, median over any 0.1 s, never above 150 N |
+| `other_bottles_untouched` | robot/tool contact with the two other bottles or their discs, measured in the same way, never above 1 N |
+| `nothing_dropped` | no contact of a cap disc, the sleeve, the set or its lever with the trolley or the floor (> 0.05 N); a disc or sleeve inside the bin's outline that touches the trolley through the bin's thin floor does not count |
 | `released_and_still_1s` | for the last ≥ 1 s the final conditions hold, no robot/tool contact with any part, nothing attached, each part moves ≤ 2 mm |
 | `physics_integrity` | all seven parts dynamic with gravity at the end; only declared joints on them |
 

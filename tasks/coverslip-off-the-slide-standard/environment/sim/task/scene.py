@@ -4,16 +4,16 @@ Lift the coverslip off the microscope slide without breaking it, and lay it flat
 
 A molecular-biology lab. On an epoxy bench, a microscope slide (75 x 25 x 1.0 mm glass) is clamped in a slide holder;
 a square glass coverslip (22 x 22 mm, 0.5 mm thick) lies on it, stuck by a thin film of water. Next to it lies a sheet
-of blue lens tissue. The coverslip is too thin to pinch: the stock fingers can only squeeze its 0.5 mm edges, with up to
-70 N, far more than the glass takes. How hard the water film holds it is hidden.
+of blue lens tissue. The coverslip cannot be pinched: the stock fingers can only squeeze its 0.5 mm edges; closed all the
+way they push with far more than the glass takes, and with less they slip off the wet glass (COVER_MU). How hard the water film holds it is hidden.
 
 Coordinates: metres, Z up; bench top z = 0.80, robot base on a riser plate at z = 0.812. Everything a part can touch is
 a real PhysX collider (bench, slide holder, slide, coverslip, tissue); the lab around is visual only. The slide and its
-holder are static (clamped); the coverslip is a free rigid body (its mass raised to 2 g and its inertia to 2e-7 kg m2
-for solver stability), sealable for a suction cup.
+holder are static (clamped); the slide and the tissue give a little under a push (_soft); the coverslip is a free rigid
+body (its mass raised to 2 g and its inertia to 2e-7 kg m2 for solver stability), sealable for a suction cup.
 
 Declared mechanism (DECLARED_JOINTS: /World/Cell/Retention/): the water film is a breakable D6 joint between the world
-(the slide is static) and the coverslip that resists only lifting off (transZ limits -0.001 .. 0; the coverslip may
+(the slide is static) and the coverslip that resists only lifting off (transZ limit 0 upwards, none downwards; the coverslip may
 slide sideways on the slide); PhysX breaks it when the lift exceeds the hidden force (0.4-1.2 N).
 """
 import math
@@ -49,8 +49,11 @@ HOLDER = (0.110, 0.050, 0.008)                # slide holder block: x, y, height
 SLIDE = (0.075, 0.025, 0.0010)                # microscope slide (glass)
 COVER = (0.022, 0.022, 0.0005)                # coverslip
 COVER_MASS, COVER_I = 0.002, 2e-7
+COVER_MU = 0.05                               # wet glass: a grip on its edges within MAX_FORCE_N lifts 0.2 N, half of the weakest film
 TISSUE = (0.110, 0.110, 0.0008)               # lens tissue sheet
-MAX_FORCE_N = 4.0                             # the glass breaks above this squeeze (median over 0.1 s)
+MAX_FORCE_N = 4.0                             # the glass breaks above this push (median over 0.1 s)
+SOFT_SLIDE, SOFT_TISSUE = (1000.0, 15.0), (1500.0, 5.0)       # the give of both, per contact point: N/m, N s/m
+DEEP = 0.008                                  # their colliders reach this far down: a hard push drives the coverslip through thin ones
 
 
 def _rot(yaw_deg, x, y):
@@ -76,7 +79,7 @@ def make_spec(seed, variant=None):
         "holder": {"center_xy": r5([hx, hy]), "yaw_deg": round(hyaw, 3), "size": list(HOLDER), "top_z": round(BT + HOLDER[2], 5)},
         "slide": {"size": list(SLIDE), "top_z": round(slide_top, 5)},
         "coverslip": {"size": list(COVER), "mass": COVER_MASS, "center_xy": r5([hx + ox, hy + oy]), "yaw_deg": round(hyaw + cyaw, 3),
-                      "bottom_z": round(slide_top, 5), "mu": 0.6, "lift_off_force_N": round(stick_N, 4), "max_force_N": MAX_FORCE_N},
+                      "bottom_z": round(slide_top, 5), "mu": COVER_MU, "lift_off_force_N": round(stick_N, 4), "max_force_N": MAX_FORCE_N},
         "tissue": {"center_xy": r5([tx, ty]), "size": list(TISSUE), "top_z": round(BT + TISSUE[2], 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["coverslip.lift_off_force_N (how hard the water film holds the coverslip)"],
@@ -155,13 +158,22 @@ def build_scene(A, spec, backdrop=True):
 
 
 # --------------------------------------------------------------------------------------------------- the task parts
+def _soft(pm, k):
+    """Lets a static surface give a little (about 0.2 mm per newton under the coverslip, which rests on 4 points): on a
+    rigid one a guarded landing at the arm's slowest speed pushes with up to 9 N before the guard, asked 30 times a second,
+    can stop it."""
+    m = PhysxSchema.PhysxMaterialAPI.Apply(pm.GetPrim())
+    m.CreateCompliantContactStiffnessAttr(k[0]); m.CreateCompliantContactDampingAttr(k[1])
+    return pm
+
+
 def add_task(A, spec):
     h = spec["holder"]; hx, hy = h["center_xy"]; yaw = h["yaw_deg"]
     black = A.mat("HolderBlack", (.05, .05, .06), .5)
     glass = A.mat("SlideGlass", (.86, .92, .94), .05, opacity=0.45)
     frost = A.mat("SlideFrost", (.92, .92, .90), .8)
     steel = A.mat("ClipSteel", (.70, .72, .74), .3, .9)
-    pm_h = A.pmat("holder_abs", .5, .45); pm_g = A.pmat("slide_glass", .6, .5)
+    pm_h = A.pmat("holder_abs", .5, .45); pm_g = _soft(A.pmat("slide_glass", .6, .5), SOFT_SLIDE)
     PH = ROOT + "/Holder"
     A.xform(PH, (hx, hy, BT), yaw)
     hz = HOLDER[2] - SLIDE[2]
@@ -170,8 +182,9 @@ def add_task(A, spec):
     PS = ROOT + "/Slide"
     A.xform(PS, (hx, hy, BT + hz), yaw)
     A.box(PS + "/Glass", (0, 0, SLIDE[2] / 2), SLIDE, glass, .0002)
-    A.box(PS + "/Frost", (-SLIDE[0] / 2 + 0.011, 0, SLIDE[2] + 0.00005), (0.020, SLIDE[1] - 0.001, 0.0001), frost, .00005)
-    A.collider_box(PS + "/GlassCol", (0, 0, SLIDE[2] / 2), SLIDE, pm_g, .0002)
+    # the frosted end lies just under the slide's face: on top of it, it would hide the sample and the coverslip's outline
+    A.box(PS + "/Frost", (-SLIDE[0] / 2 + 0.011, 0, SLIDE[2] - 0.0001), (0.020, SLIDE[1] - 0.001, 0.0001), frost, .00005)
+    A.collider_box(PS + "/GlassCol", (0, 0, SLIDE[2] - DEEP / 2), (SLIDE[0], SLIDE[1], DEEP), pm_g, .0002)
     for s in (-1, 1):                                               # the two spring clips on the slide's ends
         c = (s * (SLIDE[0] / 2 - 0.004), 0, SLIDE[2] + 0.0006); sz = (0.006, 0.032, 0.0012)
         A.box(PS + f"/Clip{'N' if s < 0 else 'P'}", c, sz, steel, .0003)
@@ -181,25 +194,25 @@ def add_task(A, spec):
     prim = S.rigid(A, PARTS["coverslip"], (cx, cy, c["bottom_z"]), c["yaw_deg"], COVER_MASS)
     UsdPhysics.MassAPI(prim).CreateDiagonalInertiaAttr(Gf.Vec3f(COVER_I, COVER_I, COVER_I))
     A.box(PARTS["coverslip"] + "/Glass", (0, 0, COVER[2] / 2), COVER, A.mat("CoverGlass", (.80, .90, .95), .03, opacity=0.35), .0001)
-    A.box(PARTS["coverslip"] + "/Sample", (0, 0, -0.00002), (0.012, 0.010, 0.00004), A.mat("SampleStain", (.55, .20, .55), .7), .00001)
-    A.collider_box(PARTS["coverslip"] + "/GlassCol", (0, 0, COVER[2] / 2), COVER, A.pmat("cover_glass", c["mu"], c["mu"] - .1), .0002)
+    A.box(PARTS["coverslip"] + "/Sample", (0, 0, 0.00003), (0.012, 0.010, 0.00004), A.mat("SampleStain", (.55, .20, .55), .7), .00001)
+    A.collider_box(PARTS["coverslip"] + "/GlassCol", (0, 0, COVER[2] / 2), COVER, A.pmat("cover_glass", c["mu"], c["mu"]), .0002)
     # the lens tissue (static, flat on the bench)
     t = spec["tissue"]; tx, ty = t["center_xy"]
     A.box(ROOT + "/Tissue", (tx, ty, BT + TISSUE[2] / 2), TISSUE, A.mat("LensTissueBlue", (.45, .62, .85), .9), .0003)
-    A.collider_box(ROOT + "/TissueCol", (tx, ty, BT + TISSUE[2] / 2), TISSUE, A.pmat("tissue", .7, .6), .0002)
+    A.collider_box(ROOT + "/TissueCol", (tx, ty, BT + TISSUE[2] - DEEP / 2), (TISSUE[0], TISSUE[1], DEEP), _soft(A.pmat("tissue", .7, .6), SOFT_TISSUE), .0002)
     return {"holder": PH, "slide": PS, "coverslip": PARTS["coverslip"], "tissue": ROOT + "/Tissue"}
 
 
 def post_build(H, spec):
     """Declared mechanism: the water film = a breakable D6 joint between the world (the slide is static) and the
-    coverslip at its start pose: it resists only lifting off (transZ -0.001 .. 0); sliding and turning on the slide are
+    coverslip at its start pose: it resists only lifting off (transZ at most 0; no lower limit, or a push down beside the slide would break it); sliding and turning on the slide are
     free; PhysX breaks it when its constraint force exceeds the hidden lift-off force."""
     stage = H["stage"]; c = spec["coverslip"]; cx, cy = c["center_xy"]; yaw = math.radians(c["yaw_deg"])
     UsdGeom.Scope.Define(stage, ROOT + "/Retention")
     j = UsdPhysics.Joint.Define(stage, FILM_J)
     j.GetBody1Rel().SetTargets([Sdf.Path(PARTS["coverslip"])])
     prim = j.GetPrim()
-    la = UsdPhysics.LimitAPI.Apply(prim, "transZ"); la.CreateLowAttr(-0.001); la.CreateHighAttr(0.0)
+    la = UsdPhysics.LimitAPI.Apply(prim, "transZ"); la.CreateLowAttr(-1.0); la.CreateHighAttr(0.0)
     PhysxSchema.PhysxJointAPI.Apply(prim)
     q = Gf.Quatf(float(math.cos(yaw / 2)), 0.0, 0.0, float(math.sin(yaw / 2)))
     j.CreateLocalPos0Attr(Gf.Vec3f(float(cx), float(cy), float(c["bottom_z"]))); j.CreateLocalRot0Attr(q)
@@ -251,7 +264,7 @@ def privileged_observation(env):
     st = env.part_state("coverslip")
     objs = {"coverslip": {"pos": np.round(st["pos"], 5).tolist(), "quat_wxyz": np.round(st["quat_wxyz"], 5).tolist(), "size_m": list(COVER),
                           "note": "pos = the centre of the coverslip's underside; a 22 x 22 mm glass square, 0.5 mm thick; it breaks "
-                                  "if squeezed with more than 4 N"}}
+                                  "if pressed or squeezed with more than 4 N"}}
     fx = {"slide": {"center_xy": h["center_xy"], "yaw_deg": h["yaw_deg"], "top_z": sp["slide"]["top_z"], "size_m": list(SLIDE),
                     "note": "clamped in its holder (it does not move); spring clips over its two ends"},
           "tissue": {"center_xy": t["center_xy"], "size_m": list(TISSUE), "top_z": t["top_z"]},
@@ -266,7 +279,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

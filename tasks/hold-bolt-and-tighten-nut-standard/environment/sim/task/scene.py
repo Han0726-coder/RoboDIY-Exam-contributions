@@ -7,11 +7,12 @@ A maintenance bay in a warehouse (concrete floor, block wall, steel shelving). T
 steel fitter's bench (right arm /World/Franka at y = -0.32, left arm /World/Franka2 at y = +0.32, both facing +x;
 robodiy_sim.bimanual), each with its own tool station. Between them, in front, a steel bracket (fixed): a plate 60 x
 100 x 12 mm on two legs, its underside 85 mm above the bench, open toward the arms, and on the plate a boss with a
-counterbore 24 mm across and 40 mm deep. An M8 bolt goes up through the plate: its round knurled head (13 mm across,
-8 mm tall) hangs under the plate below a 30 mm spacer (8.4 mm across), its shank comes up in the counterbore, where a
-13 mm hex nut sits finger-loose on it, 1.5 turns from seated. The bolt turns freely in its hole: turned on its own, the
-nut takes the bolt round with it, so one arm must hold the head while the other turns the nut. The stock fingertips
-(26 mm wide) do not fit the counterbore. Which way the nut tightens (its thread hand) and how hard it turns are hidden.
+counterbore 24 mm across and 40 mm deep. An M8 bolt goes up through the plate: its round knurled head (13 mm across, 8
+mm tall) hangs under the plate below a 30 mm spacer (8.4 mm across), its shank comes up in the counterbore, where a 13
+mm hex nut sits finger-loose on it, 1.5 turns from seated. The bolt turns freely in its hole: turned on its own, the
+nut takes the bolt round with it, so one arm must hold the head while the other turns the nut. The closed stock
+fingertips (18 x 30 mm) do not fit the counterbore. Which way the nut tightens (its thread hand) and how hard it turns
+are hidden.
 
 Coordinates: metres, Z up; bench top z = 0.80, the arms' bases on riser plates at z = 0.812. Everything the arms, the
 tools, the nut and the bolt can touch is a real PhysX collider (bench, the bracket's legs and plate, the boss's walls
@@ -19,10 +20,10 @@ round a square hole and a 24-sector bore ring, the spacer; the bolt's head: a 24
 the shank and the washer are visual; the bay around is visual only.
 
 Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/): the bolt and the nut are the links of a fixed-base
-articulation /World/Cell/Mech/BoltArt: the bolt on a revolute joint about its axis with a Coulomb friction torque of
-0.01 N m (a saturated velocity-0 drive), the nut on a revolute joint on the bolt with the hidden thread friction
-(0.06-0.12 N m, the same kind of drive) and limits that let it turn only the tightening way, 540 deg to its seat (which
-way is hidden). The nut does not move down the thread (not modelled).
+articulation /World/Cell/Mech/BoltArt: the bolt on a revolute joint about its axis with a friction torque of 0.01 N m
+(a saturated velocity-0 drive: it acts while the joint turns, and fades when that stops), the nut on a revolute joint
+on the bolt with the hidden thread friction (0.06-0.12 N m, the same kind of drive) and limits that let it turn only
+the tightening way, 540 deg to its seat (which way is hidden). The nut does not move down the thread (not modelled).
 """
 import math
 
@@ -410,7 +411,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers), on BOTH arms",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
+                         "from_35_mm_above_the_tip": "21 wide, 24 thick",
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

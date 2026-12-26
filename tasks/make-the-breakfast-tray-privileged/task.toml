@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/make-the-breakfast-tray-privileged"
-description = "Make a breakfast tray ready at one kitchen counter: lift the knobless lid off the teapot, hook the tea infuser out, put the lid back, get the sunken toast onto the plate, the brown egg into the egg cup uncracked, the crown cap off the juice bottle into the bin, and the teaspoon out of the full carafe onto the tray. The stock fingers fit none of these places; four holding forces, the shell's strength and the spoon's lean are hidden."
+description = "Make a breakfast tray ready at one kitchen counter: lift the knobless lid off the teapot, hook the tea infuser out, put the lid back, get the sunken toast onto the plate, the brown egg into the egg cup uncracked, the crown cap off the juice bottle into the bin, and the teaspoon out of the full carafe onto the tray. The stock fingers fit none of these places; four holding forces and the shell's strength are hidden."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 6                                   # tools the reference solution prints
 tool_changes = 7                          # tool changes in the reference solution
 stages = ["lid off the teapot", "infuser in the drip bowl", "lid back on the teapot", "toast on the plate", "egg in the egg cup", "cap in the bin", "spoon on the tray", "done"]
-hidden_property = ["how hard the steam holds the teapot's lid (2.5-4.5 N)", "how hard the wet leaves stick the infuser (1.5-3.5 N)", "how hard the guard wires hold the slice (0.8-2.0 N)", "the squeeze that cracks the egg (19-28 N)", "the pull that the crimp lets go of (40-60 N)", "which way the spoon leans in the carafe"]
+hidden_property = ["how hard the steam holds the teapot's lid (2.5-4.5 N)", "how hard the wet leaves stick the infuser (1.5-3.5 N)", "how hard the guard wires hold the slice (0.8-2.0 N)", "the squeeze that cracks the egg (19-28 N)", "the pull that the crimp lets go of (40-60 N)"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 2000                       # simulated seconds per episode
 max_prints = 6                            # the reference prints six tools

@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/replace-valve-cover-gasket-standard",
  "ok": true,
- "platform": "0.2.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 13,
- "started": "2026-12-08T18:00:45",
- "finished": "2026-12-08T18:41:30",
+ "started": "2026-12-25T09:12:43",
+ "finished": "2026-12-25T10:19:55",
  "machine": {
-  "gpu": "NVIDIA A10, 580.105.08",
-  "cpu": "Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz",
-  "cpus": "30",
-  "os": "Linux-6.8.0-1064-nvidia-x86_64-with-glibc2.35",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
+  "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
+  "cpus": "32",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -40,36 +40,36 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 15.3
+   "trial_minutes": 20.9
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 15.1
+   "trial_minutes": 19.2
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 0.9
+   "trial_minutes": 4.9
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 2.1
+   "trial_minutes": 6.9
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.167,
-   "trial_minutes": 7.0
+   "trial_minutes": 14.2
   }
  ],
- "private_digest": "cf280255f480d6713f3776607aceaafe3d7032bebf359c1ab4f2d62b6910afc8"
+ "private_digest": "27991ccceb3a590178a241aa243b6cc657a24357a38310989c683d751cc6e0e6"
 }

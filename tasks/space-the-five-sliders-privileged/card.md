@@ -46,12 +46,13 @@ Private. The reference and controls are separate from the task.
   along the rail. For example, at half travel each post should be halfway from its own start to its own mark.
   The fraction may pause but never decrease. This applies throughout the episode.
 - From the first post leaving its starting band (2.5 mm either side) until all five first reach their marks
-  (within 2.5 mm each), the hand centre must follow one straight stroke. It must stay within 3 mm of the line
-  through its two endpoint positions and may backtrack by at most 2 mm along that line. You may use multiple
-  commands. Approach and withdrawal are free.
+  (within 2.5 mm each), the wrist flange (`hand_flange_xyz` in `observe`) must follow one straight stroke. It must
+  stay within 3 mm of the line through its two endpoint positions and may backtrack by at most 2 mm along that
+  line. The hand may turn by at most 3 degrees from its orientation at the start of the stroke. You may use
+  multiple commands. Approach and withdrawal are free.
 - For the last second, all five post centres must stay within 2.5 mm of their own mark along the rail, moving
-  at most 3 mm/s and turning at most 0.05 rad/s. Release all five. Contact with a stop above 0.005 N counts as
-  touching during that final second. The check uses the simulator record at 30 Hz.
+  at most 3 mm/s and turning at most 0.05 rad/s. Release all five. A contact force above 0.5 N between a stop
+  and the robot or its tool counts as touching during that final second. The check uses the simulator record at 30 Hz.
 - Physics audit requires five dynamic stops with gravity, their declared guides and no other active joints.
 
 ## 8. Stages
@@ -59,7 +60,7 @@ Private. The reference and controls are separate from the task.
 1. Stops moving. At least one centre leaves its initial 2.5 mm band.
 2. Group halfway. All have covered half of their individual travel with the group still coordinated.
 3. Marks reached. All are within their target bands at once after the group halfway stage.
-4. Done. All requirements hold, including withdrawal and settling.
+4. Done. All requirements hold, including release and settling.
 
 ## 9. What varies between seeds
 

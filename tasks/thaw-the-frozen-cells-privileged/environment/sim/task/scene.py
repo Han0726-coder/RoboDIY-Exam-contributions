@@ -23,9 +23,11 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   SnugN      D6 world -> tube (turns locked, z free down only, so that only a pull up loads it), off until the runtime hook
              places it at the tube's pose and switches it on when the tube stands seated and still in the block's free well
              (a snug fit); breaks at 20 N (four of them: the tube can be taken out and seated again);
-  Clamp      fixed world -> flask, breaks at the hidden hold;
-  DishSeal   D6 dish -> dish lid: all locked but the turn, breaks at the hidden pull; switched off by the hook once the lid
-             has turned 2 deg;
+  Clamp      D6 world -> flask: all locked but the height, which is a spring that only a pull up loads (10 N/mm); breaks at the
+             hidden hold (on top of the flask's weight, 3.4 N; no torque limit);
+  DishSeal   D6 dish -> dish lid, which lies on the dish's rim: all locked but the turn (0.3 mm of play sideways; z free
+             down only, so that a press loads the dish and only a pull up loads the joint), breaks at the hidden pull; switched off by the hook once
+             the lid has turned 2 deg;
   DishTwist  D6 dish -> dish lid: only the turn locked, breaks at the hidden twist.
 """
 import math
@@ -93,13 +95,14 @@ WATER, FPITCH = 0.050, 0.085                  # the water's depth; the flasks al
 FB_R, F_CONE, F_NECK_R, F_TOP, F_LIP = 0.040, 0.085, 0.016, 0.126, (0.019, 0.004)
 F_MASS, F_MU = 0.35, 0.30
 HOLD = (6.0, 10.0)                            # the clamp's hold (N; hidden)
+CLAMP_K = 1.0e4                               # the clamp's spring (N/m): it gives 0.6 to 1 mm before it lets go
 CORK = (0.060, 0.008)                         # the cork mat: radius, thick
 # ---- the petri dish
 DISH_R, DISH_WALL, DISH_H, DISH_BASE, DISH_MASS = 0.045, 0.0015, 0.014, 0.002, 0.15
 PL_R, PL_SKIRT_T, PL_TOP_T, PL_SKIRT, PL_MASS = 0.0475, 0.001, 0.0015, 0.010, 0.025
-HANG = 0.0015                                 # the lid hangs this far above the dish's rim while it sticks
 SILICONE = (0.150, 0.003)                     # the mat under the dish: side, thick
 PULL, TWIST = (8.0, 14.0), (0.035, 0.055)     # how the lid sticks (N, N m; hidden)
+SLIP = 0.0003                                 # the stuck lid gives this much sideways: a hand that turns it is never quite centred
 TURN_FREE = 2.0                               # turned this far on the dish (deg), the lid has let go
 
 
@@ -394,7 +397,7 @@ def add_bath(A, spec):
 
 
 def add_dish(A, spec):
-    """The silicone mat (static), the petri dish and its lid (rigid bodies; the lid hangs in the declared joints)."""
+    """The silicone mat (static), the petri dish and its lid (rigid bodies; the lid lies on the dish's rim, stuck by the declared joints)."""
     dx, dy = spec["dish"]["center_xy"]; z0 = spec["dish"]["mat_top_z"]
     glass = A.mat("DishGlass", (.86, .92, .94), .05, opacity=0.35); lidglass = A.mat("LidGlass", (.88, .93, .95), .05, opacity=0.28)
     pg = A.pmat("dish_glass", .5, .45)
@@ -403,7 +406,7 @@ def add_dish(A, spec):
     _solid(A, D + "/Base", _prism(_poly(DISH_R, 32), 0.0, DISH_BASE), glass, A.pmat("dish_on_silicone", 1.2, 1.1))
     _ring(A, D + "/Wall", DISH_R - DISH_WALL, DISH_R, DISH_BASE, DISH_H, 24, pg, glass)
     A.prism(D + "/Agar", (0, 0, DISH_BASE + 0.003), DISH_R - DISH_WALL - 0.0002, 0.006, A.mat("Agar", (.86, .62, .22), .25), 48)
-    L = _part(A, "platelid", (dx, dy, z0 + DISH_H + HANG), 0.0, PL_MASS)
+    L = _part(A, "platelid", (dx, dy, z0 + DISH_H), 0.0, PL_MASS)
     _solid(A, L + "/Top", _prism(_poly(PL_R, 32), 0.0, PL_TOP_T), lidglass, pg)
     _ring(A, L + "/Skirt", PL_R - PL_SKIRT_T, PL_R, PL_TOP_T - PL_SKIRT, 0.0, 24, pg, lidglass)
     A.box(L + "/WriteOn", (0.030, 0.0, PL_TOP_T + 0.0001), (0.014, 0.012, 0.0002), A.mat("PlateNote", (.97, .97, .95), .6), .0001)
@@ -441,7 +444,7 @@ def _joint(stage, path, part, pos0, yaw0=0.0, body0=None, pos1=(0.0, 0.0, 0.0), 
 
 def post_build(H, spec):
     """The declared mechanisms (see the module's first lines)."""
-    st = H["stage"]; UsdGeom.Scope.Define(st, ROOT + "/Mech"); XYZ, RXY = ("transX", "transY", "transZ"), ("rotX", "rotY")
+    st = H["stage"]; UsdGeom.Scope.Define(st, ROOT + "/Mech"); RXY = ("rotX", "rotY")
     k = _joint(st, SEAL_J, "stopper", (*spec["dewar"]["center_xy"], spec["dewar"]["top_z"]), spec["stopper"]["yaw_deg"], locked_r=("rotX", "rotY", "rotZ"))
     dr = UsdPhysics.DriveAPI.Apply(k.GetPrim(), "transZ")
     dr.CreateTypeAttr("force"); dr.CreateStiffnessAttr(0.0); dr.CreateDampingAttr(1.0e4); dr.CreateTargetVelocityAttr(0.0); dr.CreateMaxForceAttr(float(spec["stopper"]["seal_N"]))
@@ -452,10 +455,16 @@ def post_build(H, spec):
     h.CreateAxisAttr("Y"); h.CreateLowerLimitAttr(0.0); h.CreateUpperLimitAttr(OPEN_MAX)
     _joint(st, LATCH_J, "snaplid", hinge, body0="cryotube", pos1=(LID_R, 0.0, 0.0), locked_r=("rotY",))
     f = spec["flask"]
-    _joint(st, CLAMP_J, "flask", f["pos"], kind=UsdPhysics.FixedJoint, force=f["hold_N"], torque=f["hold_N"] * 0.050)
-    p = spec["platelid"]; hang = (0.0, 0.0, DISH_H + HANG)
-    _joint(st, DSEAL_J, "platelid", hang, body0="dish", locked_t=XYZ, locked_r=RXY, force=PL_MASS * 9.81 + p["pull_N"], collide=True)
-    _joint(st, DTWIST_J, "platelid", hang, body0="dish", locked_r=("rotZ",), torque=p["twist_Nm"], collide=True)
+    # No torque limit: PhysX takes the torque of a joint to the world about the world's origin; hold x 50 mm broke it before the start.
+    # z is a spring that only a pull up loads: rigid, the joint pushes against the bath's floor or breaks at the first knock.
+    k = _joint(st, CLAMP_J, "flask", f["pos"], locked_t=("transX", "transY"), locked_r=("rotX", "rotY", "rotZ"), force=f["hold_N"], torque=1.0e6)
+    la = UsdPhysics.LimitAPI.Apply(k.GetPrim(), "transZ"); la.CreateLowAttr(-0.010); la.CreateHighAttr(0.0)
+    sp = PhysxSchema.PhysxLimitAPI.Apply(k.GetPrim(), "transZ"); sp.CreateStiffnessAttr(CLAMP_K); sp.CreateDampingAttr(30.0)
+    p = spec["platelid"]; seat = (0.0, 0.0, DISH_H)
+    k = _joint(st, DSEAL_J, "platelid", seat, body0="dish", locked_r=RXY, force=PL_MASS * 9.81 + p["pull_N"], collide=True)
+    for ax, lo, hi in (("transX", -SLIP, SLIP), ("transY", -SLIP, SLIP), ("transZ", -0.010, 0.0)):                      # only a pull up loads it: the rim carries a press
+        la = UsdPhysics.LimitAPI.Apply(k.GetPrim(), ax); la.CreateLowAttr(lo); la.CreateHighAttr(hi)
+    _joint(st, DTWIST_J, "platelid", seat, body0="dish", locked_r=("rotZ",), torque=p["twist_Nm"], collide=True)
     for i in range(SNUGS):                                           # idle until the hook places and enables one
         k = _joint(st, f"{SNUG_J}{i}", "cryotube", (*spec["block"]["free_xy"], spec["block"]["seat_z"]), locked_r=("rotX", "rotY", "rotZ"), force=SNUG_N, on=False)
         la = UsdPhysics.LimitAPI.Apply(k.GetPrim(), "transZ"); la.CreateLowAttr(-0.010); la.CreateHighAttr(0.0)      # only a pull up loads it
@@ -475,7 +484,8 @@ STATIC = (("/Dewar/", "dewar"), ("/Insert/", "insert"), ("/DewarTubes/", "dewar 
 
 
 def name_of(p):
-    return next((n for key, n in STATIC if key in p), None)
+    """The neighbours are named one by one ("block neighbour T07"): the pushes of two jaws on two of them must not cancel in N."""
+    return next((n + (" " + p.split(key)[1].split("/")[0] if n.endswith("neighbour") else "") for key, n in STATIC if key in p), None)
 
 
 def _R(q):
@@ -546,7 +556,7 @@ def geometry(env):
     g["flask"] = {"pos": p, "tilt": _tilt(R), "in_bath": bool(abs(p[0] - w["center_xy"][0]) < TANK[0] / 2 and abs(p[1] - w["center_xy"][1]) < TANK[1] / 2 and p[2] < w["rim_z"]),
                   "above_mat": float(p[2] - c["top_z"]), "off": _off(p, c["center_xy"]), "lift": float(p[2] - w["floor_z"])}
     p, R = _pose(env, "dish"); pl, Rl = _pose(env, "platelid"); ds = sp["dish"]; ring = [np.array([x, y, 0.0]) for x, y in _poly(1.0, 16)]
-    rel = R.T @ (pl - p) - np.array([0.0, 0.0, DISH_H + HANG])
+    rel = R.T @ (pl - p) - np.array([0.0, 0.0, DISH_H])
     g["dish"] = {"pos": p, "lift": min(float((p + R @ (DISH_R * u))[2]) for u in ring) - ds["mat_top_z"], "tilt": _tilt(R), "moved": _off(p, ds["center_xy"])}
     g["platelid"] = {"pos": pl, "off": _off(pl, p), "above_bench": min(float((pl + Rl @ (PL_R * u + np.array([0.0, 0.0, z])))[2]) for u in ring for z in (PL_TOP_T - PL_SKIRT, PL_TOP_T)) - BT,
                      "left_seat": float(np.linalg.norm(rel)), "turn": math.degrees(math.acos(max(-1.0, min(1.0, (float(np.trace(R.T @ Rl)) - 1) / 2))))}
@@ -635,7 +645,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "finger_width_further_up": 21, "finger_thickness_further_up": 24, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

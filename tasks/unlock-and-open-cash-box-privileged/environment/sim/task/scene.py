@@ -2,11 +2,12 @@
 
 Unlock the cash box with its key, which is already in the lock, so that its spring-loaded lid opens.
 
-A home office. On the robot's wooden desk stands a steel cash box (260 x 320 x 90 mm, 3.0 kg, on rubber feet), its hinged lid closed
-and locked. Along the box's front top edge runs a 36 mm ledge in front of the lid; the lock is in it: its key sits in a round
-recess 23 mm across and 10 mm deep, only its flat bow (2.5 x 20 mm) standing 6 mm up from the recess floor. The stock fingers (26 mm wide) do not fit the
-recess. Which way the key turns to unlock, and how hard, are hidden. The lid is spring-loaded: unlocked, it opens by
-itself all the way back.
+A home office. On the robot's wooden desk stands a steel cash box (260 x 320 x 90 mm, 3.0 kg, on rubber feet), its
+hinged lid closed and locked. Along the box's front top edge runs a 36 mm ledge in front of the lid; the lock is in
+it: its key sits in a round recess 23 mm across and 10 mm deep, only its flat bow (2.5 x 20 mm) standing 6 mm up from
+the recess floor, in sight. The stock fingers (18 x 15 mm at the tip; closed 18 x 30 mm) cannot take hold of it: the
+pair stops on the ledge, a single upright finger on the bow's top edge. Which way the key turns to unlock, and how hard, are
+hidden. The lid is spring-loaded: unlocked, it opens by itself all the way back.
 
 Coordinates: metres, Z up; desk top z = 0.78, robot base on a riser plate at z = 0.788. Everything a part can touch is a
 real PhysX collider (desk top, box, ledge, recess, key bow, lid); the room around is visual only.
@@ -18,7 +19,7 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
     way is hidden).
   * the hinge: a revolute joint box -> lid at the box's back top edge (0 .. 110 deg), outside the articulation, with the
     lid's spring (a damped angular drive toward 105 deg, 0.04 N.m/deg, at most 1.2 N.m:
-    it lifts the lid's weight slowly, over about 20 s).
+    it lifts the lid's weight slowly, over about 15 s).
   * the latch: a fixed joint box -> lid (outside the articulation). When the key has turned 85 deg the unlocking way,
     the latch is switched off (one declared joint state change, listed in audit.json): the lid is free on its hinge.
 The box (3.0 kg, rubber feet mu 0.8; an articulation root) and the lid (0.5 kg, a free body) stand loose on the desk.
@@ -194,6 +195,13 @@ def _hull_poly(A, path, poly_xy, z0, z1, mat=None, pm=None, offset=.0004, invisi
     return h
 
 
+def _flat_ring(A, path, center, r_in, r_out, z0, z1, mat, n=32):
+    """An open ring (visual only): what lies inside it stays in sight."""
+    pts = [[x, y, z] for r, z in ((r_out, z0), (r_out, z1), (r_in, z1), (r_in, z0)) for x, y in _circle(*center, r, n)]
+    faces = [[a * n + k, a * n + (k + 1) % n, b * n + (k + 1) % n, b * n + k] for a, b in ((0, 1), (1, 2), (2, 3)) for k in range(n)]
+    return A.mesh(path, pts, faces, mat)
+
+
 def _circle(cx, cy, r, n):
     return [(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
 
@@ -241,8 +249,7 @@ def add_task(A, spec):
     _hull_poly(A, P + "/RecessFloor", [(x, y) for x, y in _circle(lx, ly, q * 1.4, 24)], z0, fz, steel, pm_steel, .0004)
     S.ring_colliders(A, P + "/Col/Recess", (lx, ly), RECESS_R, q * 1.415, fz, z1, pm_steel, n=16, visual_mat=steel)
     A.prism(P + "/RecessShade", (lx, ly, fz + 0.0002), RECESS_R * 0.99, 0.0004, dark, 24)
-    A.prism(P + "/Rosette", (lx, ly, z1 + 0.0003), RECESS_R + 0.0025, 0.0006, chrome, 32)
-    A.prism(P + "/RosetteHole", (lx, ly, z1 + 0.0004), RECESS_R, 0.0008, dark, 32)
+    _flat_ring(A, P + "/Rosette", (lx, ly), RECESS_R + 0.0003, RECESS_R + 0.0025, z1, z1 + 0.0006, chrome)   # open: the key is seen through it
     # the key (articulation child): its bow stands in the recess, turned key0 from the box's y
     key0 = lk["bow_rest_deg"]
     kx, ky = _rot(yaw, lx, ly)
@@ -399,7 +406,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

@@ -45,14 +45,16 @@ The full rules are in [docs/protocol.md](docs/protocol.md).
 
 ## Tasks
 
-84 tasks in kitchens, homes, workshops, labs, electronics and hospitals: [the list](tasks/README.md),
-[the videos](https://robodiy-exam.github.io/#catalog). 44 of them need one printed tool, 17 need two to four, and
-23 long ones need five to eight. Servicing a control panel, for example, takes a driver bit, a vacuum cup, a fuse
+89 tasks in kitchens, homes, workshops, labs, electronics and hospitals: [the list](tasks/README.md),
+[the videos](https://robodiy-exam.github.io/#catalog). 46 of them need one printed tool, 18 need two to four, and
+25 long ones need five to eight. Servicing a control panel, for example, takes a driver bit, a vacuum cup, a fuse
 puller, a cell pick, a stylus, slim fingers and a long pin.
 
 ## Results
 
-So far, on the 38 tasks that all five official agents have finished (high reasoning effort, one run per task and mode):
+These numbers were measured on platform 0.4, on the 38 tasks that all five official agents had finished then (high reasoning effort,
+one run per task and mode). Platform 0.5.0 corrects faults of the simulator and of some tasks ([what changed](docs/platform-0.5.0.md)); the runs that
+this touches are being repeated, and the table will follow:
 
 | Agent | Standard | Privileged |
 |---|---|---|
@@ -78,7 +80,7 @@ scene. Tasks are chosen to be hard for the two GPT Astra models, which lowers th
   `libnvidia-gl-<version>`).
 - Docker with the NVIDIA Container Toolkit, and about 80 GB of free disk (and 40 GB more for the tasks in BEHAVIOR-1K
   houses: `robodiy platform data behavior <dir>` downloads that dataset once, then `export ROBODIY_BEHAVIOR_DATA=<dir>`).
-- Python 3.11 or newer, and [Harbor](https://github.com/laude-institute/harbor) 0.28.0.
+- Python 3.11 or newer, [uv](https://docs.astral.sh/uv/), and [Harbor](https://github.com/laude-institute/harbor) 0.28.0 (installed below).
 - To run models: for GPT models, a ChatGPT login or an OpenAI API key; for Claude models, a Claude subscription token
   (`claude setup-token`) or an Anthropic API key; for Gemini models, a Gemini API key with billing; for the open models,
   an Amazon Bedrock API key.
@@ -170,6 +172,7 @@ robodiy new $T --setting home --title "Book from a packed shelf"
 robodiy grade $T $P/solution/program.py --designs $P/solution/designs
 robodiy record $T          # the reference solution's video
 robodiy check $T           # the gate: gate/report.json, and the episodes' records in $P
+robodiy eval $T            # required: the five official models, each once in both modes
 git add tasks/ && git commit -m "Add task: Book from a packed shelf"
 robodiy review $T          # what the maintainers will see: must end with "evidence: ok"
 robodiy media upload $T    # the video, to the media dataset
@@ -178,9 +181,9 @@ robodiy pack $T --pr <n>   # after opening the pull request: the private part, t
 
 You hand in the task folder with the gate's summary (`gate/report.json`) and the video; the reference, the controls
 and the gate's episode records go to the maintainers by email, never to GitHub (the tasks are an exam: a public
-solution would leak the answer). `robodiy review` checks all of it the way we do: when it ends with `evidence: ok`,
-your side is done. We then run the same command with your package, read the task, watch the video and run your
-reference solution once ourselves on a scene of our own. If it succeeds, the task is merged and joins the leaderboard.
+solution would leak the answer). `robodiy review` checks all of it the way we do: when it ends with `evidence: ok` and lists
+the ten model runs, your side is done. We then run the same command with your package, read the task, watch the video and run
+your reference solution once ourselves on your scene. If it succeeds, the task is merged and joins the leaderboard.
 The [contributor guide](https://robodiy-exam.github.io/contribute.html) (the same text as [CONTRIBUTING.md](CONTRIBUTING.md)) walks through every step,
 and a coding agent can help with [skills/robodiy-contribute](skills/robodiy-contribute/SKILL.md).
 [tasks/README.md](tasks/README.md) lists every task and how many each contributor has authored.
@@ -193,6 +196,7 @@ and a coding agent can help with [skills/robodiy-contribute](skills/robodiy-cont
 - [docs/scene-api.md](docs/scene-api.md): writing a scene
 - [docs/review.md](docs/review.md): how the maintainers review a task
 - [docs/evaluation.md](docs/evaluation.md): what a valid task proves, and how a run is scored
+- [docs/platform-0.5.0.md](docs/platform-0.5.0.md): what platform 0.5.0 changes, and what to do with a task in progress
 
 ## License
 

@@ -68,14 +68,18 @@ def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
         "nest": ((.455, -.200, 1.19), (.44, -.17, .85), 52.),
-        "pins": ((.475, .137, 1.37), (.475, .137, .84), 26.),
+        # Not exactly plumb: a camera that looks along world z has no "up" and renders black.
+        "pins": ((.475, .135, 1.37), (.475, .137, .84), 26.),
         "side": ((.95, -.03, 1.00), (.45, -.01, .85), 25.),
     }
 
 
-def _block(A, path, center, size, mat, pm):
+def _block(A, path, center, size, mat, pm, skin=0.):
+    """A box. With a skin the collider is that much smaller all round and its rest offset makes up for it: same faces."""
     A.box(path, center, size, mat, bevel=.00004)
-    A.collider_box(path + "_col", center, size, pm, offset=.00025)
+    col = A.collider_box(path + "_col", center, [s - 2*skin for s in size], pm, offset=skin + .00025)
+    if skin:
+        col.GetAttribute("physxCollision:restOffset").Set(skin)
 
 
 def _bore_sectors(x, y, radius, height):
@@ -103,9 +107,12 @@ def _plate(A, spec):
     paste = A.mat("Couplant", (.026, .11, .15), .24)
     h = spec["size"][2]
 
+    # Without a skin, a thin flat probe that presses on a floor with a few newtons overlaps it by some
+    # micrometres, and the contact normal can flip to the floor's side: the probe is thrown against the
+    # wall and wedged there. With it the shapes themselves never overlap.
     def bar(key, x0, x1, y0, y1, top=h):
         _block(A, base + "/" + key, ((x0+x1)/2, (y0+y1)/2, top/2),
-               (x1-x0, y1-y0, top), metal, pm)
+               (x1-x0, y1-y0, top), metal, pm, skin=.0002)
 
     # The ribs and end caps extend to the underside. Only the inside of
     # each blind channel changes depth. There is no hull across either bore.

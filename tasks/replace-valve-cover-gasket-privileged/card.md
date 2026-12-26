@@ -5,7 +5,7 @@
 | Setting / robot | Industrial valve repair shop, maintenance bench; Franka Panda, one arm, fixed base |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
 | DIY | ×3 (screwdriver bit `driver`, vacuum cup `cup`, gasket hook `hook`); 6 tool changes, with change-backs |
-| Hidden property | each screw's thread hand; label spot (centre, east or west); groove depth 2.6–3.0 mm; screw friction torque 0.35–0.60 N·m |
+| Hidden property | each screw's thread hand; label spot (centre, east or west; not reported, but the cameras show it); groove depth 2.6–3.0 mm (in the privileged mode it follows from the old gasket's pose); screw friction torque 0.35–0.60 N·m |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -27,6 +27,7 @@ bodies (24 collision segments each).
 - Cover clamp (`/World/Cell/Mech/CoverClamp`): a fixed joint cover ↔ world, released when both screws have been
   loosened 720° or more in their loosening direction, and re-created (as `CoverClamp_<n>`) when the cover is seated
   again (within 0.4 mm and 4°) and both screws are back within 30° of their seat. Both switches are logged as events.
+  The order is free: screws turned back while the cover is off count too, and the clamp then closes when the cover is seated.
 - The paper label is a collider named `Label`: the platform's seal check fails when the cup's rim probes land on it.
 
 ## 2. Goal sentence
@@ -36,20 +37,22 @@ the cover back and screw it down."
 ## 3. Design intent
 A long-horizon maintenance job with change-backs: open (unscrew, lift), swap the part (hook out, seat), and close in
 reverse order (cover back, screw down). Each step needs a different tool, and three of them find something hidden by
-touch: which way each screw loosens (the wrong way is a dead stop), where on the cover a cup seals (a failed seal is the
-only sign of the label), and how to get under a sunken ring at the notch.
+touch: which way each screw loosens (the wrong way is a dead stop), where on the cover a cup seals (the label can also be
+seen), and how to get under a sunken ring at the notch.
 
 ## 4. Why the stock gripper fails (measured)
 The cover lies flush in its recess, so the stock fingers (opening 80 mm) cannot straddle the Ø 90 mm cover or grip an
-edge; the closed fingertips (26 mm wide) do not fit the cover's screw slots and cannot turn a slotted screw; and the old
+edge; the closed fingertips (18 × 30 mm) do not fit the cover's screw slots (16 mm wide at the heads) and cannot turn a slotted screw; and the old
 gasket lies below the seat face, out of reach of any finger. `controls/stock_only.py` opens over the cover and closes,
 tries to pinch each screw head, and tries to pinch the cover edge at the recess: nothing moves, the clamp stays on.
-`controls/wrong_tool.py` runs the reference program with a Ø 70 mm vacuum cup: wherever it is put its rim lands on the
-label or reaches into the screw slots, so it never seals and the cover stays on.
+`controls/wrong_tool.py` runs the reference program with a Ø 70 mm vacuum cup, turned as the cover
+is: at each of the three spots its rim lands on the label, in a screw slot or past the cover's edge, so it does not seal
+and the cover stays on.
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 3 printed designs per episode (60 s each). Reference sequence: T00 (failed
-attempts) → D:driver → D:cup → D:hook → T00 (new gasket) → D:cup → D:driver: six tool changes, two change-backs.
+attempts) → D:driver → D:cup → D:hook → T00 (new gasket) → D:cup → D:driver: six tool changes, three of
+them back to a tool used before.
 Recovery: a cup spot that does not seal is tried at the next spot; a gasket that slides off the hook is hooked again.
 
 ## 6. Reference solution
@@ -59,13 +62,13 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `old_gasket_in_bin` | centre inside the bin's inner footprint, below its rim |
-| `new_gasket_seated` | axis ≤ 0.4 mm from the groove axis, bottom within 0.4 mm of the groove floor, tilt < 1.5° |
+| `new_gasket_seated` | axis ≤ 0.6 mm from the groove axis (its play in the groove is up to 0.5 mm), bottom within 0.4 mm of the groove floor, tilt < 1.5°, either side up |
 | `cover_closed` | on its seat within 0.4 mm, axis ≤ 1 mm, tilt < 1°, yaw within 4° of the valve's (mod 180°) |
 | `screws_tight` | both within 30° of their seat, the clamp re-engaged after having been released |
-| `released` | no robot/tool contact with a part, no vacuum hold, in the last row |
+| `released` | no robot/tool contact with a part (from 0.5 N on the cover, 0.05 N on a gasket of 0.06 N weight), no vacuum hold, in the last row |
 | `still` | cover and new gasket: speed < 1 cm/s, angular speed < 0.1 rad/s (finite differences of the logged poses) |
 | `hold_1s_final` | every predicate above in every row of the last ≥ 1 s |
-| `nothing_dropped` | no part–floor contact above 0.5 N |
+| `nothing_dropped` | no part–floor contact (from 0.5 N for the cover, 0.05 N for a gasket) |
 | `physics_integrity` | parts dynamic with gravity; every joint referencing a part is declared (the cover clamp, the suction joint) |
 
 ## 8. Stages
@@ -78,7 +81,7 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 
 ## 9. What varies between seeds
 `make_spec` (rng seeded with 16000 + seed): valve centre (0.50, 0.02) ± 12 mm, yaw ± 10°; groove depth 2.6–3.0 mm
-(hidden); label spot centre / east / west (hidden); screw slot yaws ± 90°; screw friction torque 0.35–0.60 N·m (hidden);
+(hidden); label spot centre / east / west (not reported); screw slot yaws ± 90°; screw friction torque 0.35–0.60 N·m (hidden);
 tray (0.36, −0.24) ± 10 mm and new-gasket yaw ± 30°; bin (0.34, 0.26) ± 10 mm; each screw's thread hand, right or left
 at even odds (hidden). Public seed 13 (one right-hand, one left-hand screw); the maintainers keep one hidden seed.
 

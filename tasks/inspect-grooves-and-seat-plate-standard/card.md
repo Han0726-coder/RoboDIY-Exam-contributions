@@ -51,7 +51,7 @@ wrong operation and fails the task.
 
 ## 4. Why the stock gripper fails
 
-A stock fingertip is about 9 mm thick. The shoulders are only 6 mm apart, and the floors
+A stock fingertip is 18 mm wide and 15 mm thick. The shoulders are only 6 mm apart, and the floors
 are 16–21 mm below the top. The stock control attempts both rows and the transfer. The second
 control uses a 9 mm wide tip that bridges the shoulders.
 
@@ -73,13 +73,15 @@ The program, designs, controls and trial records stay in the private package.
   of the contact force count. Each site counts at most once per physics step (240 Hz).
 - During inspection the plate's bottom centre must stay within 3 mm horizontally and 1.5 mm vertically
   of the centre of the blue nest's supporting face. Lift that point at least 25 mm above the face.
-- Keep sustained load on the plate and all fixtures at or below 60 N throughout. For each 30 Hz
-  sample sum the peak robot or tool contact force for each pair with the plate, blue nest or green fixtures as a group.
-  The sustained load is the median over three consecutive samples.
-- For the entire final second, each bottom bore centre must be within 1.2 mm horizontally of its
+- Do not load the plate, the blue nest and the green fixtures with more than 60 N, added up, at any time (the push of
+  the robot and its tools on them, averaged over 1/30 s, as the median over any 0.1 s). While a tool with jaws is
+  mounted, its forces on the plate add up and do not cancel: both jaws count (peak of each 1/30 s, same median). The
+  stock fingers push with up to 70 N per jaw when they are closed far below the width of what they hold, and with less
+  when the commanded opening is only a little below it.
+- For the entire final second, each bottom bore centre must be within 1.4 mm horizontally of its
   assigned pin axis, the plate's bottom centre within 3 mm vertically of that green supporting face and its
   upper face within 3 degrees of level, facing up. Let go completely, with no robot or tool contact
-  or suction attachment. The plate must stay below 0.01 m/s and 0.1 rad/s throughout that second.
+  (a touch counts from 0.5 N) or suction attachment. The plate must stay below 0.01 m/s and 0.1 rad/s throughout that second.
 
 Only in-episode inspection counts. The audit also requires a dynamic plate with gravity,
 no pose writes after reset and no undeclared attachments.

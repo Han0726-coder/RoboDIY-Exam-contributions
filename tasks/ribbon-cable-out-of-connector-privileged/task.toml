@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/ribbon-cable-out-of-connector-privileged"
-description = "Take a flat ribbon cable out of its connector on a circuit board: first open the connector's flip latch, whose 1.5 mm overhang 3 mm above the board is out of reach of the fingertips and which turns about only one of its two identical-looking long edges (which one, and how stiff it is, are hidden); pulled while the latch is closed, the cable tears."
+description = "Take a flat ribbon cable out of its connector on a circuit board: first open the connector's flip latch, whose 2.5 mm overhang 3 mm above the board is out of reach of the fingertips and which turns about only one of its two identical-looking long edges (which one, and how stiff it is, are hidden); pulled while the latch is closed, the cable tears."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

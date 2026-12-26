@@ -151,8 +151,8 @@ The robot service writes these files into `/data/record/`; `verify.py` needs onl
 | `trace.jsonl` | one JSON row every 1/30 s of simulated time (every 8 physics steps at 240 Hz), from the start to the end of the 2 s hold after the episode ends |
 | `events.json` | `[{"t", "frame", "kind", "phase", ...}]`: tool-station trips (`service_start`, `print_job`, `service_swap_assumed`, `service_done`), guarded stops, suction seals |
 | `audit.json` | `parts.<name>`: `kinematic`, `gravity_disabled`, `rigid_body_enabled`; `joints_referencing_parts`: `[{"path", "enabled", "declared", "kind"}]` for every joint whose body0 or body1 is under a part (`declared`: its path starts with an entry of `DECLARED_JOINTS`, or it is the suction joint) |
-| `api_calls.jsonl` | every request that acts or ends the episode: `t`, `call`, `args`, `result` |
-| `final.json` | how the episode ended (`ended_by`: `agent` or `collect_hook`), the seed, the mode, the clock, counts of requests, looks, prints and tool changes, the final part poses |
+| `api_calls.jsonl` | every request but `look` and the upload of a design: `t`, `call`, `args`, `result` |
+| `final.json` | how the episode ended (`ended_by`: `agent`, `collect_hook` or `budget: ...` when the simulated time was used up), the seed, the mode, the clock, counts of requests, looks, prints and tool changes, the final part poses |
 | `designs/`, `printed/`, `designs_printed.json` | the designs the agent sent, what the printer made of them, the printer's public report |
 | `run_status.json` | an error of the robot service, if any |
 | `replay.mp4`, `video.json` | the video of the episode (when rendered) |
@@ -167,9 +167,14 @@ A trace row:
 | `q`, `q_cmd` | measured and commanded joint positions (7 arm joints, 2 finger joints) |
 | `hand_pos`, `hand_quat`, `tcp` | wrist flange pose (quaternion w, x, y, z) and the tool's working point (m) |
 | `jaw`, `vacuum`, `attached` | jaw opening (m, finger tools), vacuum on, the part a suction cup holds |
-| `parts.<name>` | `pos`, `quat_wxyz`, `linvel` (m/s), `angvel` (rad/s) of every part in `PARTS` |
+| `parts.<name>` | `pos`, `quat_wxyz`, `linvel` (m/s), `angvel` (rad/s) of every part in `PARTS`. Since platform 0.5.0 both speeds come from the change of the pose since the row before. Before that they were the solver's own, which can read up to 20 mm/s for a part that a joint or two contacts hold still: do not judge a rest by them |
 | your `extra_state(env)` keys | numbers your scene measures (for example a force on part of a workpiece) |
-| `contacts` | `{"a\|b": {"F": N, "z": m}}`: every pair in contact during the last 1/30 s, `F` its largest contact force, `z` its lowest contact point. The two names are sorted |
+| `contacts` | `{"a\|b": {"F": N, "N": N, "z": m}}`: every pair in contact during the last 1/30 s. `N`: how hard one body pushes the other, the size of the vector sum of the contact forces, averaged over the 1/30 s (8 physics steps). `F`: the sizes of all contact forces added up, in the worst of the 8 steps; it is high for a squeeze or a jam even when nothing pushes, and a pair that is only near each other is listed with 0. `z`: the lowest contact point. The two names are sorted. Both forces are those that press the surfaces together, without friction: a pull on a gripped part does not show in them. Pairs are reported for the parts, the hand, the fingers and the tool; an arm link that touches a fixture is not listed |
+| `arm`, `other_arm` | two-arm tasks: the arm whose data the row has, and the other arm's tool, joints, hand pose, `vacuum` and `attached` |
+
+For a limit on a force, take the one that the instruction means and say so in it: `N` for a push ("presses on the housing
+with more than 150 N"), `F` for a squeeze between the jaws; judge the median over at least 0.1 s, and let a touch count
+only above a small force (0.5 N, say).
 
 Contact names: a part's name from `PARTS`; `tool:T00` (the stock fingers' pads) or `tool:D_<name>` (a printed tool);
 `robot:<link>` (any other robot link, for example `robot:panda_hand`); the name `scene.name_of(path)` returns for a
@@ -179,7 +184,7 @@ static collider; `station`; `floor`; otherwise the collider's prim path.
 
 A program defines `run(api)`; `api` has the robot's requests as methods (`api.observe()`, `api.look(...)`,
 `api.move_hand(...)`, `api.request_tool("D:<name>")`, ...: `environment/workspace/api_reference.md`).
-`run_program.py` runs it in the agent's container, against the robot of the episode, and finishes the episode when it
+`run_program.py` runs it in the agent's container, against the robot of the episode, and (with `--finish`) ends the episode when it
 returns. The reference and the controls run in the privileged twin, so they may read `observe()["objects"]` and
 `["fixtures"]`; they find the hidden properties by touch, like an agent.
 
@@ -223,5 +228,5 @@ private dataset until they are published.
 ## When the platform changes
 
 `platform/VERSION` names the image tags (`robodiy-isaac51:<version>`, `robodiy-agent:<version>`). After `git pull`:
-`robodiy platform build`, `robodiy sync <task>`, and rerun the gate (`robodiy review` refuses evidence from another
-platform version).
+`robodiy platform build`, `robodiy sync <task>`, and rerun the gate. `robodiy review` accepts evidence of this version, and of the
+earlier ones that `platform/COMPATIBLE` lists for a task that is still synced for one of them.

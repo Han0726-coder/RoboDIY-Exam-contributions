@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/space-the-five-sliders-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-23T22:47:50",
- "finished": "2026-12-23T22:56:50",
+ "started": "2026-12-25T06:33:34",
+ "finished": "2026-12-25T06:57:48",
  "machine": {
-  "gpu": "NVIDIA GeForce RTX 3090, 575.51.03",
-  "cpu": "AMD EPYC 7B13 64-Core Processor",
-  "cpus": "30",
-  "os": "Linux-6.8.0-59-generic-x86_64-with-glibc2.35",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
+  "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
+  "cpus": "32",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -24,6 +24,9 @@
    "ok": true
   },
   "stages of verify.py = [metadata] stages": {
+   "ok": true
+  },
+  "control still_flange.py (privileged): fails": {
    "ok": true
   },
   "control stock_only.py (privileged): fails": {
@@ -40,36 +43,43 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 1.5
+   "trial_minutes": 5.0
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 1.5
+   "trial_minutes": 2.1
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.0
+   "trial_minutes": 3.4
+  },
+  {
+   "label": "still_flange",
+   "check": "control still_flange.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.75,
+   "trial_minutes": 2.1
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.25,
-   "trial_minutes": 2.3
+   "trial_minutes": 2.1
   },
   {
    "label": "uniform_guides",
    "check": "control uniform_guides.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.25,
-   "trial_minutes": 2.3
+   "trial_minutes": 3.9
   }
  ],
- "private_digest": "6c44adc1ac5831557c8b53dbbca9f53e5f1d1ee179d3020feb268089cd58f857"
+ "private_digest": "fb72a95ba7625578f8b66cad98d92a7fc86d297efa7884863e3c8f3ef2d5ade6"
 }

@@ -25,6 +25,7 @@ INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints)."
 BASE = [-3.60, -13.04, 0.86]
 SKILLET_XY, SKILLET_Z = (-3.60, -12.36), 0.8845
 STATION_XY = (-2.90, -13.20)
+WORKSPACE = {"x": [-4.07, -2.80], "y": [-13.45, -12.00], "z": [0.89, 1.69]}      # the same for every seed: it is reported to the agent
 SKILLET = dict(floor_r=0.140, lip_h=0.040, top_r=0.162, wall=0.003, base_t=0.004, mass=1.8, mu=0.35)
 STEAK = dict(D=0.110, t=0.025, bevel=0.004, mass=0.26, mu=0.6)
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -44,14 +45,11 @@ def make_spec(seed, variant=None):
     U = lambda a, b: float(rng.uniform(a, b))
     sx, sy = SKILLET_XY[0] + U(-0.02, 0.02), SKILLET_XY[1] + U(-0.015, 0.015)
     off = [U(-0.025, 0.025), U(-0.025, 0.025)]
-    W = {"x": [round(sx - 0.45, 2), round(max(sx + 0.45, STATION_XY[0] + 0.10), 2)],
-         "y": [round(min(sy - 0.35, STATION_XY[1] - 0.25), 2), round(sy + 0.35, 2)],
-         "z": [round(SKILLET_Z + SKILLET["base_t"] + 0.002, 3), round(SKILLET_Z + SKILLET["base_t"] + 0.80, 3)]}
     return {
         "task": TASK_ID, "seed": int(seed), "units": "m",
         "robot_base": list(BASE), "robot_base_quat_wxyz": [math.cos(math.pi / 4), 0.0, 0.0, math.sin(math.pi / 4)],   # facing +y
         "pan": {"xy": [sx, sy], "z": SKILLET_Z, **SKILLET}, "steak": {"xy": [sx + off[0], sy + off[1]], "z": SKILLET_Z + SKILLET["base_t"] + 0.004, **STEAK},
-        "workspace": W,
+        "workspace": WORKSPACE,
         "station": {"center_xy": list(STATION_XY), "top_z": BASE[2] + 0.22, "opening": [0.25, 0.20], "depth": 0.34},
         "clear_top_z": SKILLET_Z + 0.10,
         "hidden": [],
@@ -388,7 +386,7 @@ def privileged_observation(env):
                         "steak": {"pos": rnd(st["pos"]), "quat_wxyz": rnd(st["quat_wxyz"]), "centre": rnd(c), "aabb": [rnd(c - e), rnd(c + e)],
                                   "raw_face_up_z": round(nz, 4),
                                   "note": "origin = the centre of its seared (brown) face; its local +z points to the raw face"}},
-            "fixtures": {"skillet": {"centre_xy": rnd(pan["pos"][:2]), "floor_top_z": round(Pn["z"] + Pn["base_t"], 4), "floor_radius_m": Pn["floor_r"],
+            "fixtures": {"skillet": {"centre_xy": rnd(pan["pos"][:2]), "floor_top_z": round(float(pan["pos"][2]) + Pn["base_t"], 4), "floor_radius_m": Pn["floor_r"],
                                      "rim_radius_m": Pn["top_r"], "wall_height_m": Pn["lip_h"], "mass_kg": Pn["mass"], "handle": "toward +x",
                                      "note": "a free body standing on the burner grate (not fixed)"},
                          "steak": {"diameter_m": T["D"], "thickness_m": T["t"], "mass_kg": T["mass"],
@@ -402,7 +400,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -420,9 +418,9 @@ def pip_focus(env):
 
 
 def CAMERAS(spec):
-    px, py = spec["pan"]["xy"]
+    px, py = SKILLET_XY                                    # the nominal place: the cameras' poses are reported, they must not follow the seed
     return {
         "overview": MAIN_CAM,
         "skillet": ((-3.02, -12.98, 1.33), (px, py, SKILLET_Z + 0.02), 30.0),
-        "top": ((px, py - 0.25, 1.45), (px, py, SKILLET_Z), 32.0),
+        "top": ((px, py - 0.12, 1.60), (px, py, SKILLET_Z), 28.0),      # in front of the hand's start pose and above it (nearer the robot it sat inside the hand)
     }

@@ -5,31 +5,32 @@
 | Setting / robot | Restaurant kitchen (BEHAVIOR-1K `restaurant_asian`, room `kitchen_0`), the aisle between the gas range and the prep table; Franka Panda, one arm, fixed base on a pedestal, facing +x |
 | Simulator | OmniGibson 3.9.2 on Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS); the house is a BEHAVIOR-1K asset, the pan, the board and the tofu are the task's own |
 | DIY | ×2 (`oil_pad`, `soft_tongs`); 2 tool changes |
-| Hidden property | the tofu's wetness (friction 0.11–0.24) and crush strength (about 7.0–15.0 kPa, lower for a wetter block): the grip is found by contact |
+| Hidden property | the tofu's wetness (friction 0.11–0.24) and crush strength (about 7.0–15.0 kPa, higher for a wetter block): the grip is found by contact |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
 The task's own frying pan (a 64-gon floor prism 220 mm across, 48 convex wall sectors flaring to 270 mm at 45 mm, a
 handle toward −x; 1.4 kg, μ 0.35 combine `min`; a free body) on the front-middle burner's grate (its base at z 0.9041).
 The task's own cutting board (320 × 220 × 18 mm, 1.2 kg, μ 0.6) on the prep table (top z 0.8715). The tofu block (120 × 55 ×
-30 mm, 200 g) = 12 rigid slices of 10 mm (one convex box each, origin at its centre, the block's friction, combine `min`,
-max depenetration 0.3 m/s) bonded by 11 declared fixed joints (`/World/Cell/TofuBonds`). The arm stands on a 0.24 × 0.24 m
+30 mm, 200 g) = 12 rigid slices of 10 mm (one convex box each, its long top edges
+bevelled by 1 mm in the collider, so that the seams of a printed pad do not catch; origin at its centre, the block's friction,
+combine `min`, max depenetration 0.3 m/s) bonded by 11 declared fixed joints (`/World/Cell/TofuBonds`). The arm stands on a 0.24 × 0.24 m
 pedestal at (3.61, 16.66), base z = 0.86, facing +x; the tool station is 0.71 m ahead of it at (4.32, 16.64) (box top at
 1.08). Inspired by SwapBot (Zhang et al., 2026: pan-fried tofu with a brush, tongs and a knife handed to the robot);
 here the agent designs and prints its own tools.
 
 Declared models (state in every trace row under `tofu`; events `tofu_crushed`, `tofu_cut`):
-- Oil: the station oils printed TPU95A surfaces. Contact points of such a tool with the pan with a pushing impulse, within
-  3 mm of the cooking floor and 103 mm of the axis (pan frame) mark the hull of the points (+3 mm) oiled on a 4 mm grid
-  (1947 cells within 100 mm); 12 mm sheen tiles (234, children of the pan) become visible where ≥ half of their cells are
+- Oil: the station oils printed TPU95A surfaces. Contact points of such a tool with the pan (touching is enough), within
+  3 mm of the cooking floor's height and out to its rim (110 mm from the axis, pan frame; the wall does not count) mark
+  the hull of the points (+3 mm) oiled on a 4 mm grid (1947 cells within 100 mm); 12 mm sheen tiles (234, children of the pan) become visible where ≥ half of their cells are
   oiled.
 - Crush: per trace row (30 Hz), from the last physics step's contacts of the robot/tools with the slices: the contacts of
   one tool body on one side of the block (dominant normal axis, the side of the block's centre) are summed over the
-  slices; pressure = force / the bounding box of their points in that side's plane (each side ≥ 5 mm, at most 120 × 55 mm).
-  Above the crush strength for 3 rows → the touched piece crumbles (its bonds are disabled, crumbled look). A slice
-  falling faster than 0.55 m/s (row to row) crumbles too.
+  slices; pressure = normal force / the faces of the touched slices on that side (10 × 30 mm per slice on a long side,
+  10 × 55 mm on the top, 55 × 30 mm at an end). Above the crush strength for 6 rows (0.2 s) → the touched
+  piece crumbles (its bonds are disabled, crumbled look). A slice falling faster than 0.55 m/s (row to row) crumbles too.
 - Cut: contacts of a printed tool (not T00) on the top of a slice whose points span ≤ 3 mm along the block are an edge;
-  per boundary (the slice side the points are on), ≥ 1 N summed and ≥ 40 mm across the block → that bond is disabled and
+  per boundary (the slice side the points are on), ≥ 1 N summed and ≥ 40 mm across the block (the widths of the single shapes added up) → that bond is disabled and
   the tool's contacts with the two slices beside the cut are left out of the crush model until its TCP is 10 mm above the
   block's top.
 
@@ -40,13 +41,15 @@ without crushing it."
 ## 3. Design intent
 The short version of `oil-pan-and-cut-tofu` (no cutting): multi-tool kitchen work with force-aware handling of a
 fragile, slippery object: a pad that actually wipes the pan floor, and tongs whose pads are large enough that the grip
-needed to lift a wet block stays below its crush pressure. The block's wetness and strength are unknown, so the grip must be
+needed to lift the block stays well below its crush pressure. The block's wetness and strength are unknown, so the grip must be
 found through contact (slip test) instead of being planned.
 
-## 4. Why the stock gripper fails (measured in the original setup)
-Oil: the stock fingers carry none. Tofu: the stock pads touch only a small patch of the block's side: the squeeze that
-lifts a wet block presses them above its crush strength (no grip window). `controls/stock_only.py`.
-Small tongs (`controls/wrong_tool.py`: 36 × 30 mm pads) crush or drop the block.
+## 4. Why the stock gripper fails
+Oil: the stock fingers carry none, so the pan stays dry. Tofu: the stock fingers (18 mm wide at the tip) touch only 2 or 3 of
+the 12 slices, so by the friction and the crush rule there is only a small grip window (the crush force is 1.0 to 1.8 times the
+force that lifts the block; with 120 mm pads 6 to 7 times). `controls/stock_only.py`; `controls/stock_grip.py`: with
+the pan oiled by a pad, the block tips up in the stock grip or crumbles; `controls/wrong_tool.py`: narrow
+tongs (6 × 30 mm pads) press on one slice, which bears only about half of the force that lifts the block.
 
 ## 5. Tool structure
 Open set. T00 → `oil_pad` (TPU95A flange tool: a Ø 70 × 8 mm pad on a 146 mm stem; TCP = the pad's face centre) →

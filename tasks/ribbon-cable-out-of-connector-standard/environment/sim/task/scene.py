@@ -9,9 +9,11 @@ the cable side) and at its back. The latch pivots on one of its two long edges a
 edge is hidden (its pivot pins sit inside the housing's side posts, the same on both sides), and so is how stiff it is.
 Both long top edges of the plate are chamfered, and the posts at its ends stand above it. A flat ribbon cable (24 mm
 wide, 0.5 mm thick) comes out of the housing's front along +x and lies on the board; near its end it has a stiff pull
-tab standing 7 mm up. While the latch is closed the connector's contacts clamp the cable: pulled hard then, it tears.
-Opened, it lets the cable slide out with a light pull. The stock fingertips (9 mm thick) do not get under the latch's
-2.5 mm overhang, 3 mm above the board.
+tab standing 7 mm up. Two guard bars, 6 mm tall, stand on the board parallel to the latch's long edges, 13 mm outside
+them (the cable passes under the front one): no room there for a stock finger, 14.4 mm thick. While the latch is closed
+the connector's contacts clamp the cable: pulled hard then, it tears. Opened, it lets the cable slide out with a light
+pull. The stock fingertips (15 mm thick) do not get under the latch's 2.5 mm overhang, 3 mm above the board, nor down
+beside its edges.
 
 Coordinates: metres, Z up; worktop (ESD mat) top z = 0.78, robot base on a riser plate at z = 0.788. Everything a tool or
 the cable can touch is a real PhysX collider (the worktop, the board, the housing, the latch's plate, the cable and its
@@ -66,9 +68,12 @@ LATCH_MASS, CABLE_MASS, HOUS_MASS = 0.010, 0.020, 0.050
 CABLE = (0.050, 0.024, 0.0005)                # the cable: length (x, from its inner end), width, thickness
 CABLE_IN, CABLE_LIFT = 0.004, 0.0001          # how far it goes into the housing; its underside above the board
 TAB = (0.003, 0.002, 0.014, 0.007)            # the pull tab: from 3 to 2 mm before the cable's end, 14 mm wide, 7 mm tall
+GUARD = (0.013, 0.0015, 0.038, 0.006)         # the guard bars: from the latch's long edges, thickness (x), length (y), height
+GUARD_ARCH = (0.0012, 0.026)                  # the opening for the cable under the front one: height, width
 OPEN_DEG, MAX_DEG = 70.0, 100.0               # the latch frees the cable from 70 deg open; its stop
 HOLD_N, SLIDE_N = 40.0, 0.4                   # the cable's friction: clamped, freed
 TORN_MM, SLIDE_MAX = 1.0, 0.030
+CLAMP_DAMP = 1.0e7                            # N s/m: below the friction the cable creeps at force / this (1e5 tore it at 10 N in 10 s)
 LATCH_NM = (0.08, 0.12)                       # the latch's stiffness (hidden)
 
 
@@ -258,6 +263,14 @@ def add_task(A, spec):
         A.box(P + f"/ChipB{k}", (bx - 0.040 + 0.022 * k, by + 0.032, btop + 0.0006), (0.012, 0.008, 0.0012), black, .0003)
     for k in range(10):                                                # the connector's solder pads (visual)
         A.box(P + f"/Pad{k}", (fx - HOUS[0] - 0.0012, fy - 0.0108 + 0.0024 * k, btop + 0.00004), (0.0016, 0.0012, 0.00005), gold, .00002)
+    # the guard bars: without them the flat inner face of a stock finger, pushed against the latch's edge, turned it up
+    gap, gt, gl, gh = GUARD; ah, aw = GUARD_ARCH; leg = (gl - aw) / 2
+    xb, xf = fx - HOUS[0] - LATCH_OVER - gap - gt / 2, fx + LATCH_OVER + gap + gt / 2
+    bars = [("GuardBack", (xb, fy, btop + gh / 2), (gt, gl, gh)), ("GuardFront", (xf, fy, btop + (ah + gh) / 2), (gt, gl, gh - ah))]
+    bars += [(f"GuardLeg{k}", (xf, fy + sgn * (aw + leg) / 2, btop + ah / 2), (gt, leg, ah)) for k, sgn in enumerate((-1, 1))]
+    for name, c, size in bars:
+        A.box(P + "/" + name, c, size, ivory, .0002)
+        A.collider_box(P + "/" + name + "Col", c, size, pm_lcp, .0003)
     # ---- the connector: a fixed-base articulation, the housing its root link
     art = UsdGeom.Xform.Define(st, ART)
     UsdPhysics.ArticulationRootAPI.Apply(art.GetPrim())
@@ -327,7 +340,7 @@ def add_task(A, spec):
     sj.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); sj.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
     sj.CreateLowerLimitAttr(0.0); sj.CreateUpperLimitAttr(SLIDE_MAX)
     ds = UsdPhysics.DriveAPI.Apply(sj.GetPrim(), "linear")
-    ds.CreateTypeAttr("force"); ds.CreateStiffnessAttr(0.0); ds.CreateDampingAttr(1.0e5); ds.CreateTargetVelocityAttr(0.0)
+    ds.CreateTypeAttr("force"); ds.CreateStiffnessAttr(0.0); ds.CreateDampingAttr(CLAMP_DAMP); ds.CreateTargetVelocityAttr(0.0)
     ds.CreateMaxForceAttr(HOLD_N)
     return {"board": P, "connector": ART}
 
@@ -417,13 +430,13 @@ def hud(env):
 def privileged_observation(env):
     sp = env.spec; cn = sp["connector"]
     ls = env.part_state("latch"); cs = env.part_state("cable")
-    a = round(latch_deg(sp, ls), 2)
+    a = round(latch_deg(sp, ls), 2) + 0.0         # + 0.0: a "-0.0" at rest would tell the hidden pivot edge
     objs = {
         "latch": {"center": np.round(latch_center(sp, ls), 5).tolist(), "open_deg": a, "size_m": [LATCH_D, LATCH_W, LATCH_T],
                   "note": "a plate on the housing's top that overhangs it by 2.5 mm at the front (+x) and at the back; it "
                           "opens by turning up about one of its two long edges (which one is not reported); open_deg = how "
                           "far it has turned up (0 closed); center = the middle of the plate"},
-        "cable": {"inner_end": np.round(cs["pos"], 5).tolist(), "out_mm": round(cable_out_mm(sp, cs), 3),
+        "cable": {"inner_end": np.round(cs["pos"], 5).tolist(), "out_mm": round(cable_out_mm(sp, cs), 3) + 0.0,
                   "size_m": list(CABLE), "tab": {"x_from_inner_end_m": [CABLE[0] - TAB[0], CABLE[0] - TAB[1]],
                                                  "width_m": TAB[2], "height_m": TAB[3]},
                   "note": "inner_end = the middle of the cable's inner end, on its underside (4 mm inside the housing at "
@@ -433,6 +446,9 @@ def privileged_observation(env):
           "connector": {"front_xy": cn["front_xy"], "housing_m": {"depth_x": HOUS[0], "width_y": HOUS[1], "height": HOUS[2]},
                         "top_z": cn["top_z"], "latch_overhang_m": LATCH_OVER,
                         "note": "the housing spans x from front_x - 6 mm to front_x; the cable comes out of its front face"},
+          "guard_bars": {"from_latch_edges_m": GUARD[0], "size_m": [GUARD[1], GUARD[2], GUARD[3]],
+                         "note": "two fixed bars on the board, parallel to the latch's long edges, one in front and one behind; "
+                                 "the cable passes under the front one"},
           "worktop_z": BT, "robot_base_xyz": sp["robot_base"],
           "tool_station_center_xy": sp["station"]["center_xy"], "tool_station_top_z": sp["station"]["top_z"]}
     return {"objects": objs, "fixtures": fx}
@@ -442,7 +458,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

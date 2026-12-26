@@ -8,13 +8,13 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Replace the worn upper burr, remove the pebble, and return the grinder to service.
 
-The green grinder is fixed to a café counter. A flat lid sits inside the amber hopper rim. The orange price sticker in its middle is porous. The hopper collar has four small internal dogs and a bayonet with a stop in one direction. Under the hopper, a recessed metal adjusting ring has two round holes and a small central port. Its thread runs a turn and a half. Remember the index positions as the parts come free.
+The green grinder is fixed to a café counter. A flat lid sits inside the amber hopper rim. The orange price sticker in its middle is porous. The hopper has four small dogs on the inside of its wall, under the lid, and a bayonet with a stop in one direction. Under the hopper, a recessed metal adjusting ring (the adjuster) has two round holes and a small central port. Its thread runs a turn and a half. The hopper and the ring each carry a small index dot. Remember where it points when the part comes free: the part goes back in at that angle. A part that lies in place within 4 mm of the axis catches when it is within 9° of that angle, or when it is turned towards closed through it.
 
-Two green mats lie beside the grinder. Park the lid on the mat nearer the robot base and the hopper on the other. The blue parts tray has two supports for the adjuster. A pebble lies down the narrow feed throat. Put it in the small ochre bin. The brownish worn burr lies flush in its pocket, held by dried coffee. Put it in the red scrap bin. A bright replacement rests on a pale stand. Its notch must clear the locating pin before the burr will sit flat. Reassemble the adjuster, hopper and lid.
+Two green mats lie beside the grinder. Park the lid on the mat nearer the robot base and the hopper on the other. The blue parts tray has two supports for the adjuster. A pebble lies down the narrow feed throat. Put it in the small ochre bin. The brownish worn burr lies in its pocket, held by dried coffee. Put it in the red scrap bin. A bright replacement rests on a pale stand. Its notch must clear the locating pin before the burr will sit flat. Reassemble the adjuster, hopper and lid.
 
 The grinder and dishes change position between scenes. The index orientations and the spare burr's orientation also vary. The bayonet's unlocking direction, the adjuster's thread hand and the force needed to release the worn burr are hidden.
 
-Meet the following conditions in order for steps 1–9. Positions refer to the centre of a part’s underside. Each parked part must be released.
+Meet the following conditions. States 1–9 are credited in this order: each must hold at some moment after the one before it was reached. Positions refer to the centre of a part’s underside. Each parked part must be released.
 
 1. Park the lid flat on its mat, within 12 mm of centre, 3 mm of the mat surface and 5° of upright.
 2. Unlock and park the hopper on its mat to the same tolerances.
@@ -25,7 +25,7 @@ Meet the following conditions in order for steps 1–9. Positions refer to the c
 7. Engage the adjuster and screw it to within 6° of its seat. Its axis must be within 1.5 mm, its height within 1 mm and its tilt at most 2°.
 8. Engage and lock the hopper to within 5° of its stop, with the same position and tilt tolerances as the adjuster.
 9. Replace the lid within 3 mm of the hopper axis and 1.5 mm of its land, tilted at most 2°.
-10. Keep robot and tool contact loads on the grinder body at or below 100 N and on the lid at or below 50 N, measured as the median of three consecutive force samples at 30 Hz.
+10. Do not press with the robot or its tool on the grinder body (housing, foot, chute, catch cup, throat, burr pocket with its pin, threaded bore) with more than 100 N. What counts is the smaller of the contact force between the robot or tool and the grinder body, a press through a part not included, and the net force that the wrist sensor reads (`wrist_wrench`), averaged over 1/30 s, as the median over any 0.1 s, at any time in the episode. Do not load the lid with more than 50 N, by the same median over the whole episode; there the contact forces of robot and tool count, and those of both jaws add up.
 11. Keep all six movable parts off the floor throughout.
 12. Hold conditions 4–9 for the final second. Release every part, turn off vacuum and keep the robot and tool clear of the parts. Each part must stay within 2 mm and 2° of its pose at the start of that second.
 13. All parts must remain dynamic with gravity enabled. Only the declared mechanical joints and the station's modeled vacuum seal are permitted. Release the seal before finishing.
@@ -50,8 +50,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

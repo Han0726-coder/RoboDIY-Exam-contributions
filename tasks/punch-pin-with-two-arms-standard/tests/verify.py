@@ -3,13 +3,17 @@
 nothing the agent wrote except through the simulator. The platform's verifier (platform/runtime/grade_live.py) calls
 verify(record_dir) on the record the robot service wrote. The scene's extra state in every trace row: pin_down_mm (the
 pin's centre below its pressed-in place, along the block's axis), pin_off_axis_mm, pin_freed (the press fit has let
-go), block_lift_mm (the block's underside centre above the bench).
+go), block_lift_mm (the block's underside centre above the bench); they are not judged: everything below comes from the
+poses.
 
-Success = the pin has come all the way out of the block (its centre more than half its length plus 1 mm beyond either
+Success = the block was held up when the pin was driven out (its lower face more than 10 mm above the bench in the first
+row in which the pin has moved more than 1 mm along the hole from its seat) AND the pin has come all the way out of the
+block (its centre more than half its length plus 1 mm beyond either
 face of the block along the hole's axis, or more than 6 mm off the axis) AND it lies in the bin at the end (its centre
-inside the bin's walls and below their tops) AND the block lies flat on the bench at the end (its underside within
-3 mm of the bench top, tilted less than 5 deg, outside the bin) AND, for the last >= 1 s, all this holds, nothing of
-either arm or its tool touches the pin or the block, and both are still (pose finite differences: |v| < 1 cm/s,
+inside the bin's walls and below their tops) AND the block lies flat on the bench at the end (its lower face
+within 3 mm of the bench top, tilted less than 5 deg, either way up, outside the bin) AND, for the last >= 1 s, the pin
+is in the bin, the block on the bench, nothing of
+either arm or its tool touches the pin (from 0.1 N; it weighs 0.15 N) or the block (from 0.5 N), and both are still (pose finite differences: |v| < 1 cm/s,
 |w| < 0.1 rad/s) AND neither touched the floor AND physics integrity (both dynamic with gravity at the end; every joint
 on them declared).
 
@@ -25,6 +29,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"out_mm": 1.0, "off_axis_mm": 6.0, "block_rest_mm": 3.0, "block_tilt_deg": 5.0, "held_up_mm": 10.0,
+       "driven_mm": 1.0, "touch_N": {"pin": 0.1, "block": 0.5},
        "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
 STAGES = ["block held up", "pin out of the block", "pin in the bin", "done"]
 PARTS = ("pin", "block")
@@ -62,26 +67,34 @@ def in_bin(row, spec):
             "centre_z_above_bin_floor_mm": round((p[2] - t["floor_z"]) * 1000, 2)}
 
 
+def driven_mm(row, spec):
+    """How far the pin has moved along the hole from its pressed-in place, either way."""
+    b = row["parts"]["block"]; d = rotm(b["quat_wxyz"]).T @ (pin_centre(row, spec) - np.array(b["pos"], float))
+    return abs(float(d[2]) - spec["pin"]["up_m"] - spec["pin"]["length"] / 2) * 1000.0
+
+
 def block_lift_mm(row, spec):
-    return (float(row["parts"]["block"]["pos"][2]) - spec["worktop_z"]) * 1000.0
+    """The centre of the block's lower face (whichever of the two that is) above the bench."""
+    b = row["parts"]["block"]; z = float(b["pos"][2]); up = float(rotm(b["quat_wxyz"])[2, 2]) * spec["block"]["size"][2]
+    return (min(z, z + up) - spec["worktop_z"]) * 1000.0
 
 
 def block_on_bench(row, spec):
     b = row["parts"]["block"]; p = np.array(b["pos"], float); t = spec["bin"]; T = np.array(t["center_xy"])
-    lift = block_lift_mm(row, spec); tl = tilt_deg(b["quat_wxyz"])
+    lift = block_lift_mm(row, spec); tl = tilt_deg(b["quat_wxyz"]); tl = min(tl, 180.0 - tl)      # either way up
     clear_of_bin = abs(p[0] - T[0]) > t["size"][0] / 2 or abs(p[1] - T[1]) > t["size"][1] / 2
     return {"ok": bool(abs(lift) <= TOL["block_rest_mm"] and tl < TOL["block_tilt_deg"] and clear_of_bin),
-            "underside_above_bench_mm": round(lift, 2), "tilt_deg": round(tl, 2), "clear_of_bin": bool(clear_of_bin)}
+            "lower_face_above_bench_mm": round(lift, 2), "tilt_deg": round(tl, 2), "clear_of_bin": bool(clear_of_bin)}
 
 
 def robot_on(row):
-    """Contact pairs of either arm (or its tool) with the pin or the block that carry a force (> 5 mN); the left arm's
-    bodies are named robot:L.<link> / tool:L.<tool>."""
+    """Contact pairs of either arm (or its tool) with the pin or the block that carry a force above TOL touch_N; the left
+    arm's bodies are named robot:L.<link> / tool:L.<tool>. F, not N: the two jaws of a grip cancel in N."""
     keys = []
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
         names = k.split("|")
-        if ("pin" in names or "block" in names) and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if ("tool:" in k or "robot:" in k) and any(p in names and ff > TOL["touch_N"][p] for p in PARTS):
             keys.append(k)
     return keys
 
@@ -102,6 +115,9 @@ def verify(ep_dir):
             ang = max(ang, 2 * math.acos(min(1.0, abs(float(q0 @ q1)))) / dt)
         r1["_lin"], r1["_ang"] = lin, ang
     final = {}
+    r_d = next((r for r in trace if driven_mm(r, spec) > TOL["driven_mm"]), None); up = None if r_d is None else block_lift_mm(r_d, spec)
+    final["driven_out_held_up"] = {"ok": bool(up is not None and up > TOL["held_up_mm"]), "t": None if r_d is None else r_d["t"],
+                                   "lower_face_above_bench_mm": None if up is None else round(up, 2)}
     t_o = next((r["t"] for r in trace if out_of_block(r, spec)), None)
     final["out_of_block"] = {"ok": t_o is not None, "t": t_o}
     final["in_bin"] = in_bin(trace[-1], spec)
@@ -119,7 +135,7 @@ def verify(ep_dir):
                                     "contacts": robot_on(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if ("pin" in k.split("|") or "block" in k.split("|")) and "floor" in k and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    if ("pin" in k.split("|") or "block" in k.split("|")) and "floor" in k.split("|") and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

@@ -14,7 +14,7 @@ TOL = dict(
     hold_s=1.0,
     speed_mps=0.01,
     spin_rps=0.1,
-    contact_N=0.005,
+    contact_N=0.05,  # the weight of one 5 g button
 )
 STAGES = ["both buttons depressed", "shaft extended", "both buttons engaged", "done"]
 BODIES = {"shaft", "plate", "buttonA", "buttonB", "pinA", "pinB"}

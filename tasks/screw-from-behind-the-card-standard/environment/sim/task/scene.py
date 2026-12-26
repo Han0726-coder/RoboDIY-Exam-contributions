@@ -5,21 +5,19 @@ A screw fell into the gap between the graphics card and the drive cage. Get it o
 An electronics service cell in a warehouse bay (the ESD bench of the CPU task). On the bench lies an open PC (on its
 side, its side panel off): the motherboard tray, a graphics card standing up from the board (its cooler 40 mm thick,
 240 mm long, 110 mm tall) and, 18 mm in front of it, the drive cage, as tall. At the bottom of the 18 mm gap between
-them, on the board, lies an M5 screw (12 mm long, its head 8.5 mm across, 3 g), 108 mm below the gap's top; a dab of
-thermal paste holds it (hidden: 0.2-0.6 N). The hand does not go into the gap, a fingertip pair does not fit round the
-screw in it, and the fingertips reach only 47 mm below the hand. A small parts tray stands on the bench.
+them, on the board, lies an M5 screw (12 mm long, its head 8.5 mm across, 3 g), loose, 108 mm below the gap's top. The
+hand does not go into the gap, a fingertip pair does not fit round the screw in it, and the fingertips reach only 46 mm
+below the hand. A small parts tray stands on the bench.
 
 Coordinates: metres, Z up; worktop (ESD mat) top z = 0.78, robot base on a riser plate at z = 0.788. Everything a tool or
 the screw can touch is a real PhysX collider (the bench, the board, the card, the drive cage, the case's walls, the
-parts tray: static; the screw: its head and shank, a rigid body); the bay and the rest of the PC are visual only.
-
-Declared mechanism (DECLARED_JOINTS: /World/Cell/Mech/): the thermal paste, a fixed joint world -> screw at its pose,
-breakForce = the hidden hold, breakTorque = the hold x 10 mm.
+parts tray: static; the screw: its head and shank, a rigid body); the bay and the rest of the PC are visual only. No
+declared mechanism, no hidden property.
 """
 import math
 
 import numpy as np
-from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema
+from pxr import Gf, UsdGeom, UsdPhysics, PhysxSchema
 
 from robodiy_sim import author as S          # USD authoring helpers, the tool station, materials (S.TEX, S.SKIES, ...)
 
@@ -30,8 +28,8 @@ LEVEL = "medium"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 112000
-FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · thermal paste = declared joint (its hold hidden)"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Hidden: how hard the thermal paste holds the screw."
+FOOTER = "Tool change and 3D print = assumed black-box service (print time charged)"
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints)."
 BT = 0.78                                     # worktop (ESD mat) top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((1.10, -0.80, 1.25), (0.50, 0.02, 0.86), 30.0)
@@ -39,8 +37,7 @@ PIP_OFF = (0.06, -0.10, 0.12)
 PIP_FOCAL = 45.0
 PARTS = {"screw": ROOT + "/Screw"}
 SEALABLE = {"screw": False}
-DECLARED_JOINTS = [ROOT + "/Mech/"]
-PASTE_J = ROOT + "/Mech/ThermalPaste"
+DECLARED_JOINTS = []                          # no declared mechanism: the screw lies loose
 HDRI = S.TEX + "/polyhaven/empty_warehouse_01_2k.hdr"
 FAST_CONTACTS = True
 
@@ -50,7 +47,6 @@ CAGE = (0.060, 0.200, 0.110)                  # the drive cage: thick (x), long 
 GAP = 0.018                                   # the gap between the cage (-x) and the card (+x)
 HEAD_R, HEAD_H, SHANK_R, SHANK_L = 0.00425, 0.0035, 0.0025, 0.0120   # the screw: head radius and height, shank radius and length
 SCREW_MASS, SCREW_MU = 0.003, 0.35
-HOLD = (0.2, 0.6)                             # the paste's hold (N; hidden)
 TRAY = (0.080, 0.060, 0.018, 0.002)           # the parts tray: x, y, tall, wall
 
 
@@ -66,7 +62,6 @@ def make_spec(seed, variant=None):
     gx, gy = 0.52 + j(0.012), 0.06 + j(0.015)                    # the gap's middle
     sx, sy, syaw = j(0.001), j(0.040), j(10.0)                   # the screw in the gap (its axis along y, turned a little)
     tx, ty = 0.44 + j(0.010), -0.22 + j(0.012)                   # the parts tray
-    hold = float(rng.uniform(*HOLD))
     r5 = lambda v: [round(float(x), 5) for x in v]   # noqa: E731
     zb = BT + BOARD[2]
     spec = {
@@ -74,10 +69,10 @@ def make_spec(seed, variant=None):
         "clear_top_z": round(zb + CARD[2] + 0.08, 5),
         "pc": {"gap_center_xy": r5([gx, gy]), "gap_x": r5([gx - GAP / 2, gx + GAP / 2]), "board_z": round(zb, 5),
                "top_z": round(zb + CARD[2], 5), "gap_y": r5([gy - CAGE[1] / 2, gy + CAGE[1] / 2])},
-        "screw": {"pos": r5([gx + sx, gy + sy, zb + HEAD_R]), "yaw_deg": round(90.0 + syaw, 3), "hold_N": round(hold, 3)},
+        "screw": {"pos": r5([gx + sx, gy + sy, zb + HEAD_R]), "yaw_deg": round(90.0 + syaw, 3)},
         "tray": {"center_xy": r5([tx, ty]), "top_z": round(BT + 0.002, 5), "rim_z": round(BT + TRAY[2], 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["screw.hold_N (how hard the thermal paste holds the screw)"],
+        "hidden": [],
     }
     return spec
 
@@ -259,25 +254,6 @@ def add_task(A, spec):
     return {"pc": P, "tray": T, "screw": PS}
 
 
-def _quat_z(deg):
-    a = math.radians(deg) / 2
-    return Gf.Quatf(math.cos(a), 0.0, 0.0, math.sin(a))
-
-
-def post_build(H, spec):
-    """Declared mechanism: the thermal paste, a fixed joint world -> screw at its pose (breakForce = the hidden hold,
-    breakTorque = the hold x 10 mm)."""
-    stage = H["stage"]; s = spec["screw"]
-    UsdGeom.Scope.Define(stage, ROOT + "/Mech")
-    k = UsdPhysics.FixedJoint.Define(stage, PASTE_J)
-    k.CreateBody1Rel().SetTargets([Sdf.Path(PARTS["screw"])])
-    k.CreateLocalPos0Attr().Set(Gf.Vec3f(*[float(v) for v in s["pos"]])); k.CreateLocalRot0Attr().Set(_quat_z(s["yaw_deg"]))
-    k.CreateLocalPos1Attr().Set(Gf.Vec3f(0.0, 0.0, 0.0)); k.CreateLocalRot1Attr().Set(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
-    k.CreateBreakForceAttr(float(s["hold_N"])); k.CreateBreakTorqueAttr(float(s["hold_N"]) * 0.010)
-    k.CreateCollisionEnabledAttr(False); k.CreateJointEnabledAttr(True)
-    return {"thermal_paste": PASTE_J}
-
-
 def add_lights(A, spec):
     return S.add_rect_lights(A, [("HighBay", (0.3, 0.1, 3.2), (1.8, 0.5), 1500., 6200.),
                                  ("KeyFront", (1.9, -1.2, 2.0), (1.2, 0.9), 550., 5600.),
@@ -328,7 +304,7 @@ def extra_state(env):
     g = screw_geom(env.spec, env.part_state("screw"))
     if not st["free"] and g["up"] > 0.003:
         st["free"] = True
-        env.event("screw_free", label="the paste lets the screw go")
+        env.event("screw_free", label="the screw comes up off the board")
     if not st["out"] and g["low"] > env.spec["pc"]["top_z"]:
         st["out"] = True
         env.event("screw_out", label="the screw is out of the gap")
@@ -341,8 +317,7 @@ def extra_state(env):
 
 def audit_extra(env):
     return {"declared_joint_changes": [],
-            "note": "the thermal paste is a fixed joint world -> screw, breakForce = the hidden hold, breakTorque = the hold x "
-                    "10 mm; nothing changes it at run time. The PC and the tray are static. No pose writes to parts."}
+            "note": "no declared mechanism: the screw lies loose. The PC and the tray are static. No pose writes to parts."}
 
 
 def hud(env):
@@ -361,7 +336,7 @@ def privileged_observation(env):
                       "shank_r_m": SHANK_R, "shank_l_m": SHANK_L, "head_r_m": HEAD_R, "head_h_m": HEAD_H, "mass_kg": SCREW_MASS,
                       "in_gap": g["in_gap"], "in_tray": g["in_tray"], "lowest_z": round(g["low"], 5),
                       "note": "pos = on its axis at the head's underside; axis_xyz runs along the shank to its tip; middle_xyz "
-                              "= on its axis 4 mm along the shank; held by the paste until pulled harder than it holds (not reported)"}}
+                              "= on its axis 4 mm along the shank"}}
     pc = sp["pc"]; t = sp["tray"]
     fx = {"pc": {"gap_center_xy": pc["gap_center_xy"], "gap_x": pc["gap_x"], "gap_y": pc["gap_y"], "board_z": pc["board_z"],
                  "top_z": pc["top_z"], "gap_m": GAP, "card": "+x of the gap, 40 mm thick", "drive_cage": "-x of the gap, 60 mm thick"},
@@ -375,7 +350,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

@@ -6,10 +6,10 @@ bushing's underside above its pressed-in place in the hub), bushing_freed (the p
 hub's underside above the bench).
 
 Success = the bushing has come all the way out of the hub (its underside above the hub's top face) AND it stands
-upright in the parts tray (its axis within 15 deg of vertical, its centre inside the tray's floor, its underside within
-3 mm of the floor) AND the hub never came up off the bench (its underside never more than 3 mm above the bench top) and
+upright in the parts tray, either way up (its axis within 15 deg of vertical, its centre inside the tray's walls, its
+lower end within 3 mm of the floor) AND the hub never came up off the bench (its underside never more than 3 mm above the bench top) and
 stands upright at the end (tilt < 5 deg) AND, for the last >= 1 s, all this holds, nothing of either arm or its tool
-touches the bushing or the hub, and both are still (pose finite differences: |v| < 1 cm/s, |w| < 0.1 rad/s) AND
+touches the bushing or the hub (a touch counts from 0.5 N, on the bushing from its own weight if that is less), and both are still (pose finite differences: |v| < 1 cm/s, |w| < 0.1 rad/s) AND
 neither touched the floor AND physics integrity (both dynamic with gravity at the end; every joint on them declared).
 
 Stages (in order, each a state of the world): bushing out of the hub, bushing in the tray, done.
@@ -24,7 +24,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"out_mm": 1.0, "tilt_deg": 15.0, "tray_rest_mm": 3.0, "hub_lift_mm": 3.0, "hub_tilt_deg": 5.0, "still_lin_mps": 0.01,
-       "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5, "touch_N": 0.5}
 HUB_H = 0.056
 STAGES = ["bushing out of the hub", "bushing in the tray", "done"]
 PARTS = ("bushing", "hub")
@@ -36,6 +36,7 @@ def tilt_deg(q):
 
 
 def hub_axis(q):
+    """A part's own z axis (the hub's, the bushing's) in the world."""
     w, x, y, z = q
     return np.array([2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)])
 
@@ -51,27 +52,29 @@ def hub_lift_mm(row, spec):
 
 
 def in_tray(row, spec):
-    b = row["parts"]["bushing"]; p = np.array(b["pos"], float); t = spec["tray"]; T = np.array(t["center_xy"])
-    tl = tilt_deg(b["quat_wxyz"])
+    b = row["parts"]["bushing"]; t = spec["tray"]; T = np.array(t["center_xy"])
+    ax = hub_axis(b["quat_wxyz"]); e0 = np.array(b["pos"], float); e1 = e0 + spec["bushing"]["length"] * ax   # the tube's two ends
+    p = (e0 + e1) / 2; tl = math.degrees(math.acos(min(1.0, abs(float(ax[2])))))                              # a plain tube: either way up
     c, s = math.cos(math.radians(t["yaw_deg"])), math.sin(math.radians(t["yaw_deg"]))
     dx, dy = p[0] - T[0], p[1] - T[1]
     lx, ly = c * dx + s * dy, -s * dx + c * dy                    # in the tray's frame
     ix, iy = t["size"][0] / 2 - 0.004, t["size"][1] / 2 - 0.004    # inside the walls
     inside = abs(lx) <= ix and abs(ly) <= iy
-    dz = (p[2] - t["floor_z"]) * 1000
+    dz = (min(e0[2], e1[2]) - t["floor_z"]) * 1000
     return {"ok": bool(inside and tl < TOL["tilt_deg"] and -1.0 <= dz <= TOL["tray_rest_mm"]),
             "offset_from_tray_centre_mm": [round(lx * 1000, 1), round(ly * 1000, 1)],
             "underside_above_tray_floor_mm": round(dz, 2), "tilt_deg": round(tl, 2)}
 
 
-def robot_on(row):
-    """Contact pairs of either arm (or its tool) with the bushing or the hub that carry a force (> 5 mN); the left arm's
-    bodies are named robot:L.<link> / tool:L.<tool>."""
+def robot_on(row, spec):
+    """Contact pairs of either arm (or its tool) that touch the hub (from 0.5 N) or the bushing (from its own weight, if
+    that is less); the left arm's bodies are named robot:L.<link> / tool:L.<tool>."""
+    light = min(TOL["touch_N"], 9.81 * spec["bushing"]["mass"])
     keys = []
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
         names = k.split("|")
-        if ("bushing" in names or "hub" in names) and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if ("bushing" in names or "hub" in names) and ("tool:" in k or "robot:" in k) and ff >= (light if "bushing" in names else TOL["touch_N"]):
             keys.append(k)
     return keys
 
@@ -99,18 +102,18 @@ def verify(ep_dir):
     ht = tilt_deg(trace[-1]["parts"]["hub"]["quat_wxyz"])
     final["hub_on_bench"] = {"ok": bool(lifts[i_max] <= TOL["hub_lift_mm"] and ht < TOL["hub_tilt_deg"] and abs(lifts[-1]) <= TOL["hub_lift_mm"]),
                              "max_lift_mm": round(lifts[i_max], 2), "t_max_lift": trace[i_max]["t"], "final_tilt_deg": round(ht, 2)}
-    tch = robot_on(trace[-1])
+    tch = robot_on(trace[-1], spec)
     final["released"] = {"ok": bool(not tch), "tool_contacts": tch}
     final["still"] = {"ok": bool(trace[-1].get("_lin", 0) < TOL["still_lin_mps"] and trace[-1].get("_ang", 0) < TOL["still_ang_rps"]),
                       "lin_mps": round(trace[-1].get("_lin", 0), 5), "ang_rps": round(trace[-1].get("_ang", 0), 5)}
     tf = trace[-1]["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
-        if robot_on(r) or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"] or not in_tray(r, spec)["ok"]:
-            hold_ok = False; bad = {"t": r["t"], "in_tray": in_tray(r, spec)["ok"], "contacts": robot_on(r)}; break
+        if robot_on(r, spec) or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"] or not in_tray(r, spec)["ok"]:
+            hold_ok = False; bad = {"t": r["t"], "in_tray": in_tray(r, spec)["ok"], "contacts": robot_on(r, spec)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if ("bushing" in k.split("|") or "hub" in k.split("|")) and "floor" in k and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    if ("bushing" in k.split("|") or "hub" in k.split("|")) and "floor" in k.split("|") and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

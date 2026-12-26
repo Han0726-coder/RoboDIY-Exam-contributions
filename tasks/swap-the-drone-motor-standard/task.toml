@@ -1,0 +1,60 @@
+# A RoboDIY Exam task (interactive mode): swap-the-drone-motor-standard; `robodiy sync` derives its twin swap-the-drone-motor-privileged.
+schema_version = "1.4"
+artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
+
+[task]
+name = "robodiy-exam/swap-the-drone-motor-standard"
+description = "Swap the worn motor of a camera drone: propeller nut, propeller, lid, plug and two deep screws off, the new motor in, everything back on; the stock fingers fit none of the gaps and wells and cannot hold the smooth hub."
+keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
+
+[metadata]
+title = "Drone motor swap: propeller, plug, screws and new motor"
+setting = "electronics"
+mode = "standard"                         # standard (sensors only) | privileged (the derived twin)
+simulator = "isaac-sim-5.1"
+robot = "Franka Panda, one arm, fixed base"
+diy = 5                                   # tools the reference solution prints
+tool_changes = 9                          # tool changes in the reference solution
+stages = ["propeller nut off", "propeller off", "plug out", "screws undone", "worn motor in the bin", "new motor seated", "screws tight", "plug clicked in", "lid shut", "propeller on", "nut tight", "done"]
+hidden_property = ["propeller nut's thread hand (right or left)", "each screw's thread hand (at most one is left-hand)", "friction torques (nut 0.60-0.90 N m, screws 0.35-0.60 N m)", "force that holds the propeller on its shaft (20-35 N)", "force of the lid's clip (5-10 N)", "the plug's grip once its tab is pressed (6-12 N) and the force to push it home (4-8 N)", "pull of the motor's magnets (12-25 N)"]
+public_seed = 11                          # the task's scene in this repository
+sim_budget_s = 2100                       # simulated seconds per episode (the reference uses about 1000 s with its five prints)
+max_prints = 5                            # the reference needs five printed tools
+workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.80], z = [0.775, 1.53] }   # as the scene's workspace(spec)
+authors = ["Yunbei Zhang"]
+license = "CC-BY-4.0"
+expert_time_estimate_hours = 12.0
+protocol = "robodiy/0.2"
+
+[agent]
+timeout_sec = 7200.0                      # the agent's time budget (wall clock; prints at the station count)
+network_mode = "allowlist"
+allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com"]
+
+[environment]
+build_timeout_sec = 3600.0
+cpus = 8                                  # the printer's collision decomposition uses 8 threads (./print_check.sh)
+memory_mb = 8192
+storage_mb = 20480
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[verifier.environment]
+build_timeout_sec = 3600.0
+cpus = 2
+memory_mb = 8192
+
+# when the agent's time is up (or it finished): stop what it left running, then let the robot service end the episode,
+# write its record and render the video by replaying the episode (ROBODIY_VIDEO=0: no video)
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 60
+
+[[verifier.collect]]
+service = "sim"
+command = "/opt/conda/envs/behavior/bin/python /opt/robodiy/runtime/finalize.py --data /data"
+timeout_sec = 3000

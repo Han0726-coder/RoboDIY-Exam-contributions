@@ -3,7 +3,7 @@
 Put the slide on the microscope's stage under its two clips, its sample under the objective.
 
 A molecular-biology lab. A glass microscope slide (75 x 25 x 1 mm, a frosted label at one end, a stained sample under
-a 22 mm cover glass in its middle) lies flat in a shallow tray on the bench, its length along y. Beside it stands an
+a 22 mm cover glass in its middle) lies flat in the recess of a tray on the bench, flush with its rim, its length along y. Beside it stands an
 upright microscope facing the robot: its stage (140 x 140 mm) 115 mm above the bench, the objective 16 mm above the
 stage's middle under a nosepiece 80 mm across, the head and the arm above and behind. Two spring clips stand on the
 stage behind the optical axis, 56 mm apart, their tips pointing toward the robot: a slide pushed in from the front
@@ -47,7 +47,8 @@ SLIDE = (0.075, 0.025, 0.001)                 # the slide: long (its x), wide, t
 LABEL = 0.020                                 # its frosted label: this long at its +x end
 COVER = (0.022, 0.00017)                      # the cover glass in its middle: square, thick
 SLIDE_MASS, SLIDE_MU = 0.020, 0.30
-TRAY = (0.110, 0.060, 0.006, 0.0005)          # the slide tray: x, y, height, its recess's depth
+TRAY = (0.060, 0.110, 0.0065, 0.0010)         # the slide tray: x, y, height, its recess's depth (the slide's thickness: no edge to pinch)
+RIM = (0.013, 0.016)                          # its rims' width at the x and the y sides: the recess is 34 x 78 mm
 ZS = 0.115                                    # the stage's top above the bench
 STAGE = (0.140, 0.140, 0.010)
 OBJ = (0.013, 0.016, 0.065)                   # the objective: radius, its tip above the stage, its top above the stage
@@ -222,16 +223,20 @@ def add_task(A, spec):
     Tr = ROOT + "/Tray"; tm = A.mat("TrayGrey", (.30, .32, .35), .6); pt = A.pmat("tray", .4, .35)
     A.box(Tr + "/Base", (tx, ty, BT + (Th - Td) / 2), (Tx, Ty, Th - Td), tm, .001)
     A.collider_box(Tr + "/BaseCol", (tx, ty, BT + (Th - Td) / 2), (Tx, Ty, Th - Td), pt, .0003)
-    for k, (c_, s_) in enumerate((((tx, ty - Ty / 2 + 0.008, BT + Th - Td / 2), (Tx, 0.016, Td)), ((tx, ty + Ty / 2 - 0.008, BT + Th - Td / 2), (Tx, 0.016, Td)))):
+    rx, ry = RIM; zr = BT + Th - Td / 2
+    for k, (c_, s_) in enumerate((((tx, ty - Ty / 2 + ry / 2, zr), (Tx, ry, Td)), ((tx, ty + Ty / 2 - ry / 2, zr), (Tx, ry, Td)),
+                                  ((tx - Tx / 2 + rx / 2, ty, zr), (rx, Ty - 2 * ry, Td)), ((tx + Tx / 2 - rx / 2, ty, zr), (rx, Ty - 2 * ry, Td)))):
         A.box(Tr + f"/Rim{k}", c_, s_, tm, .0002)
+        A.collider_box(Tr + f"/Rim{k}Col", c_, s_, pt, .0002)
     # the slide
     sl = spec["slide"]; G = PARTS["slide"]; L, W, T = SLIDE
     S._rigid(A, G, (sl["xy"][0], sl["xy"][1], t["floor_z"]), float(sl["yaw_deg"]), SLIDE_MASS)
     glass = A.mat("SlideGlass", (.80, .88, .90), .05, 0.0, opacity=0.45)
-    A.box(G + "/Glass", (0.0, 0.0, T / 2), SLIDE, glass, .0002)
+    # clear glass up to the label, an opaque block under it: the renderer shows nothing opaque that lies on the clear glass
+    A.box(G + "/Glass", (-LABEL / 2, 0.0, T / 2), (L - LABEL, W, T), glass, .0002)
     A.collider_box(G + "/GlassCol", (0.0, 0.0, T / 2), SLIDE, A.pmat("slide_glass", SLIDE_MU, SLIDE_MU - 0.05), .0002)
-    A.box(G + "/Label", (L / 2 - LABEL / 2, 0.0, T + 0.00005), (LABEL, W - 0.001, 0.0001), A.mat("FrostedLabel", (.93, .93, .91), .9), .00002)
-    A.box(G + "/LabelInk", (L / 2 - LABEL / 2, 0.0, T + 0.00011), (0.010, 0.014, 0.00002), A.mat("LabelInk", (.15, .15, .55), .6), .00001)
+    A.box(G + "/Label", (L / 2 - LABEL / 2, 0.0, T / 2), (LABEL, W, T), A.mat("FrostedLabel", (.93, .93, .91), .9), .0002)
+    A.box(G + "/LabelInk", (L / 2 - LABEL / 2, 0.0, T + 0.00002), (0.010, 0.014, 0.00004), A.mat("LabelInk", (.15, .15, .55), .6), .00001)
     A.box(G + "/Cover", (0.0, 0.0, T + COVER[1] / 2), (COVER[0], COVER[0], COVER[1]), A.mat("CoverGlass", (.85, .92, .95), .05, 0.0, opacity=0.35), .00002)
     A.prism(G + "/Sample", (0.0, 0.0, T + 0.00003), 0.007, 0.00005, A.mat("SampleStain", (.62, .25, .55), .6), 24)
     return {"microscope": P, "tray": Tr, "slide": G}
@@ -350,7 +355,8 @@ def privileged_observation(env):
                                    "post_x": m["clip_x"][3], "width_m": CLIP_W, "gap_m": CLIP_GAP,
                                    "note": "static, their tips pointing toward -x; a slide pushed in along +x goes under them; their "
                                            "tips' springs (stiffness) are not reported"}},
-          "tray": {"center_xy": t["center_xy"], "floor_z": t["floor_z"], "size_m": list(TRAY[:3])},
+          "tray": {"center_xy": t["center_xy"], "floor_z": t["floor_z"], "size_m": list(TRAY[:3]),
+                   "recess_m": [round(TRAY[0] - 2 * RIM[0], 4), round(TRAY[1] - 2 * RIM[1], 4), TRAY[3]]},
           "worktop_z": BT, "robot_base_xyz": sp["robot_base"],
           "tool_station_center_xy": sp["station"]["center_xy"], "tool_station_top_z": sp["station"]["top_z"]}
     return {"objects": objs, "fixtures": fx}
@@ -360,7 +366,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
+                         "further_up": "21 wide, 24 thick from 35 mm above the tip on",
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

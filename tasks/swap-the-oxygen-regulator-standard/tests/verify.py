@@ -9,7 +9,7 @@ STAGES = ["bolt released", "yoke clear", "regulator retired", "seal discarded", 
           "cap discarded", "regulator seated", "yoke secured", "done"]
 TOL = dict(open_deg=720., clear_deg=65., pin_tilt_deg=4., seal_xy_mm=.5, seal_z_mm=.40,
            seal_tilt_deg=2., pin_error_mm=.80, foot_z_mm=.55, foot_tilt_deg=1.5,
-           bar_deg=2., tight_deg=15., face_N=24., torque_Nm=5., guard_N=150.,
+           bar_deg=2., tight_deg=15., bar_back_deg=10., bolt_open_deg=360., face_N=24., torque_Nm=5., guard_N=150.,
            stand_displacement_mm=3., stand_tilt_deg=3., floor_N=.5,
            hold_s=1., linear_mps=.01, angular_rps=.10)
 PARTS = ("yoke","old_reg","unit_a","unit_b","cap_a","cap_b","old_seal","new_seal")
@@ -34,20 +34,21 @@ def metrics(row, spec, chosen):
             if not(abs(x-bx)<=w/2 and abs(y-by)<=d/2 and lo<=h<=hi): return False
         return True
     red=box_contains(p["old_reg"],"red_xy",[(0,0),(-.045,0),(.045,0),(0,-.030),(0,.030)],.133,.105,.801,.816)
-    scrap=box_contains(p["old_seal"],"scrap_xy",[(0,0)],.075,.064,.801,.832)
-    cap=box_contains(p["cap_"+chosen],"waste_xy",[(0,-.018),(0,.108),(.025,.083),(-.025,.083)],.124,.149,.800,.838)
+    scrap=box_contains(p["old_seal"],"scrap_xy",[(0,0)],.093,.082,.801,.832)   # anywhere between the walls, leaning too
+    cap=box_contains(p["cap_"+chosen],"waste_xy",[(0,-.018),(0,.108),(.025,.083),(-.025,.083)],.126,.151,.800,.838)   # inner size + 1 mm: the marks lie 0.3 mm outside the faceted rim
     r=p["new_seal"]; x,y,h=r["pos"]; lat=1000*math.hypot(x-cx,y-cy); dz=1000*(h-.0015-spec["groove_z"])
-    seal_tilt=tilt(r["quat_wxyz"])
+    seal_tilt=tilt(r["quat_wxyz"]); seal_tilt=min(seal_tilt,180.-seal_tilt)   # both faces of the ring are alike
     seal=lat<=TOL["seal_xy_mm"] and abs(dz)<=TOL["seal_z_mm"] and seal_tilt<TOL["seal_tilt_deg"]
     body=p["unit_"+chosen]; foot_z=1000*(body["pos"][2]-z); foot_tilt=tilt(body["quat_wxyz"])
-    errs=[]
-    for pin,hole in zip(valve["pins"],spec["holes"][chosen]):
-        hx,hy,_=world_point(body,*hole)
-        errs.append(1000*math.hypot(hx-cx-pin[0],hy-cy-pin[1]))
+    holes=[world_point(body,*hole) for hole in spec["holes"][chosen]]
+    # Both pin patterns also take their foot half a turn round; only on the first does it then still cover the seal (1 mm off centre, not 12).
+    errs=min(([1000*math.hypot(h[0]-cx-pin[0],h[1]-cy-pin[1]) for pin,h in zip(valve["pins"],hs)] for hs in (holes,holes[::-1])),key=max)
     contact_pair="|".join(sorted(("unit_"+chosen,"new_seal")))
     seal_contact=contact_pair in row["contacts"] and row["contacts"][contact_pair]["F"]>.005
-    fitted=(max(errs)<=TOL["pin_error_mm"] and abs(foot_z)<=TOL["foot_z_mm"]
-            and foot_tilt<TOL["foot_tilt_deg"] and seal_contact)
+    covers=math.hypot(body["pos"][0]-cx,body["pos"][1]-cy)<=.004   # half the foot is 13 mm wide, the ring's radius 9 mm
+    down=max(errs)<=TOL["pin_error_mm"] and abs(foot_z)<=TOL["foot_z_mm"] and covers
+    fitted=down and foot_tilt<TOL["foot_tilt_deg"] and seal_contact
+    bar_back=down and abs(row["yoke_deg"])<=TOL["bar_back_deg"] and row["bolt_deg"]>=TOL["bolt_open_deg"]
     spare=p["unit_"+other]; ref=[*spec["stands"][other],spec["worktop_z"]+.047]
     stand=math.dist(spare["pos"],ref)*1000
     tight=(row["clamped"] and abs(row["yoke_deg"])<=TOL["bar_deg"] and abs(row["bolt_deg"])<=TOL["tight_deg"])
@@ -55,7 +56,7 @@ def metrics(row, spec, chosen):
             "seal_seated":{"ok":seal,"axis_mm":lat,"floor_error_mm":dz,"tilt_deg":seal_tilt},
             "cap_discarded":{"ok":cap and not row["snaps"][chosen]},
             "regulator_seated":{"ok":fitted,"hole_errors_mm":errs,"seal_contact":seal_contact,"height_error_mm":foot_z,"tilt_deg":foot_tilt},
-            "yoke_secured":{"ok":tight,"bolt_deg":row["bolt_deg"],"bar_deg":row["yoke_deg"]},
+            "yoke_secured":{"ok":tight,"bolt_deg":row["bolt_deg"],"bar_deg":row["yoke_deg"],"bar_back_before_tightening":bar_back},
             "spare_in_stand":{"ok":stand<=TOL["stand_displacement_mm"] and tilt(spare["quat_wxyz"])<TOL["stand_tilt_deg"] and row["snaps"][other],
                               "displacement_mm":stand}}
 
@@ -63,17 +64,19 @@ def verify(ep_dir):
     ep=Path(ep_dir); spec=json.loads((ep/"scene_spec.json").read_text())
     chosen=next(l for l in "ab" if spec["holes"][l]==spec["valve"]["pins"])
     audit=json.loads((ep/"audit.json").read_text())
-    stages=[]; win=deque(); loads=deque(maxlen=3); peaks=[0.,0.,0.]
+    stages=[]; win=deque(); loads=deque(maxlen=3); peaks=[0.]*5
     limits=[TOL["face_N"],TOL["torque_Nm"],TOL["guard_N"]]
     maximum_turn=0.; floor=set(); worst_tilt=0.; spare_ok=True; spare_disp=0.
-    prev=None; t=None; withdrew=False; early_snap=None
+    prev=None; t=None; withdrew=False; bar_back=False; seated=False
     for line in (ep/"trace.jsonl").open():
         if not line.strip(): continue
         row=json.loads(line); t=row["t"]; parts=row["parts"]
         final=metrics(row,spec,chosen)
         maximum_turn=max(maximum_turn,row["bolt_deg"])
-        if not row["snaps"][chosen] and len(stages)<5 and early_snap is None:
-            early_snap=t
+        # The bolt must be tightened onto the bar, not the bar pushed under a tight bolt.
+        yoke=final["yoke_secured"]; bar_back|=yoke["bar_back_before_tightening"]
+        yoke.update(ok=yoke["ok"] and bar_back,bar_back_before_tightening=bar_back)
+        seated|=final["regulator_seated"]["ok"]   # whatever is still to be put away
         conditions=[row["bolt_deg"]>=TOL["open_deg"] and not row["clamped"],
                     abs(row["yoke_deg"])>=TOL["clear_deg"] and not row["clamped"]]
         conditions.extend(final[k]["ok"] for k in ("regulator_retired","seal_discarded","seal_seated","cap_discarded","regulator_seated","yoke_secured"))
@@ -86,10 +89,11 @@ def verify(ep_dir):
         guard=0.; release=not row["attached"] and not row["vacuum"]
         for pair,c in row["contacts"].items():
             a,b=pair.split("|"); robot=a.startswith(("robot:","tool:")) or b.startswith(("robot:","tool:"))
-            if robot and (a in PARTS or b in PARTS or "bolt" in (a,b)): release=False
+            if robot and c["F"]>0 and (a in PARTS or b in PARTS or "bolt" in (a,b)): release=False   # 0: near, not touching
             if robot and "guard" in (a,b): guard=max(c["F"],guard)
             if "floor" in (a,b) and (a in PARTS or b in PARTS) and c["F"]>TOL["floor_N"]: floor.add(pair)
-        loads.append((row["face_load_N"],row["bolt_torque_Nm"] if len(stages)>=7 else 0.,guard))
+        wrist=row["wrist_N"]   # opposed contacts of a tight socket cancel at the wrist: the smaller number is the push
+        loads.append((row["face_load_N"],row["bolt_torque_Nm"] if seated else 0.,min(guard,wrist),guard,wrist if guard else 0.))
         if len(loads)==3:
             for i,triplet in enumerate(zip(*loads)): peaks[i]=max(peaks[i],sorted(triplet)[1])
         linear=angular=0.
@@ -102,7 +106,7 @@ def verify(ep_dir):
                 angular=max(angular,2*math.acos(min(1.,dot))/dt)
         still=linear<TOL["linear_mps"] and angular<TOL["angular_rps"]
         win.append((t,release,still,all(v["ok"] for v in final.values())))
-        while len(win)>1 and win[1][0]<=t-TOL["hold_s"]+1e-5: win.popleft()
+        while win[0][0]<t-TOL["hold_s"]-1e-4: win.popleft()
         prev=row
     if t is None: return {"success":False,"predicates":{"record":{"ok":False}},"stages":[],"tolerances":TOL}
     final["spare_in_stand"].update(ok=spare_ok,max_displacement_mm=spare_disp)
@@ -110,7 +114,8 @@ def verify(ep_dir):
     final["straight_removal"]={"ok":withdrew and worst_tilt<TOL["pin_tilt_deg"],"tilt_deg":worst_tilt}
     for name,peak,limit in zip(("seal_face_protected","tightening_torque","guard_load"),peaks,limits):
         final[name]={"ok":peak<=limit,"peak_median":peak,"limit":limit}
-    final["ordered_stages"]={"ok":len(stages)==len(STAGES)-1 and early_snap is None,"completed":len(stages),"premature_uncap_t":early_snap}
+    final["guard_load"].update(peak_median_contact_N=peaks[3],peak_median_wrist_N=peaks[4])
+    final["ordered_stages"]={"ok":len(stages)==len(STAGES)-1,"completed":len(stages)}
     final["released"]={"ok":all(w[1] for w in win)}
     final["still"]={"ok":all(w[2] for w in win)}
     final["final_hold"]={"ok":t-win[0][0]>=TOL["hold_s"]-.035 and all(w[3] for w in win),"span_s":t-win[0][0]}

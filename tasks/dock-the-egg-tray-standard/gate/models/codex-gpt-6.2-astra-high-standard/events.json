@@ -1,0 +1,156 @@
+[
+ {
+  "t": 28.825,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 29.4,
+  "stopped_by": "force",
+  "lag_mm": 0.15,
+  "held": [],
+  "remaining_mm": 2.32
+ },
+ {
+  "t": 49.19167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.29,
+  "stopped_by": "force",
+  "lag_mm": 0.44,
+  "held": [
+   "egg_orange"
+  ],
+  "remaining_mm": 10.09
+ },
+ {
+  "t": 74.89167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_carrier"
+ },
+ {
+  "t": 87.44167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.08,
+   0.58,
+   1.05
+  ]
+ },
+ {
+  "t": 88.44167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_carrier",
+  "name": "carrier",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/carrier/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 88.44167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_carrier",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 93.225,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_carrier"
+ },
+ {
+  "t": 97.02501,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.582,
+  "duration_s": 5.73
+ },
+ {
+  "t": 130.42501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.57,
+  "stopped_by": "force",
+  "lag_mm": 0.33,
+  "held": [
+   "carton"
+  ],
+  "remaining_mm": 6.74
+ },
+ {
+  "t": 157.07501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.58,
+  "stopped_by": "force",
+  "lag_mm": 0.69,
+  "held": [
+   "plate"
+  ],
+  "remaining_mm": 5.17
+ },
+ {
+  "t": 163.34168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_carrier",
+  "to_tool": "D_tray_pusher"
+ },
+ {
+  "t": 174.02501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.08,
+   0.58,
+   1.05
+  ]
+ },
+ {
+  "t": 175.02501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_tray_pusher",
+  "name": "tray_pusher",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/tray_pusher/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 175.02501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_carrier",
+  "to_tool": "D_tray_pusher",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 179.55834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_tray_pusher"
+ }
+]

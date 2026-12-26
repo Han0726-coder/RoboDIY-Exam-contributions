@@ -1,0 +1,96 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_five_handle_carrier"
+ },
+ {
+  "t": 7.825,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.12
+  ]
+ },
+ {
+  "t": 8.825,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_five_handle_carrier",
+  "name": "five_handle_carrier",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/five_handle_carrier/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.825,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_five_handle_carrier",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.875,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_five_handle_carrier"
+ },
+ {
+  "t": 22.10833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_five_handle_carrier",
+  "to_tool": "D_five_handle_carrier"
+ },
+ {
+  "t": 30.875,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.12
+  ]
+ },
+ {
+  "t": 31.875,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_five_handle_carrier",
+  "to_tool": "D_five_handle_carrier",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 36.925,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_five_handle_carrier"
+ },
+ {
+  "t": 51.44167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.55,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [],
+  "remaining_mm": 2.57
+ }
+]

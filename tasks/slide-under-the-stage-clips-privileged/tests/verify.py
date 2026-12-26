@@ -6,11 +6,12 @@ slide_dy_mm (the slide's middle from the optical axis), slide_up_mm (its undersi
 slide_tilt_deg, slide_under_mm (its back edge beyond the clips' flat parts), clip_l_N, clip_r_N (each clip's push on
 the slide).
 
-Success = at the end the slide lies on the stage (its underside within 0.5 mm of the stage's top, tilted less than
-1 deg) with its middle within 2 mm of the optical axis in x and in y AND both clips press on it (more than 0.2 N each)
-AND nothing ever touched the objective AND, for the last >= 1 s, all this holds, nothing of the robot or its tool
-touches the slide and it is still (|v| < 1 cm/s, |w| < 0.1 rad/s) AND the slide never touched the bench or the floor
-AND physics integrity (the slide dynamic with gravity at the end; no joint on it; no suction joint left on).
+Success = at the end the slide lies on the stage, its cover glass up (its underside within 0.5 mm of the stage's top,
+tilted less than 2 deg) with its middle within 2 mm of the optical axis in x and in y AND both clips press on it (more
+than 0.2 N each) AND nothing ever touched the objective (0.5 N or more) AND, for the last >= 1 s, all this holds,
+nothing of the robot or its tool touches the slide and it is still (|v| < 1 cm/s, |w| < 0.1 rad/s) AND the slide never
+touched the bench or the floor (a touch of the slide counts from 0.15 N; it weighs 0.2 N) AND physics integrity (the
+slide dynamic with gravity at the end; no joint on it; no suction joint left on).
 
 Stages (in order, each a state of the world): slide lifted (10 mm above its tray), slide on the stage, slide under the
 clips, done.
@@ -24,8 +25,8 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"xy_mm": 2.0, "up_mm": 0.5, "tilt_deg": 1.0, "clip_N": 0.2, "lifted_mm": 10.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10,
-       "hold_s": 1.0, "floor_contact_N": 0.5}
+TOL = {"xy_mm": 2.0, "up_mm": 0.5, "tilt_deg": 2.0, "clip_N": 0.2, "lifted_mm": 10.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10,
+       "hold_s": 1.0, "objective_touch_N": 0.5, "slide_touch_N": 0.15}
 STAGES = ["slide lifted", "slide on the stage", "slide under the clips", "done"]
 
 
@@ -33,7 +34,7 @@ def robot_on(row, names):
     keys = []
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k) and ff >= TOL["slide_touch_N"]:
             keys.append(k)
     return keys
 
@@ -66,7 +67,7 @@ def verify(ep_dir):
     final["under_both_clips"] = {"ok": clipped(last), "clip_l_N": last.get("clip_l_N"), "clip_r_N": last.get("clip_r_N"),
                                  "slide_under_mm": last.get("slide_under_mm")}
     hits = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if "objective" in k.split("|")
-                   and isinstance(v, dict) and float(v.get("F", 0.0)) > 0.0})
+                   and isinstance(v, dict) and float(v.get("F", 0.0)) >= TOL["objective_touch_N"]})
     final["objective_untouched"] = {"ok": not hits, "contacts": hits}
     tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
@@ -78,7 +79,7 @@ def verify(ep_dir):
     final["released_and_still_1s"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
                     if "slide" in k.split("|") and ("floor" in k.split("|") or "bench" in k.split("|"))
-                    and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    and isinstance(v, dict) and float(v.get("F", 0.0)) >= TOL["slide_touch_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

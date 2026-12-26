@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/bearing-press-hidden-stub-privileged"
-description = "Press a ball bearing, started into a bore in a steel housing, down onto the bore's floor: a shaft stub of hidden height stands up through the bearing, so a flat driver stops on it, and the stock fingertips do not fit between the stub and the bore's wall; how hard the bearing goes in is hidden too."
+description = "Press a ball bearing, started into a bore in a steel housing, down onto the bore's floor: a shaft stub of hidden height stands up through the bearing, so a flat driver stops on it, and the upright stock fingertips do not fit between the stub and the bore's wall; how hard the bearing goes in is hidden too."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

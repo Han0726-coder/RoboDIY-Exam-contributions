@@ -22,9 +22,9 @@ contacts, gravity on), at the east end of the kitchen island, facing west over t
 - South of the robot: an empty low square side table, where the dome can wait.
 - A grey tool-station cabinet with a black box on top (red rim stripes) stands north of the robot. The robot starts with
   its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
-  designs printed and mounted (`request_tool D:<name>`).
+  designs printed and mounted (`request_tool D:<name>`). No object here can be held by a vacuum cup.
 
-Success is judged on the episode:
+Success is judged on the episode (a touch counts from 0.5 N):
 
 - **Pizza on the board:** at the end it touches only the board, its centre is within 40 mm of the board's centre, its
   underside is between 3 mm below and 12 mm above the board's top face, and it is tilted less than 10°.
@@ -41,9 +41,9 @@ Success is judged on the episode:
   and its tools.
 - **Board cleared first:** before the pizza first touches the board, the dome has been carried off the board (for at
   least 0.5 s it touched only the robot or its tool) and has stood still on the side table, touching only the table, for
-  at least 1 s; when the pizza first touches the board, the dome no longer touches it.
+  at least 1 s; when the pizza first touches the board, the dome no longer touches the board.
 
-None of the first two conditions holds at the start.
+Neither of the first two conditions holds at the start.
 
 What differs from scene to scene: where the sheet lies on the island and where the pizza lies in it, the pizza's size
 (264–302 mm across) and rotation, the board's exact place (the dome stands on it, centred), the dome's rotation, the
@@ -59,13 +59,14 @@ Conventions:
   for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
   `yaw_deg = 0` the jaws close along world y; at `yaw_deg = ψ` a flange tool's x axis points along world
   (cos ψ, sin ψ, 0). Because the robot faces −x, its wrist is mid-range at `yaw_deg` near 180: `move_hand` accepts a
-  yaw within 170° of 180 (that is, any yaw except −10…10).
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+  yaw within 170° of 180 (that is, any yaw except −10…10; the default, 0, is refused, so always give one).
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaw
-  drive pushes with up to its force limit in either direction (closing or opening).
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaw drive pushes with up to its force limit in either direction
+  (closing or opening).
 - The arm cannot move the hand in a straight line past its own base: go round the front of the base (over the island).
 
 ## How you control the robot
@@ -86,8 +87,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

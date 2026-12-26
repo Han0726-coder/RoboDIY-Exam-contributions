@@ -27,7 +27,7 @@ TOL = {"bowl_r_mm": 35.0, "bowl_up_mm": 5.0, "infuser_tilt_deg": 15.0,
        "egg_r_mm": 10.0, "egg_up_mm": 6.0, "egg_tilt_deg": 30.0, "force_window_s": 0.1,
        "bin_xy_mm": 50.0, "bin_up_mm": 45.0,
        "tray_x_mm": 140.0, "tray_y_mm": 210.0, "tray_up_mm": 25.0, "spill_deg": 10.0, "carafe_moved_mm": 30.0,
-       "still_mm": 2.0, "hold_s": 1.0, "dropped_N": 0.05}
+       "still_mm": 2.0, "hold_s": 1.0, "touch_N": 0.1}      # touch_N: a touch counts from here (the cap weighs 0.12 N)
 STAGES = ["lid off the teapot", "infuser in the drip bowl", "lid back on the teapot", "toast on the plate", "egg in the egg cup",
           "cap in the bin", "spoon on the tray", "done"]
 PARTS = ("lid", "infuser", "slice", "egg", "cap", "spoon", "carafe")
@@ -39,9 +39,9 @@ def pairs(row):
         yield k.split("|"), float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
 
 
-def robot_on(row, parts):
-    """Contact pairs of the robot or its tool with the parts that carry a force (> 5 mN), and their sum (N)."""
-    hits = [("|".join(n), f) for n, f in pairs(row) if any(p in n for p in parts) and any(x.startswith(("tool:", "robot:")) for x in n) and f > 0.005]
+def robot_on(row, parts, least=0.005):
+    """Contact pairs of the robot or its tool with the parts that carry at least this force (N), and their sum (N)."""
+    hits = [("|".join(n), f) for n, f in pairs(row) if any(p in n for p in parts) and any(x.startswith(("tool:", "robot:")) for x in n) and f >= least]
     return [h[0] for h in hits], sum(h[1] for h in hits)
 
 
@@ -60,7 +60,7 @@ def lid_on(r):
 
 def slice_on_plate(r):
     return bool(not r.get("slice_inside", True) and num(r, "slice_plate_r_mm") <= TOL["plate_r_mm"] and num(r, "slice_above_plate_mm") <= TOL["plate_up_mm"]
-                and any("slice" in n and "plate" in n for n, _ in pairs(r)))
+                and any("slice" in n and "plate" in n and f > 0.005 for n, f in pairs(r)))
 
 
 def egg_in_cup(r):
@@ -101,7 +101,7 @@ def verify(ep_dir):
     dropped = {}
     for r in trace:
         for names, f in pairs(r):
-            if f > TOL["dropped_N"] and ("counter" in names or "floor" in names):
+            if f >= TOL["touch_N"] and ("counter" in names or "floor" in names):
                 for p in LOOSE:
                     if p in names:
                         dropped.setdefault(p, r["t"])
@@ -110,7 +110,7 @@ def verify(ep_dir):
     span = win[-1]["t"] - win[0]["t"]; bad = None
     moved = {p: max(1000.0 * math.dist(r["parts"][p]["pos"], win[0]["parts"][p]["pos"]) for r in win) for p in PARTS}
     for r in win:
-        on, _ = robot_on(r, PARTS); off = [k for k, (f, _) in PLACED.items() if not f(r)]
+        on, _ = robot_on(r, PARTS, TOL["touch_N"]); off = [k for k, (f, _) in PLACED.items() if not f(r)]
         if on or off or r.get("attached"):
             bad = {"t": r["t"], "contacts": on, "attached": r.get("attached"), "not_in_place": off}; break
     final["released_and_still_1s"] = {"ok": bool(span >= TOL["hold_s"] - 0.04 and bad is None and max(moved.values()) <= TOL["still_mm"]),

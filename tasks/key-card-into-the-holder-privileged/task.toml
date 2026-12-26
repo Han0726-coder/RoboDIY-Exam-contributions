@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/key-card-into-the-holder-privileged"
-description = "Lift a 0.8 mm hotel key card lying flat on a framed glass desk top and stand it in the narrow leaning slot of a card holder; the stock fingertips slide over the card's edge."
+description = "Lift a 0.8 mm hotel key card lying flat inside a low frame on a glass desk top and stand it in the narrow leaning slot of a card holder; the frame leaves no room for the stock fingertips beside the card's edges."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "omnigibson", "behavior-1k"]
 
 [metadata]

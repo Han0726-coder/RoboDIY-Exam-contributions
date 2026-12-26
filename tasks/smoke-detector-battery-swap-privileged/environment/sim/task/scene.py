@@ -7,7 +7,7 @@ facing +y. On the desk: the task's own smoke detector lying face-down in a servi
 small bin. Declared mechanisms: the detector's battery cover slides in a channel (a prismatic joint, 0-66 mm, its rail
 friction = a velocity drive capped at 10 N); its only handle is a 1.6 x 20 mm slot; a spring latch (a prismatic joint with
 a spring drive) at ONE end of the battery bay overhangs that end of the battery. Hidden: which end of the bay the latch is
-at (+x or -x) and its spring preload (3.5-8 N). Dynamic parts: the two batteries, the bin, the cover and the latch (the
+at (+x or -x) and its spring preload (0.6-1.3 N). Dynamic parts: the two batteries, the bin, the cover and the latch (the
 last two only along their joints).
 """
 import math
@@ -30,13 +30,14 @@ DESK_Z = 0.7892                               # breakfast_table_skczfi_1's top (
 R0, H0 = 0.065, 0.040                         # body radius / height (face-down: the battery side is up)
 BL, BW, BH = 0.0485, 0.0265, 0.0175           # 9 V battery lying flat, long axis along x (+x = terminal end)
 BXE, BY = 0.029, 0.01425                      # symmetric bay x -29..+29 mm, y -14.25..+14.25 mm
-ZF, ZC, ZL = 0.0165, 0.037, 0.034             # bay floor / channel floor / latch bottom (= battery top, 3 mm below ZC)
+ZF, ZC, ZL = 0.0165, 0.037, 0.034             # bay floor / channel floor / battery top and pocket floor (3 mm below ZC)
 NX0, NY, ZN = 0.018, 0.004, 0.0135            # lever notch in the bay floor at the latch end (|x| 18..29 mm, |y| <= 4 mm, 3 mm deep)
 CX0, CW = -0.036, 0.0255                      # channel: x >= -36 mm, |y| <= 25.5 mm, z ZC..H0 (open toward +x)
 LPX1, LPY = 0.0445, 0.0060                    # latch pocket in the latch-end wall: |x| 29..44.5 mm, |y| <= 6 mm, z ZL..ZC
-SX0, SX1, SY, ZS = -0.0325, -0.0309, 0.010, 0.0375   # cover slot (1.6 x 20 mm, floor 2.5 mm below the cover top)
+SX0, SX1, SY, ZS = -0.0325, -0.0309, 0.010, 0.0375   # cover slot (1.6 x 20 mm, 2.3 mm deep: a 0.2 mm floor)
 COVER_TRAVEL, LATCH_TRAVEL = 0.066, 0.010
 LATCH_FACE = 0.0175                           # the latch's inner face, 11.5 mm in from its end wall
+LX1 = 0.034                                   # the latch's outer end
 F_FRIC = 10.0                                 # the cover's rail friction (N)
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((-2.75, -0.55, 1.45), (-3.45, 0.25, 0.80), 24.0)
@@ -50,13 +51,13 @@ IK_SMOOTH = True
 
 
 def make_spec(seed, variant=None):
-    """The scene of a seed. Hidden: which end of the bay holds the spring latch (+x or -x) and its preload (3.5-8 N).
+    """The scene of a seed. Hidden: which end of the bay holds the spring latch (+x or -x) and its preload (0.6-1.3 N).
     Varies: the detector's place (+-30 mm, +-20 mm) and turn (+-30 deg), the new battery's place and heading (any), the
     bin's place."""
     rng = np.random.default_rng(1000 + 13 * int(seed))
     U = lambda a, b: float(rng.uniform(a, b))
     side = 1 if rng.random() < 0.5 else -1
-    preload = U(3.5, 8.0)
+    preload = U(3.5, 8.0) / 6                    # / 6: the force that the spring really had before its joint was mended
     dyaw = U(-30.0, 30.0); dxy = [-3.45 + U(-0.03, 0.03), 0.27 + U(-0.02, 0.02)]
     nyaw = U(-180.0, 180.0); nxy = [-3.22 + U(-0.03, 0.03), 0.22 + U(-0.03, 0.03)]
     bxy = [-3.70 + U(-0.03, 0.03), 0.22 + U(-0.03, 0.03)]
@@ -119,7 +120,13 @@ def detector_body(side):
     body = [piece([], 0.0, ZN)]
     for cuts in ([(1, 0, NX0)], [(-1, 0, -BXE)], [(-1, 0, -NX0), (1, 0, BXE), (0, -1, -NY)], [(-1, 0, -NX0), (1, 0, BXE), (0, 1, -NY)]):
         body.append(piece(M(cuts), ZN, ZF))                        # bay floor around the lever notch (latch end)
-    body.append(piece(M([(1, 0, -BXE)]), ZF, ZC))                  # plain end wall (opposite the latch)
+    if side > 0:
+        body.append(piece([(1, 0, -BXE)], ZF, ZC))                 # plain end wall (opposite the latch, under the closed cover)
+    else:                                                          # the +x end shows beside the closed cover: there the wall has an
+        body.append(piece([(-1, 0, -BXE)], ZF, ZL))                # empty pocket like the latch's, or it would tell the latch's end
+        for cuts in ([(-1, 0, -BXE), (1, 0, LX1), (0, -1, LPY), (0, 1, LPY)], [(-1, 0, -BXE), (0, -1, -LPY)], [(-1, 0, -BXE), (0, 1, -LPY)],
+                     [(-1, 0, -LPX1), (0, -1, LPY), (0, 1, LPY)]):
+            body.append(piece(cuts, ZL, ZC))
     for s_ in (-1, 1):
         body.append(piece([(-1, 0, BXE), (1, 0, BXE), (0, -s_, -BY)], ZF, ZC))     # side walls of the bay
     body.append(piece(M([(-1, 0, -BXE)]), ZF, ZL))                 # latch-end wall below the latch pocket
@@ -138,8 +145,9 @@ def cover_parts():
 
 def latch_points(side):
     lx0 = LATCH_FACE
-    pts = ([[lx0, y, ZL] for y in (-0.0055, 0.0055)] + [[lx0, y, ZL + 0.0005] for y in (-0.0055, 0.0055)] +     # a 10 mm chamfer
-           [[lx0 + 0.010, y, ZC - 0.0001] for y in (-0.0055, 0.0055)] + [[0.034, y, z] for y in (-0.0055, 0.0055) for z in (ZL, ZC - 0.0001)])
+    zb = ZL + 0.0003                              # 0.3 mm above the battery's top: flush, it caught on the battery's end
+    pts = ([[lx0, y, zb] for y in (-0.0055, 0.0055)] + [[lx0, y, ZL + 0.0005] for y in (-0.0055, 0.0055)] +     # a 10 mm chamfer
+           [[lx0 + 0.010, y, ZC - 0.0001] for y in (-0.0055, 0.0055)] + [[LX1, y, z] for y in (-0.0055, 0.0055) for z in (zb, ZC - 0.0001)])
     return [[side * p[0], p[1], p[2]] for p in pts]
 
 
@@ -334,22 +342,32 @@ def add_bin(A, spec):
 
 
 def post_build(H, spec):
-    """Declared mechanisms: the cover's rail and the spring latch, prismatic joints between the world (where the fixed
-    detector body is) and the cover / the latch along the detector's x. Rail friction = a velocity drive (target 0) whose
-    force is capped at the friction force; the latch spring = a position drive whose target lies 5 mm past its extended
-    stop (preload = stiffness x 5 mm)."""
+    """Declared mechanisms: the cover's rail and the spring latch, prismatic joints of one small articulation along the
+    detector's x. Its base is a body without colliders, fixed to the world where the fixed detector body is. (With joints
+    straight from the world to such light parts the rail gave way to 0.3 N and a prong could sink into the latch.) Rail
+    friction = a velocity drive (target 0) whose force is capped at the friction force; the latch spring = a position
+    drive whose target lies 5 mm past its extended stop (preload = stiffness x 5 mm)."""
     from pxr import UsdGeom, UsdPhysics, PhysxSchema, Gf, Sdf
     stage = H["stage"]; d = spec["detector"]
-    UsdGeom.Scope.Define(stage, ROOT + "/DetectorJoints")
     a = math.radians(d["yaw_deg"]) / 2.0; q = Gf.Quatf(math.cos(a), 0.0, 0.0, math.sin(a))
     p0 = Gf.Vec3f(float(d["xy"][0]), float(d["xy"][1]), float(d["z"]))
     side = d["latch_side"]
+    MECH = ROOT + "/DetectorJoints"; BASE_LINK = MECH + "/Base"
+    UsdPhysics.ArticulationRootAPI.Apply(UsdGeom.Xform.Define(stage, MECH).GetPrim())
+    pa = PhysxSchema.PhysxArticulationAPI.Apply(stage.GetPrimAtPath(MECH)); pa.CreateEnabledSelfCollisionsAttr(False)
+    pa.CreateSolverPositionIterationCountAttr(32); pa.CreateSolverVelocityIterationCountAttr(4)
+    base = H["author"].xform(BASE_LINK, tuple(p0), float(d["yaw_deg"])).GetPrim()
+    UsdPhysics.RigidBodyAPI.Apply(base)
+    mb = UsdPhysics.MassAPI.Apply(base); mb.CreateMassAttr(0.5); mb.CreateDiagonalInertiaAttr(Gf.Vec3f(1e-3, 1e-3, 1e-3))
+    jf = UsdPhysics.FixedJoint.Define(stage, MECH + "/base_to_world"); jf.CreateBody1Rel().SetTargets([Sdf.Path(BASE_LINK)])
+    jf.CreateLocalPos0Attr(p0); jf.CreateLocalRot0Attr(q)
+    jf.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0)); jf.CreateLocalRot1Attr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
 
     def prismatic(name, body, lo, hi):
-        j = UsdPhysics.PrismaticJoint.Define(stage, ROOT + "/DetectorJoints/" + name)
-        j.CreateBody1Rel().SetTargets([Sdf.Path(body)]); j.CreateAxisAttr("X")
-        j.CreateLocalPos0Attr(p0); j.CreateLocalRot0Attr(q)
-        j.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0)); j.CreateLocalRot1Attr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
+        j = UsdPhysics.PrismaticJoint.Define(stage, MECH + "/" + name)
+        j.CreateBody0Rel().SetTargets([Sdf.Path(BASE_LINK)]); j.CreateBody1Rel().SetTargets([Sdf.Path(body)]); j.CreateAxisAttr("X")
+        for at in (j.CreateLocalPos0Attr, j.CreateLocalPos1Attr): at(Gf.Vec3f(0.0, 0.0, 0.0))
+        for at in (j.CreateLocalRot0Attr, j.CreateLocalRot1Attr): at(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
         j.CreateLowerLimitAttr(float(lo)); j.CreateUpperLimitAttr(float(hi))
         j.CreateCollisionEnabledAttr(True)
         PhysxSchema.PhysxJointAPI.Apply(j.GetPrim())
@@ -362,9 +380,9 @@ def post_build(H, spec):
     lo, hi = (0.0, LATCH_TRAVEL) if side > 0 else (-LATCH_TRAVEL, 0.0)
     jl = prismatic("latch_spring", PARTS["latch"], lo, hi)
     ds = UsdPhysics.DriveAPI.Apply(jl.GetPrim(), "linear")
-    ds.CreateTypeAttr("force"); ds.CreateStiffnessAttr(float(d["latch_preload_N"]) / 0.005); ds.CreateDampingAttr(2.0)
+    ds.CreateTypeAttr("force"); ds.CreateStiffnessAttr(float(d["latch_preload_N"]) / 0.005); ds.CreateDampingAttr(20.0)
     ds.CreateTargetPositionAttr(-0.005 * side); ds.CreateMaxForceAttr(1.0e3)
-    return {"joints": [str(jc.GetPath()), str(jl.GetPath())]}
+    return {"articulation": MECH, "joints": [str(jc.GetPath()), str(jl.GetPath())]}
 
 
 def add_lights(A, spec):
@@ -411,12 +429,12 @@ def privileged_observation(env):
                                       "cover": ("battery door flush with the top face: x -36..+36 mm, y -25.3..+25.3 mm, 2.5 mm thick (0.3 mm clear of the channel floor), slides in a "
                                                 "channel toward +x (0 = closed, fully open at 66 mm); its -x end butts against the channel wall; "
                                                 "smooth, stiff in its rails"),
-                                      "cover_slot": "slot in the cover: x -32.5..-30.9 mm (1.6 mm wide), y -10..+10 mm, 2.5 mm deep",
+                                      "cover_slot": "slot in the cover: x -32.5..-30.9 mm (1.6 mm wide), y -10..+10 mm, 2.3 mm deep, closed at the bottom",
                                       "battery_bay": ("x -29..+29 mm, y -14.25..+14.25 mm, floor 23.5 mm below the top face (z 16.5 mm; the battery "
                                                       "top sits 3 mm below the channel floor). A spring latch at ONE end of the bay (which end differs "
                                                       "between scenes and is not reported) overhangs that end of the battery by a few mm and holds it "
                                                       "down; it can be pushed back along the bay axis toward its end wall and springs back; a thin lever "
-                                                      "notch in the floor sits next to it"),
+                                                      "notch in the floor lies below it"),
                                       "contacts_end": "+x (the battery's terminal end must face the detector's +x end, whichever end the latch is at)"},
                          "battery": "9 V battery 48.5 x 26.5 x 17.5 mm, 45 g; its local +x axis points to its terminal end; old (black) in the bay, new (orange) on the desk",
                          "bin_xy_extent": [[round(bp[0] - G["half"], 3), round(bp[0] + G["half"], 3)], [round(bp[1] - G["half"], 3), round(bp[1] + G["half"], 3)]],
@@ -429,7 +447,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -446,10 +464,9 @@ def pip_focus(env):
     return env.tcp()
 
 
-def CAMERAS(spec):
-    d = spec["detector"]
+def CAMERAS(spec):                               # fixed: they do not follow the seed (their poses are reported)
     return {
         "overview": MAIN_CAM,
         "desk": ((-3.45, -0.10, 1.30), (-3.45, 0.25, 0.80), 28.0),
-        "detector_top": ((d["xy"][0] + 0.02, d["xy"][1] - 0.18, 1.05), (d["xy"][0], d["xy"][1], DESK_Z + 0.03), 45.0),
+        "detector_top": ((-3.43, 0.09, 1.05), (-3.45, 0.27, DESK_Z + 0.03), 22.0),   # the middle of the detector's range
     }

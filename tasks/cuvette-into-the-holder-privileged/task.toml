@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/cuvette-into-the-holder-privileged"
-description = "Take a quartz cuvette from its rack and set it all the way down into a spectrometer's sample holder with its clear faces along the beam, never letting it fall (seated, it ends below the spectrometer's face, where fingers holding its outside cannot follow; how deep the holder is, is hidden)."
+description = "Take a quartz cuvette from its rack and set it all the way down into a spectrometer's sample holder with its clear faces toward the beam, never letting it fall (seated, it ends below the spectrometer's face, where fingers holding its outside cannot follow; how deep the holder is, is hidden)."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

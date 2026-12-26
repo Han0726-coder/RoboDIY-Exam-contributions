@@ -181,7 +181,9 @@ def add_dome(A, spec):
     g0, g1 = zt + d["groove_z0"], zt + d["groove_z0"] + d["groove_h"]
     kr = d["knob_d"] / 2
     A.make_collider(A.hull(P + "/KnobLow", _cyl(kr, zt, g0), chrome), km, .0003)
-    A.make_collider(A.hull(P + "/KnobGroove", _cyl(kr - d["groove_depth"], g0, g1), groove), km, .0003)
+    # the core runs through the whole knob: a disc only as tall as the groove shares its faces with the rings above and below,
+    # and a plate that touches its side is then pushed out along z, against the ring, with thousands of newtons
+    A.make_collider(A.hull(P + "/KnobGroove", _cyl(kr - d["groove_depth"], zt - 0.001, zt + d["knob_h"] - 0.001), groove), km, .0003)
     A.make_collider(A.hull(P + "/KnobHigh", _cyl(kr, g1, zt + d["knob_h"]), chrome), km, .0003)
     return {"path": P}
 
@@ -249,7 +251,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": "18 at the tip, 21 further up",
+                         "finger_thickness_along_jaw_axis": "15 at the tip, 24 further up", "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -271,6 +274,6 @@ def CAMERAS(spec):
     added by the platform."""
     return {
         "overview": MAIN_CAM,
-        "island": ((0.35, -7.42, 1.55), (-0.17, -7.42, 0.88), 30.0),
+        "island": ((-1.05, -7.42, 1.75), (-0.17, -7.42, 0.88), 24.0),       # from across the island: on the robot's side the arm fills the view
         "side_table": ((0.85, -8.30, 1.30), (0.30, -8.05, 0.78), 32.0),
     }

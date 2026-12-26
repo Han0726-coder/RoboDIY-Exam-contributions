@@ -262,7 +262,8 @@ def add_housing(A, spec):
     mech = UsdGeom.Xform.Define(st, PM)
     UsdPhysics.ArticulationRootAPI.Apply(mech.GetPrim())
     pa = PhysxSchema.PhysxArticulationAPI.Apply(mech.GetPrim()); pa.CreateEnabledSelfCollisionsAttr(False)
-    pa.CreateSolverPositionIterationCountAttr(64); pa.CreateSolverVelocityIterationCountAttr(4)
+    # 255 position iterations: with 64 a socket on the seated head was forced through the hex instead of being stopped by it
+    pa.CreateSolverPositionIterationCountAttr(255); pa.CreateSolverVelocityIterationCountAttr(4)
     base = A.xform(PM + "/Base", (ax, ay, b["head_top_z"] - k_ - 0.004), 0.0).GetPrim()
     UsdPhysics.RigidBodyAPI.Apply(base)
     mb = UsdPhysics.MassAPI.Apply(base); mb.CreateMassAttr(0.5); mb.CreateDiagonalInertiaAttr(Gf.Vec3f(1e-4, 1e-4, 1e-4))
@@ -413,7 +414,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width_x_thickness": [18, 15],
+                         "finger_width_x_thickness_from_35mm_above_the_tip": [21, 24], "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

@@ -6,9 +6,10 @@ sinks). The arm stands on a pedestal in front of the task's own pedestal sink, f
 sink's drain is a vertical pipe (bore 38 mm) below the basin's opening; at its bottom it turns into a horizontal trap arm
 of the same bore running toward the wall, closed by a cleanout cap 58 mm from the drain axis, with a slip-joint groove
 across it. A gold ring (outer 24 mm, inner 18 mm, 3 mm) stands on edge in that groove, out of sight and beyond any
-straight line through the opening. A glazed ring dish stands on the cabinet top right of the sink. Hidden: the drain's
-depth (88-100 mm), the groove's distance along the trap (33.5-37 mm), the ring's mass and friction. Dynamic parts: the
-ring, the dish. The sink is fixed. No declared mechanism.
+straight line through the opening. A glazed ring dish stands on the cabinet top beside the sink, on the robot's left (+x).
+Hidden: the drain's depth from its opening to the top of the trap arm (88-100 mm; the arm's floor is 38 mm lower),
+the groove's distance along the trap (33.5-37 mm), the ring's mass and friction. Dynamic parts: the ring,
+the dish. The sink is fixed. No declared mechanism.
 """
 import math
 
@@ -34,6 +35,7 @@ PIP_FOCAL = 36.0
 PARTS = {"ring": ROOT + "/Ring/base_link", "dish": ROOT + "/Dish/base_link"}
 SEALABLE = {"ring": False, "dish": False}
 DECLARED_JOINTS = []
+DRAIN_REST = 0.0005       # rest offset of the basin's and the drain's colliders, m (see add_sink)
 IK_SMOOTH = True
 P0 = dict(
     deck=dict(hx=0.27, hy=0.22, rc=0.07, z0=0.830, z1=0.860),
@@ -237,6 +239,7 @@ def build_scene(A, spec, backdrop=False):
 
 
 def add_sink(A, spec):
+    from pxr import PhysxSchema
     P = spec["p"]; D = P["drain"]; BW = P["bowl"]; DK = P["deck"]; TR = P["trap"]
     prof = [list(p) for p in BW["profile"]] + [[D["r"], D["z_top"]]]
     a = Asset(A, "Sink", (SINK[0], SINK[1], 0.0), 0.0, fixed=True)
@@ -256,11 +259,19 @@ def add_sink(A, spec):
             for z in (DK["z0"], DK["z1"]):
                 pts.append([rr * math.cos(an), rr * math.sin(an), z])
         a.collider("base_link", pts, CP)
+    # The drain is searched by touch. Where a thin tool pressed a few micrometres into these hulls (the basin's lip at the
+    # opening, the pipe, the trap), PhysX now and then reported a depth of 4 mm and threw the tool 10 mm away (5000 N and
+    # more in one step). With a rest offset the contact comes to rest before the hulls overlap; the colliders' faces stand
+    # back by as much, so the surface that a tool or the ring feels is where P0 says.
+    RO = DRAIN_REST; n_before = a.n
     for b in range(len(prof) - 1):         # bowl shell
         (r0, z0), (r1, z1) = prof[b], prof[b + 1]
         t = np.array([r1 - r0, z1 - z0]); t /= np.linalg.norm(t); nrm = np.array([t[1], -t[0]])
         if nrm[1] > 0:
             nrm = -nrm
+        r0, z0, r1, z1 = r0 + RO * nrm[0], z0 + RO * nrm[1], r1 + RO * nrm[0], z1 + RO * nrm[1]
+        if b == len(prof) - 2:
+            r1 = D["r"] + RO               # the lip: flush with the pipe
         for k in range(NS):
             a0 = 2 * math.pi * k / NS; a1 = 2 * math.pi * (k + 1) / NS; pts = []
             for (rr, zz) in ((r0, z0), (r1, z1)):
@@ -270,8 +281,8 @@ def add_sink(A, spec):
                     ro = rr + BW["shell"] * abs(nrm[0]) + 0.004; zo = zz + BW["shell"] * nrm[1]
                     pts.append([ro * math.cos(an), ro * math.sin(an), zo])
             a.collider("base_link", pts, CP)
-    zb = D["z_bottom"]; rt, wt = D["r"], D["wall"]; zax = TR["z_axis"]
-    gy, gw, gd, ye = TR["groove_y"], TR["groove_w"], TR["groove_d"], TR["end_y"]
+    rt, wt = D["r"] + RO, D["wall"]; zax = TR["z_axis"]
+    gy, gw, gd, ye = TR["groove_y"], TR["groove_w"] + 2 * RO, TR["groove_d"], TR["end_y"] + RO
     for k in range(24):                    # the vertical pipe ends on the trap arm's inner surface
         a0 = 2 * math.pi * k / 24; a1 = 2 * math.pi * (k + 1) / 24
         xmin = min(abs(rt * math.cos(a0)), abs(rt * math.cos(a1))) if math.cos(a0) * math.cos(a1) > 0 else 0.0
@@ -300,6 +311,8 @@ def add_sink(A, spec):
     cc, _ = circ(rt + wt + 0.001, 24)
     for (y0, y1) in ((-ye - wt, -ye), (rt, yback)):          # the cleanout cap and the closed elbow back
         a.collider("base_link", [[c[0], yy, zax + c[1]] for c in cc for yy in (y0, y1)], DP)
+    for k in range(n_before + 1, a.n + 1):
+        PhysxSchema.PhysxCollisionAPI.Apply(A.stage.GetPrimAtPath(f"{a.path('base_link')}/c{k}")).CreateRestOffsetAttr(RO)
     PD = P["pedestal"]
     cb, _ = circ(PD["r_base"], 24); cc, _ = circ(PD["r_col"], 24)
     a.collider("base_link", np.vstack([np.c_[cb, np.zeros(len(cb))], np.c_[cc, np.full(len(cc), PD["z_top"])]]), CP)
@@ -397,7 +410,7 @@ def privileged_observation(env):
                                   "basin_opening_diameter_m": 2 * P["bowl"]["r_open"], "deck_top_z": P["deck"]["z1"],
                                   "trap_direction": [0.0, -1.0], "trap_bore_diameter_m": 2 * P["drain"]["r"],
                                   "note": ("pedestal sink, round ceramic basin; the drain is a vertical pipe (bore = the opening) whose depth "
-                                           "is not given (it differs between scenes); at its bottom it turns into a horizontal trap arm of the "
+                                           "differs between scenes; at its bottom it turns into a horizontal trap arm of the "
                                            "same bore running toward -y (the wall), closed by a cleanout cap ~58 mm from the drain axis. The "
                                            "ring stands on edge somewhere in the trap arm; its pose is not reported")},
                          "ring_dish": {"xy": rnd(dish["pos"][:2]), "base_z": round(dish["pos"][2] - 0.0005, 4), "inner_diameter_m": 2 * P["dish"]["r_in"],
@@ -411,7 +424,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15,
+                         "finger_width_further_up": 21, "finger_thickness_further_up": 24, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

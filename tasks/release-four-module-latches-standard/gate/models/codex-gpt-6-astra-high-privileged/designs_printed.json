@@ -1,0 +1,149 @@
+{
+ "four_prong": {
+  "id": "D:four_prong",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 152.301,
+   "mass_kg": 0.1538,
+   "bbox_mm": [
+    [
+     -79.0,
+     -20.0,
+     0.0
+    ],
+    [
+     84.0,
+     170.0,
+     180.25
+    ]
+   ],
+   "com_mm": [
+    5.127,
+    73.402,
+    27.431
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000704715,
+     -2.3562e-05,
+     7.896e-06
+    ],
+    [
+     -2.3562e-05,
+     0.000752385,
+     -0.000148451
+    ],
+    [
+     7.896e-06,
+     -0.000148451,
+     0.001061431
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 629.2
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "compact_press": {
+  "id": "D:compact_press",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 167.061,
+   "mass_kg": 0.1687,
+   "bbox_mm": [
+    [
+     -79.0,
+     -40.0,
+     0.0
+    ],
+    [
+     84.0,
+     115.0,
+     235.25
+    ]
+   ],
+   "com_mm": [
+    4.724,
+    28.962,
+    37.367
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000900535,
+     -1.6948e-05,
+     1.4375e-05
+    ],
+    [
+     -1.6948e-05,
+     0.001082753,
+     -0.000221598
+    ],
+    [
+     1.4375e-05,
+     -0.000221598,
+     0.001034845
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 688.2
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "offset_cup": {
+  "id": "D:offset_cup",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 53.285,
+   "mass_kg": 0.0645,
+   "bbox_mm": [
+    [
+     -119.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     100.0
+    ]
+   ],
+   "com_mm": [
+    -64.955,
+    0.0,
+    22.033
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.2176e-05,
+     0.0,
+     4.7846e-05
+    ],
+    [
+     0.0,
+     0.000178536,
+     -0.0
+    ],
+    [
+     4.7846e-05,
+     -0.0,
+     0.000132253
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 233.1
+  },
+  "mount": "flange_tool",
+  "material": "TPU95A"
+ }
+}

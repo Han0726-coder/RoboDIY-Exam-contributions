@@ -1,0 +1,176 @@
+[
+ {
+  "t": 10.10833,
+  "frame": 0,
+  "kind": "ik_fail",
+  "phase": "program",
+  "target": [
+   0.7087971374813525,
+   0.12699838773209776,
+   0.9986055261342652
+  ],
+  "debug": {
+   "tried": [
+    [
+     false,
+     0.892
+    ],
+    [
+     false,
+     0.892
+    ],
+    [
+     false,
+     0.892
+    ],
+    [
+     false,
+     0.892
+    ]
+   ],
+   "target": [
+    0.7088,
+    0.127,
+    0.9986
+   ],
+   "quat": [
+    -0.0001,
+    0.9374,
+    -0.0001,
+    -0.3483
+   ],
+   "cmd": [
+    -0.153,
+    1.372,
+    0.937,
+    -0.647,
+    -0.684,
+    1.13,
+    1.183
+   ]
+  }
+ },
+ {
+  "t": 17.69167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_five_hooks"
+ },
+ {
+  "t": 25.20833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.12
+  ]
+ },
+ {
+  "t": 26.20833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_five_hooks",
+  "name": "five_hooks",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/five_hooks/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 26.20833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_five_hooks",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 31.175,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_five_hooks"
+ },
+ {
+  "t": 35.80834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 5.531,
+  "duration_s": 6.91
+ },
+ {
+  "t": 53.30834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 39.8,
+  "stopped_by": "force",
+  "lag_mm": 0.76,
+  "held": [],
+  "remaining_mm": 17.82
+ },
+ {
+  "t": 56.95834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_five_hooks",
+  "to_tool": "D_five_hooks_slim"
+ },
+ {
+  "t": 66.875,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.12
+  ]
+ },
+ {
+  "t": 67.875,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_five_hooks_slim",
+  "name": "five_hooks_slim",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/five_hooks_slim/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 67.875,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_five_hooks",
+  "to_tool": "D_five_hooks_slim",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 72.84167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_five_hooks_slim"
+ },
+ {
+  "t": 76.70834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 5.531,
+  "duration_s": 6.91
+ }
+]
