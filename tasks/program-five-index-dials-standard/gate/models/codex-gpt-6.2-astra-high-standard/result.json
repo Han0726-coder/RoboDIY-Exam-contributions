@@ -1,0 +1,78 @@
+{
+ "success": true,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "coordinated": {
+   "ok": true,
+   "late": [],
+   "deadline_s": 27.96667
+  },
+  "directed_rotation": {
+   "ok": true,
+   "wrong_deg": 0.0006098253358592989,
+   "backslide_deg": 0.06398994257401114,
+   "overshoot_deg": 0.13320723968210757,
+   "first_violation_s": null,
+   "left_marks_s": null,
+   "final_deg": {
+    "amber": -90.13181629479223,
+    "blue": 89.49298411345305,
+    "green": -44.40146382112293,
+    "magenta": 179.69129663167865,
+    "white": -134.34222483942193
+   }
+  },
+  "one_stroke": {
+   "ok": true,
+   "chord_mm": 45.95600262207321,
+   "lateral_mm": 0.020629636306273326,
+   "reverse_mm": 0.0019991947679976613,
+   "orientation_deg": 0.00592007089639451
+  },
+  "released_on_marks": {
+   "ok": true,
+   "max_error_deg": 0.6577751605780691,
+   "max_mm_s": 0.0,
+   "max_rad_s": 0.0,
+   "last_violation_s": null
+  }
+ },
+ "stages": [
+  {
+   "name": "dials turning",
+   "ok": true,
+   "t": 25.5
+  },
+  {
+   "name": "all engaged",
+   "ok": true,
+   "t": 25.53333
+  },
+  {
+   "name": "marks reached",
+   "ok": true,
+   "t": 46.1
+  },
+  {
+   "name": "done",
+   "ok": true,
+   "t": 78.46667
+  }
+ ],
+ "tolerances": {
+  "start_deg": 4.0,
+  "engage_by_deg": 30.0,
+  "mark_deg": 8.0,
+  "backslide_deg": 6.0,
+  "line_mm": 3.0,
+  "reverse_mm": 2.0,
+  "orientation_deg": 5.0,
+  "hold_s": 1.0,
+  "still_mm_s": 3.0,
+  "still_rad_s": 0.05,
+  "released_N": 0.005,
+  "frame_gap_s": 0.04
+ }
+}

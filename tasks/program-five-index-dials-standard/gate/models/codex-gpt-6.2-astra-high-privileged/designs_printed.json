@@ -1,0 +1,51 @@
+{
+ "index_comb": {
+  "id": "D:index_comb",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 118.867,
+   "mass_kg": 0.1201,
+   "bbox_mm": [
+    [
+     -38.0,
+     -105.0,
+     0.0
+    ],
+    [
+     37.0,
+     92.0,
+     88.0
+    ]
+   ],
+   "com_mm": [
+    0.787,
+    -8.538,
+    8.848
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000438944,
+     -3.274e-06,
+     -5.178e-06
+    ],
+    [
+     -3.274e-06,
+     8.7535e-05,
+     1.1931e-05
+    ],
+    [
+     -5.178e-06,
+     1.1931e-05,
+     0.000463669
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 495.5
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}
