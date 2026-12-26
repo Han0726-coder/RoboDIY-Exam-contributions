@@ -8,7 +8,7 @@ the can's axis, horizontally) AND the whole lid lies on the newspaper (its centr
 lid's radius, in the paper's own frame; touching only the paper; the bottom of its plug within 8 mm of the paper's top)
 AND it is upright (top side up, tilted less than 10 deg) AND the newspaper moved less than 50 mm AND, for the last >= 1 s,
 the lid is still (pose finite differences: |v| < 1 cm/s) and nothing of the robot or its tool touches it AND the lid never
-touched the floor AND physics integrity (parts dynamic with gravity; no undeclared joint: the press fit's snap spots are
+touched the floor (a touch counts from 0.3 N; the lid weighs 0.34 N) AND physics integrity (parts dynamic with gravity; no undeclared joint: the press fit's snap spots are
 declared).
 
 Stages (in order, each a state of the world): lid loosened (its rim raised >= 1.5 mm above the can's top somewhere, or
@@ -24,7 +24,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"off_can_margin_mm": 10.0, "plug_to_paper_mm": 8.0, "upright_deg": 10.0, "paper_move_mm": 50.0,
-       "still_lin_mps": 0.01, "hold_s": 1.0, "loosened_mm": 1.5, "loosened_deg": 2.5}
+       "still_lin_mps": 0.01, "hold_s": 1.0, "touch_N": 0.3, "loosened_mm": 1.5, "loosened_deg": 2.5}
 STAGES = ["lid loosened", "lid off the can", "lid on the newspaper", "done"]
 
 
@@ -39,14 +39,14 @@ def tilt(q):
     return math.degrees(math.acos(max(-1.0, min(1.0, rot(q)[2, 2]))))
 
 
-def touching(row, part):
-    """What the part touches: the contact pairs that carry a force (> 5 mN). A pair reported with no force is a body
-    within the contact offset (the bench under the 2 mm newspaper), not a touch."""
+def touching(row, part, least=TOL["touch_N"]):
+    """What the part touches: the contact pairs that carry at least this force (N; the lid weighs 0.34 N). A pair reported
+    with no force is a body within the contact offset (the bench under the 2 mm newspaper), not a touch."""
     out = set()
     for k, v in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
         f = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if part in (a, b) and f > 0.005:
+        if part in (a, b) and f >= least:
             out.add(b if a == part else a)
     return out
 
@@ -68,9 +68,9 @@ def on_paper(row, g):
     Rn = rot(N["quat_wxyz"]); d = np.asarray(L["pos"], float) - np.asarray(N["pos"], float)
     lx, ly = float(Rn[:, 0] @ d), float(Rn[:, 1] @ d)
     inside = abs(lx) <= PP["hx"] - g["R_lid"] and abs(ly) <= PP["hy"] - g["R_lid"]
-    c = touching(row, "lid")
+    c = touching(row, "lid"); rests = "paper" in touching(row, "lid", 0.005)      # it may share its weight
     z_bot = L["pos"][2] - g["plug_h"]; ptop = N["pos"][2] + PP["t"]
-    ok = inside and c == {"paper"} and abs(z_bot - ptop) < TOL["plug_to_paper_mm"] / 1000
+    ok = inside and rests and c <= {"paper"} and abs(z_bot - ptop) < TOL["plug_to_paper_mm"] / 1000
     return ok, {"paper_frame_xy_mm": [round(1000 * lx, 1), round(1000 * ly, 1)], "inside": bool(inside),
                 "plug_bottom_above_paper_mm": round(1000 * (z_bot - ptop), 1), "touching": sorted(c)}
 

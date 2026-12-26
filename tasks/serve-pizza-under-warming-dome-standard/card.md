@@ -43,19 +43,20 @@ Open set. T00 → `tongs` (TPU95A finger pair: two outriggers, each with a pad c
 stand 240 mm apart closed and 320 mm open, 1–12 mm above the sheet's floor at the grip height) → `knob_fork` (PA12
 finger pair: a 2 × 12 mm plate at each fingertip that enters the knob's groove). No change-back. Recovery: a failed
 rim grip is set down, slid to the middle of the sheet and tried again at another jaw angle (up to 8 tries); a dome that
-does not rise on the fork is re-seated once.
+does not rise level on the fork is set down and gripped again at another jaw angle (up to 4 grips).
 
 ## 6. Reference solution
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
 
 ## 7. Success predicates
-Pizza on the board (it touches only the board; centre within 40 mm of the board's centre; underside −3…+12 mm from the
-board's top; tilt < 10°). Covered (the dome touches only the board; rim −2…+4 mm from the board's top; tilt < 5°;
-dome–pizza horizontal distance + the pizza's radius ≤ 167 mm). Released and still for the last ≥ 1 s (both of the
-above, no robot or tool contact with the pizza or the dome, both slower than 1 cm/s by pose differences). Clean (the
-pizza touches nothing but the sheet, the board, the dome, the robot and its tools during the whole episode). Sheet
-stays (never lifted > 5 mm or tipped > 5°). Board stays (never moved > 30 mm or tipped > 5°). Dome never dropped (never
-touches the floor). Physics integrity (parts dynamic with gravity, no undeclared joint).
+A touch counts from 0.5 N. Pizza on the board (it touches only the board; centre within 40 mm of the board's centre;
+underside −3…+12 mm from the board's top; tilt < 10°). Covered (the dome touches only the board; rim −2…+4 mm from the
+board's top; tilt < 5°; dome–pizza horizontal distance + the pizza's radius ≤ 170 mm; the dome's inner radius is 167
+mm). Released and still for the last ≥ 1 s (both of the above, no robot or tool contact with the pizza or the dome,
+both slower than 1 cm/s by pose differences). Clean (the pizza touches nothing but the sheet, the board, the dome, the
+robot and its tools during the whole episode). Sheet stays (never lifted > 5 mm or tipped > 5°). Board stays (never
+moved > 30 mm or tipped > 5°). Dome never dropped (never touches the floor). Physics integrity (parts dynamic with
+gravity, no undeclared joint).
 
 ## 8. Stages
 Pizza lifted (its underside ≥ 10 mm above where it started, clear of the sheet) → pizza on the board → dome lifted (its

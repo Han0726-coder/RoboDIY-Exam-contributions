@@ -177,4 +177,5 @@ def post_build(H, spec):
     return {'arm_contact_diagnostic': True, 'reported_links': paths}
 
 def CAMERAS(spec):
-    return {'overview':MAIN_CAM, 'bin':((.8,-.65,1.62),(.45,-.43,.95),32.), 'shelf':((.78,-.32,1.21),(.62,.44,.94),36.)}
+    # The agent's overview is a little wider than the video's: storage mark and shelf are whole in it for every seed.
+    return {'overview':(*MAIN_CAM[:2],26.), 'bin':((.8,-.65,1.62),(.45,-.43,.95),32.), 'shelf':((.78,-.32,1.21),(.62,.44,.94),33.)}

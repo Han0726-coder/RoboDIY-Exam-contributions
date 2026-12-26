@@ -6,16 +6,18 @@ Success = the plug-in module is off its socket base and standing squarely on the
 BASE never disturbed (never rose more than 2.0 mm off the bench, never shifted 5.0 mm, never tilted 2.0 deg -- a
 TRAJECTORY predicate, this is the premise's own metric), the module never dropped, the robot released and everything
 still for the last >= 1 s, and physics integrity.
-Every predicate is computed from positions and angles only. No force threshold is read anywhere in this task.
+Every predicate is computed from positions, angles and contacts. The only force read is the 0.5 N from which a touch of
+the robot, the bench or the base counts (the record also lists pairs that are only near each other, with 0 N).
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
 """
 import json, math, sys
 from pathlib import Path
 import numpy as np
 
-TOL = {"lock_return_mm": 0.5, "mat_seat_mm": 1.5, "mat_centred_mm": 10.0, "upright_deg": 10.0, "clear_mm": 40.0,
+TOL = {"lock_return_mm": 0.5, "mat_below_mm": 2.5, "mat_above_mm": 1.5, "mat_centred_mm": 10.0,
+       "upright_deg": 10.0, "clear_mm": 40.0,
        "base_rise_mm": 2.0, "base_shift_mm": 5.0, "base_tilt_deg": 2.0, "latch_overlap_mm": 1.5,
-       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "drop_mm": 25.0}
+       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "drop_mm": 25.0, "touch_N": 0.5}
 LATCH_PAIR = "module|socket_base_latch"      # module lip against a dog's nose
 # THE LIP'S OWN x, DERIVED FROM THE SCENE'S CONSTANT rather than copied as a number.  The latch lip and the
 # dog nose share the x band DOG_X = (0.009, 0.017); the lip's centre is its midpoint.  The module's recorded
@@ -50,6 +52,22 @@ def R(q):
     return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
                      [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
                      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
+def touches(row, a, b):
+    """The contacts of the row (from touch_N) between a body that a(name) accepts and one that b(name) accepts."""
+    out = []
+    for k, v in row.get("contacts", {}).items():
+        n = k.split("|")
+        if len(n) == 2 and float(v["F"]) >= TOL["touch_N"] and (a(n[0]) and b(n[1]) or a(n[1]) and b(n[0])):
+            out.append(k)
+    return out
+
+
+def is_module(n): return n == "module"
+def is_base(n): return n.startswith("socket_base")
+def is_robot(n): return n.startswith(("tool:", "robot:"))
+def is_ground(n): return n in ("bench", "floor")
 
 
 def _angrate(q0, q1, dt):
@@ -98,8 +116,10 @@ def on_mat(row, spec):
     # the riser's top (90 x 44) is SMALLER than the module's footprint (70 x 56) in y, deliberately, so the test
     # is that the module stands SQUARELY on it: its bottom-face centre within mat_centred_mm of the riser's axis.
     ex = 1000.0 * abs(c[0] - mt["xy"][0]); ey = 1000.0 * abs(c[1] - mt["xy"][1])
+    # Below: the bearing lands begin at |y| = 22 mm, just where the riser ends, so a module that stands off its axis
+    # leans over the edge until its underside (1.2 mm up) rests there: down to -2.3 mm inside the 10 mm, at any yaw.
     inside = bool(ex <= TOL["mat_centred_mm"] and ey <= TOL["mat_centred_mm"])
-    return {"ok": bool(abs(dz) <= TOL["mat_seat_mm"] and inside), "bearing_above_riser_mm": round(dz, 3),
+    return {"ok": bool(-TOL["mat_below_mm"] <= dz <= TOL["mat_above_mm"] and inside), "bearing_above_riser_mm": round(dz, 3),
             "offset_from_riser_axis_mm": [round(ex, 2), round(ey, 2)], "standing_square": inside}
 
 
@@ -112,7 +132,7 @@ def off_base(row, spec):
     cx = (b["x"][0] + b["x"][1]) / 2.0
     gap = max(abs(lx - cx) - (b["x"][1] - b["x"][0]) / 2 - MOD_FOOT[0] / 2,
               abs(ly) - (b["y"][1] - b["y"][0]) / 2 - MOD_FOOT[1] / 2) * 1000.0
-    touch = [k for k in row.get("contacts", {}) if "module" in k and ("socket_base" in k or "latch" in k)]
+    touch = touches(row, is_module, is_base)
     return {"ok": bool(gap >= TOL["clear_mm"] and not touch), "footprint_gap_mm": round(gap, 2), "base_contacts": touch}
 
 
@@ -202,6 +222,7 @@ def verify(ep_dir):
     # the lip had been raised when the detent let go.  Measured across the ten test seeds it is 2.108 to
     # 5.189 mm against the PUBLISHED 1.5 mm overlap, i.e. a 40.5% margin at worst, so the criterion is the
     # published overlap rather than a threshold fitted to those numbers.
+    # Any listing of the pair counts, also one with 0 N: once past the overlap the lip slides by the nose with no load.
     latch_rows = [r for r in trace
                   if LATCH_PAIR in r.get("contacts", {})
                   and float(r.get("base_rise_mm", 99.0)) <= TOL["base_rise_mm"]
@@ -222,12 +243,14 @@ def verify(ep_dir):
                          "module_max_lift_mm": round(max(float(r.get("mod_lift_max_mm", -99.0)) for r in trace), 3),
                          "note": "POSITIVE evidence that the module's lip was raised past the detent's overlap "
                                  "WHILE a dog's nose was still touching it and the reaction member was still "
-                                 "seated.  max_lift_while_base_seated_mm is kept as a DIAGNOSTIC only: in a "
+                                 "seated.  Any contact of the module with a dog counts, also one in the carry: the "
+                                 "lift is not the height at which the detent let go.  "
+                                 "max_lift_while_base_seated_mm is kept as a DIAGNOSTIC only: in a "
                                  "successful carry it is the carry height and certifies almost nothing.  A sideways escape is blocked by the pocket "
                                  "walls: the module has +-4 mm of x play and the lip and nose share the same 8 mm x "
                                  "band, so the lip cannot be sheared clear of the nose without lifting."}
     def robot_touch(r):
-        return [k for k in r.get("contacts", {}) if ("module" in k or "socket_base" in k) and ("tool:" in k or "robot:" in k)]
+        return touches(r, lambda n: is_module(n) or is_base(n), is_robot)
     P["released"] = {"ok": bool(not robot_touch(last)), "contacts": robot_touch(last)}
     P["still"] = {"ok": bool(last.get("_mlin", 0) < TOL["still_lin_mps"] and last.get("_mang", 0) < TOL["still_ang_rps"]
                              and last.get("_blin", 0) < TOL["still_lin_mps"] and last.get("_bang", 0) < TOL["still_ang_rps"]),
@@ -240,7 +263,7 @@ def verify(ep_dir):
            or not on_mat(r, spec)["ok"] or not off_base(r, spec)["ok"]:
             hold_ok = False; bad = {"t": r["t"], "contacts": robot_touch(r)}; break
     P["held_released_and_still"] = {"ok": bool(hold_ok), "window_s": round(win[-1]["t"] - win[0]["t"], 3), "first_bad": bad}
-    floor = [k for k in (kk for r in trace for kk in r.get("contacts", {})) if "module" in k and ("bench" in k or "Ground" in k or "floor" in k)]
+    floor = [k for r in trace for k in touches(r, is_module, is_ground)]
     zmin = min(float(_mod(r)[0][2]) for r in trace)
     P["never_dropped"] = {"ok": bool(not floor and zmin >= spec["mat"]["top_z"] - TOL["drop_mm"] / 1000.0),
                           "bench_or_floor_contacts": sorted(set(floor))[:4], "lowest_underside_z": round(zmin, 5)}

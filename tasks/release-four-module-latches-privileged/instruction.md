@@ -16,8 +16,8 @@ The module has a dark handle and a silver rectangular flange at the bottom. On e
 are two openings in the raised blue-gray housing. Each contains a colored button at the end of a spring-loaded
 rocker. Pushing the button down rotates a retaining hook outward from above the flange. Each rocker pivots about
 a horizontal axis parallel to y, with the pivot on the outer side. Its button tips as it goes down. Releasing
-pressure lets the spring close the hook. The two sides turn in opposite directions. The moving parts do not
-seal under vacuum.
+pressure lets the spring close the hook. The two sides turn in opposite directions. Neither the module nor the
+rockers seal under vacuum.
 
 Socket and pad positions, the locations and depths of the four buttons, and the spring stiffnesses change
 between scenes. The stiffnesses are hidden. You can inspect the socket from the fixed cameras or either wrist.
@@ -33,7 +33,7 @@ Success requires all of the following.
 - Throughout the final second, each lower corner must be inside the green pad outline and within 3 mm of its
   top surface. The module must be upright within 3 degrees of vertical. Its speed must be at most 5 mm/s and its
   angular speed at most 0.08 rad/s. Leave it unattached and free of robot or tool contact through this second.
-  The pad must contact the module at least once during the same second. Contacts count above 0.005 N.
+  The pad must contact the module at least once during the same second. A touch counts from 0.5 N.
 
 ## How you control the robot
 
@@ -53,8 +53,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

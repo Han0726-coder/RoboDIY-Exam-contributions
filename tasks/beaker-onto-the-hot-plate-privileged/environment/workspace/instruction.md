@@ -10,12 +10,13 @@ Move the beaker of buffer solution from the bench onto the hot plate, keeping it
 
 The robot stands on a riser plate at an epoxy lab bench (Isaac Sim 5.1, PhysX: real contacts, gravity on).
 
-- To the robot's right a two-litre stainless-steel beaker stands on the bench at (0.44, −0.20) ± 15 mm: a cylinder
-  132 mm across and 185 mm tall, its rim rolled 2.5 mm outward, smooth all over and without a handle. It is part full
-  of a buffer solution; how full, so how heavy, it is is not reported (with the solution between 1.6 and 2.2 kg).
-  Tipped more than 10° (its axis from vertical) it spills.
-- Beyond it, to the robot's left, a stirring hot plate stands on the bench at (0.52, 0.18) ± 12 mm; it does not move.
-  Its ceramic top, 180 x 180 mm, is 110 mm above the bench (z = 0.910); its control knobs face the robot.
+- To the robot's right a two-litre stainless-steel beaker stands on the bench: a cylinder, its rim rolled slightly
+  outward, smooth all over and without a handle. In the simulation it is solid: nothing goes into it over the rim,
+  nothing catches under the rim, and a suction cup does not seal on it. It is part full of a buffer solution. How
+  full it is, and so how heavy, is not reported; beaker and solution together weigh between 1.6 and 2.2 kg. Tipped
+  more than 10° (its axis from vertical) it spills.
+- Beyond it, to the robot's left, a stirring hot plate stands on the bench; it does not move. Its ceramic top is
+  a square slab on a slightly larger housing; its control knobs face the robot.
 - A tool station (a cabinet with brush seals, striped in orange) stands beside the bench. The robot starts with its
   stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
   designs printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening (250 x 150
@@ -27,9 +28,9 @@ Success is judged on the episode:
   top's centre, its bottom within 2 mm of the top, tilted at most 3°.
 - **Never spilled:** the beaker never tilts more than 10°.
 - **Released and still:** for at least the last 1 s of the episode nothing of the robot or its tool touches the
-  beaker, and it stays put (it moves at most 1 mm).
+  beaker (a touch counts from 0.5 N), and it stays put (it moves at most 1 mm).
 
-None of these conditions holds at the start.
+The first condition does not hold at the start.
 
 What differs from scene to scene: where the beaker and the hot plate stand, and how full (how heavy) the beaker is
 (hidden: it is not reported in either mode).
@@ -44,14 +45,15 @@ Conventions:
   `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x axis, and a finger tool's x axis (across the finger's
   width), point along world (cos ψ, sin ψ, 0). `tilt_deg` tilts the tool axis about the jaw axis. A flange tool is
   fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit; stopped by something while opening, they push outward the same way.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening (for a
+  printed pair, the distance between the finger carriages, 0 to 80 mm), and closed on something wider than the
+  commanded opening they push with a force that grows with the difference, up to the tool's force limit; stopped by
+  something while opening, they push outward the same way.
 
 ## How you control the robot
 
@@ -71,8 +73,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

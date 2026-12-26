@@ -6,11 +6,11 @@ verify(record_dir) on the record the robot service wrote. The scene's extra stat
 its loosening direction), thread_engaged, tube_spin_deg.
 
 Success = the cap is unscrewed (the declared thread released: the cap turned >= 540 deg relative to the tube in its
-loosening direction) AND the cap is in the cap tray (its centre inside the tray's inner footprint, below its rim, its
+loosening direction) AND the cap is in the cap tray (its centre inside the tray's inner footprint and below its rim, its
 lowest point within 4 mm of the tray floor) AND the tube stands upright in its rack hole (axis within 1.5 mm of the
 hole's axis, bottom within 2 mm of its start height, tilt < 3 deg) AND, for the last >= 1 s, all of this holds, nothing
-of either robot arm or its tool touches the cap or the tube, no vacuum hold, and both are still (pose finite
-differences: |v| < 1 cm/s, |w| < 0.1 rad/s) AND neither ever touched the floor AND physics integrity (parts dynamic with
+of either robot arm or its tool touches the cap or the tube (from 0.4 N), no vacuum hold, and both are still (pose finite
+differences: |v| < 1 cm/s, |w| < 0.1 rad/s) AND neither ever touched the floor (from 0.4 N) AND physics integrity (parts dynamic with
 gravity at the end; every joint on a part is declared).
 
 Stages (in order, each a state of the world): cap loosening (turned 90 deg its loosening way relative to the tube),
@@ -26,7 +26,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"tube_axis_mm": 1.5, "tube_height_mm": 2.0, "tube_tilt_deg": 3.0, "cap_floor_mm": 4.0, "still_lin_mps": 0.01,
-       "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5, "loosening_deg": 90.0, "cap_off_mm": 10.0}
+       "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.4, "loosening_deg": 90.0, "cap_off_mm": 10.0}
 STAGES = ["cap loosening", "cap unscrewed", "cap off the tube", "cap in the tray", "done"]
 CAP_R, CAP_H = 0.0155, 0.016
 PARTS = ("cap", "tube")
@@ -37,19 +37,19 @@ def tilt_deg(q):
     return math.degrees(math.acos(max(-1.0, min(1.0, 1 - 2 * (x * x + y * y)))))
 
 
-def cap_low_z(q, p):
-    """Lowest point of the cap (a Ø31 x 16 mm cylinder, frame origin at its bottom centre) for any orientation."""
+def cap_centre_low(q, p):
+    """Centre and lowest height of the cap (a Ø31 x 16 mm cylinder, frame origin at its bottom centre) in any orientation."""
     w, x, y, z = q
     R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
                   [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
     ax = R[:, 2]; rad = CAP_R * math.sqrt(max(0.0, 1 - ax[2] ** 2))
-    return min(p[2], p[2] + CAP_H * ax[2]) - rad
+    return p + ax * CAP_H / 2, min(p[2], p[2] + CAP_H * ax[2]) - rad
 
 
 def cap_in_tray(row, spec):
-    c = row["parts"]["cap"]; p = np.array(c["pos"]); b = spec["tray"]; B = np.array(b["center_xy"])
-    low = cap_low_z(c["quat_wxyz"], p)
-    inside = abs(p[0] - B[0]) <= b["inner"][0] / 2 and abs(p[1] - B[1]) <= b["inner"][1] / 2 and p[2] < b["floor_z"] + b["wall_h"] + 0.002
+    c = row["parts"]["cap"]; b = spec["tray"]; B = np.array(b["center_xy"])
+    p, low = cap_centre_low(c["quat_wxyz"], np.array(c["pos"]))
+    inside = abs(p[0] - B[0]) <= b["inner"][0] / 2 and abs(p[1] - B[1]) <= b["inner"][1] / 2 and p[2] < b["floor_z"] + b["wall_h"]
     return {"ok": bool(inside and low - b["floor_z"] <= TOL["cap_floor_mm"] / 1000),
             "offset_from_tray_centre_mm": [round((p[0] - B[0]) * 1000, 1), round((p[1] - B[1]) * 1000, 1)],
             "lowest_point_above_tray_floor_mm": round((low - b["floor_z"]) * 1000, 2), "cap_tilt_deg": round(tilt_deg(c["quat_wxyz"]), 1)}
@@ -69,13 +69,10 @@ def state_preds(row, spec):
 
 
 def robot_contacts(row):
-    """Contact pairs of either arm (or its tool) with the cap or the tube that carry a force (> 5 mN)."""
-    out = []
-    for k, v in row.get("contacts", {}).items():
-        f = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if any(p in k for p in PARTS) and ("tool:" in k or "robot:" in k) and f > 0.005:
-            out.append(k)
-    return out
+    """Contact pairs of either arm (or its tool) with the cap or the tube, from 0.4 N (each part weighs 0.44 N or more).
+    Whole names: a tool called tube_clamp is not the tube."""
+    return [k for k, v in row.get("contacts", {}).items()
+            if set(k.split("|")) & set(PARTS) and any(n.startswith(("tool:", "robot:")) for n in k.split("|")) and v["F"] >= TOL["touch_N"]]
 
 
 def verify(ep_dir):
@@ -106,7 +103,7 @@ def verify(ep_dir):
             hold_ok = False; bad = {"t": r["t"], "failed": [k for k, v in sp_.items() if not v["ok"]], "contacts": robot_contacts(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if any(p in k for p in PARTS) and "floor" in k and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    if set(k.split("|")) & set(PARTS) and "floor" in k.split("|") and v["F"] >= TOL["touch_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

@@ -42,24 +42,26 @@ Success is judged on the episode:
 - **New gasket seated:** in the groove, its axis within 0.4 mm of the groove axis, lying on the groove floor (within
   0.4 mm), tilted less than 1.5°.
 - **Cover closed:** on its seat (within 0.4 mm), its axis within 1 mm of the valve's, tilted less than 1°, its slots
-  over the screws (its yaw within 4° of the valve's, modulo 180°).
+  over the screws (its yaw within 5° of the valve's, modulo 180°).
 - **Screws tight:** both turned back to within 30° of their seat after having been loosened (the cover held again).
 - **Vent plug opened and closed:** at some time it was loosened by at least one full turn (360°), and at the end it is
   back within 30° of its seat.
 - **Vent pocket undamaged:** the robot and its tool never press on the vent boss (rim, pocket wall, slot) with more than
-  150 N. The force is read from the contact log at 30 Hz, as the median over any 0.1 s window.
+  150 N (the push on it, averaged over 1/30 s, as the median over any 0.1 s). The pocket floor and the washer do not count.
 - **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of the robot or its
-  tool touches a part or the vent plug, no vacuum holds one, and the cover and the new gasket are still (speed below 1 cm/s, angular
+  tool touches a part or the vent plug, the vacuum is off, and the cover and the new gasket are still (speed below 1 cm/s, angular
   speed below 0.1 rad/s).
 - **Nothing dropped:** no part ever touches the floor.
 
-None of these conditions holds at the start.
+A touch counts from 0.5 N, on a gasket from 0.05 N (about its weight).
+
+At the start the cover is closed, the vent pocket is undamaged and nothing has been dropped; the other conditions do not hold.
 
 What differs from scene to scene: where the valve, the tray and the bin stand and how the valve is turned, the
 orientation of the screw slots and of the vent plug's head, the depth of the vent pocket, the friction torques, the
 depth of the gasket groove, the spot of the paper label on the cover, and the thread hand of the vent plug and of each
-screw. The friction torques, the groove depth, the label spot and the thread hands are hidden: they are not reported in
-either mode.
+screw. The friction torques and the thread hands are hidden: they are not reported in either mode. The label spot is not
+reported either, but the label can be seen.
 
 Conventions:
 
@@ -69,11 +71,12 @@ Conventions:
   for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
   `yaw_deg = 0` the jaws close along world y; at `yaw_deg = ψ` a flange tool's x axis points along world
   (cos ψ, sin ψ, 0). A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm.
 
 ## How you control the robot
 
@@ -93,8 +96,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

@@ -35,6 +35,7 @@ HEX_AF, HEX_HEAD_H, HEX_HEAD_GAP, HEX_DAMPING = .013, .0055, .001, 100.
 LENGTH = .060
 POCKET_X = .031
 LOOSE_DEG, TIGHT_DEG = 720., 30.
+KEY_IN = {"height": .002, "side": .002, "turn_deg": 15., "tilt_deg": 15.}   # a key put back this near its plug goes in
 FOOTER = "Declared threads, key plugs, cylinder retention and bolt drive; tool changes at the station."
 INTRO_LINE = "Find the free key direction, clamp thread hand and pull-out load by touch."
 
@@ -338,7 +339,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -621,6 +622,27 @@ def hold_here(env,path,n):
 def enabled(env,path,value):
     UsdPhysics.Joint(env.stage.GetPrimAtPath(path)).CreateJointEnabledAttr().Set(value)
 
+def key_seats(env,n,st):
+    """The key leaves its plug when it is drawn out by 8 mm. Put back upright on the plug, with the bow along the
+    plug's slot (either way round), its blade enters the keyway again and turns the plug as before."""
+    from robodiy_sim.env import quat_to_mat
+    shell=env.part_state(n); key=env.part_state(n+"_key"); S_=quat_to_mat(shell["quat_wxyz"])
+    # Projection onto the shell axis works even for a discarded cylinder on its side.
+    x,y,z=S_.T@(np.array(key["pos"])-shell["pos"]); travel=float(z)-LENGTH
+    joint=MECH+"/"+n+"/Keyway"; pairs=UsdPhysics.FilteredPairsAPI(env.stage.GetPrimAtPath(PARTS[n+"_key"])).GetFilteredPairsRel()
+    if not st.get(n+"_slipped"):
+        if travel>.008:
+            enabled(env,joint,False); st[n+"_slipped"]=True; pairs.ClearTargets(True)
+            env.event("key_slipped_out",cylinder=n)
+        return
+    R=S_.T@quat_to_mat(key["quat_wxyz"]); tilt=math.degrees(math.acos(np.clip(R[2,2],-1.,1.)))
+    turn=math.degrees(math.atan2(R[1,0],R[0,0]))-key_angle(env,n)
+    off=(turn+90.)%180.-90.; flipped=abs((turn-off+180.)%360.-180.)>90.
+    if abs(travel)<=KEY_IN["height"] and math.hypot(x,y)<=KEY_IN["side"] and tilt<=KEY_IN["tilt_deg"] and abs(off)<=KEY_IN["turn_deg"]:
+        UsdPhysics.PrismaticJoint(env.stage.GetPrimAtPath(joint)).CreateLocalRot0Attr().Set(yaw_quat(180. if flipped else 0.))
+        pairs.SetTargets([PARTS[n]]); enabled(env,joint,True); st[n+"_slipped"]=False
+        env.event("key_back_in_plug",cylinder=n,side_mm=1000*math.hypot(x,y),turn_deg=off,tilt_deg=tilt)
+
 def extra_state(env):
     st=_state(env); c=env.spec["case"]; sd=screw_angles(env); ca=clamp_angle(env)
     old=key_angle(env,"old"); new=key_angle(env,"new")
@@ -647,16 +669,7 @@ def extra_state(env):
     elif st.get("new_held") and ca>=720.:
         enabled(env,st["new_path"],False); st["new_held"]=False
     for n in ("old","new"):
-        if not st.get(n+"_slipped"):
-            shell=env.part_state(n); key=env.part_state(n+"_key")
-            # Projection onto the shell axis works even for a discarded cylinder on its side.
-            w,x,y,z=shell["quat_wxyz"]
-            axis=np.array([2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)])
-            travel=float((np.array(key["pos"])-shell["pos"])@axis)-LENGTH
-            if travel>.008:
-                enabled(env,MECH+"/"+n+"/Keyway",False); st[n+"_slipped"]=True
-                UsdPhysics.FilteredPairsAPI(env.stage.GetPrimAtPath(PARTS[n+"_key"])).GetFilteredPairsRel().ClearTargets(True)
-                env.event("key_slipped_out",cylinder=n)
+        key_seats(env,n,st)
     fraction=np.clip(new*env.spec["key_sign"]/90,0.,1.) if st.get("new_held") else 0.
     target=round(-.021*float(fraction),5)
     if st.get("bolt_cmd")!=target:
@@ -666,7 +679,8 @@ def extra_state(env):
     return {"rose_clamp":st["clamp"],"rose_released":st["released_once"],"screw_deg":sd,
             "old_free":bool(st.get("old_free")),"new_clamped":bool(st.get("new_held")),
             "old_key_deg":old,"new_key_deg":new,"clamp_deg":ca,"bolt_mm":1000*(-.037-local[0]),
-            "new_seat_mm_deg":[lat,dz,tilt,yaw],"new_key_slipped":bool(st.get("new_slipped"))}
+            "new_seat_mm_deg":[lat,dz,tilt,yaw],"new_key_slipped":bool(st.get("new_slipped")),
+            "wrist_N":round(float(np.linalg.norm(env.wrist_wrench()[0])),3)}
 
 def privileged_observation(env):
     st=_state(env); s=env.spec; c=s["case"]; pocket=s["pocket"]
@@ -680,7 +694,7 @@ def privileged_observation(env):
     heads=[]
     for i,h in enumerate(st["heads"]):
         pos,q=h.get_world_pose()
-        heads.append({"head_top_center_xyz":np.round(pos,6).tolist(),"slot_yaw_deg":_yaw(q),"turned_deg":round(st["acc"][i],2),"slot_width_m":SLOT_W,"slot_depth_m":SLOT_D})
+        heads.append({"head_top_center_xyz":np.round(pos,6).tolist(),"slot_yaw_deg":_yaw(q),"turned_deg":round(st["acc"][i],2),"slot_width_m":SLOT_W,"slot_depth_m":SLOT_D,"note":"the slot runs along slot_yaw_deg + 90 deg"})
     pos,q=st["hex"].get_world_pose()
     fx={"screws":heads,"clamp_screw":{"pocket_axis_xy":pocket["axis_xy"],"pocket_rim_z":pocket["rim_z"],
         "head_top_center_xyz":np.round(pos,6).tolist(),"hex_yaw_deg":_yaw(q),"turned_deg":round(st["vacc"],2),

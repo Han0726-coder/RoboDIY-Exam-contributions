@@ -162,6 +162,7 @@ def add_lights(A, spec):
 
 
 def add_task(A, spec):
+    from pxr import PhysxSchema
     cx, cy, deck = spec["origin"]
     steel = A.mat("RockerAlloy", (.50, .59, .65), .34, .65)
     casing = A.mat("Socket", (.065, .106, .145), .52, .45)
@@ -207,7 +208,12 @@ def add_task(A, spec):
         box(lever + "/Arm", (0., 0., -.021), (.008, .010, .050), steel)
         box(lever + "/Stem", (bx-px, 0., (bz + deck + .018)/2-pz),
             (.006, .008, bz-deck-.026), steel)
-        box(lever + "/Button", (bx-px, 0., bz-pz-.002), (.016, .014, .004), key)
+        # The button's collider is .5 mm smaller all round, with a rest offset of .5 mm: it is felt where it is drawn. A flat
+        # tool tip then never enters the box; when it did, the solver threw the tool sideways with 15 to 40 N.
+        at, size = (bx-px, 0., bz-pz-.002), (.016, .014, .004)
+        A.box(lever + "/Button", at, size, key, .00025)
+        face = A.collider_box(lever + "/ButtonCol", at, [v - .001 for v in size], slide, .0015)
+        PhysxSchema.PhysxCollisionAPI(face).GetRestOffsetAttr().Set(.0005)
         # A continuous raised face around a rectangular port. The inner lip
         # ends just above the moving hook, leaving the hook slot in the socket.
         path = foot + "/" + name

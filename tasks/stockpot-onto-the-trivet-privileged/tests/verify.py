@@ -9,7 +9,7 @@ from its riveted place on the pot), torn.
 Success = at the end the pot rests on the trivet (the middle of its base within 20 mm of the trivet's centre, its base
 within 2 mm of the trivet's top, tilted at most 2 deg) AND it never tilted more than 5 deg (the soup) AND both
 handles stayed riveted on (never more than 3 mm from their places) AND nothing of either arm or its tools ever touched
-the pot's body (it is hot: only its handles) AND the pot never touched the counter AND, for the last >= 1 s, nothing
+the pot's body (it is hot: only its handles; a touch counts from 0.5 N) AND the pot never touched the counter AND, for the last >= 1 s, nothing
 of either arm or its tools touches the pot or its handles, nothing is attached, and the pot stays put (it moves at
 most 2 mm) AND physics integrity (the pot and the handles dynamic with gravity at the end; every joint on them
 declared).
@@ -24,19 +24,19 @@ import sys
 from pathlib import Path
 
 # every threshold, the same numbers as instruction.md
-TOL = {"xy_mm": 20.0, "up_mm": 2.0, "level_deg": 2.0, "spill_tilt_deg": 5.0, "handle_off_mm": 3.0, "counter_N": 0.5,
+TOL = {"xy_mm": 20.0, "up_mm": 2.0, "level_deg": 2.0, "spill_tilt_deg": 5.0, "handle_off_mm": 3.0, "touch_N": 0.5,
        "still_mm": 2.0, "hold_s": 1.0, "lifted_mm": 10.0}
 STAGES = ["pot lifted", "over the trivet", "on the trivet", "done"]
 POT, HANDLES = ("pot",), ("handle_r", "handle_l")
 
 
 def robot_on(row, names):
-    """Contact pairs of either arm (or its tools) with any of names that carry a force (> 5 mN); the left arm's bodies
-    are named robot:L.<link> / tool:L.<tool>."""
+    """Contact pairs of either arm (or its tools) with any of names that touch (from 0.5 N); the left arm's
+    bodies are named robot:L.<link> / tool:L.<tool>."""
     keys = []
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k) and ff >= TOL["touch_N"]:
             keys.append(k)
     return keys
 
@@ -68,7 +68,7 @@ def verify(ep_dir):
     burns = sorted({k for r in trace for k in robot_on(r, POT)})
     final["only_by_its_handles"] = {"ok": not burns, "contacts": burns}
     counter = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                      if "pot" in k.split("|") and "counter" in k.split("|") and isinstance(v, dict) and float(v.get("F", 0.0)) > TOL["counter_N"]})
+                      if "pot" in k.split("|") and "counter" in k.split("|") and isinstance(v, dict) and float(v.get("F", 0.0)) >= TOL["touch_N"]})
     final["never_on_the_counter"] = {"ok": not counter, "contacts": counter}
     tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None

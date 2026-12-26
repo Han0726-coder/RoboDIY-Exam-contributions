@@ -61,7 +61,9 @@ def make_spec(seed, variant=None):
             delta[axis] += (-.5 if index[axis]<cut else .5)*gap
             seats[n] = [round(c+u,6) for c,u in zip(receiver,delta)]
     return dict(task=TASK_ID, seed=int(seed), units="m", worktop_z=BT,
-                robot_base=[0.,0.,BT+.012], clear_top_z=BT+.12,
+                # The arm may change its posture above clear_top_z when nothing touches the tool, as at the start of
+                # a lift with the hooks still free. The containers then hang 64 mm below it; the caps end at BT+.092.
+                robot_base=[0.,0.,BT+.012], clear_top_z=BT+.18,
                 station=dict(center_xy=[-.02,-.60],top_z=BT+.32,opening=[.38,.27],depth=.27),
                 targets=targets,source=source,receiver=receiver,wells=wells,seats=seats,pitch=pitch,
                 split_axis=axis,split_after=cut,bank_gap=gap,

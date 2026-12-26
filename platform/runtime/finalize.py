@@ -20,7 +20,7 @@ DATA = Path(a.data); REC = DATA / "record"
 RUN = "/opt/robodiy/runtime/run_isaac.sh"
 
 
-def post(path, timeout=600):
+def post(path, timeout=1700):                                   # a print may take 1500 s, and the service does one thing at a time
     req = urllib.request.Request(f"http://127.0.0.1:{a.port}{path}", data=b"{}", method="POST", headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read() or b"{}")
@@ -28,7 +28,7 @@ def post(path, timeout=600):
 
 # 1. the record (the service may still be starting if the agent never used it: wait for it)
 t0 = time.time(); fin = None
-while time.time() - t0 < 900:
+while time.time() - t0 < 1700:
     try:
         fin = post("/finalize"); break
     except Exception as e:
@@ -36,6 +36,7 @@ while time.time() - t0 < 900:
         if st.get("state") == "finished":
             break
         time.sleep(5)
+waited = time.time() - t0
 print("FINALIZE", json.dumps(fin), flush=True)
 if not (REC / "final.json").exists():
     (REC / "final.json").write_text(json.dumps({"ended_by": "service_never_ready", "infra_error": 1}))
@@ -45,7 +46,8 @@ if not (REC / "final.json").exists():
 if a.video in ("0", "", "false"):
     sys.exit(0)
 calls = [json.loads(l) for l in (REC / "api_calls.jsonl").read_text().splitlines() if l.strip()]
-acts = [c for c in calls if c["call"] in ("move_hand", "move_joints", "set_jaws", "set_vacuum", "wait", "request_tool", "caption", "use_arm")]
+acts = [c for c in calls if c["call"] in ("move_hand", "move_joints", "set_jaws", "set_vacuum", "wait", "request_tool", "caption", "use_arm")
+        and "failed the printer checks" not in str((c.get("result") or {}).get("reason", ""))]    # refused, nothing moved; the design may have been corrected since
 prog = DATA / "replay_program.py"
 prog.write_text("import json\n\nCALLS = json.loads(" + repr(json.dumps([{"call": c["call"], "args": c["args"]} for c in acts])) + ")\n\n"
                 "def run(api):\n    for c in CALLS:\n        getattr(api, c['call'])(**c['args'])\n    api.finish()\n")
@@ -66,7 +68,7 @@ if (DATA / "designs").is_dir() and any((DATA / "designs").iterdir()):
     cmd += ["--designs", str(DATA / "designs"), "--printed", str(DATA / "printed")]
 try:
     with open(DATA / "video.log", "w") as lf:
-        r = subprocess.run(cmd, stdout=lf, stderr=subprocess.STDOUT, timeout=float(os.environ.get("ROBODIY_VIDEO_TIMEOUT_S", "2700")))
+        r = subprocess.run(cmd, stdout=lf, stderr=subprocess.STDOUT, timeout=max(60.0, float(os.environ.get("ROBODIY_VIDEO_TIMEOUT_S", "2700")) - waited))
 except subprocess.TimeoutExpired:
     print("REPLAY_TIMEOUT: no video (the collect hook's time is 3000 s)", flush=True)
     (REC / "video.json").write_text(json.dumps({"video_source": None, "reason": "replay timed out"}))

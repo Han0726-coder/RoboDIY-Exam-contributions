@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/punch-pin-with-two-arms-privileged"
-description = "With two arms, drive a hardened dowel pin, pressed down a 6 mm through hole in a loose steel block, out of the block into a bin: lying on the bench the block's underside closes the hole, so one arm must hold it up over the bin while the other drives the pin out with something thin (nothing sticks out to grip, the hole is far narrower than the fingertips); then put the block back on the bench. How far down the pin sits and how hard it is pressed in are hidden."
+description = "With two arms, drive a hardened dowel pin, pressed down a 6 mm through hole in a loose steel block, out of the block into a bin: while the block lies on the bench, the bench closes the hole from below, so it must be held up over the bin while the pin is driven out with something thin (nothing sticks out to grip, the hole is far narrower than the fingertips); then put the block back on the bench. How hard the pin is pressed in is hidden, and in the standard mode how far down it sits."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

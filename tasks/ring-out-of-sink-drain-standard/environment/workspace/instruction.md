@@ -13,28 +13,32 @@ contacts, gravity on), in front of a white pedestal sink, facing −y (the sink 
 
 - The sink's round basin drains through a 38 mm opening (its top at z = 0.700) into a vertical pipe of the same bore.
   At its bottom the pipe turns into a horizontal trap arm, also 38 mm across, running toward the wall (−y) and closed by
-  a cleanout cap about 58 mm from the drain's axis. How deep the pipe goes is not given, and it differs between scenes.
+  a cleanout cap about 58 mm from the drain's axis. How deep the pipe goes differs between scenes.
 - A gold ring (outer diameter 24 mm, inner 18 mm, 3 mm thick, 5–8 g) fell in and stands on its edge somewhere in the trap
-  arm. You cannot see into the drain: the ring's pose is not reported, in either mode.
-- A small glazed ring dish stands on the cabinet top to the right of the sink (+x).
+  arm. You cannot see into the trap arm: the ring's pose is not reported, in either mode.
+- A small glazed ring dish stands on the cabinet top beside the sink, on the robot's left (+x).
 - A grey tool-station cabinet with a black box on top (red rim stripes) stands behind the robot to its left. The robot
   starts with its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has
-  one of your designs printed and mounted (`request_tool D:<name>`).
+  one of your designs printed and mounted (`request_tool D:<name>`). No object here can be held by a vacuum cup.
 
 Success is judged on the episode:
 
-- **In the dish:** at the end the ring's centre is within 30 mm (horizontally) of the dish's centre, its lowest point is
-  between 3 mm below the top of the dish's floor and the dish's rim, and it touches only the dish.
+- **In the dish:** at the end the ring's centre is within 42 mm (horizontally) of the dish's centre (so also a ring that
+  lies or leans against the dish's wall counts), its lowest point is between 3 mm below the top of the dish's floor and
+  the dish's rim, and it touches only the dish.
 - **Out of the drain:** at the end the ring's centre is above the sink's deck (z = 0.860).
 - **Released and still:** for at least the last 1 s of the episode nothing of the robot or its tool touches the ring,
   and it is still (speed below 1 cm/s).
 - **Dish in place:** the dish never moves more than 30 mm or tips more than 10°.
 - **Never dropped:** the ring never touches the floor.
 
-None of these conditions holds at the start.
+A touch counts from 0.04 N, a little less than the weight of the lightest ring.
 
-What differs from scene to scene, all hidden: the depth of the drain pipe (88–100 mm), where along the trap arm the ring
-stands (it rests in the seam of a slip joint 33.5–37 mm from the drain's axis), and the ring's mass and friction.
+At the start the ring is neither in the dish nor out of the drain.
+
+What differs from scene to scene, none of it reported: the depth of the drain pipe (88–100 mm from its opening down to the
+top of the trap arm; the arm's floor lies 38 mm lower), where along the trap arm the ring stands
+(it rests in the seam of a slip joint 33.5–37 mm from the drain's axis), and the ring's mass and friction.
 
 Conventions:
 
@@ -46,11 +50,12 @@ Conventions:
   points along world (cos ψ, sin ψ, 0). Because the robot faces −y, its wrist is mid-range at `yaw_deg` near −90:
   `move_hand` accepts a yaw within 170° of −90 (that is, any yaw except 80…100). `tilt_deg` (at most 75° either way)
   turns the tool about the jaw axis (the hand's y axis): a positive tilt raises the tool's +x side.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaw
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach
+  112 mm below the flange; they open to 80 mm. A finger tool's jaw
   drive pushes with up to its force limit in either direction (closing or opening).
 
 ## How you control the robot
@@ -71,8 +76,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

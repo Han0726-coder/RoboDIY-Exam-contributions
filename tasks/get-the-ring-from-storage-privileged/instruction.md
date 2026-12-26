@@ -16,12 +16,13 @@ The robot stands on a riser plate on an oak dresser in a room at home (Isaac Sim
   wider than the stock fingers open. In the drain hole under one of the pots stands the key, out of sight: its blade down in the
   hole, its flat brass bow up in the hollow under the pot. Which pot is not reported.
 - In front of the robot stands a grey steel cash box with a green lid, screwed to the dresser (it does not move). Its
-  front is a solid block as high as the lid. In it, seen from above: a round chrome-rimmed escutcheon, a hole narrower than a
-  stock finger is wide, with the lock's brass keyhole at its bottom; and beside it a notch right before the edge of the lid,
+  front is a solid block as high as the lid. In it, seen from above: a round chrome-rimmed escutcheon, a hole too narrow for the
+  closed stock fingers, with the lock's brass keyhole at its bottom; and beside it a notch right before the edge of the lid,
   which goes on a little under the lid's edge.
-- The key goes straight down into the keyhole, either way round, until its bow rests on the lock. Turned one way by 85° it
-  opens the lock; the other way it does not turn at all. Nothing visible tells which way opens. It turns against a friction
-  torque, and stops a little after it has opened. The key may stay in the lock.
+- The key goes straight down into the keyhole, either way round, until its bow rests on the lock. The lock opens when it
+  has itself turned 85° one way; the other way it does not turn at all. The key has some play in the keyhole and can twist in
+  the jaws, so the hand has to turn further than the lock. Nothing visible tells which way opens. The lock turns against a
+  friction torque, and stops a little after it has opened. The key may stay in the lock.
 - The lid is hinged at the far side of the box. It lies flush with the front block and has no handle; its lacquer is
   slippery and hammered (a vacuum cup does not seal on it). Unlocked, it is still held by a magnetic catch at its front edge
   until it is pulled up harder than the magnet holds. Opened past upright, it falls back slowly and stays open.
@@ -38,7 +39,8 @@ Success is judged on the episode:
 
 - **Ring in the dish:** at the end the ring lies in the jewellery dish: its middle within 40 mm of the dish's middle, its lowest
   point at most 10 mm above the dish's floor.
-- **Lock opened:** the lock was opened with the key (turned 85° the way that opens it).
+- **Lock opened:** the lock was opened with the key: when the lock itself reached 85°, the key was in the keyhole (its middle
+  within 5 mm of the lock's middle, its bow at most 18 mm above the lock).
 - **Lid:** at the end the lid stands open (at least 95° on its hinge), or it is closed again (3° or less).
 - **Tray on the mat:** at the end the tray lies on the felt mat: its middle within 40 mm of the mat's middle, its underside
   within 3 mm of the mat's top, tilted no more than 3°.
@@ -47,7 +49,8 @@ Success is judged on the episode:
 - **No pot tipped over:** no pot is ever tilted more than 30°.
 - **Released and still:** for at least the last 1 s of the episode all this holds, nothing of the robot or its tool touches a
   pot, the key, the lock, the lid, the tray or the ring, no vacuum holds one, and they are still (speed below 1 cm/s, angular speed below 0.1 rad/s).
-- **Nothing dropped:** none of these parts ever touches the floor of the room.
+  A touch counts from 0.5 N, on the light parts from a little less than their weight: 0.25 N on the key, 0.07 N on the ring.
+- **Nothing dropped:** none of these parts ever touches the floor of the room (a touch counts from the same forces).
 
 At the start the ring, the lock and the tray are not as asked.
 
@@ -67,13 +70,14 @@ Conventions:
   `yaw_deg = ψ` a flange tool's x axis, and a finger tool's x axis (across the finger's width), point along world
   (cos ψ, sin ψ, 0). `tilt_deg` tilts the tool axis about the jaw axis. A flange tool is fixed to the hand: it turns with the
   wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than 180° in one
-  request), so a larger rotation takes several requests. How far the wrist can turn at one place is limited by the arm's
-  joint ranges.
-- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist flange. The
-  stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they open to 80 mm. A
-  finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something narrower than the commanded opening
-  they push with a force that grows with the difference, up to the tool's force limit.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
+- The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist flange.
+  The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the
+  flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
+  wider than the commanded opening they push on each side with about 3 N per millimetre of difference, up to the tool's
+  force limit (so a thin part is held with a few newtons only, even with the jaws commanded shut).
 
 ## How you control the robot
 
@@ -93,8 +97,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

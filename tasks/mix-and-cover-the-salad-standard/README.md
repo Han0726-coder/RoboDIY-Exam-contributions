@@ -1,7 +1,8 @@
 # Mix and cover the salad
 
 In a BEHAVIOR-1K kitchen (OmniGibson), the robot stirs a two-colour salad (tomato cubes and cucumber chunks, unmixed at
-the start) in a deep, straight-walled bowl until it is well mixed, without spilling, then covers the bowl with its lid.
+the start) in a deep, straight-walled bowl until its mixing index M is at least 0.30 (a random mix gives about 0.5),
+without spilling, then covers the bowl with its lid.
 The hand does not fit in the bowl's opening and the stock fingers stop far above the salad. Once the robot has started,
 a padded block may bump the bowl a few centimetres along the island (declared; when, from which side and how far are
 hidden), so the lid must go where the bowl is now. The reference solution prints a long paddle and stirs with strokes

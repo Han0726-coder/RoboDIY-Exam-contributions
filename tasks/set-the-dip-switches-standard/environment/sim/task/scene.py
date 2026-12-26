@@ -7,7 +7,7 @@ grey-green ESD mat, the robot on a riser plate). A stepper motor driver (118 x 7
 lies loose on the bench. In its top face sits a bank of six slide switches, 6 mm apart: each knob (2.4 mm across, 1.6
 mm thick, 2.5 mm tall) slides 4 mm along the driver's short side in a window 3.0 x 10.4 mm, its top a hidden depth
 (2.0-3.0 mm) below the top face, and snaps over a detent (hidden: 1.5-3.5 N at the middle of its travel) to its OFF or
-ON end. The fingertips (9 mm thick) do not enter a 3 mm window; a thin printed stylus goes down beside a knob and
+ON end. The fingertips (15 mm thick) do not enter a 3 mm window; a thin printed stylus goes down beside a knob and
 pushes it over.
 
 Coordinates: metres, Z up; worktop (ESD mat) top z = 0.78, robot base on a riser plate at z = 0.788. Everything a tool
@@ -225,13 +225,16 @@ def add_task(A, spec):
     S.rigid(A, P, (rx, ry, BT), yaw, r["mass"])
     bx0, bx1 = sw_x(1) - WIN_X / 2 - MARGIN, sw_x(N_SW) + WIN_X / 2 + MARGIN
     by0, by1 = BANK[1] - WIN_Y / 2 - MARGIN, BANK[1] + WIN_Y / 2 + MARGIN
-    # the body round the bank, full height (visual: the aluminium body with a black top plate)
-    A.box(P + "/Vis/Body", (0, 0, (H - 0.001) / 2), (L, W, H - 0.001), alu, .003)
+    # the body round the bank, full height (visual: the aluminium body, solid only up to the windows' floor, so that the
+    # cameras see the knobs in their windows; round the bank it goes on up to a black top plate)
+    zb = zf - 0.0004
+    A.box(P + "/Vis/Body", (0, 0, zb / 2), (L, W, zb), alu, .0003)
     outer = {"S": ((-L / 2, -W / 2), (L / 2, by0)), "N": ((-L / 2, by1), (L / 2, W / 2)),
              "W": ((-L / 2, by0), (bx0, by1)), "E": ((bx1, by0), (L / 2, by1))}
     for n, (lo, hi) in outer.items():
         c = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2)
         A.collider_box(P + f"/Col/Body{n}", (c[0], c[1], H / 2), (hi[0] - lo[0], hi[1] - lo[1], H), pm, .0005)
+        A.box(P + f"/Vis/Body{n}", (c[0], c[1], (zb + H - 0.001) / 2), (hi[0] - lo[0], hi[1] - lo[1], H - 0.001 - zb), alu, .0002)
         A.box(P + f"/Vis/Top{n}", (c[0], c[1], H - 0.0005), (hi[0] - lo[0], hi[1] - lo[1], 0.001), black, .0002)
     # under the bank: solid up to the windows' floor; above it the housing: front and back strips, ribs, end pieces
     bc = ((bx0 + bx1) / 2, (by0 + by1) / 2)
@@ -424,7 +427,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -448,5 +451,5 @@ def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
         "driver": ((0.56, -0.22, t + 0.30), (0.46, 0.03, t), 26.0),          # from above, onto the driver's top face
-        "switches": ((0.44, -0.05, t + 0.12), (0.45, 0.03, t), 45.0),        # close, onto the switch bank
+        "switches": ((0.44, -0.05, t + 0.12), (0.45, 0.03, t), 24.0),        # close, onto the switch bank (all of it for every seed)
     }

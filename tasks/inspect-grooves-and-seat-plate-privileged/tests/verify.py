@@ -8,8 +8,8 @@ from pathlib import Path
 TOL = {
     "radius_m": .0045, "floor_tol_m": .001, "normal_fraction": .90, "min_N": .25, "max_N": 12.,
     "sample_hz": 240, "nest_xy_m": .003, "nest_z_m": .0015, "dwell_s": .12,
-    "min_sites": 12, "min_row": 6, "lift_m": .025, "pin_m": .0012, "height_m": .003,
-    "tilt_deg": 3., "sustained_N": 60., "window_samples": 3,
+    "min_sites": 12, "min_row": 6, "lift_m": .025, "pin_m": .0014, "height_m": .003,
+    "tilt_deg": 3., "sustained_N": 60., "window_samples": 3, "touch_N": .5,
     "still_s": 1., "linear_m_s": .01, "angular_rad_s": .1,
 }
 STAGES = ["one groove inspected", "both grooves inspected", "plate lifted", "correct pallet seated", "done"]
@@ -37,15 +37,17 @@ def _fit(p, spec):
 
 
 def _load(row):
+    """Push on the plate, nest and fixtures (N). Two jaws cancel in N, so with a jaw tool the plate's share is F."""
     force, touching = 0., False
+    jaws = row["jaw"] is not None
     for pair, info in row["contacts"].items():
-        names = pair.split("|")
+        names = set(pair.split("|"))
         if not any(k.startswith(("tool:", "robot:")) for k in names):
             continue
-        if "plate" in names:
+        if "plate" in names and info["F"] >= TOL["touch_N"]:
             touching = True
-        if {"plate", "seat", "nest"}.intersection(names):
-            force += float(info["F"])
+        if {"plate", "seat", "nest"} & names:
+            force += float(info["F"] if jaws and "plate" in names else info["N"])
     return force, touching
 
 

@@ -24,7 +24,7 @@ luck would score the simulator, not the agent.
 The physics runs on the CPU. On one machine an episode repeats exactly; on a machine with another CPU the same program
 ends a little differently, usually by well under a millimetre but now and then enough to tip a part or miss a thread.
 The largest differences come from the arm's inverse kinematics jumping to another arm configuration on one machine and
-not on the other, which jerks the hand by several millimetres (`IK_SMOOTH = True` in the scene prevents most of them).
+not on the other, which jerks the hand by several millimetres (since platform 0.5.0 this no longer happens).
 So the reference is a closed loop, as an agent's program has to be: after every step that can go wrong (a grasp, a
 placement, a part that has to catch or seat) it reads the result from the robot's observation and retries or corrects
 before it goes on. A reference that only replays fixed motions passes on the contributor's machine and fails on ours;

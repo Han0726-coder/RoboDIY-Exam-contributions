@@ -336,10 +336,10 @@ def _fixed_base_articulation(A, path, base_pos):
     return path + "/Base"
 
 
-def _ring_visual(A, path, cx, cy, r0, r1, z, mat, n=72):
-    pts, faces = [], []
-    for k in range(n):
-        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+def _ring_visual(A, path, cx, cy, r0, r1, z, mat, n=72, yaw=0.0, ks=None):
+    pts, faces = [], []; y0 = math.radians(yaw)
+    for k in range(n) if ks is None else ks:
+        a0, a1 = y0 + 2 * math.pi * k / n, y0 + 2 * math.pi * (k + 1) / n
         q = [[cx + r0 * math.cos(a0), cy + r0 * math.sin(a0)], [cx + r1 * math.cos(a0), cy + r1 * math.sin(a0)],
              [cx + r1 * math.cos(a1), cy + r1 * math.sin(a1)], [cx + r0 * math.cos(a1), cy + r0 * math.sin(a1)]]
         i0 = len(pts); pts += [[x, y, z] for x, y in q]; faces.append([i0, i0 + 1, i0 + 2, i0 + 3])
@@ -649,8 +649,11 @@ def add_valve(A, spec):
         A.make_collider(h, pm, .0002); UsdGeom.Imageable(h).MakeInvisible()
     # visuals of the machined seat: seat face ring, groove (dark), notch (dark), island face
     dark = A.mat("GrooveDark", (.08, .08, .09), .6, .3)
-    _ring_visual(A, P + "/SeatFaceVis", cx, cy, GR_RO, RECESS_R, zs + 0.0001, mach)
-    _ring_visual(A, P + "/GrooveVis", cx, cy, GR_RI, GR_RO, zf + 0.0001, dark)
+    cut, at = range(1, 71), (0, 71)                       # the notch, 5 deg to each side of the valve's +x, stays open
+    _ring_visual(A, P + "/SeatFaceVis", cx, cy, GR_RO, RECESS_R, zs + 0.0001, mach, yaw=yaw, ks=cut)
+    _ring_visual(A, P + "/SeatFaceNotchVis", cx, cy, NOTCH_R1, RECESS_R, zs + 0.0001, mach, yaw=yaw, ks=at)
+    _ring_visual(A, P + "/GrooveVis", cx, cy, GR_RI, GR_RO, zf + 0.0001, dark, yaw=yaw, ks=cut)
+    _ring_visual(A, P + "/GrooveNotchVis", cx, cy, GR_RI, NOTCH_R0, zf + 0.0001, dark, yaw=yaw, ks=at)
     _ring_visual(A, P + "/IslandVis", cx, cy, 0.0, GR_RI, zs + 0.0001, mach)
     _prism_hull(A, P + "/NotchVis", _sector(cx, cy, yaw, NOTCH_R0, NOTCH_R1, -nh, nh), zf - NOTCH_EXTRA, zf - NOTCH_EXTRA + 0.0002, dark)
     # the block's top face around the recess (visual)
@@ -1087,7 +1090,8 @@ def screw_angles(env):
     return [hand_sign(env.spec, k) * st["acc"][k] for k in range(2)]
 
 
-def cover_seated(env, tol_mm=0.4, tol_deg=4.0):
+def cover_seated(env, tol_mm=0.4, tol_deg=5.0):
+    """(The screw heads in its slots stop the cover at 4.6 deg: lying on its seat it is always within tol_deg.)"""
     sp = env.spec; v = sp["valve"]; c = env.part_state("cover")
     p = np.array(c["pos"]); q = c["quat_wxyz"]
     lat = math.hypot(p[0] - v["center_xy"][0], p[1] - v["center_xy"][1]) * 1000
@@ -1178,11 +1182,27 @@ def _shaft_state(env):
     if st is None:
         st = env._ps = {"nut": 0.0, "nut_prev": None, "cap_free": False, "spread": False, "changes": [], "n": 1,
                         "fit": {"old_pulley": FIT_J + "_old_pulley_0", "new_pulley": None}}
+        env.world.add_physics_callback("press_fit_entry", lambda dt: press_fit_entry(env))
     return st
 
 
 def _set_enabled(env, path, on):
     UsdPhysics.Joint(env.stage.GetPrimAtPath(path)).GetJointEnabledAttr().Set(bool(on))
+
+
+def press_fit_entry(env):
+    """Every physics step (240 Hz: a falling pulley would cross the fit's 10 mm between two rows): a pulley that comes onto
+    the journal's last 10 mm gets its press fit."""
+    st = env._ps
+    for name, key in (("old_pulley", "pull_off_N"), ("new_pulley", "press_on_N")):
+        if st["fit"][name] or float(env.parts[name].get_world_pose()[0][2]) - SEAT_Z >= FIT_LEN:
+            continue
+        up, off, tilt = on_shaft(env, name)
+        if off < 0.001 and tilt < 3.0:
+            path = f"{FIT_J}_{name}_{st['n']}"; st["n"] += 1; s = env.part_state(name); q = s["quat_wxyz"]
+            _press_fit(env.stage, path, name, s["pos"], Gf.Quatf(*map(float, q)), env.spec["pulley"][key])
+            st["fit"][name] = path; st["changes"].append({"joint": path, "change": "created (pulley on the fit)", "t": round(float(env.world.current_time), 4)})
+            env.event("press_fit_entered", part=name, up_mm=round(1000 * up, 2), label="the pulley is on its press fit")
 
 
 def shaft_row(env):
@@ -1201,17 +1221,12 @@ def shaft_row(env):
         j.GetBreakForceAttr().Set(LOOSE_BREAK_N); j.GetBreakTorqueAttr().Set(0.01)
         st["changes"].append({"joint": GROOVE_J, "change": "breakForce -> 0.3 N (lugs spread)", "t": t})
         env.event("ring_spread", spread_mm=[round(v, 2) for v in spread], label="the lugs are spread: the circlip is out of its groove")
-    for name, key in (("old_pulley", "pull_off_N"), ("new_pulley", "press_on_N")):
-        up, off, tilt = on_shaft(env, name); fit = st["fit"][name]
+    for name in ("old_pulley", "new_pulley"):                          # (a pulley comes onto its fit in press_fit_entry)
+        up, off, _ = on_shaft(env, name); fit = st["fit"][name]
         if fit and (up > FIT_LEN + 0.0005 or off > 0.002):
             _set_enabled(env, fit, False); st["fit"][name] = None
             st["changes"].append({"joint": fit, "change": "disabled (pulley off the fit)", "t": t})
             env.event("press_fit_left", part=name, up_mm=round(1000 * up, 2), label="the pulley is off its press fit")
-        elif not fit and up < FIT_LEN and off < 0.001 and tilt < 3.0:
-            path = f"{FIT_J}_{name}_{st['n']}"; st["n"] += 1; s = env.part_state(name); q = s["quat_wxyz"]
-            _press_fit(env.stage, path, name, s["pos"], Gf.Quatf(*map(float, q)), sp["pulley"][key])
-            st["fit"][name] = path; st["changes"].append({"joint": path, "change": "created (pulley on the fit)", "t": t})
-            env.event("press_fit_entered", part=name, up_mm=round(1000 * up, 2), label="the pulley is on its press fit")
     out = getattr(env, "_hub_out", 0.0); env._hub_out = 0.0
     return {"nut_loosened_deg": round(d, 2), "cap_free": st["cap_free"], "lug_spread_mm": [round(v, 3) for v in spread], "ring_spread": st["spread"],
             "old_fit": bool(st["fit"]["old_pulley"]), "new_fit": bool(st["fit"]["new_pulley"]), "hub_out_impulse_Ns": round(out, 5)}
@@ -1236,7 +1251,7 @@ def observe_valve(env):
             sx, sy = screw_xy(sp, k); p = np.array([sx, sy, v["top_z"] - 0.0005]); hy = sc["slot_yaw_deg"][k]
         heads.append({"head_top_center_xyz": np.round(p, 5).tolist(), "slot_yaw_deg": round(hy, 2), "head_diameter_m": 2 * HEAD_R,
                       "slot_width_m": SLOT_W, "slot_depth_m": SLOT_D, "turned_deg": round((st["acc"][k] if st else 0.0), 1),
-                      "note": "turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand "
+                      "note": "the slot runs along slot_yaw_deg + 90 deg; turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand "
                               "(right: loosens counter-clockwise, left: clockwise) is not reported; turned the tightening way the screw is at its seat"})
     o["fixtures"] = {
         "valve": {"axis_xy": [round(x, 5) for x in v["center_xy"]], "yaw_deg": round(v["yaw_deg"], 3), "top_z": round(v["top_z"], 5),
@@ -1304,8 +1319,9 @@ def privileged_observation(env):
 
 
 def extra_state(env):
-    """30 Hz: both halves' measured states and the switches of their declared mechanisms."""
-    return {**valve_row(env), **shaft_row(env)}
+    """30 Hz: both halves' measured states and the switches of their declared mechanisms; wrist_N: the net force that the wrist
+    sensor reads (mean over the row)."""
+    return {**valve_row(env), **shaft_row(env), "wrist_N": round(float(np.linalg.norm(env.wrist_wrench()[0])), 3)}
 
 
 def name_of(p):
@@ -1356,7 +1372,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

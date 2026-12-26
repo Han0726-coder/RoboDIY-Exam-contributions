@@ -33,7 +33,7 @@ the press fit's shoes, a shoulder 12.6–13.8 mm deep and a Ø 33 mm hole below 
 - The paper label is a collider named `Label`: the platform's seal check fails when the cup's rim probes land on it.
 
 **Measured, not simulated:** the load on the new bearing's inner ring. Every robot/tool contact within 13.5 mm of its axis contributes the
-z component of its normal and friction impulses to the trace (`inner_ring_axial_impulse_Ns`).
+z component of its normal and friction impulses to the trace (`inner_ring_axial_impulse_Ns`): the net force of the tool, step by step. A push through another part (the worn bearing laid on the new one) is not measured.
 
 ## 2. Goal sentence
 "Overhaul the coolant pump: open the drain plug at the bottom of its pocket, take the cover off, replace the gasket and the shaft
@@ -42,19 +42,19 @@ bearing under it (the old ones into the scrap bin), put the cover back and screw
 ## 3. Design intent
 A full overhaul as one dependent chain: each layer hides the next (plug, screws, cover, gasket and bearing), and everything has to be
 closed again in the reverse order. Six different tools are needed, three fasteners must be probed for their turning direction, a part
-that shows no outside has to be gripped from inside, and its replacement may only be pushed on a 3 mm wide ring. It measures whether
+that shows no outside has to be gripped from inside, and its replacement may only be pushed hard on its outer ring (r 13.5–20 mm). It measures whether
 an agent keeps a long plan, six tools and the state of the world straight.
 
 ## 4. Why the stock gripper fails (measured)
-The hand cannot enter the 28 mm drain pocket: it stops on the boss rim. The fingers cannot straddle the flush cover, turn a 2 mm
+The closed fingers (18 × 30 mm) cannot enter the 28 mm drain pocket: they stop on the boss rim. The fingers cannot straddle the flush cover, turn a 2 mm
 slot, or reach the sunken gasket. The worn bearing lies below the seat face and its 17 mm bore is narrower than the closed fingers
-(26 × 18 mm). A 26 mm wide fingertip does not fit on the outer ring's face (r 14–20 mm) inside the bore without lying on the inner ring too.
+(18 × 30 mm at the tips). An 18 × 15 mm fingertip does not fit on the outer ring's face (r 14–20 mm) inside the bore without lying on the inner ring too.
 `controls/stock_only.py` tries the pocket, the cover, both screw heads and the cover's edge: nothing moves and the clamp stays on.
 `controls/wrong_tool.py` runs the reference with a socket 45 mm long: its adapter cone jams on the pocket's rim with the mouth still
 33 mm above the hex (measured), and the drain plug never turns. (Wedged there, the simulator reports absurd contact forces, so
 `drain_pocket_undamaged` fails too.)
-The new tools' limits, measured on one scene (seed 5): the reference's inside grip slips at 74 N, twice the hardest pull-out (35 N); a flat
-Ø 25 mm punch in place of the ring head puts 287 N on the inner ring (limit 40 N).
+The new tools' limits, measured on one scene: the reference's inside grip slips at 74 N, twice the hardest pull-out (35 N); a flat
+Ø 25 mm punch in place of the ring head puts 287 N on the inner ring (limit 40 N); one fast stroke of it (0.25 m/s) 51 to 96 N over 1/30 s (three scenes).
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 6 printed designs per episode (`max_prints = 6`, 60 s each). Reference sequence: T00 (failed
@@ -69,13 +69,13 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `old_gasket_in_bin`, `worn_bearing_in_bin` | centre inside the bin's inner footprint, below its rim |
-| `new_bearing_seated` | lower face within 0.3 mm of the shoulder, axis ≤ 0.5 mm from the bore axis, tilt < 0.5° |
-| `inner_ring_not_overloaded` | axial force of robot/tool contacts at r < 13.5 mm from the new bearing's axis (normal + friction) ≤ 40 N as the mean over any 0.1 s |
-| `new_gasket_seated` | axis ≤ 0.4 mm from the groove axis, bottom within 0.4 mm of the groove floor, tilt < 1.5° |
-| `cover_closed` | on its seat within 0.4 mm, axis ≤ 1 mm, tilt < 1°, yaw within 4° of the pump's (mod 180°) |
+| `new_bearing_seated` | lower face within 0.3 mm of the shoulder, axis ≤ 0.5 mm from the bore axis, tilt < 1° (either face down) |
+| `inner_ring_not_overloaded` | net axial force of the robot's or tool's contacts at r < 13.5 mm from the new bearing's axis (normal + friction) ≤ 40 N as the mean over any 1/30 s |
+| `new_gasket_seated` | axis ≤ 0.4 mm from the groove axis, bottom within 0.4 mm of the groove floor, tilt < 1.5° (either side up) |
+| `cover_closed` | on its seat within 0.4 mm, axis ≤ 1 mm, tilt < 1°, yaw within 6° of the pump's (mod 180°) |
 | `screws_tight` | both within 30° of their seat, the clamp re-engaged after having been released |
 | `drain_opened`, `drain_closed` | loosened ≥ 360° at some time; at the end within 30° of its seat |
-| `drain_pocket_undamaged` | robot/tool ↔ drain boss contact force ≤ 150 N as the median over every 0.1 s window |
+| `drain_pocket_undamaged` | robot/tool on the drain boss (rim, outside, slot, pocket wall and floor, washer) ≤ 150 N: per 1/30 s the smaller of the net contact force (the points of a pair added as vectors) and the net force at the wrist, as the median over every 0.1 s window; not while the tool is jammed on the plug (contact force there > 5000 N) |
 | `released` | no robot/tool contact with a part or the drain plug, no vacuum hold, in the last row |
 | `still` | cover, new gasket and new bearing: speed < 1 cm/s, angular speed < 0.1 rad/s (finite differences of the logged poses) |
 | `hold_1s_final` | the state predicates, released and still in every row of the last ≥ 1 s |

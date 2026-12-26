@@ -1,6 +1,6 @@
 """Scene module of the RoboDIY Exam task remote-out-then-tv-on (OmniGibson: a BEHAVIOR-1K house): movie night. The TV
 remote slid under the sofa: get it out, put it in the tray on the coffee table, and switch the TV on with the remote's
-power button while it lies there. The cat is playing with the remote: once the robot has got it out, it may bat it back
+power button while it lies on that table. The cat is playing with the remote: once the robot has got it out, it may bat it back
 under the sofa.
 
 Coordinates: metres, Z up, the house's frame (Merom_1_int; only its living room is loaded, without its armchair
@@ -21,10 +21,10 @@ Declared mechanisms (hidden properties):
   it stops if the robot or its tool touches the remote or the paw, withdraws and is parked. Once; only through contact.
 - The power switch: the key is a separate cap (5 x 5 x 3 mm, 10 g, a part) joined to the remote by a prismatic joint
   along the remote's z with a spring drive (stiffness k, target = rest) and a hard stop (travel); the cap does not collide
-  with the remote. Key force = the summed contact force between the robot or its tools and the cap in a trace row. A
+  with the remote. Key force = the push of the robot and its tools on the cap, averaged over a trace row (the rows' N). A
   press registers when the key force stays >= F_on for >= 0.1 s (3 rows) and toggles the TV, but only while the remote
-  lies on the coffee table (in the tray); the key must be released (force < F_on / 2) before the next press. If the key
-  force ever reaches F_max, the switch is damaged for good (the TV no longer responds). Hidden per scene: a soft switch
+  lies on the coffee table (in the tray or beside it); the key must be released (force < F_on / 2) before the next press. If the key
+  force reaches F_max (as the median over 3 rows, 0.1 s), the switch is damaged for good (the TV no longer responds). Hidden per scene: a soft switch
   (k 2.5 N/mm, 2.0 mm travel, F_on 3.2-4.0 N, F_max 9.5-11 N) or a stiff one (k 5 N/mm, 2.8 mm travel, F_on 10.5-12 N,
   F_max 23-26 N): no single press force works on both. The TV's screen lights up while it is on.
 Events paw_start / paw_pushed / paw_blocked / paw_end, power_press, switch_damaged are logged; every trace row carries
@@ -40,8 +40,8 @@ from robodiy_sim import author as S
 TASK_ID = "remote-out-then-tv-on"
 TITLE = "Movie night"
 GOAL = ("The TV remote slid under the sofa. Get it out, put it in the tray on the coffee table, and switch the TV on with "
-        "the remote's power button while the remote lies in the tray. The cat is playing with the remote: once you have got "
-        "it out, it may bat it back under the sofa.")
+        "the remote's power button while the remote lies on the coffee table. The cat is playing with the remote: once you "
+        "have got it out, it may bat it back under the sofa.")
 LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT
@@ -93,7 +93,7 @@ def make_spec(seed, variant=None):
         "remote": {"xy": [rx, FRONT + depth], "z": FLOOR_Z + 0.004, "yaw_deg": ryaw, **REMOTE},
         "tray": {"xy": [3.535 + tdx, 8.000 + tdy], "z": TABLE_TOP + 0.001, "yaw_deg": tyaw, **TRAY},
         "paw": dict(PAW, **paw), "switch": switch, "well": dict(WELL), "key": dict(KEY), "tv": dict(TV),
-        "station": {"center_xy": [2.55, 7.80], "top_z": BASE[2] + 0.22, "opening": [0.50, 0.50], "depth": 0.34},   # the rake is 235 x 200 mm
+        "station": {"center_xy": [2.55, 7.80], "top_z": BASE[2] + 0.22, "opening": [0.50, 0.50], "depth": 0.34},   # the rake is about 240 x 200 mm
         "clear_top_z": TABLE_TOP + 0.05,
         "hidden": ["paw.delay_s", "paw.depth_m", "switch.kind", "switch.k", "switch.travel", "switch.f_on", "switch.f_max"],
     }
@@ -456,11 +456,12 @@ def remote_on_table(env):
 
 
 def _key_force(env):
+    """the push of the robot and its tools on the key, averaged over the row (the N of the contact rows)"""
     F = 0.0
     for k, v in env.contact_tick.items():
         a, _, b = k.partition("|")
         if "power_key" in (a, b) and any(n.startswith(("robot:", "tool:")) for n in (a, b)):
-            F += float(v.get("force_max_N", 0.0))
+            F += math.hypot(*v["net"]) / 8.0                          # a row = 8 physics steps
     return F
 
 
@@ -475,12 +476,12 @@ def _set_tv(env, on):
 
 def _switch_tick(env, S_):
     sw = env.spec["switch"]; F = _key_force(env)
-    S_["f"] = F; S_["f_max_seen"] = max(S_["f_max_seen"], F)
+    S_["f"] = F; S_["last3"] = (S_["last3"] + [F])[-3:]
     if S_["damaged"]:
         return
-    if F >= float(sw["f_max"]):
+    if sorted(S_["last3"])[1] >= float(sw["f_max"]):                   # the median over 0.1 s: one hard row does not break it
         S_["damaged"] = True
-        env.event("switch_damaged", force_N=round(F, 2), label="declared switch model: pressed too hard")
+        env.event("switch_damaged", force_N=round(sorted(S_["last3"])[1], 2), label="declared switch model: pressed too hard")
         return
     if S_["pressing"]:
         if F < 0.5 * float(sw["f_on"]):
@@ -500,7 +501,7 @@ def extra_state(env):
     done), the TV's state, the switch's damage flag, the key force (N) and the number of registered presses."""
     if _PS.get("env") is not env:
         _PS.clear(); _PS.update(env=env, phase="wait_clear", t_clear=None, p0=None, d=0.0, t_phase=0.0,
-                                tv=False, pressing=False, over=0, damaged=False, presses=0, f=0.0, f_max_seen=0.0)
+                                tv=False, pressing=False, over=0, damaged=False, presses=0, f=0.0, last3=[0.0, 0.0, 0.0])
     if _PS["phase"] != "done":
         try:
             _paw_tick(env, _PS)
@@ -516,6 +517,12 @@ def extra_state(env):
             "presses": _PS["presses"]}
 
 
+def _sofa_now(env):
+    """The sofa is a body of its own: its front edge as it stands now, and how far it has moved."""
+    b = env.parts["sofa"]; d = np.asarray(b.get_world_pose()[0], float)[:2] - np.asarray(SOFA["pos"][:2]) if b is not None else np.zeros(2)
+    return {"sofa_front_edge_y": round(float(env.spec["sofa_front_y"] + d[1]), 4), "sofa_moved_mm": np.round(1000 * d, 1).tolist()}
+
+
 def privileged_observation(env):
     sp = env.spec; R, T = sp["remote"], sp["tray"]
     rnd = lambda v: np.round(np.asarray(v, float), 5).tolist()
@@ -529,7 +536,7 @@ def privileged_observation(env):
     return {"tv_on": tv_on, "objects": {"remote": rem,
                         "tray": {"pos": rnd(tr["pos"]), "quat_wxyz": rnd(tr["quat_wxyz"]),
                                  "note": "origin = the centre of its underside; its long axis is its local x"}},
-            "fixtures": {"floor_z": sp["floor_z"], "sofa_front_edge_y": sp["sofa_front_y"],
+            "fixtures": {"floor_z": sp["floor_z"], **_sofa_now(env),
                          "sofa_gap_under_front_edge_m": 0.060,
                          "remote": {"size_mm": [1000 * R["L"], 1000 * R["W"], 1000 * R["H"]],
                                     "note": "TV remote, a smooth case (its pose is in objects['remote'], also while it is under the sofa)"},
@@ -549,7 +556,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

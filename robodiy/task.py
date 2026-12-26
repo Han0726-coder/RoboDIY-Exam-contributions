@@ -43,7 +43,8 @@ def compatible_versions():
     runs identically here (every later feature is opt-in), so its evidence stands. A version is listed only after
     `robodiy platform compat` re-ran each of its tasks' reference here and found the gate's final state."""
     p = PLATFORM / "COMPATIBLE"
-    return [v for v in (p.read_text().split() if p.is_file() else []) if not v.startswith("#")]
+    lines = p.read_text().splitlines() if p.is_file() else []
+    return [v.strip() for v in lines if v.strip() and not v.startswith("#")]
 
 
 def accepted_versions():

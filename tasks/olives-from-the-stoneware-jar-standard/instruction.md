@@ -12,14 +12,16 @@ The robot stands on a pedestal in a kitchen (a BEHAVIOR-1K house in OmniGibson 3
 contacts, gravity on), in the aisle north of the kitchen peninsula (counter top z 0.900), facing south (−y) over it.
 
 - On the counter stands an opaque glazed stoneware jar, 177 mm tall: a round body (88 mm outside, 80 mm inside, its inner
-  floor 8 mm above the counter) that narrows over a rounded shoulder into a 25 mm long neck with a rolled lip. Its
-  geometry is in the privileged `observe()` fixtures, except the neck's inner diameter, which is not reported (it is
-  narrow and differs between scenes). The jar is a free body standing on the counter (not fixed).
+  floor 8 mm above the counter) that narrows over a rounded shoulder into a 25 mm long neck with a rolled lip. The neck's
+  inner diameter is not reported in either mode (it is narrow and differs between scenes). The jar is a free body
+  standing on the counter (not fixed).
 - A loose cork stopper closes the jar: a plug in the neck, a flange resting on the lip and a wooden knob (18 mm across)
   on top; a free body.
-- Six olives (24–28 mm long, 17–22 mm thick, 4.5–6 g) lie in a pile on the jar's floor, about 14–16 cm below the lip.
-  They are slippery (brine on the skin). You cannot see inside the jar: `observe()` gives no pose for an olive while it
-  is inside (its centre within the jar's body and below its lip); it shows up once it is out.
+- Six olives (23–28 mm long, 16–22 mm thick, 4.5–6 g) lie in a pile on the jar's floor, about 14–16 cm below the lip.
+  They are slippery (brine on the skin). You cannot see through the jar's wall. Once the lid is off, a camera close above
+  the mouth sees the floor through the neck: almost black in the picture, clear in the depth image. In the privileged
+  mode, too, `observe()` gives no pose for an olive while it is inside (its centre within the jar's body and below its
+  lip); it shows up once it is out.
 - A bowl stands on the counter west of the jar.
 - A grey tool-station cabinet with a black box on top (red rim stripes) stands north-east of the robot. The robot starts
   with its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of
@@ -31,15 +33,17 @@ Success is judged on the episode:
   minus 10 mm of its axis and below the rim's top, and it touches only the bowl and/or other olives.
 - **Nothing spilled:** at the end every olive is in the bowl or inside the jar (its centre within 45 mm of the jar's axis
   and below its top), and no olive ever touches the floor.
-- **Jar and bowl in place:** the jar stands upright (tilted less than 10°) and has moved less than 30 mm; the bowl stands
-  upright (tilted less than 15°) and has moved less than 50 mm.
+- **Jar and bowl in place:** at the end the jar stands upright (tilted less than 10°) and has moved less than 30 mm, and
+  the bowl stands upright (tilted less than 15°) and has moved less than 50 mm. At no moment of the episode is the jar
+  tilted by 45° or more: the olives are taken out through the neck, not poured out.
 - **Lid back:** at the end the lid sits on the jar: its centre within 3 mm of the jar's axis, the underside of its flange
   within −1.5 to +2.5 mm of the lip's top, tilted less than 6°, touching only the jar. At some moment it must have been
   more than 30 mm away from the jar's mouth.
 - **Released and still:** for at least the last 1 s of the episode nothing of the robot or its tool touches any olive,
   the jar, the bowl or the lid, and all of them are still (speed below 1 cm/s).
 
-None of these conditions holds at the start.
+A touch counts from 0.5 N (on the lid from 0.49 N, on an olive from 0.04 N: their weights). These conditions do not all
+hold at the start.
 
 What differs from scene to scene: the neck's inner diameter and how slippery the olives are (hidden, in either mode),
 which olive shapes are in the jar, their sizes and masses, and therefore how they lie in the pile, and the jar's and the
@@ -55,14 +59,15 @@ Conventions:
   (−sin ψ, cos ψ, 0). Because the robot faces −y, its wrist is mid-range at `yaw_deg` near −90: `move_hand` accepts a
   yaw within 170° of −90 (that is, any yaw except 80…100). `tilt_deg` tilts the tool axis about the jaw axis: at yaw ψ,
   a positive tilt leans the tool's lower end toward (cos ψ, sin ψ, 0). There is no roll: the jaw axis stays horizontal.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaw
-  drive pushes with up to its force limit in either direction (closing or opening); `observe` reports the jaw opening.
-- A guarded move (`--stop N`) stops when the tool touches anything; `observe` lists the contacts of the last instant
-  under `recent_contacts`.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaw drive pushes with up to its force limit in either direction
+  (closing or opening); `observe` reports the jaw opening.
+- A guarded move (`--stop N`) stops when the tool pushes on anything with more than N newtons. Only in the privileged
+  mode `observe` lists the contacts of the last instant (`recent_contacts`).
 
 ## How you control the robot
 
@@ -82,8 +87,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/ring-out-of-sink-drain-privileged"
-description = "Fish a ring out of the trap arm under a sink drain, out of sight and round a bend, and drop it into a ring dish; the stock fingers do not fit the 38 mm opening and straight tools cannot reach round the bend."
+description = "Fish a ring out of the trap arm under a sink drain, out of sight and round a bend, and drop it into a ring dish; the stock fingers go only about 9 mm into the 38 mm opening and straight tools cannot reach round the bend."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "omnigibson", "behavior-1k"]
 
 [metadata]
@@ -20,12 +20,12 @@ robot = "Franka Panda, one arm, fixed base (on a pedestal)"
 diy = 1                                   # tools the reference solution prints
 tool_changes = 1                          # tool changes in the reference solution
 stages = ["ring caught", "out of the drain", "in the dish", "done"]
-hidden_property = ["the drain pipe's depth (88-100 mm)", "where the ring stands in the trap arm (33.5-37 mm from the drain axis; its pose is never reported)", "the ring's mass and friction"]
+hidden_property = ["the drain pipe's depth (88-100 mm from its opening to the top of the trap arm)", "where the ring stands in the trap arm (33.5-37 mm from the drain axis; its pose is never reported)", "the ring's mass and friction"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 900                        # simulated seconds per episode
 # max_prints = 3                          # prints per episode; 4 only if the reference needs a fourth tool
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
-workspace_bounds = { x = [3.85, 4.80], y = [8.38, 9.00], z = [0.54, 1.40] }   # as the scene's workspace(spec)
+workspace_bounds = { x = [3.85, 4.85], y = [8.38, 9.72], z = [0.54, 1.40] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"
 expert_time_estimate_hours = 3.0

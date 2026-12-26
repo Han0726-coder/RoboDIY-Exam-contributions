@@ -1,11 +1,11 @@
 {
  "task": "robodiy-exam/service-the-pump-unit-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-22T20:13:57",
- "finished": "2026-12-22T22:15:44",
+ "started": "2026-12-25T23:12:02",
+ "finished": "2026-12-25T23:50:37",
  "machine": {
   "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
@@ -40,36 +40,36 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 55.4
+   "trial_minutes": 17.2
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 53.4
+   "trial_minutes": 16.0
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.1
+   "trial_minutes": 0.8
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 6.7
+   "trial_minutes": 2.4
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 4.5
+   "trial_minutes": 1.8
   }
  ],
- "private_digest": "0ee2e39ebf08128a94b7454d4076136d4de1bf5ebd81b314b9fa797418675437"
+ "private_digest": "55a75e2ab835d6eb6765efdebc3bd1fc37bd9f14e000b32cbfcf69bbfa65c65b"
 }

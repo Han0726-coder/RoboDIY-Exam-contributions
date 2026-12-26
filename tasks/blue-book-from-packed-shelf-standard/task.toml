@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/blue-book-from-packed-shelf-standard"
-description = "Take a book from the middle of a tightly packed shelf whose headroom above the books is narrow and hidden, and lay it flat on the desk; the stock fingers can reach neither its sides nor the gap behind it."
+description = "Take a book from the middle of a tightly packed shelf whose headroom above the books is narrow and not reported, and lay it flat on the desk; only the top few millimetres of its sides stand free."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "omnigibson", "behavior-1k"]
 
 [metadata]

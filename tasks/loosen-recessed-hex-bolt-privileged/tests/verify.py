@@ -5,10 +5,11 @@ verify(record_dir) on the record the robot service wrote.
 
 Success = the bolt has turned by a net >= 360 deg in its loosening direction (counter-clockwise seen from above for a
 right-hand thread, clockwise for a left-hand thread), unwrapped from the 30 Hz pose log, from the start of the episode to
-its end AND the robot and its tool never pressed on the gearbox housing (block, boss, pocket wall, rim, washer) with more
-than 150 N (median over any 0.1 s window of the 30 Hz contact log: a sustained press counts, a single-step solver spike
-does not) AND, for the last >= 1 s, nothing of the robot or its tool touches the bolt or the housing and the bolt is
-still (angular speed < 0.1 rad/s) AND physics integrity (the bolt is dynamic with gravity; the only joint on it is the
+its end AND the robot and its tool never pressed on the gearbox housing (block, boss, pocket wall and floor, rim, washer)
+with more than 150 N (the push on it, N in the contact log, averaged over 1/30 s, as the median over any 0.1 s; while the
+tool also touches the bolt, at most what the arm itself pushes with) AND, for
+the last >= 1 s, nothing of the robot or its tool touches the bolt or the housing (a touch counts from 0.5 N) and the
+bolt is still (angular speed < 0.1 rad/s) AND physics integrity (the bolt is dynamic with gravity; the only joint on it is the
 declared thread joint).
 
 Stages (in order, each a state of the world): tool on the bolt head (a tool touches the head below its top face, on its
@@ -23,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"rotation_deg": 360.0, "housing_force_N": 150.0, "force_window_s": 0.1, "still_ang_rps": 0.10, "hold_s": 1.0,
+TOL = {"rotation_deg": 360.0, "housing_force_N": 150.0, "force_window_s": 0.1, "touch_N": 0.5, "still_ang_rps": 0.10, "hold_s": 1.0,
        "quarter_turn_deg": 90.0, "on_head_below_top_mm": 1.0}
 STAGES = ["tool on the bolt head", "bolt turned a quarter turn", "bolt turned one full turn", "done"]
 
@@ -38,8 +39,29 @@ def tilt_deg(q):
     return math.degrees(math.acos(max(-1.0, min(1.0, 1 - 2 * (x * x + y * y)))))
 
 
-def robot_side(k):
-    return "tool:" in k or "robot:" in k
+def robot_on(row, body):
+    """The contact pairs of the robot or its tool with `body` in a row, by whole names: {pair: {"F", "N", "z"}}."""
+    out = {}
+    for k, v in row.get("contacts", {}).items():
+        names = k.split("|")
+        if body in names and any(n.startswith(("tool:", "robot:")) for n in names):
+            out[k] = v
+    return out
+
+
+def arm_push(row):
+    """The force (N) that the arm itself pushes with: its joint springs (gain x (commanded - measured angle), at most the
+    joint's torque limit) taken to the hand through the arm's Jacobian (Franka Panda, Craig's convention)."""
+    q, cmd = np.array(row["q"][:7]), np.array(row["q_cmd"][:7]); lim = np.array([87.0] * 4 + [12.0] * 3)
+    tau = np.clip(np.array([4000.0] * 4 + [1800.0] * 3) * (cmd - q), -lim, lim)
+    T, axes, orig = np.eye(4), [], []
+    for a, d, al, th in zip((0, 0, 0, .0825, -.0825, 0, .088), (.333, 0, .316, 0, .384, 0, 0), (0, -1, 1, 1, -1, 1, 1), q):
+        c, s = math.cos(th), math.sin(th); ca, sa = (1, 0) if al == 0 else (0, al)
+        T = T @ np.array([[c, -s, 0, a], [s * ca, c * ca, -sa, -d * sa], [s * sa, c * sa, ca, d * ca], [0, 0, 0, 1]])
+        axes.append(T[:3, 2]); orig.append(T[:3, 3])
+    tip = T[:3, 3] + 0.107 * T[:3, 2]
+    J = np.vstack([np.cross(axes, tip - np.array(orig)).T, np.array(axes).T])
+    return float(np.linalg.norm(np.linalg.lstsq(J.T, tau, rcond=None)[0][:3]))
 
 
 def loosening(trace, spec):
@@ -55,7 +77,7 @@ def loosening(trace, spec):
 
 def on_head(row, spec):
     top = spec["bolt"]["head_top_z"] - TOL["on_head_below_top_mm"] / 1000
-    return any("bolt" in k and "tool:" in k and v["z"] < top for k, v in row.get("contacts", {}).items())
+    return any("tool:" in k and v["F"] >= TOL["touch_N"] and v["z"] < top for k, v in robot_on(row, "bolt").items())
 
 
 def stages_of(trace, spec, rot, success):
@@ -89,16 +111,19 @@ def verify(ep_dir):
                            "counter-clockwise seen from above (right-hand thread)"),
              "max_tilt_deg": round(max(tilts), 3)}
 
-    # 2. housing force: per 1/30 s row, the largest robot/tool <-> housing contact force; the criterion is the median over
-    #    every 0.1 s window (3 rows), so a press that lasts counts and a single-step solver spike does not
-    fs = []
+    # 2. housing force: per 1/30 s row, the push N of the robot and its tool on the housing, added over their pairs; the
+    #    criterion is the median over every 0.1 s window (3 rows). N, not F: a socket jammed on the head reads a huge F.
+    #    While the tool is also on the bolt, N counts at most as what the arm pushes with: a socket jammed on the seated
+    #    head can read thousands of newtons that nobody pushes with. (A record made before platform 0.5.0 has no N and
+    #    cannot be judged here.)
+    fs, raw = [], 0.0
     for r in trace:
-        f, where = 0.0, None
-        for k, v in r.get("contacts", {}).items():
-            if robot_side(k) and "housing" in k and v["F"] > f:
-                f, where = v["F"], {"t": r["t"], "pair": k, "z": v["z"]}
-        fs.append((f, where))
-    fmax, at, raw = 0.0, None, max(f for f, _ in fs)
+        on = robot_on(r, "housing"); k = max(on, key=lambda p: on[p]["N"], default=None)
+        f = sum(v["N"] for v in on.values()); raw = max(raw, f)
+        if f > 0 and any(v["F"] >= TOL["touch_N"] for v in robot_on(r, "bolt").values()):
+            f = min(f, arm_push(r))
+        fs.append((f, {"t": r["t"], "pair": k, "z": on[k]["z"]} if k else None))
+    fmax, at = 0.0, None
     for i in range(len(fs) - 2):
         med = sorted(x[0] for x in fs[i:i + 3])[1]
         if med > fmax:
@@ -108,7 +133,7 @@ def verify(ep_dir):
 
     # 3-5. released, still, and both for the last >= 1 s
     def touching(r):
-        return [k for k in r.get("contacts", {}) if robot_side(k) and ("bolt" in k or "housing" in k)]
+        return [k for b in ("bolt", "housing") for k, v in robot_on(r, b).items() if v["F"] >= TOL["touch_N"]]
 
     def angvel(r):
         return float(np.linalg.norm(r["parts"]["bolt"]["angvel"]))

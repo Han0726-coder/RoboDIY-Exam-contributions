@@ -17,12 +17,12 @@ The robot stands on a bench in an analytical chemistry lab (Isaac Sim 5.1, PhysX
   side play, so nothing can get under its edge; lifted or lowered tilted, it binds in the recess. A paper label is stuck
   on the lid's top; a vacuum cup does not seal where its lip lies on paper.
 - Two slotted cheese-head screws hold the lid down. Their heads sit just below the lid top, in two open slots at the
-  lid's edge; each has a screwdriver slot across it. Each screw is either right-hand (it loosens counter-clockwise seen
+  lid's edge; each head has a screwdriver slot across it. Each screw is either right-hand (it loosens counter-clockwise seen
   from above) or left-hand (it loosens clockwise), and nothing visible tells them apart. Both are screwed down to their
   seat: turned the tightening way, a screw does not move at all; turned the loosening way, it turns against a friction
   torque. The lid is free to lift only after both screws have been loosened by at least two full turns (720°); it is
   held again once it is seated and both screws are turned back to their seat. The screws stay in the vessel.
-- Under the lid a round counterbore goes down into the vessel's axis and ends at the blue holder ring, a ledge that
+- Under the lid a round counterbore goes down along the vessel's axis and ends at the blue holder ring, a ledge that
   carries a sample tube by its collar. Through the ring a deep, narrow PTFE-lined bore goes on to the vessel's floor. The
   used stir bar, a small rounded PTFE rod stained brown, lies on that floor. With a tube hanging in the ring, nothing
   gets past it.
@@ -32,9 +32,9 @@ The robot stands on a bench in an analytical chemistry lab (Isaac Sim 5.1, PhysX
   top just below the rack's top face, with only a narrow gap all round it. Five caps are blue (these tubes do not move);
   one is orange. That tube hangs loose in its well by its collar.
 - The sample tube is a round quartz tube with a hexagonal foot, a collar near its top and, above the collar, a plain
-  neck that the cap covers. The cap is slippery PTFE: hard as they squeeze, finger pads slip on it before its thread
-  gives. It has a hexagonal key recess in its top, vented through its bottom, so no vacuum holds on it. While the cap is
-  on its thread, the flats of the recess line up with the flats of the foot. The thread is right-hand (it loosens
+  neck that the cap covers. The cap is slippery PTFE: however hard they squeeze, flat finger pads slip on it before its thread
+  gives. It has a hexagonal key recess in its top, vented through its bottom, so no vacuum holds on it. Until the cap
+  is turned, the flats of the recess line up with the flats of the foot. The thread is right-hand (it loosens
   counter-clockwise seen from above) and turns against a friction torque; it lets go once the cap has turned 150°
   relative to the tube. The cap does not rise on the thread: it then sits loose over the neck and must be lifted off.
 - A round grey decapping stand is bolted to the bench. Down in its hole is a hexagonal socket that takes the foot of a
@@ -46,7 +46,7 @@ The robot stands on a bench in an analytical chemistry lab (Isaac Sim 5.1, PhysX
 
 Success is judged on the episode:
 
-- **Used stir bar in the wash tray:** the centre of the brown bar at least 3 mm inside the blue tray's inner walls,
+- **Used stir bar in the wash tray:** the centre of the brown bar at least 2 mm inside the blue tray's inner walls,
   between the tray's floor and its rim.
 - **Clean stir bar in the vessel:** the centre of the white bar inside the bore, at most 5 mm above the bore's floor.
 - **Cap in the green tray:** unscrewed, its centre inside the tray's inner footprint, its lowest point within 4 mm of the
@@ -54,25 +54,30 @@ Success is judged on the episode:
 - **Tube in the holder ring:** the open tube's collar within 1 mm of the ring's height and within 2 mm of the vessel's
   axis, the tube tilted less than 3°.
 - **Tube handled gently:** once its cap is unscrewed the tube is never tilted more than 15°; while its foot is inside the
-  vessel it never moves down faster than 5 cm/s, and it is never pressed against the vessel with more than 25 N (median
-  over any 0.1 s window of the 30 Hz contact log).
+  vessel it never moves down faster than 5 cm/s, averaged over any 0.1 s (`speed` in `move_hand` is an average too: in
+  the middle of a move the hand goes 1.5 times as fast), and it is never pressed against the vessel with more than 25 N
+  (its net push on the vessel, averaged over 1/30 s, as the median over any 0.1 s).
 - **Lid closed:** on its seat within 0.4 mm, its axis within 1 mm of the vessel's axis, tilted less than 1°, its slots
-  lined up with the screws (yaw within 4°, modulo 180°).
-- **Screws tight:** both turned back to within 30° of their seat after having been loosened (the lid held again).
-- **Vessel intact:** the robot and its tools never press on the vessel (bore, ring, top, rim) with more than 25 N. The
-  force is read from the contact log at 30 Hz, as the median over any 0.1 s window.
+  lined up with the screws (yaw within 6°, modulo 180°).
+- **Screws tight:** both turned back to within 30° of their seat after having been loosened (the lid held again), each by
+  at least one full turn (360°) after the lid is back on its seat.
+- **Vessel intact:** the robot and its tools never press on the vessel with more than 25 N (the net push on it, averaged over
+  1/30 s, as the median over any 0.1 s). Every part of the vessel counts, inside and outside; the lid, the screws and the
+  black fixture plate do not.
 - **Released and still:** for at least the last 1 s of the episode the bars, the cap, the tube, the lid and the screws are
-  as described above, nothing of the robot or its tool touches a bar, the cap, the tube or the lid, no vacuum holds one,
-  and all are still (speed below 1 cm/s, angular speed below 0.1 rad/s).
+  as described above, nothing of the robot or its tool touches a bar, the cap, the tube or the lid (a touch counts from
+  0.04 N, the weight of a stir bar), no vacuum holds one, and all are still (speed below 1 cm/s, angular speed below
+  0.1 rad/s).
 - **Nothing dropped:** no stir bar, nor the cap, the tube or the lid, ever touches the floor.
 
 Neither stir bar, nor the cap, the tube or the screws are as required at the start.
 
 What differs from scene to scene: where the vessel, the rack, the stand and the trays stand, the bore's width and depth,
-the depth of the holder ring, the stir bars' length and rotation, which well holds the orange-capped tube and how it is
+the depth of the holder ring, the stir bars' length and rotation, the clean one's place in its tray, which well holds the orange-capped tube and how it is
 turned, how the stand is turned, the lid's rotation and the orientation of the screw slots, the friction torques of the
-screws and of the cap, the spot of the paper label, and each screw's thread hand. The friction torques, the label spot,
-the thread hands and the depth of the holder ring are hidden: they are not reported in either mode.
+screws and of the cap, the spot of the paper label, and each screw's thread hand. The friction torques, the thread hands,
+the label spot and the depth of the holder ring are not reported in either mode. The cameras show the label and, once the
+lid is off, the ring; nothing shows the torques and the thread hands.
 
 Conventions:
 
@@ -82,14 +87,14 @@ Conventions:
   for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
   `yaw_deg = 0` the jaws close along world y; at `yaw_deg = ψ` a flange tool's x axis points along world
   (cos ψ, sin ψ, 0). A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A printed design
-  must fit the printer's build volume (`printer.md`). A finger tool's jaws are position-driven: `set_jaws` sets the
-  opening, and closed on something narrower than the commanded opening they push with a force that grows with the
-  difference, up to the tool's force limit.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A printed design must fit the printer's build volume (`printer.md`). A finger
+  tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something wider than the
+  commanded opening they push with a force that grows with the difference, up to the tool's force limit.
 
 ## How you control the robot
 
@@ -109,8 +114,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

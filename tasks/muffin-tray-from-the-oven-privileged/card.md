@@ -12,7 +12,7 @@
 The kitchen of the egg and carafe tasks (counter top z = 0.80; the robot on a 12 mm riser). A toaster oven (static;
 340 × 460 × 250 mm on 15 mm feet; its front at x = 0.70 ± 0.01, its middle at y = 0.02 ± 0.015): a cavity 380 mm wide
 and 180 mm tall (35 to 215 mm above the counter) open toward the robot, a rack (a plate collider under visual wires)
-its top 85 mm above the counter, the door open, its top 2 mm below the rack's, reaching 250 mm out in front. A muffin
+with its top 85 mm above the counter, the door open, its top 2 mm below the rack's, reaching 250 mm out in front. A muffin
 tray (a rigid body, 1.4 kg, friction 0.3; 200 × 280 mm, its sheet's top 32 mm above its underside; six cups, frusta
 Ø66 → Ø50, with six muffins, all colliders; skirts 25 mm deep round the sheet; a handle slot 18 × 30 mm, its middle 20
 mm behind the front edge) on the rack, its front edge 30–60 mm inside the opening. Tool station at (−0.02, −0.60).
@@ -32,7 +32,7 @@ stock fingers off the part (it is hot), and a hidden hold felt as the pull build
 has to be gentle, stepwise and guarded.
 
 ## 4. Why the stock gripper fails
-The tray must not touch the robot's own fingers or arm, and the fingertips cannot reach it anyway: the cavity is 180
+The tray must not touch the robot's own fingers or arm, and with the hand upright the fingertips cannot reach it: the cavity is 180
 mm tall and the hand above the fingertips meets the oven's front before they get in. `controls/stock_only.py` (jaws
 closed, fingertips at the sheet's height, into the oven toward the slot in guarded 5 mm moves; again 40 mm lower):
 they stop on the oven's front (or the door). A hook with a 30 mm arm (`controls/wrong_tool.py`, `short_hook`) cannot
@@ -51,10 +51,10 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `tray_on_door` | its back edge ≥ 5 mm in front of the oven, its front edge on the door, its underside within 3 mm of the door's top, tilt < 5° |
-| `never_touched_by_the_robot` | no contact of the robot's links or the stock fingers with it, ever |
-| `not_bent` | the tool's contact force on it (all contacts, median over any 0.1 s window, 30 Hz log) never above 25 N |
-| `released_and_still_1s` | so for the last ≥ 1 s, no robot/tool contact, still (< 1 cm/s, < 0.1 rad/s) |
-| `nothing_dropped` | no tray–counter or tray–floor contact > 0.5 N |
+| `never_touched_by_the_robot` | no contact of the robot's links or the stock fingers with it (≥ 0.5 N), ever |
+| `not_bent` | the push of the tool (and the robot) on it (`N`: the vector sum per pair, averaged over 1/30 s; pairs added; median over any 0.1 s) never above 25 N |
+| `released_and_still_1s` | so for the last ≥ 1 s, no robot/tool contact (≥ 0.5 N), still (< 1 cm/s, < 0.1 rad/s) |
+| `nothing_dropped` | no tray–counter or tray–floor contact ≥ 0.5 N |
 | `physics_integrity` | the tray dynamic with gravity at the end; every joint on it declared |
 
 ## 8. Stages

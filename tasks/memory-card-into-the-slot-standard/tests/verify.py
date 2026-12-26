@@ -6,9 +6,9 @@ card's top edge below the slot's face; negative: sticking out), card_clicked (it
 card_latched (the declared latch holds it).
 
 Success = the card was pushed to the click AND it is latched (the latch holds it, its top edge 0.2-1.2 mm below the face)
-AND it was never pushed with more than 40 N (the median, over any 0.1 s window of the 30 Hz contact log, of the robot's
-and its tool's contact force on it) AND, for the last >= 1 s, it stays latched there and nothing of the robot or its
-tool touches it AND physics integrity (the card dynamic with gravity at the end; every joint on it declared).
+AND it was never pushed with more than 40 N (the push of the robot and its tool on it, N of the 30 Hz contact log, as the
+median over any 0.1 s) AND, for the last >= 1 s, it stays latched there and nothing of the robot or its
+tool touches it (a touch counts from 0.5 N) AND physics integrity (the card dynamic with gravity at the end; every joint on it declared).
 
 Stages (in order, each a state of the world): card pushed to the click, card latched, done.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
@@ -20,18 +20,20 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"latched_in_mm": [0.2, 1.2], "max_force_N": 40.0, "force_window_s": 0.1, "hold_s": 1.0}
+TOL = {"latched_in_mm": [0.2, 1.2], "max_force_N": 40.0, "force_window_s": 0.1, "touch_N": 0.5, "hold_s": 1.0}
 STAGES = ["card pushed to the click", "card latched", "done"]
 
 
 def robot_on(row):
-    """Contact pairs of the robot (or its tool) with the card that carry a force (> 5 mN), and their force sum."""
-    keys, f = [], 0.0
+    """The robot (or its tool) on the card: the contact pairs that touch it (F, all contact forces added up, from 0.5 N),
+    and the push on it (N, the size of the vector sum averaged over the row's 1/30 s, added over the pairs). F reads up to
+    1.5 times the push at the hard stop. A record from before platform 0.5.0 has no N: F, which is never smaller, stands in."""
+    keys, push = [], 0.0
     for k, v in row.get("contacts", {}).items():
-        ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if "card" in k.split("|") and ("tool:" in k or "robot:" in k) and ff > 0.005:
-            keys.append(k); f += ff
-    return keys, f
+        if "card" in k.split("|") and ("tool:" in k or "robot:" in k):
+            if float(v["F"]) >= TOL["touch_N"]: keys.append(k)
+            push += float(v.get("N", v["F"]))
+    return keys, push
 
 
 def latched(row):
@@ -52,7 +54,7 @@ def verify(ep_dir):
     final["latched"] = {"ok": latched(trace[-1]), "card_in_mm": trace[-1].get("card_in_mm"), "latch_on": bool(trace[-1].get("card_latched"))}
     fs = [robot_on(r)[1] for r in trace]; n = max(1, int(round(TOL["force_window_s"] * 30)))
     peak = max((float(np.median(fs[i:i + n])) for i in range(0, max(1, len(fs) - n + 1))), default=0.0)
-    final["not_forced"] = {"ok": bool(peak <= TOL["max_force_N"]), "peak_median_force_N": round(peak, 2)}
+    final["not_forced"] = {"ok": bool(peak <= TOL["max_force_N"]), "peak_median_push_N": round(peak, 2)}
     tch = robot_on(trace[-1])[0]
     final["released"] = {"ok": bool(not tch), "tool_contacts": tch}
     tf = trace[-1]["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]

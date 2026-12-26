@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/get-the-ring-from-storage-privileged"
-description = "Find the key under one of three heavy herb pots, unlock a cash box through a deep narrow escutcheon, open its handleless lid, lift out the flat inner tray, fetch the ring out of a deep velvet slot into a dish and put the pots back; the stock fingers are too wide or too short for every step."
+description = "Find the key under one of three heavy herb pots, unlock a cash box through a deep narrow escutcheon, open its handleless lid, lift out the flat inner tray, fetch the ring out of a deep velvet slot into a dish and put the pots back; the stock fingers are too wide or too short for most steps."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

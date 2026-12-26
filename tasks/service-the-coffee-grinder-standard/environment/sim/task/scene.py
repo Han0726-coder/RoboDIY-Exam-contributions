@@ -166,7 +166,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "finger_width_further_up": 21,
+                         "finger_thickness_further_up": 24, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -233,6 +234,18 @@ def add_grinder(A,sp,steel,pm):
     return p
 
 
+def add_feet(A,p,r,n,pm):
+    """Invisible round feet, 0.1 mm proud of the underside: a flat part can catch its edges on the seams between
+    the collision pieces of the face it lies on, and then it jams."""
+    for k,(x,y) in enumerate(_poly(r,n,math.pi/n)):
+        foot=UsdGeom.Sphere.Define(A.stage,p+f"/Foot{k}")
+        foot.CreateRadiusAttr(.0015)
+        foot.CreateExtentAttr([Gf.Vec3f(-.0015),Gf.Vec3f(.0015)])
+        foot.AddTranslateOp().Set(Gf.Vec3d(x,y,.0014))
+        A.make_collider(foot.GetPrim(),pm,.00025)
+        foot.MakeInvisible()
+
+
 def add_burr(A,sp,key,z,xy,pm):
     p=body(A,sp,key,z,.112,.000035,xy)
     color=(.36,.29,.22) if key=="worn" else (.71,.73,.74)
@@ -265,6 +278,7 @@ def add_ring(A,sp,steel,pm):
             continue
         h=A.hull(p+f"/Face{i}",_prism(tri,.0,.010),steel)
         A.make_collider(h,pm,.00025)
+    add_feet(A,p,.0332,8,pm)
 
 
 def add_hopper(A,sp,steel,pm):
@@ -317,7 +331,7 @@ def add_task(A,sp):
     # The dusty bore limits a hard nylon grip. Rubber retains traction on the ground steel.
     burr_surface=A.pmat("burr_steel",.70,.64,combine="multiply")
     add_burr(A,sp,"worn",BURR,sp["axis"],burr_surface)
-    add_burr(A,sp,"new",BT+.010,sp["places"]["spare"],pm)
+    add_feet(A,add_burr(A,sp,"new",BT+.0101,sp["places"]["spare"],pm),.0225,12,pm)
     p=body(A,sp,"pebble",STONE,.010,.000002)
     peb=A.mat("RiverStone",(.31,.29,.24),.78)
     h=A.hull(p+"/Stone",_prism(_poly(.0059,7),.000,.008)+[[.001,0.,.010]],peb)
@@ -386,11 +400,47 @@ def wrap(a):
     return (a+180.)%360.-180.
 
 
+def place_guide(env,key,st):
+    """The guide takes a part up where it lies: its frame starts there and runs to the nominal axis, sideways at
+    3 mm/s and in height with the turn that is left. In the first 1/3 s it lifts the part up to 1 mm clear of the face
+    it lay on: the height drive gives 0.02 mm/N, so a tool leaning on the part would else grind it on that face."""
+    gap=st["gap"]
+    side=float(np.linalg.norm(gap[:2]))
+    if side>0.:
+        gap[:2]*=max(0.,1.-.0001/side)
+    st["lift"]=min(.001,st["lift"]+.0001)
+    at=np.array([*gap[:2],min(0.,gap[2]+st["lift"])*float(np.clip(st["turned"]/st["entry"],0.,1.))])
+    if np.abs(at-st["at"]).max()>1e-6 or (st["at"].any() and not at.any()):
+        z=HOPPER if key=="hopper" else RING
+        for kind in (("Seat",) if key=="hopper" else ("Seat","Thread")):
+            j=UsdPhysics.Joint(env.stage.GetPrimAtPath(MECH+key+kind))
+            j.GetLocalPos0Attr().Set(Gf.Vec3f(*(float(v) for v in np.array([*env.spec["axis"],z])+at)))
+        st["at"]=at
+
+
+def steady(env,st,on):
+    """The guide pulls the ring out of a tool that still holds it: a brake keeps that from spinning it."""
+    if on!=st["braked"]:
+        for kind in ("Seat","Thread"):
+            drag=UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(MECH+"ring"+kind),"rotX")
+            drag.GetMaxForceAttr().Set(1. if on else .035)
+        st["braked"]=on
+
+
+def lead_to(env,st,kind,target):
+    last=st.setdefault("lead",{})
+    if abs(target-last.get(kind,0.))>=.00001:
+        lead=UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(MECH+"ring"+kind),"transX")
+        lead.GetTargetPositionAttr().Set(target)
+        last[kind]=target
+
+
 def update_retainer(env,key):
     sp=env.spec
     if not hasattr(env,"_retainers"):
         env._retainers={}
-    st=env._retainers.setdefault(key,dict(yaw=sp["home_yaw"][key],turned=0.,mode="Seat",lifted=False,returning=False))
+    st=env._retainers.setdefault(key,dict(yaw=sp["home_yaw"][key],turned=0.,mode="Seat",away=False,
+        low=0.,back=0.,settle=0,lift=0.,braked=False,entry=TRAVEL[key],gap=np.zeros(3),at=np.zeros(3)))
     part=env.part_state(key)
     yaw,tilt=angles(part)
     dz=float(part["pos"][2])-(HOPPER if key=="hopper" else RING)
@@ -404,33 +454,46 @@ def update_retainer(env,key):
                 j=UsdPhysics.Joint(env.stage.GetPrimAtPath(MECH+key+kind))
                 j.GetJointEnabledAttr().Set(enabled)
         st["mode"]=mode
+        st["settle"]=10
         env.event("retainer_change",part=key,previous=old,current=mode,turn_deg=round(st["turned"],2))
+    # Taking hold or letting go can jolt the part by several degrees: 1/3 s after a change such turns do not count.
+    settling=st["settle"]>0
+    st["settle"]-=settling
     if st["mode"]:
         st["turned"]+=sign*wrap(yaw-st["yaw"])
-        if st.get("returning") and st["turned"]<travel-4.:
-            st["returning"]=False
-        if st["turned"]>=travel-.65 and not st.get("returning"):
+        st["low"]=st["turned"] if settling and st["low"]>0. else min(st["low"],st["turned"])
+        place_guide(env,key,st)
+        # A part caught at its entry lets go again after 3 degrees of opening turn, the ring after 10: a tool that
+        # leaves its port can turn it a little.
+        if st["turned"]>=max(travel-.65,st["low"]+(3. if key=="hopper" else 10.)):
             switch("")
-            st["lifted"]=False
+            st.update(away=False,back=0.)
         elif key=="ring":
             if st["mode"]=="Seat" and st["turned"]>75.:
                 switch("Thread")
             elif st["mode"]=="Thread" and st["turned"]<45.:
                 switch("Seat")
             target=.003*float(np.clip(st["turned"]/travel,0.,1.))
-            last=st.get("lead",{})
-            if abs(target-last.get(st["mode"],0.))>=.00001:
-                lead=UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(MECH+key+st["mode"]),"transX")
-                lead.GetTargetPositionAttr().Set(target)
-                last[st["mode"]]=target
-                st["lead"]=last
+            lead_to(env,st,st["mode"],target)
+            if not settling and not st["gap"][:2].any():
+                steady(env,st,False)
     else:
-        if dz>.015 or off>.025:
-            st["lifted"]=True
+        if off>.025 or dz>.040:
+            st["away"]=True
         mismatch=sign*wrap(yaw-sp["home_yaw"][key]-sign*travel)
-        if st["lifted"] and off<.0018 and -.0007<dz<.0038 and tilt<2.5 and abs(mismatch)<9.:
-            st["turned"]=travel+mismatch
-            st["returning"]=True
+        # A free part rests 1.6 mm below its seated height; the ring has 2 mm of side play in its bore.
+        in_place=off<.004 and -.0025<dz<.0038 and tilt<2.5
+        st["back"]=max(0.,st["back"]-sign*wrap(yaw-st["yaw"])) if in_place and not settling else 0.
+        # Brought back to the entry index, or turned towards closed through it without having been taken away.
+        if in_place and ((st["away"] and abs(mismatch)<9.) or (st["back"]>5. and -15.<mismatch<-1.)):
+            turned=travel+mismatch
+            height=-.00025 if key=="hopper" else .003*min(1.,turned/travel)
+            st.update(turned=turned,low=turned,entry=turned,lift=0.,
+                      gap=np.array([*(np.asarray(part["pos"][:2])-sp["axis"]),min(0.,dz-height)]))
+            place_guide(env,key,st)
+            if key=="ring":
+                lead_to(env,st,"Thread",height)
+                steady(env,st,True)
             switch("Seat" if key=="hopper" else "Thread")
     st["yaw"]=yaw
     return st
@@ -442,6 +505,7 @@ def extra_state(env):
         st=update_retainer(env,key)
         out[key+"_engaged"]=bool(st["mode"])
         out[key+"_turn"]=round(st["turned"],3)
+    out["wrist_N"]=round(float(np.linalg.norm(env.wrist_wrench()[0])),3)
     return out
 
 

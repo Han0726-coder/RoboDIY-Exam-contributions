@@ -1,7 +1,7 @@
 # Olives from the stoneware jar
 
 In a BEHAVIOR-1K kitchen (OmniGibson), the robot takes the cork lid off an opaque narrow-neck stoneware jar, fishes three
-slippery olives out of it into a bowl and closes the jar again. The olives lie 14-16 cm below the lip, out of sight, and
+slippery olives out of it into a bowl and closes the jar again. The olives lie 14-16 cm below the lip, in the dark, and
 the neck's width is not reported. The reference solution lifts the lid off with the stock fingers, prints long thin
 blade tongs (12 x 2.5 mm blades, 206 mm), measures the neck by opening them inside it, and grasps blind at a grid of points
 on the jar's floor, tilting the tongs about the neck; an olive shows up once it is out and goes to the bowl. The stock

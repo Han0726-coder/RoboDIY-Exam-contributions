@@ -41,8 +41,8 @@ the way before the right one turns on to the stop and lifts the lens off.
 ## 4. Why the stock gripper fails
 The button's top is 4 mm down an 8 mm hole: the closed fingertips (18 × 26 mm) stop on the body's top, and a corner of
 a 9 mm fingertip reaches at most about 3.4 mm into the hole; without the button the bayonet holds 1000 N m and the
-fingers slip on the barrel. `controls/stock_only.py` (left arm: closed tips over the hole, pressed, then tilted 40°;
-right arm: the barrel gripped and turned 20°): the lens stays locked. A pin 10 mm across (`controls/wrong_tool.py`,
+fingers slip on the barrel. `controls/stock_only.py` (left arm: the closed tips, the hand leaning 55° away from the
+lens, pressed on the hole; right arm: the barrel gripped and the hand turned 18°): the lens stays locked. A pin 10 mm across (`controls/wrong_tool.py`,
 `fat_pin`) does not enter the hole.
 
 ## 5. Tool structure
@@ -58,9 +58,9 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `lens_on_pad` | its middle ≤ 8 mm from the pad's middle, its underside within 3 mm of the pad's floor, tilt < 10°, in the last row |
-| `button_not_forced` | the robots' and tools' contact force on the button ≤ 25 N (median over any 0.1 s window, summed) |
-| `released_and_still_1s` | on the pad for the last ≥ 1 s, no robot/tool contact with the lens, the lens still |
-| `nothing_dropped` | no lens–bench or lens–floor contact > 0.5 N |
+| `button_not_forced` | the push of the robots and their tools on the button ≤ 25 N (`N` of the contact log: averaged over 1/30 s; added over their pairs with it; the median over any 0.1 s) |
+| `released_and_still_1s` | on the pad for the last ≥ 1 s, no robot/tool contact with the lens (from 0.5 N), the lens still |
+| `nothing_dropped` | no lens–bench or lens–floor contact from 0.5 N |
 | `physics_integrity` | the lens and the button dynamic with gravity at the end; every joint on them declared |
 
 ## 8. Stages
@@ -77,5 +77,5 @@ warehouse HDRI, CC0). The Franka Panda arms are the robots of the platform.
 
 ## 11. Risks
 The bayonet's lock and release are a drive cap switched by the scene's runtime hook (declared; logged in the audit);
-the two hands work about 110 mm apart in y while the button is held, the left hand above the right one's flange; the
+the two hands work about 160 mm apart in y while the button is held, the left hand above the right one's flange; the
 pin carries up to about 12 N on a 4 mm section (rigid in simulation).

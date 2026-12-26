@@ -5,8 +5,8 @@ verify(record_dir) on the record the robot service wrote. The scene's extra stat
 bearing_pressed_mm (how far the bearing has gone down the bore from where it started), bearing_seated (latched).
 
 Success = at the end the bearing is home (pressed at least 11.0 mm of its 11.5 mm: its underside within 0.5 mm of the
-bore's floor) AND, for the last >= 1 s, it stays home, nothing of the robot or its tool touches it, and it is still
-(pose finite differences: |v| < 1 cm/s) AND physics integrity (the bearing dynamic with gravity at the end; every joint
+bore's floor) AND, for the last >= 1 s, it stays home, nothing of the robot or its tool touches it (a touch counts from
+0.29 N, the bearing's weight), and it is still (pose finite differences: |v| < 1 cm/s) AND physics integrity (the bearing dynamic with gravity at the end; every joint
 on it declared).
 
 Stages (in order, each a state of the world): bearing pressed below the housing's face (8.5 mm in), bearing home, done.
@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"home_mm": 11.0, "flush_mm": 8.5, "still_lin_mps": 0.01, "hold_s": 1.0}
+TOL = {"home_mm": 11.0, "flush_mm": 8.5, "still_lin_mps": 0.01, "hold_s": 1.0, "touch_N": 0.29}
 STAGES = ["bearing below the face", "bearing home", "done"]
 
 
@@ -29,11 +29,11 @@ def pressed_mm(row, spec):
 
 
 def robot_on(row):
-    """Contact pairs of the robot (or its tool) with the bearing that carry a force (> 5 mN)."""
+    """Contact pairs of the robot (or its tool) with the bearing that carry a force (0.29 N or more: the bearing's weight)."""
     keys = []
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if "bearing" in k.split("|") and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if "bearing" in k.split("|") and ("tool:" in k or "robot:" in k) and ff >= TOL["touch_N"]:
             keys.append(k)
     return keys
 

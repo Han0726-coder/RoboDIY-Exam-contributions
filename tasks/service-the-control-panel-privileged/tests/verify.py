@@ -9,8 +9,8 @@ pad_lift_mm (the cell clip's pad), plug (mm deep, mm off the axis, tilt), starte
 Success = at the end the blown fuse is in the scrap bin, the spare of its rating is seated in its socket, the old cell is
 in the red tray, the new cell is seated under the clip, the four switches are at the label's setting, the connector is in
 its socket, the lid is on its seat and both screws are tight again AND the controller was started (the reset button held in
-for 3 s while fuse, new cell, address and connector were right) AND neither a cell, a switch knob nor the button was ever
-pressed too hard AND, for the last >= 1 s, all of this holds, nothing of the robot or its tool touches a part, a screw, a
+for 3 s while fuse, new cell, address and connector were right) AND neither a cell (squeezed or pressed), a switch knob nor
+the button was ever pressed too hard AND, for the last >= 1 s, all of this holds, nothing of the robot or its tool touches a part, a screw, a
 switch or the button, no vacuum hold, and every part is still AND no part ever touched the floor AND physics integrity.
 
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
@@ -27,7 +27,7 @@ TOL = {"bin_floor_mm": 6.0, "fuse_axis_mm": 1.0, "fuse_height_mm": 0.8, "fuse_ti
        "cell_axis_mm": 1.0, "cell_tilt_deg": 5.0, "cell_height_mm": 0.5, "pad_mm": 0.1, "knob_end_mm": 0.8, "travel_mm": 4.0,
        "plug_depth_mm": 8.0, "plug_axis_mm": 1.0, "plug_tilt_deg": 3.0, "lid_height_mm": 0.5, "lid_axis_mm": 2.5, "lid_tilt_deg": 1.0,
        "lid_yaw_deg": 2.0, "lid_off_mm": 100.0, "screw_tight_deg": 30.0, "cell_force_N": 30.0, "switch_force_N": 20.0, "button_force_N": 20.0,
-       "force_window_s": 0.1, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "force_window_s": 0.1, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.08}   # a cell weighs 0.1 N
 STAGES = ["screws loosened", "lid off", "blown fuse in the bin", "new fuse seated", "old cell in the tray", "new cell seated", "address set",
           "connector in", "controller started", "lid closed", "screws tight", "done"]
 HEAD, BLADE = (0.0051, 0.0191, 0.0120), (0.0040, 0.0150, 0.0065)
@@ -94,9 +94,18 @@ def state_preds(r, spec):
 
 
 def robot_on(row, names):
-    """The robot's (or its tool's) contact pairs with any of `names` that carry a force (> 5 mN), and the force on them."""
-    keys = [k for k, v in row.get("contacts", {}).items() if ("tool:" in k or "robot:" in k) and any(n in names for n in k.split("|")) and v["F"] > 0.005]
-    return keys, sum(row["contacts"][k]["F"] for k in keys)
+    """The robot's (or its tool's) contact pairs with any of `names`."""
+    return {k: v for k, v in row.get("contacts", {}).items() if ("tool:" in k or "robot:" in k) and any(n in names for n in k.split("|"))}
+
+
+def touches(row, names):
+    return [k for k, v in robot_on(row, names).items() if v["F"] > TOL["touch_N"]]
+
+
+def load(row, names, kind):
+    """The robot's force on `names`: "N" the push (vector sum, averaged over the row's 1/30 s), "F" all contact forces added
+    up (both jaws of a squeeze). A record older than platform 0.5.0 has only F, which is never less than N."""
+    return sum(v.get(kind, v["F"]) for v in robot_on(row, names).values())
 
 
 def lid_away_mm(row, spec):
@@ -118,12 +127,14 @@ def verify(ep_dir):
     last, final = trace[-1], dict(states[-1])
     final["controller_started"] = {"ok": bool(last["started"]), "t": next((r["t"] for r in trace if r["started"]), None)}
     final["lid_was_off"] = {"ok": bool(any(lid_away_mm(r, spec) >= TOL["lid_off_mm"] for r in trace))}
-    # pressing forces: the median over every 0.1 s window (3 rows at 30 Hz)
+    # the median over every 0.1 s window (3 rows at 30 Hz) of the squeeze on a cell and of the push on a knob or the button
     n = max(1, int(round(TOL["force_window_s"] * 30)))
-    for name, names, lim in (("cells_not_crushed", ("old_cell", "new_cell"), "cell_force_N"), ("switches_not_broken", SWITCHES, "switch_force_N"),
-                             ("button_not_broken", ("button",), "button_force_N")):
-        fs = [robot_on(r, names)[1] for r in trace]
-        peak = max(float(np.median(fs[i:i + n])) for i in range(len(fs) - n + 1))
+    for name, each, lim, kind in (("cells_not_crushed", ("old_cell", "new_cell"), "cell_force_N", "F"), ("switches_not_broken", SWITCHES, "switch_force_N", "N"),
+                                  ("button_not_broken", ("button",), "button_force_N", "N")):
+        peak = 0.0
+        for one in each:
+            fs = [load(r, (one,), kind) for r in trace]
+            peak = max(peak, max(float(np.median(fs[i:i + n])) for i in range(len(fs) - n + 1)))
         final[name] = {"ok": bool(peak <= TOL[lim]), "peak_median_force_N": round(peak, 2)}
     # released, still, and all of it held for the last second
     tf = last["t"]; i0 = next(i for i, r in enumerate(trace) if r["t"] >= tf - TOL["hold_s"] - 1e-6); bad = None; vmax = wmax = 0.0
@@ -132,14 +143,14 @@ def verify(ep_dir):
         lin = max(math.dist(r["parts"][k]["pos"], a["parts"][k]["pos"]) for k in parts) / dt
         ang = max(2 * math.acos(min(1.0, abs(float(np.dot(r["parts"][k]["quat_wxyz"], a["parts"][k]["quat_wxyz"]))))) for k in parts) / dt
         vmax, wmax = max(vmax, lin), max(wmax, ang)
-        failed = [k for k, v in states[i].items() if not v["ok"]]; tch, _ = robot_on(r, hands_off)
+        failed = [k for k, v in states[i].items() if not v["ok"]]; tch = touches(r, hands_off)
         if bad is None and (failed or tch or r.get("vacuum") or r.get("attached") or lin >= TOL["still_lin_mps"] or ang >= TOL["still_ang_rps"]):
             bad = {"t": r["t"], "failed": failed, "contacts": tch, "lin_mps": round(lin, 4), "ang_rps": round(ang, 3)}
-    tch, _ = robot_on(last, hands_off)
+    tch = touches(last, hands_off)
     final["released"] = {"ok": bool(not tch and not last.get("vacuum") and not last.get("attached")), "tool_contacts": tch}
     final["still"] = {"ok": bool(vmax < TOL["still_lin_mps"] and wmax < TOL["still_ang_rps"]), "max_lin_mps": round(vmax, 5), "max_ang_rps": round(wmax, 5)}
     final["hold_1s_final"] = {"ok": bool(bad is None and tf - trace[i0]["t"] >= TOL["hold_s"] - 0.04), "window_s": round(tf - trace[i0]["t"], 3), "first_violation": bad}
-    floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if "floor" in k.split("|") and any(p in k.split("|") for p in parts) and v["F"] > TOL["floor_contact_N"]})
+    floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if "floor" in k.split("|") and any(p in k.split("|") for p in parts) and v["F"] > TOL["touch_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     pa, joints = audit.get("parts", {}), audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(pa) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in pa.values())

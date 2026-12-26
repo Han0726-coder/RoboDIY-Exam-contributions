@@ -10,14 +10,14 @@ Put the potted cactus from the desk up onto the wall shelf, keeping it upright.
 
 The robot stands on a riser plate on a desk in a home office (Isaac Sim 5.1, PhysX: real contacts, gravity on).
 
-- To the robot's right, on the desk, stands a terracotta plant pot with a small cactus in it, at (0.42, −0.22) ± 15
-  mm. The pot tapers from 110 mm across at its foot to 150 mm across at its top, 140 mm up; its top 20 mm is a rolled
-  rim 160 mm across. It is smooth, round and has no handle. It is full of wet soil; how heavy it is is not reported
-  (between 1.3 and 1.9 kg). Tipped more than 15° (its axis from vertical) its soil spills.
-- On the wall behind the desk (its face at x = 0.68) hangs a wooden shelf; it does not move. Its board runs from
-  x = 0.47 to the wall and from y = −0.02 to y = 0.36 (± 15 mm along the wall); its top is 180 mm above the desk
-  (z = 0.960). Some books stand at its far end.
-- A tool station (a cabinet with brush seals, striped in orange) stands beside the desk. The robot starts with its
+- To the robot's right, on the desk, stands a terracotta plant pot with a small cactus in it. The pot is smooth, round
+  and has no handle; it is narrower at its foot than at its top, where a rolled rim stands out all round, and far wider
+  than the stock fingers open. It is full of firm, wet soil up to its rim; its mass is not reported (it is between
+  1.3 and 1.9 kg). Tipped more than 15° (its axis from vertical) its soil spills.
+- On the wall behind the desk, in front of the robot and to its left, hangs a wooden shelf, a little higher above the
+  desk than the pot is tall; it does not move. Its board reaches back to the wall. Some books stand at its far (left)
+  end. The books and the cactus are only drawn: they are not solid.
+- A tool station (a black box on a grey stand, open at the top, with brush seals) stands beside the desk. The robot starts with its
   stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
   designs printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening (250 x 150
   mm).
@@ -27,10 +27,10 @@ Success is judged on the episode:
 - **On the shelf:** at the end the pot stands on the shelf: the middle of its foot at least 55 mm inside every edge of
   the shelf's board (so its foot is wholly on it), its foot within 2 mm of the board's top, tilted at most 3°.
 - **Never spilled:** the pot never tilts more than 15°.
-- **Released and still:** for at least the last 1 s of the episode nothing of the robot or its tool touches the pot,
-  and it stays put (it moves at most 1 mm).
+- **Released and still:** for at least the last 1 s of the episode nothing of the robot or its tool touches the pot
+  (a touch counts from 0.5 N), and it stays put (it moves at most 1 mm).
 
-None of these conditions holds at the start.
+The first condition does not hold at the start.
 
 What differs from scene to scene: where the pot stands, where the shelf hangs along the wall, and how heavy the pot is
 (hidden: it is not reported in either mode).
@@ -45,14 +45,14 @@ Conventions:
   `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x axis points along world (cos ψ, sin ψ, 0). `tilt_deg` tilts
   the tool axis about the jaw axis, at most 75°. A flange tool is fixed to the hand: it turns with the wrist. A suction
   cup (`vacuum_cup` in a design) holds a part only after a seal check on a flat surface; `set_vacuum` turns it on and off.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and
+  closed on something wider than the commanded opening they push with a force that grows with the difference, up to
+  the tool's force limit.
 
 ## How you control the robot
 
@@ -72,8 +72,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

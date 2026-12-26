@@ -31,11 +31,11 @@ the audit as declared joint changes): the knob snaps over. More than 20 N on a k
 ## 3. Design intent
 A small precise tool (a pin that fits a 3 mm window beside a knob, with 0.4 mm of play at the window's end), a hidden
 depth found by touch (a guarded descent to the window's floor, then up under the knob's top: too high and the pin rides
-over the knob), and a detent of hidden force that has to be pushed through, but not rammed (the knob's end stop
-under a stiff push gives 20 N).
+over the knob), and a detent of hidden force that has to be pushed through. The 20 N limit is for a tool that comes down
+on a knob's top (a sideways push slides the loose driver at about 6.5 N).
 
 ## 4. Why the stock gripper fails
-A fingertip is 9 mm thick and 26 mm wide; even a 90° corner reaches at most 1.5 mm into a 3 mm window, and the knobs'
+A fingertip is 15 mm thick and 18 mm wide; even a 90° corner reaches at most 1.5 mm into a 3 mm window, and the knobs'
 tops are 2–3 mm down: nothing of the hand reaches a knob. `controls/stock_only.py` (the closed tips, then the tips
 tilted 40° so that a corner leads, pressed onto each window to change and swept along it): no switch changes. A 3.4 mm
 stylus (`controls/wrong_tool.py`, `stylus_thick`) does not enter the windows.
@@ -53,9 +53,9 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `switches_set` | all six latched at the label's setting, each knob ≤ 0.8 mm from that end, in the last row |
-| `switches_not_broken` | robot/tool force on the knobs ≤ 20 N (median over any 0.1 s of the 30 Hz contact log) |
+| `switches_not_broken` | push `N` of the robot and its tools on each knob (averaged over 1/30 s) ≤ 20 N, as the median over any 0.1 s |
 | `driver_in_place` | centre within 10 mm of the start, tilt < 3° |
-| `released` | no robot/tool contact with the driver or a knob (> 5 mN), no vacuum hold, in the last row |
+| `released` | no robot/tool contact with the driver or a knob (≥ 0.5 N), no vacuum hold, in the last row |
 | `still` | the driver: speed < 1 cm/s, angular speed < 0.1 rad/s |
 | `hold_1s_final` | switches set, released, driver in place and still for the last ≥ 1 s |
 | `nothing_dropped` | no driver–floor contact > 0.5 N |
@@ -76,4 +76,5 @@ warehouse HDRI, CC0). The Franka Panda is the robot of the platform.
 ## 11. Risks
 The windows are gaps between box colliders (0.3 mm contact offsets); the pin's play at a window's end is 0.4 mm; the
 detent is a spring drive whose target the runtime hook moves at 30 Hz, not a cam model; the 20 N limit is judged from
-the contact log.
+the contact log. The knobs can be seen in their windows, by the `switches` camera best; their depth shows in the depth
+images only within their noise (2 mm a pixel).

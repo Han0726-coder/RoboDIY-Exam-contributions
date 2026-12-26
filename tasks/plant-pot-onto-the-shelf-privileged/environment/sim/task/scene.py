@@ -9,8 +9,9 @@ desk. The pot is far wider than the stock fingers open (80 mm), round, tapered a
 soil spills.
 
 Coordinates: metres, Z up; desk top z = 0.78, robot base on a riser plate at z = 0.788. Everything the pot and the
-tools can touch is a real PhysX collider (the desk top; the wall; the shelf, static; the pot: one convex piece, a rigid
-body); the room around, the shelf's brackets, the soil and the cactus are visual only.
+tools can touch is a real PhysX collider (the desk top; the wall; the shelf, static; the pot: a rigid body of two convex
+pieces, its wall and its rim, solid up to its top as the soil fills it); the room around, the shelf's brackets and books
+and the cactus are visual only.
 No declared mechanism.
 """
 import math
@@ -46,7 +47,7 @@ DESK_Y0, DESK_Y1 = -0.45, 0.75
 DESK_T = 0.030
 WALL_X = 0.68                                 # the wall's face
 POT_R0, POT_R1, POT_H = 0.055, 0.075, 0.140  # the pot: its foot's and its top's outer radius, its height
-RIM_R, RIM_H = 0.080, 0.020                   # its rolled rim (visual): outer radius, its band's height (at the top)
+RIM_R, RIM_H = 0.080, 0.020                   # its rolled rim: outer radius, its band's height (at the top)
 MASS = (1.3, 1.9)                             # hidden: with the wet soil
 POT_MU = 0.55
 SHELF_X0, SHELF_Y = 0.47, (-0.02, 0.36)       # the shelf: its front edge's x (it runs to the wall), its ends' y
@@ -193,8 +194,8 @@ def _frustum(r0, r1, z0, z1, n=32):
 
 
 def add_task(A, spec):
-    """The shelf (static: its board; its brackets visual), the pot (a rigid body: one convex piece, its look a terracotta
-    shell with soil and a small cactus)."""
+    """The shelf (static: its board; its brackets and books visual), the pot (a rigid body: two convex pieces, its wall
+    and its rim; its look a terracotta shell with soil and a small cactus)."""
     sh = spec["shelf"]; (x0, x1), (y0, y1) = sh["x"], sh["y"]; tz = sh["top_z"]; PS = ROOT + "/Shelf"
     wood = A.mat("ShelfOak", (.58, .42, .26), .45); iron = A.mat("BracketIron", (.08, .08, .09), .4, .7)
     lo, hi = (x0, y0, tz - SHELF_T), (x1, y1, tz)
@@ -210,13 +211,15 @@ def add_task(A, spec):
     UsdPhysics.MassAPI(pp).CreateCenterOfMassAttr(Gf.Vec3f(0.0, 0.0, 0.062))
     rr = 0.5 * (POT_R0 + POT_R1); Ixx = m * (3 * rr ** 2 + POT_H ** 2) / 12; Izz = m * rr ** 2 / 2
     UsdPhysics.MassAPI(pp).CreateDiagonalInertiaAttr(Gf.Vec3f(Ixx, Ixx, Izz))
-    _hull(A, PP + "/Col", _frustum(POT_R0, POT_R1, 0.0, POT_H), pm=A.pmat("terracotta", POT_MU, POT_MU - 0.05), offset=0.0004)
+    pm = A.pmat("terracotta", POT_MU, POT_MU - 0.05)
+    _hull(A, PP + "/Col", _frustum(POT_R0, POT_R1, 0.0, POT_H), pm=pm, offset=0.0004)
+    _hull(A, PP + "/RimCol", _frustum(RIM_R, RIM_R, POT_H - RIM_H, POT_H), pm=pm, offset=0.0004)
     terra = A.mat("Terracotta", (.70, .36, .22), .8); soil = A.mat("WetSoil", (.20, .14, .10), .95)
     cactus = A.mat("Cactus", (.24, .45, .25), .7); spine = A.mat("CactusSpine", (.92, .90, .80), .5)
     _shell(A, PP + "/Wall", [(POT_R0 - 0.007, POT_R0, 0.0), (POT_R1 - 0.007, POT_R1, POT_H - RIM_H)], 40, look=terra)
     _shell(A, PP + "/Rim", [(POT_R1 - 0.009, RIM_R, POT_H - RIM_H), (POT_R1 - 0.009, RIM_R, POT_H)], 40, look=terra)
     _hull(A, PP + "/Foot", _prism(_poly(POT_R0, 40), 0.0, 0.006), terra)
-    A.prism(PP + "/Soil", (0.0, 0.0, POT_H - 0.018), POT_R1 - 0.010, 0.006, soil, 40)
+    A.prism(PP + "/Soil", (0.0, 0.0, POT_H - 0.004), POT_R1 - 0.010, 0.006, soil, 40)
     A.prism(PP + "/Cactus", (0.0, 0.0, POT_H - 0.015 + 0.022), 0.020, 0.044, cactus, 16, r_top=0.014)
     for k in range(8):
         a = 2 * math.pi * k / 8
@@ -321,7 +324,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

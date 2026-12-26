@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/olives-from-the-stoneware-jar-privileged"
-description = "Take the cork lid off an opaque narrow-neck jar, fish three slippery olives out of it blind into a bowl, and close the jar again; the neck's width is hidden and the olives cannot be seen while inside."
+description = "Take the cork lid off an opaque narrow-neck jar, fish three slippery olives out of it into a bowl, and close the jar again; the neck's width is hidden and the olives are seen only through the open neck while inside."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "omnigibson", "behavior-1k"]
 
 [metadata]
@@ -20,12 +20,12 @@ robot = "Franka Panda, one arm, fixed base (on a pedestal)"
 diy = 1                                   # tools the reference solution prints
 tool_changes = 2                          # tool changes in the reference solution
 stages = ["lid off", "an olive out of the jar", "three olives in the bowl", "lid back", "done"]
-hidden_property = ["the jar neck's inner diameter (38-44 mm)", "the olives' friction (mu 0.08-0.13)", "where the olives lie inside the opaque jar"]
+hidden_property = ["the jar neck's inner diameter (38-44 mm)", "the olives' friction (mu 0.08-0.13)", "where the olives lie inside the opaque jar (not reported; seen only through the open neck)"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 2400                       # simulated seconds per episode (blind fishing takes long)
 # max_prints = 3                          # prints per episode; 4 only if the reference needs a fourth tool
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
-workspace_bounds = { x = [-2.48, -1.25], y = [3.22, 4.35], z = [0.912, 1.60] }   # varies a little with the jar and the bowl (scene_spec workspace)   # as the scene's workspace(spec)
+workspace_bounds = { x = [-2.48, -1.35], y = [3.22, 4.35], z = [0.912, 1.60] }   # as the scene's workspace(spec), the same for every seed
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"
 expert_time_estimate_hours = 4.0

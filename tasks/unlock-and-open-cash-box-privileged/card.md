@@ -30,14 +30,19 @@ stop.
 "Unlock the cash box with its key, which is already in the lock, so that its spring-loaded lid opens."
 
 ## 3. Design intent
-Access to a small recessed part, then a hidden direction found by touch: the tool must fit a 23 mm recess and engage a
+Access to a small recessed part, then a hidden direction found by touch: the tool must fit a 23 mm recess (the key in it is in sight) and engage a
 2.5 mm bow so that the wrist's yaw turns the key; a guarded test turn tells which way it unlocks (the other way it does
 not move), gently enough not to twist the loose box round on the desk.
 
-## 4. Why the stock gripper fails
-The stock fingers are 26 mm wide: they do not fit the 23 mm recess, open or closed; they stop on the ledge round it and
-turn nothing. The lid stays locked (`controls/stock_only.py`). A key turner with a 24 mm shank
-(`controls/wrong_tool.py`, `keyturner_wide`) stops on the ledge as well; its slot never reaches the bow.
+## 4. Why the stock gripper is a poor tool here
+The stock fingers are 18 × 15 mm each at the tip, 18 × 30 mm closed. The pair does not fit the 23 mm recess, closed or
+across the bow: it stops on the ledge. A single upright finger just enters its mouth, fills it and stops on the bow's
+top edge, 4 mm down; pressed there and swung round the lock, it shoves the loose box along and the key hardly moves.
+The lid stays locked (`controls/stock_only.py`). This does not hold for every pose: with the exact poses known, one
+finger tilted and pressed beside the bow has turned the key all the way, in several strokes, on the public scene.
+`verify.py` accepts that, for the lock is really opened. A printed tool is the plain way, not the only one. A key
+turner with a 24 mm shank (`controls/wrong_tool.py`, `keyturner_wide`) stops on the ledge as well; its slot never
+reaches the bow.
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 3 printed designs per episode (60 s each). Reference: T00 → `keyturner` (PA12
@@ -53,8 +58,8 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 |---|---|
 | `unlocked` | the key turned 85° the unlocking way at some time (the lock opened) |
 | `lid_open` | the lid at ≥ 95° on its hinge |
-| `box_in_place` | the box moved ≤ 25 mm from where it stood, tilted < 5° |
-| `released` | no robot/tool contact with the box, the lid or the key (> 5 mN), no vacuum hold, in the last row |
+| `box_in_place` | the box's centre ≤ 25 mm from where it stood, tilted < 5° (turning is not judged) |
+| `released` | no robot/tool contact with the box, the lid or the key (≥ 0.5 N), the vacuum off, in the last row |
 | `still` | the box and the lid: speed < 1 cm/s, angular speed < 0.1 rad/s (finite differences of the logged poses) |
 | `hold_1s_final` | the above for the last ≥ 1 s |
 | `nothing_dropped` | no box/lid–floor contact > 0.5 N |

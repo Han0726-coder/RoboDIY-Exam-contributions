@@ -11,12 +11,14 @@ averaged over all 48 pieces (the unmixed start gives M ~ 0.02; a random mix ~ 0.
 Success = at the end M >= 0.30 AND nothing is spilled (at the end every piece's centre is within the bowl's inner radius
 + 3 mm of its axis, between its inner floor - 3 mm and its rim top; no piece ever left the bowl's footprint, its centre
 farther than the outer wall + 10 mm from the axis) AND the bowl stands (tilt < 5 deg over the last 1 s) and moved less
-than 30 mm from where it came to rest after the bump (1.5 s after the bump ended; from its start if there was no bump)
+than 30 mm from where it came to rest after the bump (1.5 s after the bump ended, or its last pose if the episode ended
+before that; from its start if there was no bump)
 AND the tofu lies on the salad in one piece (every slice's centre within 85 mm of the bowl's axis, its underside at
-least 6 mm above the inner floor, its top at least 40 mm below the rim, tilted less than 30 deg; never crushed, every bond
+least 6 mm above the inner floor, its top at least 40 mm below the rim, tilted less than 30 deg, either face up; never crushed, every bond
 intact) AND the lid is seated on the bowl (its centre within 4 mm of the bowl's axis, its underside within 2 mm of the rim's
 top, tilted < 3 deg, touching the bowl) AND, for the last >= 1 s, nothing of the robot or its tool touches the bowl,
-the lid, the salad or the tofu, every piece moves slower than 2 cm/s, the tofu's slices, the lid and the bowl slower than
+the lid, the salad or the tofu (a touch counts from 0.5 N, on the salad and the tofu from the weight of one piece or one
+slice: 0.04 N, 0.16 N; F, since a squeeze between the jaws cancels in N), every piece moves slower than 2 cm/s, the tofu's slices, the lid and the bowl slower than
 1 cm/s AND physics
 integrity (the bowl and the lid dynamic with gravity, the declared disturbance block dynamic with gravity disabled; no
 undeclared joint).
@@ -36,7 +38,7 @@ import numpy as np
 TOL = {"mix": 0.30, "mix_half": 0.15, "in_bowl_mm": 3.0, "left_mm": 10.0, "bowl_move_mm": 30.0, "bowl_tilt_deg": 5.0,
        "settle_after_bump_s": 1.5, "lid_axis_mm": 4.0, "lid_rim_mm": 2.0, "lid_tilt_deg": 3.0, "piece_still_mps": 0.02,
        "still_lin_mps": 0.01, "hold_s": 1.0, "tofu_axis_mm": 85.0, "tofu_above_floor_mm": 6.0, "tofu_below_rim_mm": 40.0,
-       "tofu_tilt_deg": 30.0}
+       "tofu_tilt_deg": 30.0, "touch_N": 0.5, "touch_salad_N": 0.04, "touch_tofu_N": 0.16}
 STAGES = ["mixing under way", "mixed", "tofu on the salad", "lid seated on the bowl", "done"]
 DECLARED_GRAVITY_OFF = {"nudger"}
 
@@ -53,10 +55,11 @@ def tilt(q):
 
 
 def touching(row, part):
-    out = set()
-    for k in row.get("contacts", {}):
+    """What touches the part in this row (a pair that is only near each other is listed with 0 N)."""
+    out = set(); least = TOL["touch_salad_N"] if part == "salad" else TOL["touch_tofu_N"] if part.startswith("tofu_") else TOL["touch_N"]
+    for k, c in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
-        if part in (a, b):
+        if part in (a, b) and float(c.get("F", 0.0)) >= least:
             out.add(b if a == part else a)
     return out
 
@@ -80,7 +83,7 @@ def tofu_on_salad(row, spec):
     tf = row.get("tofu") or {}
     if not tf.get("xyz_mm"):
         return False, {}
-    B = spec["bowl"]; P = np.asarray(tf["xyz_mm"], float) / 1000.0; tl = tf.get("tilt_deg") or [0.0] * len(P)
+    B = spec["bowl"]; P = np.asarray(tf["xyz_mm"], float) / 1000.0; tl = [min(a, 180.0 - a) for a in tf.get("tilt_deg") or [0.0] * len(P)]
     bp = row["parts"]["bowl"]["pos"]; floor = bp[2] + B["base_t"]; rim = floor + B["depth"]; h = spec["tofu"]["size"][2] / 2
     r = np.hypot(P[:, 0] - bp[0], P[:, 1] - bp[1]) * 1000
     under = (P[:, 2] - h - floor) * 1000; below = (rim - (P[:, 2] + h)) * 1000
@@ -124,16 +127,15 @@ def verify(ep_dir):
             left.setdefault(pieces[i]["name"], row["t"])
     preds["no_spill"] = {"ok": not out_now and not left, "outside_bowl_at_end": out_now, "left_bowl_first_t": left}
     t_end = next((row["t"] for row in trace if row.get("bump") == "done"), None)
+    t_start = next((row["t"] for row in trace if row.get("bump") in ("push", "back", "done")), None)
     ref = first["parts"]["bowl"]["pos"]
-    if t_end is not None:
-        later = [row for row in trace if row["t"] >= t_end + TOL["settle_after_bump_s"]]
-        if later:
-            ref = later[0]["parts"]["bowl"]["pos"]
+    if t_start is not None:                                       # the bump's push is never charged to the robot, also when the episode ends in it
+        later = [row for row in trace if t_end is not None and row["t"] >= t_end + TOL["settle_after_bump_s"]]
+        ref = (later[0] if later else last)["parts"]["bowl"]["pos"]
     bl = last["parts"]["bowl"]["pos"]
     dxy = math.hypot(bl[0] - ref[0], bl[1] - ref[1]) * 1000
     win = [row for row in trace if row["t"] >= tf - TOL["hold_s"] - 1e-6]
     tb = max(tilt(row["parts"]["bowl"]["quat_wxyz"]) for row in win)
-    t_start = next((row["t"] for row in trace if row.get("bump") in ("push", "back", "done")), None)
     preds["bowl_ok"] = {"ok": bool(dxy < TOL["bowl_move_mm"] and tb < TOL["bowl_tilt_deg"]), "moved_mm": round(dxy, 1),
                         "tilt_last_1s_deg": round(tb, 2), "bump_started_t": t_start, "bump_ended_t": t_end,
                         "bump_pushed_mm": round(1000 * math.hypot(ref[0] - first["parts"]["bowl"]["pos"][0], ref[1] - first["parts"]["bowl"]["pos"][1]), 1)}

@@ -20,7 +20,7 @@ Place just the orange egg in the left tray cup, dock the tray under the shelf an
 Transport a loaded container under a low shelf without upsetting its contents. The hinge and real contact supports create intermediate states that affect later moves.
 
 ## 4. Stock gripper comparison
-The stock gripper must first get the loaded carton out of the bin. In the public control trial, the highest sampled carton position was 24.4 mm above its starting height. The carton settled back in the bin, 803.9 mm from its storage mark. The orange egg was outside the tray cup at the end. This trial did not establish whether the stock fingers alone could dock a loaded tray.
+The stock control first tries to lift the loaded carton out of the bin by its handles. In the public control trial, the highest sampled carton position was 24.5 mm above its starting height. The carton settled back in the bin, about 804 mm from its storage mark. The orange egg was outside the tray cup at the end. This trial did not establish whether the stock fingers alone could dock a loaded tray.
 
 ## 5. Tool structure
 The task allows custom tools. The verifier evaluates the final placement, support, stability and release of the objects independently of the chosen tool geometry.
@@ -29,11 +29,11 @@ The task allows custom tools. The verifier evaluates the final placement, suppor
 The reference passed both public trials with three prints in each. All four eggs were supported in their assigned cups and the loaded tray remained under the shelf during the final hold.
 
 ## 7. Success predicates
-The tray cup is the one on the tray's negative local x side. Each of the four egg centres must be within 18 mm horizontally of its assigned cup centre, 15 to 42 mm above the container origin, with supporting contact over 0.05 N. Leave white, blue and green in their starting cups.
+The left cup is the one at the smaller world x at the start, when the tray's axes are parallel to the world axes. The tray looks the same after half a turn, so the cup on that side at the end counts too. Each of the four egg centres must be within 18 mm horizontally of its assigned cup centre, 15 to 42 mm above the container origin, with supporting contact over 0.05 N. The origin of the carton and of the tray is the middle of its floor plate, that of the lid the middle of its hinge line, that of an egg its centre. Leave white, blue and green in their starting cups.
 
-Fit the entire tray envelope (local half widths 118 and 93 mm, z from −22 to 40 mm) inside the shelf footprint and under its roof with 1 mm vertical tolerance. The carton centre must be within 15 mm horizontally of its mark. Both containers must be supported by the bench above 0.05 N and within 5 degrees of upright. Close the lid within 5 degrees of the carton and within 3 mm of the hinge position.
+Fit the entire tray envelope (local half widths 118 and 93 mm, z from −22 to 40 mm) under the shelf roof: within its outline, and at most 1 mm above its underside. The carton centre must be within 15 mm horizontally of its mark. Both containers must be supported by the bench above 0.05 N and within 5 degrees of upright. Close the lid within 5 degrees of the carton and within 3 mm of the hinge position.
 
-Release all objects. No attachment or robot or tool contact above 0.05 N may remain. Both the hand origin and TCP must be at least 200 mm from every movable part origin. Throughout the two-second final hold (at least 1.9 seconds measured), all conditions must hold. Each part may span at most 2 mm per world axis and rotate at most 2 degrees from its first held orientation. The contact thresholds measure support and release, with no peak-force limit during manipulation.
+Release all objects. No attachment or robot or tool contact above 0.05 N may remain. Both the hand flange and the TCP must be at least 200 mm from every movable part origin. Throughout the two-second final hold (at least 1.9 seconds measured), all conditions must hold. Each part may span at most 2 mm per world axis and rotate at most 2 degrees from its first held orientation. The contact thresholds measure support and release, with no peak-force limit during manipulation.
 
 ## 8. Stages
 Record the first ordered occurrence of stored carton, supported orange egg in the tray, closed carton, supported tray inside the shelf, and full success. The progress order does not restrict legal solutions.

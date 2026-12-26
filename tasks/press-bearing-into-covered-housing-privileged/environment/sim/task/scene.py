@@ -14,7 +14,8 @@ Declared mechanisms (true force limits via articulation drives):
   * cover clamp: a fixed joint cover <-> world, released when both screws have been loosened >= 720 deg and re-created
     when the cover is seated again and both screws are back within 30 deg of their seat.
 Brinelling is measured, not simulated: the axial component of every robot/tool contact impulse on the bearing at
-r < 16 mm from its axis (the inner ring), normal and friction, is recorded in every trace row.
+r < 16 mm from its axis (the inner ring), normal and friction, is recorded in every trace row; so is what the cover
+puts there while the robot or a tool touches or holds the cover (a press through the cover).
 """
 import math
 
@@ -469,15 +470,26 @@ def _flush(env):
         st.update(k=None, fz=0.0, ff=0.0)
 
 
+def _of_robot(n):
+    return n.startswith("tool:") or n.startswith("robot:")
+
+
 def on_contact_wants(n0, n1):
-    return "bearing" in (n0, n1) and (n0.startswith("tool:") or n1.startswith("tool:") or n0.startswith("robot:") or n1.startswith("robot:"))
+    return "bearing" in (n0, n1) and (_of_robot(n0) or _of_robot(n1) or "cover" in (n0, n1))
+
+
+def _cover_driven(env):
+    """Does the robot or a tool hold the cover on a cup or touch it (>= 0.5 N, this log row or the one before)?"""
+    return env.attached == "cover" or any(v["force_max_N"] >= 0.5 and "cover" in k.split("|") and any(map(_of_robot, k.split("|")))
+                                          for d in (env.contact_tick, env.contact_tick_prev) for k, v in d.items())
 
 
 def on_contact(env, n0, n1, points, friction=()):
     """Inner-ring axial load: z-components of the robot/tool contact impulses on the bearing at r < 16 mm from its axis,
     normal impulses AND friction impulses (friction anchors; a tool that pushes the bearing through its bore by friction
-    loads the balls as well), summed over all contact pairs of one physics step."""
-    if not ("bearing" in (n0, n1) and (n0.startswith("tool:") or n1.startswith("tool:") or n0.startswith("robot:") or n1.startswith("robot:"))):
+    loads the balls as well), summed over all contact pairs of one physics step. A press through the cover counts too:
+    the cover's contacts with the bearing, while the robot or a tool drives the cover."""
+    if not on_contact_wants(n0, n1) or ("cover" in (n0, n1) and not _cover_driven(env)):
         return
     k = env.world.current_time_step_index
     st = getattr(env, "_brin", None)
@@ -518,7 +530,7 @@ def screw_angles(env):
     return [hand_sign(env.spec, k) * st["acc"][k] for k in range(2)]
 
 
-def cover_seated(env, tol_mm=0.4, tol_deg=4.0):
+def cover_seated(env, tol_mm=0.4, tol_deg=5.5):          # the screw heads let the seated cover turn up to 5.3 deg (measured)
     sp = env.spec; cv = sp["cover"]; c = env.part_state("cover")
     p = np.array(c["pos"]); q = c["quat_wxyz"]; hx, hy = sp["housing"]["center_xy"]
     lat = math.hypot(p[0] - hx, p[1] - hy) * 1000
@@ -596,7 +608,7 @@ def _screw_obs(env):
             sx, sy = screw_xy(sp, k); p = np.array([sx, sy, sp["cover"]["top_z"] - 0.0005]); hy = sc["slot_yaw_deg"][k]
         heads.append({"head_top_center_xyz": np.round(p, 5).tolist(), "slot_yaw_deg": round(hy, 2), "head_diameter_m": 2 * HEAD_R,
                       "slot_width_m": SLOT_W, "slot_depth_m": SLOT_D, "turned_deg": round((st["acc"][k] if st else 0.0), 1),
-                      "note": "turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand "
+                      "note": "slot_yaw_deg is the direction across the slot (its width): the slot runs along slot_yaw_deg + 90; turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand "
                               "(right: loosens counter-clockwise, left: clockwise) is not reported; turned the tightening way the screw is at its seat"})
     return heads
 
@@ -611,7 +623,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -628,6 +640,6 @@ def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
         "housing": ((0.66, -0.12, 1.08), (0.50, 0.06, 0.93), 30.0),
-        "housing_top": ((0.52, 0.05, 1.18), (0.50, 0.06, 0.94), 40.0),   # from above, onto the cover and into the bore
+        "housing_top": ((0.52, 0.05, 1.18), (0.50, 0.06, 0.94), 34.0),   # from above, onto the cover and into the bore: the whole recess for every seed
         "tray": ((0.46, -0.34, 1.01), (0.34, -0.20, 0.88), 28.0),
     }

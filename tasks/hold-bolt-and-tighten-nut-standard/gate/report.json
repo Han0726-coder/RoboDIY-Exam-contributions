@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/hold-bolt-and-tighten-nut-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-10T21:29:25",
- "finished": "2026-12-10T21:39:54",
+ "started": "2026-12-25T03:37:55",
+ "finished": "2026-12-25T04:15:02",
  "machine": {
-  "gpu": "NVIDIA A10, 580.105.08",
-  "cpu": "Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz",
-  "cpus": "30",
-  "os": "Linux-6.8.0-1064-nvidia-x86_64-with-glibc2.35",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
+  "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
+  "cpus": "32",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -43,43 +43,43 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 2.8
+   "trial_minutes": 4.9
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 2.8
+   "trial_minutes": 4.1
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 0.9
+   "trial_minutes": 2.6
   },
   {
    "label": "one_arm",
    "check": "control one_arm.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 0.8
+   "trial_minutes": 2.5
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.3
+   "trial_minutes": 2.7
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.6
+   "trial_minutes": 6.3
   }
  ],
- "private_digest": "4368bd93cbf59524b51d3e6d3be984b2273d3052db0f1c330aa8b05b91ad4cf4"
+ "private_digest": "adb3ff5a1efc39e146e543268baf31fb0cde1a9baeaea18d93f3fa84ee62ce71"
 }

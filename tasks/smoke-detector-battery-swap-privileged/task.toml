@@ -20,12 +20,12 @@ robot = "Franka Panda, one arm, fixed base (on a pedestal)"
 diy = 2                                   # tools the reference solution prints
 tool_changes = 3                          # tool changes in the reference solution
 stages = ["cover opened", "old battery out", "old battery in the bin", "new battery seated and latched", "done"]
-hidden_property = ["which end of the battery bay holds the spring latch (+x or -x)", "the latch spring's preload (3.5-8 N)"]
+hidden_property = ["which end of the battery bay holds the spring latch (+x or -x)", "the latch spring's preload (0.6-1.3 N)"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 900                        # simulated seconds per episode
 # max_prints = 3                          # prints per episode; 4 only if the reference needs a fourth tool
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
-workspace_bounds = { x = [-4.00, -2.90], y = [-0.20, 0.68], z = [0.78, 1.40] }   # as the scene's workspace(spec)
+workspace_bounds = { x = [-4.00, -2.70], y = [-0.43, 0.68], z = [0.78, 1.40] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"
 expert_time_estimate_hours = 4.0

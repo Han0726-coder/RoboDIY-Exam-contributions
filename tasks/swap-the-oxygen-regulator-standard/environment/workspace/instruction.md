@@ -8,19 +8,21 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 Exchange the faulty regulator and outlet seal, match the index pins, and secure the yoke.
 
-The supply is isolated. A green oxygen cylinder lies in a cradle on the equipment bench. A bar over the old regulator pivots around its captive clamp bolt. The bolt has a hex head at the bottom of a narrow guard with a side inspection window. The rounded regulator has a continuous shoulder. Its foot sits on two vertical index pins. Once the regulator is off, a notch in the outlet gives access to the dark sealing ring.
+The supply is isolated. A green oxygen cylinder lies in a cradle on the equipment bench. A bar over the old regulator, the yoke, pivots around its captive clamp bolt. The bolt has a hex head at the bottom of a narrow guard with a side inspection window. The rounded regulator has a continuous shoulder. Its foot sits on two vertical index pins. Once the regulator is off, a notch in the outlet gives access to the dark sealing ring.
 
 Two spares stand on the rack. Their foot holes differ. Look through the inspection openings beneath the feet and compare them with the pins. Each orange foot protector has a recessed pull stud. It slides towards the stud end when its snap lets go. The blue-rimmed parts tray holds the clean green ring. Fixture locations, pin pattern, stand assignment, hex orientation and guard depth vary. The thread hand, thread friction and snap forces are hidden.
 
-1. Back the clamp bolt out at least 720° and swing the freed bar at least 65° clear.
+1. Back the clamp bolt out at least 720° in its loosening direction and swing the freed bar at least 65° clear.
 2. Lift the old regulator straight up, keeping its tilt below 4° until its foot rises 16 mm clear. Set it upright in the red tray with the whole shoulder footprint inside and the foot within 12 mm of the tray floor.
-3. Remove the old seal and leave it inside the dark scrap bin below the rim, with room for its full diameter.
-4. Seat the new seal flat. Centre its axis within 0.5 mm of the groove axis, its bottom within 0.4 mm of the groove floor, and its tilt below 2°. Keep axial contact load on the upper sealing face at or below 24 N.
-5. Choose the regulator whose two foot holes match the outlet. Remove its protector and leave it inside the blue waste bin. Leave the other regulator capped in its stand throughout, with foot displacement at most 3 mm and tilt below 3°.
-6. Lower the matching regulator onto both pins and leave its foot bearing on the seal (contact above 0.005 N). Each hole axis at its entrance must be within 0.8 mm of its pin, the foot within 0.55 mm of seat height and tilt below 1.5°. Return the yoke to within 2° of its original position and tighten until the clamp engages within 15° of the bolt seat. Keep tightening torque at or below 5 N·m and guard contact force at or below 150 N. Load limits use the median over 0.1 s.
+3. Remove the old seal and leave it inside the dark scrap bin with its centre below the rim. It may lean on a wall.
+4. Seat the new seal flat. Centre its axis within 0.5 mm of the groove axis, its bottom within 0.4 mm of the groove floor, and its tilt below 2°. Either face may be up. Keep axial contact load on the upper sealing face at or below 24 N, at any time in the episode.
+5. Choose the regulator whose two foot holes match the outlet. Remove its protector and leave it lying flat inside the blue waste bin. Leave the other regulator capped in its stand throughout, with foot displacement at most 3 mm and tilt below 3°.
+6. Lower the matching regulator onto both pins and leave its foot covering the whole seal and bearing on it (contact above 0.005 N). Each hole axis at its entrance must be within 0.8 mm of its pin, the foot within 0.55 mm of seat height and tilt below 1.5°. Bring the yoke back to within 10° of its original position while the bolt is still at least one turn (360°) open, then tighten. The clamp engages with the yoke within 2° of its original position and the bolt within 15° of its seat. Once the regulator is seated, keep the torque on the bolt at or below 5 N·m.
 7. Release all parts and withdraw. Maintain the completed assembly and disposal positions for the final second, with every part below 0.01 m/s and 0.10 rad/s, free of arm and tool contact. Keep every workpiece off the floor throughout (contact threshold 0.5 N).
 
-Lengths are in metres unless marked, with world Z up. Positive bolt rotation is counter-clockwise viewed from above.
+Throughout the episode, also while you find the thread hand, do not press on the guard (its walls, rim, floor and washer) with more than 150 N. What counts is the smaller of the contact force of robot and tool on the guard and the net force that the wrist sensor reads (`wrist_wrench`), averaged over 1/30 s, as the median over any 0.1 s. Seal load and bolt torque also use the median over 0.1 s.
+
+Only the parts themselves and the conditions above set the order of work; partial progress is counted in the order of this list. Lengths are in metres unless marked, with world Z up. Angles are positive counter-clockwise viewed from above.
 
 ## How you control the robot
 
@@ -40,8 +42,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

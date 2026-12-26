@@ -12,8 +12,8 @@ set the dowel pin into its hole in the locating boss so that it sticks out 12 mm
 
 The robot stands on a fixture-setup bench in a tool room (Isaac Sim 5.1, PhysX: real contacts, gravity on).
 
-- An aluminium tooling plate on the bench carries the fixture; nothing on it moves except the two parts, the pad and
-  the clamp bolt.
+- An aluminium tooling plate on the bench carries the fixture; nothing on it moves except the two parts, the pad,
+  the clamp bolt and the shoe in the dowel bore.
   - A black locator block has a narrow vertical slot running along world x. A spring-loaded pressure pad in one slot
     wall clamps a shim: where the pad is, the slot is narrower than the shim, so a shim does not drop in by itself; it
     has to be pushed down past the pad to the slot floor.
@@ -22,9 +22,9 @@ The robot stands on a fixture-setup bench in a tool room (Isaac Sim 5.1, PhysX: 
     boss wall shows it. The clamp bolt is either right-hand (it loosens counter-clockwise seen from above) or left-hand
     (it loosens clockwise), and nothing visible tells them apart. It starts at its seat: turned the tightening way it
     does not move at all; turned the loosening way it turns against a friction torque. While the clamp bolt is at its
-    seat the pad is locked (it does not yield at all). Loosened by at least one full turn (360°), the pad is free
-    (spring-loaded: it yields to a shim pushed down past it). Turned back to within 30° of its seat, the pad is locked
-    again where it is: with a seated shim, that clamps the shim.
+    seat the pad is locked (it does not yield at all). Once the bolt has been loosened by at least one full turn (360°), the
+    pad is free (spring-loaded: it yields to a shim pushed down past it). It stays free until the bolt is turned back
+    to within 30° of its seat; then the pad is locked again where it is: with a seated shim, that clamps the shim.
   - A black locating boss has a wide counterbore in its top; at the floor of the counterbore is the dowel bore (with a
     small chamfer at its mouth) and, in its wall a little below the mouth, a spring-loaded pressure shoe that holds the
     pin, so the pin has to be pressed past it. The bore is deeper than the pin needs: nothing in it stops the pin at the
@@ -39,17 +39,18 @@ Success is judged on the episode:
 
 - **Clamp opened:** at some time the clamp bolt was loosened by at least one full turn (360°), which freed the pad.
 - **Shim seated:** its lowest point is within 0.6 mm above the slot floor (and no more than 1.0 mm below it), the
-  whole shim lies inside the slot, and it is tilted less than 3°.
+  whole shim lies inside the slot (to 1 mm), and it is tilted less than 3°. Either long edge may be down.
 - **Shim clamped:** at the end the clamp bolt is back within 30° of its seat and the pad is locked, and it was last
   locked while the shim was seated.
 - **Pin set to height:** its top face is 12.0 ± 0.3 mm above the counterbore floor (the bore mouth), its axis within
-  0.3 mm of the bore axis, and it is tilted less than 2°. Pressed deeper or left higher, it fails.
-- **Clamp pocket undamaged:** the robot and its tool never press on the clamp boss (rim, pocket wall, slot) with more
-  than 150 N. The force is read from the contact log at 30 Hz, as the median over any 0.1 s window: a press that lasts
-  counts, a single-step spike does not.
+  0.3 mm of the bore axis, and it is tilted less than 2°. Either end may be up. Pressed deeper or left higher, it
+  fails.
+- **Clamp pocket undamaged:** the robot and its tool never press on the clamp boss (its rim, its outside, the wall, the
+  slot and the floor of its pocket) with more than 150 N (the push on it, averaged over 1/30 s, as the median over any
+  0.1 s). The clamp bolt, its washer and the draw bar do not count as the boss.
 - **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of the robot or its
-  tool touches the shim, the pin or the clamp bolt, and the shim and the pin are still (speed below 1 cm/s, angular
-  speed below 0.1 rad/s).
+  tool touches the shim, the pin or the clamp bolt (a touch counts from 0.19 N, the weight of the pin), no vacuum is
+  on, and the shim and the pin are still (speed below 1 cm/s, angular speed below 0.1 rad/s).
 - **Never dropped:** neither part ever touches the floor.
 
 None of these conditions holds at the start.
@@ -68,11 +69,12 @@ Conventions:
   for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
   `yaw_deg = 0` the jaws close along world y; at `yaw_deg = ψ` a flange tool's x axis points along world
   (cos ψ, sin ψ, 0). A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange.
 
 ## How you control the robot
 
@@ -92,8 +94,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

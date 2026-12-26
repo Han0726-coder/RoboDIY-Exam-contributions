@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/screw-from-behind-the-card-privileged"
-description = "Get an M5 screw out of the 18 mm gap between a PC's graphics card and its drive cage, where it lies 108 mm down on the board, into the parts tray: the hand does not go in, two fingertips do not fit round it there and they reach far short. How hard the thermal paste holds it is hidden."
+description = "Get an M5 screw out of the 18 mm gap between a PC's graphics card and its drive cage, where it lies 108 mm down on the board, into the parts tray: the hand does not go in, two fingertips do not fit round it there and they reach far short."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 1                                   # tools the reference solution prints
 tool_changes = 1                          # tool changes in the reference solution
 stages = ["screw out of the gap", "screw in the tray", "done"]
-hidden_property = ["how hard the thermal paste holds the screw (0.2-0.6 N)"]
+hidden_property = []                      # none: the screw lies loose
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 300                        # simulated seconds per episode
 workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.80], z = [0.775, 1.53] }   # as the scene's workspace(spec)

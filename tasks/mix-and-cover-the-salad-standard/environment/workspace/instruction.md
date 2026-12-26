@@ -10,7 +10,7 @@ Stir the salad in the deep bowl until the tomato and the cucumber are well mixed
 bowl with its lid. The kitchen is busy: someone may bump the bowl while you work.
 
 The robot stands on a pedestal in a kitchen (a BEHAVIOR-1K house in OmniGibson 3.9.2 on Isaac Sim 5.1, PhysX: real
-contacts, gravity on), north of the kitchen island (top z ≈ 0.88), facing south (−y) over it.
+contacts, gravity on), north of the kitchen island (top z ≈ 0.87), facing south (−y) over it.
 
 - On the island in front of the robot stands a deep salad bowl (blue stoneware outside, cream inside): a straight inner
   wall, 190 mm across from the floor to the rim, 200 mm deep inside (its inner floor 22 mm above its base), a 6 mm wall;
@@ -22,14 +22,14 @@ contacts, gravity on), north of the kitchen island (top z ≈ 0.88), facing sout
   224 mm across and 6 mm thick (450 g) with a knob 32 mm across and 35 mm tall on top, and a tapered lip ring hanging
   8 mm under the disc (186 mm across at the disc, 170 mm at its lower edge) that fits just inside the bowl's rim and
   centres the lid on it.
-- A disturbance (declared): once your robot has started working in the salad, a padded orange block, like a
+- A disturbance (declared): once your robot has started working in the salad, a padded yellow block, like a
   passer-by's hip, may push the bowl along the island by a few centimetres. When it happens, from which side and how far
   are not given and differ between scenes. It happens at most once per episode, only while your tool's working point is
   out of the bowl (above its rim or away from it) and nothing of the robot touches the bowl, and it stops pushing as soon
   as the bowl meets your robot or tool.
 - A grey tool-station cabinet with a black box on top (red rim stripes) stands east of the robot (to its left). The robot
   starts with its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has
-  one of your designs printed and mounted (`request_tool D:<name>`).
+  one of your designs printed and mounted (`request_tool D:<name>`). No object here can be held by a vacuum cup.
 
 The mixing index M: for every piece, the fraction of its 6 nearest pieces (3D distance between centres) that have the
 other colour, averaged over all 48 pieces. The unmixed start gives M ≈ 0.02; a random mix gives about 0.5.
@@ -40,13 +40,14 @@ Success is judged on the episode:
 - **Nothing spilled:** at the end every piece's centre is inside the bowl (within its inner radius + 3 mm of its axis,
   between its inner floor − 3 mm and its rim's top), and no piece ever leaves the bowl (its centre farther than the
   outer wall + 10 mm from the axis).
-- **Bowl in place:** at the end it stands upright (tilted less than 5° over the last 1 s) and has moved less than 30 mm
-  on the island from where it came to rest after the bump (1.5 s after the bump ended; from its start if there was no
-  bump). Bumped or not, do not push it around.
+- **Bowl in place:** at the end it stands upright (tilted less than 5° over the last 1 s). Bumped or not, do not push it
+  around: when the bump begins it stands less than 30 mm from its start, and at the end less than 30 mm from where it
+  came to rest after the bump (1.5 s after the bump ended). Without a bump: at the end less than 30 mm from its start.
 - **Covered:** at the end the lid is seated on the bowl: its centre within 4 mm of the bowl's axis, the underside of its
   disc within 2 mm of the rim's top, tilted less than 3°, touching the bowl.
 - **Released and still:** for at least the last 1 s of the episode nothing of the robot or its tool touches the bowl,
-  the lid or any piece; every piece moves slower than 2 cm/s, the bowl and the lid slower than 1 cm/s.
+  the lid or any piece; every piece moves slower than 2 cm/s, the bowl and the lid slower than 1 cm/s. A touch counts
+  from 0.5 N, on a piece from 0.03 N (less than its weight).
 
 The start fails the mixing and the covering conditions.
 
@@ -65,14 +66,12 @@ Conventions:
   mid-range at `yaw_deg` near −90: `move_hand` accepts a yaw within 170° of −90 (that is, any yaw except 80…100).
   `tilt_deg` tilts the tool axis about the jaw axis: at yaw ψ, a positive tilt leans the tool's lower end toward
   (cos ψ, sin ψ, 0). There is no roll: the jaw axis stays horizontal.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaw
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the flange; they open to 80 mm. A finger tool's jaw
   drive pushes with up to its force limit in either direction (closing or opening); `observe` reports the jaw opening.
-- A guarded move (`--stop N`) stops when the tool touches anything; `observe` lists the contacts of the last instant
-  under `recent_contacts` (the salad pieces are named `salad`).
 
 ## How you control the robot
 
@@ -92,8 +91,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

@@ -5,7 +5,7 @@
 | Setting / robot | Restaurant kitchen (BEHAVIOR-1K `restaurant_asian`, room `kitchen_0`), the aisle between the gas range and the prep table; Franka Panda, one arm, fixed base on a pedestal, facing +x |
 | Simulator | OmniGibson 3.9.2 on Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS); the house is a BEHAVIOR-1K asset, the pan, the board and the tofu are the task's own |
 | DIY | ×3 (`oil_pad`, `soft_tongs`, `thin_knife`); 3 tool changes |
-| Hidden property | the tofu's wetness (friction 0.11–0.24) and crush strength (about 7.0–15.0 kPa, lower for a wetter block): the grip is found by contact |
+| Hidden property | the tofu's wetness (friction 0.11–0.24) and crush strength (about 7.0–15.0 kPa, higher for a more slippery block): the grip is found by contact |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -19,17 +19,22 @@ pedestal at (3.61, 16.66), base z = 0.86, facing +x; the tool station is 0.71 m 
 here the agent designs and prints its own tools.
 
 Declared models (state in every trace row under `tofu`; events `tofu_crushed`, `tofu_cut`):
-- Oil: the station oils printed TPU95A surfaces. Contact points of such a tool with the pan with a pushing impulse, within
-  3 mm of the cooking floor and 103 mm of the axis (pan frame) mark the hull of the points (+3 mm) oiled on a 4 mm grid
+- Oil: the station oils printed TPU95A surfaces. Contact points of such a tool with the pan (touching is enough), within
+  3 mm of the cooking floor and 103 mm of the axis (pan frame) mark the hull of the points of each collision piece of the
+  tool (+3 mm) oiled on a 4 mm grid
   (1947 cells within 100 mm); 12 mm sheen tiles (234, children of the pan) become visible where ≥ half of their cells are
   oiled.
 - Crush: per trace row (30 Hz), from the last physics step's contacts of the robot/tools with the slices: the contacts of
   one tool body on one side of the block (dominant normal axis, the side of the block's centre) are summed over the
-  slices; pressure = force / the bounding box of their points in that side's plane (each side ≥ 5 mm, at most 120 × 55 mm).
-  Above the crush strength for 3 rows → the touched piece crumbles (its bonds are disabled, crumbled look). A slice
+  tool's collision pieces and the slices; pressure = normal force / the area of that side's faces of the touched slices
+  (10 × 30 mm per slice on a long side, 10 × 55 mm on the top, 55 × 30 mm on an end); every slice under the pad counts,
+  also one that carries no force at that moment.
+  Above the crush strength for 6 rows (0.2 s) → the touched piece crumbles (its bonds are disabled, crumbled look). A slice
   falling faster than 0.55 m/s (row to row) crumbles too.
-- Cut: contacts of a printed tool (not T00) on the top of a slice whose points span ≤ 3 mm along the block are an edge;
-  per boundary (the slice side the points are on), ≥ 1 N summed and ≥ 40 mm across the block → that bond is disabled and
+- Cut: contacts of a printed tool (not T00; all its collision pieces together) on the top of a slice whose points span
+  ≤ 3 mm along the block are an edge;
+  per boundary (the slice side the points are on), ≥ 1 N summed and ≥ 40 mm across the block in any one physics step (240 Hz)
+  → that bond is disabled and
   the tool's contacts with the two slices beside the cut are left out of the crush model until its TCP is 10 mm above the
   block's top.
 
@@ -40,13 +45,14 @@ and cut it in the pan into three equal pieces."
 ## 3. Design intent
 Long-horizon, multi-tool kitchen work with force-aware handling of a fragile, slippery object: a brush that actually
 wipes the pan floor, tongs whose pads are large enough that the grip needed to lift a wet block stays below its crush
-pressure, and a knife whose edge is thin enough to cut. The block's wetness and strength are unknown, so the grip must be
-found through contact (slip test) instead of being planned.
+pressure, and a knife whose edge is thin enough to cut. The block's wetness and strength are unknown, so the grip is best
+found through contact (slip test).
 
 ## 4. Why the stock gripper fails (measured in the original setup)
-Oil: the stock fingers carry none. Tofu: the stock pads touch only a small patch of the block's side: the squeeze that
-lifts a wet block presses them above its crush strength (no grip window). Cutting: no edge. `controls/stock_only.py`.
-Small tongs (`controls/wrong_tool.py`: 36 × 30 mm pads) crush or drop the block.
+Oil: the stock fingers carry none. Tofu: the stock pads (18 mm wide at the tips) touch only two or three slices of the block's side: the squeeze that
+lifts the block is close to its crush strength (by force balance 85 to 99 % of it on two slices, 57 to 66 % on three). Cutting: no edge. `controls/stock_only.py`.
+A blunt knife (`controls/wrong_tool.py`: 8 mm thick) does not cut the block, it crushes it. Tongs with smaller pads than the
+reference's (36 × 30 mm were tried) can do the job too.
 
 ## 5. Tool structure
 Open set. T00 → `oil_pad` (TPU95A flange tool: a Ø 70 × 8 mm pad on a 146 mm stem; TCP = the pad's face centre) →
@@ -57,9 +63,9 @@ finger origin; grip ≤ 31.8 N per jaw) → `thin_knife` (PA12 flange tool: a 1.
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
 
 ## 7. Success predicates
-Oiled (≥ 80 %), tofu in the pan (every slice within 80 mm of the axis, underside −2…+4 mm from the floor, tilt < 10°), not
-crushed, three pieces (bonds after slices 3 and 7 cut, the others intact), pan in place (< 25 mm, < 5 mm in z, never ≥ 5°),
-released and still for the last ≥ 1 s (slices < 1 cm/s), physics integrity.
+Oiled (≥ 80 %), tofu in the pan (every slice's centre within 100 mm of the axis, underside −2…+4 mm from the floor, tilt < 10°), not
+crushed, three pieces (bonds after `tofu_3` and `tofu_7` cut, the others intact, both cuts made with every slice within the pan's rim), pan in place (at the end < 25 mm and < 5 mm
+in z from its start, never ≥ 5°), released (a touch counts from 0.5 N) and still for the last ≥ 1 s (slices < 1 cm/s), physics integrity.
 
 ## 8. Stages
 Pan oiled → tofu lifted (every slice 20 mm above its start) → tofu in the pan → cut in three in the pan → done.

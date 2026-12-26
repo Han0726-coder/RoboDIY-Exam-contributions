@@ -1,0 +1,85 @@
+{
+ "task": "robodiy-exam/replace-the-phone-battery-standard",
+ "ok": true,
+ "platform": "0.5.0",
+ "protocol": "robodiy/0.2",
+ "public_seed": 11,
+ "started": "2026-12-25T08:41:42",
+ "finished": "2026-12-25T09:29:14",
+ "machine": {
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
+  "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
+  "cpus": "32",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+  "harbor": "0.28.0"
+ },
+ "checks": {
+  "lint": {
+   "ok": true
+  },
+  "reference solution (privileged): succeeds twice, same final state": {
+   "ok": true
+  },
+  "nothing done (Harbor nop, standard): fails": {
+   "ok": true
+  },
+  "stages of verify.py = [metadata] stages": {
+   "ok": true
+  },
+  "control no_hook.py (privileged): fails": {
+   "ok": true
+  },
+  "control stock_only.py (privileged): fails": {
+   "ok": true
+  },
+  "control wrong_tool.py (privileged): fails": {
+   "ok": true
+  }
+ },
+ "lint": [],
+ "trials": [
+  {
+   "label": "oracle1",
+   "check": "reference solution (privileged): succeeds twice, same final state",
+   "reward": 1.0,
+   "stage_progress": 1.0,
+   "trial_minutes": 7.6
+  },
+  {
+   "label": "oracle2",
+   "check": "reference solution (privileged): succeeds twice, same final state",
+   "reward": 1.0,
+   "stage_progress": 1.0,
+   "trial_minutes": 7.6
+  },
+  {
+   "label": "nop",
+   "check": "nothing done (Harbor nop, standard): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 4.3
+  },
+  {
+   "label": "no_hook",
+   "check": "control no_hook.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.889,
+   "trial_minutes": 10.3
+  },
+  {
+   "label": "stock_only",
+   "check": "control stock_only.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 6.3
+  },
+  {
+   "label": "wrong_tool",
+   "check": "control wrong_tool.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 8.4
+  }
+ ],
+ "private_digest": "c0fda1e66cff8f89e4d4457d9649626ed86adf513f9e6ba8ed29235ae07a580a"
+}

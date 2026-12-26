@@ -56,14 +56,14 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `clamp_opened` | the clamp bolt loosened ≥ 360° (in its own direction) at some time, and the pad lock was released |
-| `shim_seated` | lowest point 0.6 mm above to 1.0 mm below the slot floor, all corners inside the slot, tilt < 3° |
+| `shim_seated` | lowest point 0.6 mm above to 1.0 mm below the slot floor, the lower corners inside the slot (to 1 mm), tilt < 3°, either long edge down |
 | `shim_clamped` | at the end the bolt is within 30° of its seat, the pad locked, last locked while the shim was seated |
-| `pin_inserted` | top face 12.0 ± 0.3 mm above the counterbore floor, axis within 0.3 mm, tilt < 2° |
-| `clamp_pocket_undamaged` | robot/tool ↔ clamp boss contact force ≤ 150 N as the median over every 0.1 s window |
-| `released` | no robot/tool contact with the shim, the pin or the clamp bolt, no vacuum hold, in the last row |
+| `pin_inserted` | top face 12.0 ± 0.3 mm above the counterbore floor, axis within 0.3 mm, tilt < 2°, either end up |
+| `clamp_pocket_undamaged` | push of robot and tool on the clamp boss (without the bolt's washer and the draw bar; mean over 1/30 s) ≤ 150 N as the median over every 0.1 s window |
+| `released` | no robot/tool contact (≥ 0.19 N, the pin's weight) with the shim, the pin or the clamp bolt, no vacuum hold, in the last row |
 | `still` | shim and pin: speed < 1 cm/s, angular speed < 0.1 rad/s (finite differences of the logged poses) |
 | `hold_1s_final` | the state predicates, released and still in every row of the last ≥ 1 s |
-| `no_part_dropped` | no part–floor contact above 0.5 N, never below the bench top − 50 mm |
+| `no_part_dropped` | no part–floor contact of 0.19 N or more, never below the bench top − 50 mm |
 | `physics_integrity` | both parts dynamic with gravity; no joint references a part |
 
 ## 8. Stages

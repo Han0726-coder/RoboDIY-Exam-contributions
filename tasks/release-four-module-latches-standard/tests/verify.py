@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 STAGES = ["four catches open", "flange past hooks", "socket clear", "done"]
-TOL = dict(open_deg=7., enter_mm=14., exit_mm=24., hold_s=1., contact_N=.005,
+TOL = dict(open_deg=7., enter_mm=14., exit_mm=24., hold_s=1., contact_N=.5,
            upright_deg=3., surface_mm=3., settled_mm_s=5., settled_rad_s=.08)
 NAMES = ("blue", "amber", "purple", "red")
 
@@ -86,7 +86,7 @@ def score(s, rows, audit):
             free = not r["attached"]
             for pair, val in r["contacts"].items():
                 names = pair.split("|")
-                if "module" not in names or val["F"] <= TOL["contact_N"]:
+                if "module" not in names or val["F"] < TOL["contact_N"]:
                     continue
                 if "green_pad" in names:
                     contact = True

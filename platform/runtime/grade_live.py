@@ -34,7 +34,7 @@ if rec is None:
     sys.exit(0)
 final = json.loads((rec / "final.json").read_text())
 if final.get("infra_error"):
-    write(0, {"reason": final.get("ended_by")}, infra_error=1)
+    write(0, {"reason": final.get("infra_reason") or final.get("ended_by")}, infra_error=1)
     sys.exit(0)
 if (TESTS / "episode.json").is_file():
     want = str(json.loads((TESTS / "episode.json").read_text())["seed"])

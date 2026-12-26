@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/swage-the-rod-end-sleeve-standard"
-description = "Swage a hexagonal ferrule onto a rod end and lift the assembly by it: the stock flat pads load only two of the six flats, and the ferrule bites only if five are driven at once."
+description = "Swage a hexagonal ferrule onto a rod end and lift the assembly by it: the stock flat pads reach at most four of the six flats, and the ferrule bites only if all six are driven at once."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

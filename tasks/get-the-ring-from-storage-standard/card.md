@@ -31,7 +31,7 @@ oak dresser (top z = 0.80).
   back to its stop.
 - `Bolt`: a fixed joint on the lid, switched off once the cylinder has turned 85° (one declared state change, logged as `unlocked`).
 - `Catch`: the magnet, a D6 joint at the lid's front edge that only keeps it from rising; PhysX breaks it above the hidden 8–14 N.
-- `Velvet`: a fixed joint on the ring with breakForce = the hidden 0.5–1.5 N.
+- `Velvet`: a fixed joint on the ring with breakForce = the hidden 0.5–1.5 N, whatever the direction of the pull; its breakTorque (1e6) never decides.
 
 ## 2. Goal sentence
 "Fetch the ring out of the locked cash box and put it into the jewellery dish: the key is under one of the herb pots; lay the box's inner
@@ -44,18 +44,19 @@ turn, an undercut, suction beside a label, reach), and the pot that was set asid
 
 ## 4. Why the stock gripper fails
 - Pots: rims Ø 132 mm, the fingers open 80 mm; they stop on the rim, along the row and across it.
-- Lock: a finger is 26 mm wide, the escutcheon Ø 24 mm; the bow of the seated key lies 18 mm below its rim.
+- Lock: the closed pair is 18 × 30 mm at its tips, the escutcheon Ø 24 mm: it stops on the rim, and the bow of the seated key lies 18 mm
+  below that. The fingers can take the key by the top of its bow and drop it into the keyhole (a trial run did), but not turn it there.
 - Lid: flush, slippery, no edge. One finger alone jams in the 16 mm notch about 10 mm down, level with the lid's underside, so
   nothing of it gets under the lid; pressed against the edge and pulled up it slides off (μ 0.12), on the unlocked lid too.
 - Tray: 132 × 188 mm, wider than the jaws open, 2.5–3 mm gaps, no edge to hook.
-- Ring: 75 mm down a slot 24 mm wide; the fingers reach 47 mm below the hand and are 26 mm wide.
+- Ring: 75 mm down a slot 24 mm wide; the fingers reach 46 mm below the hand.
 
 `controls/stock_only.py` (each pot in two directions, the escutcheon with closed and open fingers and a wrist turn, a finger in the
-notch) stops on the rims and moves nothing: no stage. `controls/wrong_tool.py` runs the reference with a key holder as wide as the stock fingers
-(26 mm): it finds and lifts the key, but its blades stop on the escutcheon's rim with the key's bow 55 mm above its seat (public
+notch) stops on the rims and moves nothing: no stage. `controls/wrong_tool.py` runs the reference with a key holder whose blades are wider than the escutcheon
+(26 mm): it finds and lifts the key, but its blades stop on the escutcheon's rim with the key's blade still above the keyhole (public
 scene): two stages.
 
-The printed tools do not replace each other either: the pot jaws are 40 mm wide, the holder reaches 56 mm below the hand (the slot is 75 mm deep), the cup
+The printed tools do not replace each other either: the pot jaws are 40 mm wide, the holder reaches 52 mm below the hand (the slot is 75 mm deep), the cup
 does not seal on the lid, the hook finds no undercut on the tray, and the thin tweezers, closed and tilted 30–41° into the notch, stop
 on its floor before they get under the lid (tried on the unlocked lid in the public scene: it did not move).
 
@@ -72,18 +73,18 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `ring_in_dish` | at the end the ring's middle ≤ 40 mm from the dish's middle, its lowest point ≤ 10 mm above the dish's floor |
-| `lock_opened` | the lock cylinder turned 85° the opening way at some time |
+| `lock_opened` | the lock cylinder turned 85° the opening way, and in the first row in which it had, the key was in the keyhole: its middle ≤ 5 mm from the lock's axis, its bow ≤ 18 mm above its seat (its blade is 22 mm long) |
 | `lid_open_or_closed` | at the end the lid ≥ 95° on its hinge, or ≤ 3° |
 | `tray_on_mat` | at the end the tray's middle ≤ 40 mm from the mat's middle, its underside within 3 mm of the mat's top, tilt ≤ 3° |
 | `pots_back` | at the end each pot's middle ≤ 15 mm from its saucer's middle, its foot within 3 mm of the saucer's floor, tilt < 5° |
 | `no_pot_tipped_over` | no pot ever tilted more than 30° |
-| `released_and_still_1s` | for the last ≥ 1 s: the four state conditions hold, no robot/tool contact with a part (> 5 mN), no vacuum hold, every part slower than 1 cm/s and 0.1 rad/s (finite differences of the logged poses) |
-| `nothing_dropped` | no contact of a part with the floor above 0.5 N |
+| `released_and_still_1s` | for the last ≥ 1 s: the four state conditions hold, no robot/tool contact with a part (≥ 0.5 N; key 0.25 N, ring 0.07 N, a little less than their weight), no vacuum hold, every part slower than 1 cm/s and 0.1 rad/s (finite differences of the logged poses) |
+| `nothing_dropped` | no contact of a part with the floor from the same forces on |
 | `physics_integrity` | parts dynamic with gravity; every joint on a part declared |
 
 ## 8. Stages
 1. `pot lifted`: a pot 20 mm above its saucer's floor. 2. `key in sight`: the pot over the key lifted 30 mm or moved 70 mm (or the key moved 20 mm).
-3. `key in the lock`: its bow within 4 mm of its seat, 2 mm of the lock's axis. 4. `lock open`. 5. `lid open` (95°).
+3. `key in the lock`: its bow at most 4 mm above its seat, within 2 mm of the lock's axis. 4. `lock open` (with the key in it). 5. `lid open` (95°).
 6. `tray on the mat`. 7. `ring in the dish`. 8. `pots back`. 9. `done`: every predicate holds.
 
 ## 9. What varies between seeds
@@ -100,4 +101,5 @@ Every object is authored in `scene.py` (this repository, CC-BY-4.0); the indoor 
 - The bolt, the magnet and the velvet's hold are joints, not contact physics; the magnet does not come back when the lid is closed again.
 - The box, the saucers, the mat and the dish are static.
 - Printed tools are rigid in the simulator: thin blades do not bend or break under loads that would break them in reality.
-- The key has about 7° of play in the keyhole: a test turn has to be larger than that before it says anything.
+- The key has about 7° of play in the keyhole and can twist in the jaws: a test turn has to be larger than that before it says anything, and
+  the hand has to turn further than the lock's 85° (the instruction says so).

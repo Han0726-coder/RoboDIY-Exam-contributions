@@ -344,6 +344,8 @@ def add_lights(A, spec):
 
 
 def on_contact_wants(n0, n1):
+    # The worn bearing used as a drift loads both rings of the new one, so its contact counts like a tool's.
+    if "new_bearing" in (n0,n1) and "worn_bearing" in (n0,n1): return True
     return any(k in (n0,n1) for k in ("dust_cap","new_bearing")) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
 
 
@@ -353,9 +355,15 @@ def _flush(env):
         st["peak"] = max(st["peak"], st["fz"] / PHYS_DT); st["imp"] += st["fz"]; st.update(k=None, fz=0.0)
 
 
+def _off_axis(p, c, q):
+    """Distance (m) of the point p from the axis of a ring that lies at c, turned by the quaternion q (wxyz)."""
+    w, x, y, z = q; a = (2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)); d = [float(p[i]) - float(c[i]) for i in range(3)]
+    return math.sqrt(max(0.0, sum(v * v for v in d) - sum(u * v for u, v in zip(a, d)) ** 2))
+
+
 def on_contact(env, n0, n1, points, friction=()):
-    """Inner-ring axial load of the new bearing: |z| of the normal and of the friction impulses of the robot and its tools at
-    r < INNER_R from its axis, summed over all contact pairs of one physics step."""
+    """Inner-ring axial load of the new bearing: |z| of the normal and of the friction impulses of the robot, its tools and the
+    worn bearing at r < INNER_R from its axis, summed over all contact pairs of one physics step."""
     if not on_contact_wants(n0, n1):
         return
     if "dust_cap" in (n0,n1):
@@ -366,7 +374,8 @@ def on_contact(env, n0, n1, points, friction=()):
         step = env.world.current_time_step_index
         if getattr(env,"_crown_step",None)!=step:
             env._crown_step,env._crown_sum=step,0.
-            env._crown_top=env.parts["dust_cap"].get_world_pose()[0][2]+.0053
+            # Pressed near its edge the crown tips by up to 2 deg (0.8 mm) on the lip's pads.
+            env._crown_top=env.parts["dust_cap"].get_world_pose()[0][2]+.0045
         env._crown_sum+=abs(sum(i[2] for p,i in points if p[2]>=env._crown_top))/PHYS_DT
         env._crown_force=max(getattr(env,"_crown_force",0.),env._crown_sum)
         return
@@ -374,8 +383,8 @@ def on_contact(env, n0, n1, points, friction=()):
     if st is None:
         st = env._brin = {"k": None, "fz": 0.0, "peak": 0.0, "imp": 0.0, "c": None}
     if st["k"] != k:
-        _flush(env); st["k"] = k; st["c"] = env.part_state("new_bearing")["pos"]
-    inner = lambda p: math.hypot(p[0] - st["c"][0], p[1] - st["c"][1]) < INNER_R
+        _flush(env); st["k"] = k; b = env.part_state("new_bearing"); st["c"], st["q"] = b["pos"], b["quat_wxyz"]
+    inner = lambda p: _off_axis(p, st["c"], st["q"]) < INNER_R
     st["fz"] += abs(sum(float(i[2]) for p, i in points if inner(p))) + abs(sum(float(i[2]) for p, i in friction if inner(p)))
 
 
@@ -383,7 +392,8 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "finger_width_35_mm_up": 21, "finger_thickness_35_mm_up": 24,
+                         "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -567,6 +577,7 @@ def post_build(H,spec):
 def mechanism_state(env):
     if not hasattr(env,"_caster"):
         env._caster={"prev":env.spec["nut"]["rest_deg"],"angle":0.,"thread":"engaged",
+                     "nut_yaw":env.spec["nut"]["rest_deg"],"tightest":0.,"catch":0.,
                      "snap":True,"cap_away":False,"serial":0,"thread_path":THREAD_J}
     return env._caster
 
@@ -593,32 +604,46 @@ def anchor_link(env, state, name, path, pose):
 def update_thread(env, state, h, collar):
     # Measure the nut relative to its carrier, so carrying them together adds no turns.
     position, rotation, _ = collar
-    angle = _yaw(rotation.T @ link_pose(env,"nut")[1])
+    nut = link_pose(env,"nut")[1]
+    angle = _yaw(rotation.T @ nut)
     state["angle"] += (angle-state["prev"]+180) % 360 - 180
     state["prev"] = angle
-    loose_deg = state["angle"] * env.spec["nut"]["loosen_sign"]
-    if state["thread"] == "engaged" and loose_deg >= 720:
-        _set_enabled(env, state["thread_path"], False)
-        state["thread"] = "loose"
-        env.event("thread_free", degrees=round(loose_deg,1))
-    if state["thread"] == "loose" and position[2] > h["collar_z"] + .012:
+    sign = env.spec["nut"]["loosen_sign"]
+    loose_deg = state["angle"] * sign
+    yaw = _yaw(nut)
+    tightened = -sign * ((yaw-state["nut_yaw"]+180) % 360 - 180)
+    state["nut_yaw"] = yaw
+    if state["thread"] in ("started","engaged"):
+        state["tightest"] = min(state["tightest"],loose_deg)
+        if loose_deg >= max(720,state["tightest"]+10):
+            _set_enabled(env, state["thread_path"], False)
+            state.update(thread="loose",catch=0.)
+            env.event("thread_free", degrees=round(loose_deg,1))
+        elif state["thread"] == "started" and loose_deg < 30:
+            state["thread"] = "engaged"
+        return round(loose_deg,2)
+    # A free collar lifts off at any time. The thread catches when the nut, on its seat, turns the
+    # tightening way over the stem (in the world: a free collar turns along with its nut). The stem lets
+    # the collar lie up to 1.9 mm off its axis, and every such place counts. Straight after the release
+    # more turn is needed, so that backing the socket off the nut does not catch it again.
+    if state["thread"] == "loose" and position[2] > h["collar_z"] + .003:
         state["thread"] = "off"
-    elif state["thread"] == "off" and on_seat(collar,h["center_xy"],h["collar_z"],.0012,.00055):
+    seated = on_seat(collar,h["center_xy"],h["collar_z"],.0021,.00055)
+    state["catch"] = max(0.,state["catch"]+tightened) if seated else 0.
+    if state["catch"] >= (10. if state["thread"]=="off" else 45.):
         state["thread_path"] = anchor_link(env,state,"collar",THREAD_J,collar)
-        state["thread"] = "started"
+        state.update(thread="started",tightest=loose_deg)
         env.event("thread_started")
-    elif state["thread"] == "started" and loose_deg < 30:
-        state["thread"] = "engaged"
     return round(loose_deg,2)
 
 
 def update_snap(env, state, h, collar):
     cap = link_pose(env,"dust_cap")
     position, rotation, quat = cap
-    if not on_seat(cap,h["center_xy"],h["cap_z"],.002,.002,5.0):
-        state["snap"] = False
-        if position[2] > h["cap_z"]+.009 or np.linalg.norm(position[:2]-h["center_xy"]) > .025:
-            state["cap_away"] = True
+    # Off the lip: from now on a press can snap it on (again). On the lip it lies up to 3.1 mm off the
+    # stem: 1.9 mm of the collar on the stem and 1.2 mm of the cap on the collar.
+    if not on_seat(cap,h["center_xy"],h["cap_z"],.004,.002,5.0):
+        state.update(snap=False,cap_away=True)
     pressed = getattr(env,"_crown_force",0.0)
     env._crown_force = 0.0
     if not state["cap_away"] or pressed < 8.0 or state["thread"] not in ("started","engaged"):
@@ -626,8 +651,8 @@ def update_snap(env, state, h, collar):
     # The cap fits the actual installed lip. Its stand must never catch the snap.
     centre, frame, _ = collar
     local = frame.T @ (position-centre)
-    if (np.linalg.norm(local[:2]) < .0012 and abs(local[2]-.039) < .00055
-            and np.dot(frame[:,2],rotation[:,2]) > math.cos(math.radians(2.))):
+    if (np.linalg.norm(local[:2]) < .0016 and abs(local[2]-.039) < .0008
+            and np.dot(frame[:,2],rotation[:,2]) > math.cos(math.radians(2.4))):
         state["serial"] += 1
         path = ROOT + f"/Mech/Snap{state['serial']}"
         axial_seat(env.stage,path,"dust_cap",position,Gf.Quatf(*map(float,quat)),env.spec["snap_N"])
@@ -650,7 +675,8 @@ def extra_state(env):
     br = getattr(env,"_brin",None)
     imp = br["imp"] if br else 0.
     if br: br["imp"]=br["peak"]=0.
-    return {**update_hardware(env),"inner_ring_axial_impulse_Ns":round(imp,7)}
+    return {**update_hardware(env),"inner_ring_axial_impulse_Ns":round(imp,7),
+            "wrist_N":round(float(np.linalg.norm(env.wrist_wrench()[0])),3)}
 
 def pip_focus(env):
     if env.focus is not None: return env.focus

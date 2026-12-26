@@ -10,12 +10,13 @@ Hang the framed picture on the nail in the wall by its hanging wire.
 
 The robot stands on a riser plate on a wooden desk in a home office (Isaac Sim 5.1, PhysX: real contacts, gravity on).
 
-- The desk stands against the wall; the wall's face is the plane x = 0.68.
+- The desk stands at the wall, its back edge 20 mm from it; the wall's face is the plane x = 0.68.
 - A framed picture (300 mm wide, 220 mm tall, 18 mm thick, 0.3 kg) leans back 15° on a wooden stand on the desk, its
   glass front toward the robot. The glass front is flat across the whole frame. Across its back, 45 mm below its top
-  edge, runs a taut hanging wire, 5 mm off the back, 170 mm long.
-- A nail sticks out of the wall 14 mm, rising 10°, with a 6 mm head. How high it is is not reported (between 300 and
-  360 mm above the desk); where it is along the wall is. Hung, the wire rests on the nail between its head and the wall.
+  edge, runs a taut hanging wire, 2.5 mm thick, its axis 5 mm off the back, 170 mm long.
+- A nail sticks out of the wall 14 mm, rising 10°, with a head 6 mm wide and 1.2 mm thick. It is between 300 and 360 mm
+  above the desk; how high is not reported, and where it is along the wall is reported only in the privileged mode.
+  Hung, the wire rests on the nail between its head and the wall.
 - A tool station (a black box with brush seals on a grey pedestal) stands beside the desk. The robot starts with its
   stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
   designs printed and mounted (`request_tool D:<name>`).
@@ -23,15 +24,16 @@ The robot stands on a riser plate on a wooden desk in a home office (Isaac Sim 5
 Success is judged on the episode:
 
 - **On the nail:** at the end the frame hangs on the nail: it touches the nail and neither the desk nor its stand, its
-  centre is at least 200 mm above the desk, its wire's middle is within 40 mm of the nail along the wall, and its width
-  is level within 5°.
+  centre is at least 200 mm above the desk, its wire's middle is within 40 mm of the nail along the wall and 0 to 10 mm
+  higher than the point where the nail leaves the wall, and its width is level within 5° (hung 10 mm or more off the
+  wire's middle, it tilts further than that).
 - **Released and still:** for at least the last 1 s of the episode it stays so, nothing of the robot or its tool touches
   it (and no suction holds it), and it moves less than 2 mm.
 
-None of these conditions holds at the start.
+A touch counts from 0.5 N. None of these conditions holds at the start.
 
-What differs from scene to scene: where the stand and the nail are, and how high the nail is. The nail's height is
-hidden: it is not reported in either mode.
+What differs from scene to scene: where the stand and the nail are, and how high the nail is. The nail's height is not
+reported in either mode: find it with the cameras or by touch.
 
 Conventions:
 
@@ -43,13 +45,13 @@ Conventions:
   `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x axis points along world (cos ψ, sin ψ, 0). `tilt_deg` tilts
   the tool axis about the jaw axis, at most 75°. A flange tool is fixed to the hand: it turns with the wrist. A suction
   cup (`vacuum_cup` in a design) holds a part only after a seal check on a flat surface; `set_vacuum` turns it on and off.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
+  wider than the commanded opening they push with a force that grows with the difference, up to the tool's force
   limit.
 
 ## How you control the robot
@@ -70,8 +72,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

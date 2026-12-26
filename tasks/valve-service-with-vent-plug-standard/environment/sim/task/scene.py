@@ -315,22 +315,36 @@ def add_valve(A, spec):
     isl = [[cx + x, cy + y, z] for x, y in _poly(GR_RI, 72) for z in (zb_core, zs - CH)] + [[cx + x, cy + y, zs] for x, y in _poly(GR_RI - CH, 72)]
     h = A.hull(P + "/Island", isl, None); A.make_collider(h, pm, .0002); UsdGeom.Imageable(h).MakeInvisible()
     # visuals of the machined seat: seat face ring, groove (dark), notch (dark), island face
+    # (the notch is left open in both rings, as the colliders leave it: +-10 deg through the seat face, +-nh under the groove)
     dark = A.mat("GrooveDark", (.08, .08, .09), .6, .3)
-    _ring_visual(A, P + "/SeatFaceVis", cx, cy, GR_RO, RECESS_R, zs + 0.0001, mach)
-    _ring_visual(A, P + "/GrooveVis", cx, cy, GR_RI, GR_RO, zf + 0.0001, dark)
+    nw = step
+    _ring_visual(A, P + "/SeatFaceVis", cx, cy, NOTCH_R1, RECESS_R, zs + 0.0001, mach)
+    _ring_visual(A, P + "/SeatFaceInnerVis", cx, cy, GR_RO, NOTCH_R1, zs + 0.0001, mach, a0=yaw + nw, a1=yaw + 360.0 - nw)
+    _ring_visual(A, P + "/GrooveVis", cx, cy, GR_RI, NOTCH_R0, zf + 0.0001, dark)
+    _ring_visual(A, P + "/GrooveOuterVis", cx, cy, NOTCH_R0, GR_RO, zf + 0.0001, dark, a0=yaw + nh, a1=yaw + 360.0 - nh)
     _ring_visual(A, P + "/IslandVis", cx, cy, 0.0, GR_RI, zs + 0.0001, mach)
-    _prism_hull(A, P + "/NotchVis", _sector(cx, cy, yaw, NOTCH_R0, NOTCH_R1, -nh, nh), zf - NOTCH_EXTRA, zf - NOTCH_EXTRA + 0.0002, dark)
+    _prism_hull(A, P + "/NotchVis", _sector(cx, cy, yaw, NOTCH_R0, NOTCH_R1, -nh, nh), zb_vis, zf - NOTCH_EXTRA + 0.0002, dark)
+    # the notch's side walls: (radius, body angle) from .. to, bottom z, top z
+    pts, faces = [], []
+    for (ra, aa), (rb, ab), z0, z1 in [((GR_RO, s_ * nw), (NOTCH_R1, s_ * nw), zb_vis, zs) for s_ in (-1, 1)] + \
+                                      [((GR_RO, s_ * nh), (GR_RO, s_ * nw), zb_vis, zf) for s_ in (-1, 1)] + \
+                                      [((NOTCH_R0, s_ * nh), (GR_RO, s_ * nh), zb_vis, zf) for s_ in (-1, 1)] + \
+                                      [((NOTCH_R0, -nh), (NOTCH_R0, nh), zb_vis, zf), ((NOTCH_R1, -nw), (NOTCH_R1, 0.0), zb_vis, zs), ((NOTCH_R1, 0.0), (NOTCH_R1, nw), zb_vis, zs)]:
+        (xa, ya), (xb, yb) = (W(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for r, a in ((ra, aa), (rb, ab)))
+        i0 = len(pts); pts += [[xa, ya, z0], [xb, yb, z0], [xb, yb, z1], [xa, ya, z1]]; faces += [[i0, i0 + 1, i0 + 2, i0 + 3], [i0 + 3, i0 + 2, i0 + 1, i0]]
+    A.mesh(P + "/NotchWallsVis", pts, faces, body, 0.05)
     # the block's top face around the recess (visual)
     _ring_visual(A, P + "/TopFaceVis", cx, cy, RECESS_R + 0.0008, 0.0595, zt + 0.0001, body)
     return {"valve": P}
 
 
-def _ring_visual(A, path, cx, cy, r0, r1, z, mat, n=72):
+def _ring_visual(A, path, cx, cy, r0, r1, z, mat, n=72, a0=0.0, a1=360.0):
+    """Flat ring, or its part between the world angles a0 and a1 (deg)."""
     pts, faces = [], []
     for k in range(n):
-        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
-        q = [[cx + r0 * math.cos(a0), cy + r0 * math.sin(a0)], [cx + r1 * math.cos(a0), cy + r1 * math.sin(a0)],
-             [cx + r1 * math.cos(a1), cy + r1 * math.sin(a1)], [cx + r0 * math.cos(a1), cy + r0 * math.sin(a1)]]
+        b0, b1 = math.radians(a0 + (a1 - a0) * k / n), math.radians(a0 + (a1 - a0) * (k + 1) / n)
+        q = [[cx + r0 * math.cos(b0), cy + r0 * math.sin(b0)], [cx + r1 * math.cos(b0), cy + r1 * math.sin(b0)],
+             [cx + r1 * math.cos(b1), cy + r1 * math.sin(b1)], [cx + r0 * math.cos(b1), cy + r0 * math.sin(b1)]]
         i0 = len(pts); pts += [[x, y, z] for x, y in q]; faces.append([i0, i0 + 1, i0 + 2, i0 + 3])
     return A.mesh(path, pts, faces, mat, 0.05)
 
@@ -590,7 +604,8 @@ def add_lights(A, spec):
 # ------------------------------------------------------------------------------------------------ runtime hooks
 def name_of(p):
     if "/Mech/Vent/Plug" in p: return "vent_plug"
-    if "/Mech/Vent" in p or "/VentBoss" in p: return "vent_boss"
+    if "/VentBoss/Boss/Wall" in p: return "vent_boss"               # rim, pocket wall, inspection slot: what must not be damaged
+    if "/Mech/Vent" in p or "/VentBoss" in p: return "vent_floor"   # pocket floor and washer: a socket pushed right down stands on them
     if "/Mech/Screw" in p: return "screw" + p.split("/Mech/Screw")[1][0]
     if "/Valve/" in p or p.endswith("/Valve"): return "valve"
     if "/Tray/" in p: return "tray"
@@ -640,7 +655,7 @@ def screw_angles(env):
     return [hand_sign(env.spec, k) * st["acc"][k] for k in range(2)]
 
 
-def cover_seated(env, tol_mm=0.4, tol_deg=4.0):
+def cover_seated(env, tol_mm=0.4, tol_deg=5.0):        # the slots leave the cover 4.4 deg of play round the screw heads
     sp = env.spec; v = sp["valve"]; c = env.part_state("cover")
     p = np.array(c["pos"]); q = c["quat_wxyz"]
     lat = math.hypot(p[0] - v["center_xy"][0], p[1] - v["center_xy"][1]) * 1000
@@ -712,13 +727,13 @@ def privileged_observation(env):
             sx, sy = screw_xy(sp, k); p = np.array([sx, sy, v["top_z"] - 0.0005]); hy = sc["slot_yaw_deg"][k]
         heads.append({"head_top_center_xyz": np.round(p, 5).tolist(), "slot_yaw_deg": round(hy, 2), "head_diameter_m": 2 * HEAD_R,
                       "slot_width_m": SLOT_W, "slot_depth_m": SLOT_D, "turned_deg": round((st["acc"][k] if st else 0.0), 1),
-                      "note": "turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand "
+                      "note": "the slot runs along slot_yaw_deg + 90 deg; turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hand "
                               "(right: loosens counter-clockwise, left: clockwise) is not reported; turned the tightening way the screw is at its seat"})
     o["fixtures"] = {
         "valve": {"axis_xy": [round(x, 5) for x in v["center_xy"]], "yaw_deg": round(v["yaw_deg"], 3), "top_z": round(v["top_z"], 5),
                   "cover_seat_z": round(v["seat_z"], 5), "recess_diameter_m": 2 * RECESS_R,
                   "groove": {"inner_diameter_m": 2 * GR_RI, "outer_diameter_m": 2 * GR_RO,
-                             "note": "gasket groove in the seat face; its depth (2.6-3.0 mm) is not reported; a removal notch (about 5 mm wide, 3.2 mm deeper than the groove, from 25.5 to 36 mm from the axis) "
+                             "note": "gasket groove in the seat face; its depth (2.6-3.0 mm) is not reported; a removal notch (about 5 mm wide under the gasket, 10 mm and more in the seat face, 3.2 mm deeper than the groove, from 25.5 to 36 mm from the axis) "
                                      "cuts through its outer wall at the valve's local +x direction"},
                   "notch_center_xy": [round(x, 5) for x in body_to_world(sp, [(NOTCH_R0 + NOTCH_R1) / 2, 0.0])]},
         "screws": heads,
@@ -748,7 +763,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "finger_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -765,7 +780,7 @@ def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
         "valve": ((0.65, 0.19, 1.02), (0.50, 0.02, 0.87), 38.0),
-        "valve_top": ((0.52, 0.03, 1.09), (0.50, 0.02, 0.87), 40.0),   # from above, onto the cover
+        "valve_top": ((0.52, 0.03, 1.09), (0.50, 0.02, 0.87), 27.0),   # from above, onto the cover: all of it for every seed
         "vent": ((0.742, 0.173, 0.95), (0.613, 0.02, 0.843), 38.0),      # toward the vent pocket's inspection slot
         "tray_and_bin": ((0.98, 0.0, BENCH_Z + 0.42), (0.36, 0.0, BENCH_Z + 0.02), 23.0),
     }

@@ -5,7 +5,7 @@
 | Setting / robot | Industrial: a fitter's bench in a maintenance bay; two Franka Panda arms side by side (fixed bases at y = ∓0.32), each with its own tool station |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
 | DIY | ×1 (PA12 flange tool `pin_punch`, right arm); 1 tool change (the left arm keeps its stock fingers) |
-| Hidden property | how far down the hole the pin sits (4–7 mm); how hard the press fit holds it (push-out force 12–20 N; the block weighs 4.7 N) |
+| Hidden property | how far down the hole the pin sits (4–7 mm; standard mode only: the privileged mode reports the pin's length, which gives it); how hard the press fit holds it (push-out force 12–20 N; the block weighs 4.7 N) |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -19,8 +19,8 @@ the hole and its bottom 4 mm up from the block's underside. In front of the righ
 35 mm, static) stands at (0.48, −0.07) ± 15 / 10 mm.
 
 **Declared mechanism** (`DECLARED_JOINTS`: `/World/Cell/Retention/`): the press fit is a breakable D6 joint between the
-block and the pin at its pressed-in pose (transZ along the hole's axis limited to [0, +0.5] mm: it resists only the pin
-being pushed down through the block; the other axes free: the hole, a ring of convex sectors 0.03 mm clear of the pin,
+block and the pin at its pressed-in pose (transZ along the hole's axis limited to [0, +0.5] mm: it resists the pin
+being pushed down through the block, and upwards after 0.5 mm of play; the other axes free: the hole, a ring of convex sectors 0.03 mm clear of the pin,
 holds it sideways); PhysX breaks it when the push exceeds the hidden force, and the free pin drops out of the hole.
 
 ## 2. Goal sentence
@@ -28,16 +28,16 @@ holds it sideways); PhysX breaks it when the push exceeds the hidden force, and 
 bench."
 
 ## 3. Design intent
-Hold and drive: the pin can leave the block only through its underside, which the bench closes, so one arm must hold
-the loose block up in the air, firmly enough not to let it turn or slip under the push, while the other drives the pin
-out with a tool thin enough for the hole and long enough for the deepest pin, found by touch.
+Hold and drive: the pin can leave the block only through its underside, which the bench closes, so the block must be
+held up in the air, firmly enough not to let it turn or slip under the push, while the pin is driven out with a tool
+thin enough for the hole and long enough for the deepest pin, found by touch.
 
 ## 4. Why the stock gripper fails
-The pin's top is 4–7 mm down a 6 mm hole and its bottom 4 mm up from the block's underside: a 9 × 26 mm fingertip,
+The pin's top is 4–7 mm down a 6 mm hole and its bottom 4 mm up from the block's underside: an 18 × 15 mm fingertip,
 square on or tilted, reaches at most 3 mm into the hole and stands on the block (`controls/stock_only.py`: the left arm
 holds the block over the bin as the reference does, the right arm's closed fingertips are pushed down on the hole). A
 punch whose rod is 7 mm across (`controls/wrong_tool.py`, `pin_punch_fat`) stands on the block round the hole. One arm
-alone cannot both hold the block up and drive the pin.
+alone cannot hold the block up in its jaws and drive the pin (it can lay the block across a corner of the bin's rim).
 
 ## 5. Tool structure
 Open set per arm: stock fingers T00 plus printed designs (at most 3 prints for both arms; 60 s each). Reference: right
@@ -50,12 +50,13 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 ## 7. Success predicates
 | predicate | condition |
 |---|---|
+| `driven_out_held_up` | when the pin has first moved more than 1 mm along the hole from its seat, the block's lower face is more than 10 mm above the bench (a pin pushed loose with the block on the bench, 4 mm of free space under it, does not count) |
 | `out_of_block` | at some time the pin's centre more than half its length + 1 mm beyond either face of the block along the hole's axis, or more than 6 mm off it |
 | `in_bin` | at the end its centre inside the bin's walls and below their tops |
-| `block_on_bench` | at the end the block's underside within 3 mm of the bench, tilted < 5°, outside the bin |
-| `released` | no robot/tool contact with the pin or the block (> 5 mN) in the last row |
+| `block_on_bench` | at the end the block's lower face within 3 mm of the bench, tilted < 5°, either way up, outside the bin |
+| `released` | no robot/tool contact with the pin (> 0.1 N; it weighs 0.15 N) or the block (> 0.5 N) in the last row |
 | `still` | both: speed < 1 cm/s, angular speed < 0.1 rad/s (finite differences of the logged poses) |
-| `hold_1s_final` | the above for the last ≥ 1 s |
+| `hold_1s_final` | `in_bin`, `block_on_bench`, `released` and `still` for the last ≥ 1 s |
 | `nothing_dropped` | no pin– or block–floor contact > 0.5 N |
 | `physics_integrity` | the pin and the block dynamic with gravity at the end; every joint on them declared |
 

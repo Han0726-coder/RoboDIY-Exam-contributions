@@ -1,0 +1,65 @@
+# A RoboDIY Exam task (interactive mode). You write this folder, <name>-standard; `robodiy sync` derives its twin
+# <name>-privileged (the same task, where observe() also reports exact object poses and sizes). Harbor reads [task],
+# [agent], [environment], [verifier]; [metadata] is RoboDIY Exam's own. Replace every <...>; docs/task-format.md explains
+# each field.
+schema_version = "1.4"
+artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
+
+[task]
+name = "robodiy-exam/replace-the-phone-battery-standard"
+description = "Change the worn battery of a rugged phone in a repair cradle: two small slotted screws, a flush clipped back cover reached through narrow pry windows, a tiny press-stud connector between fragile parts, a glued battery in a tight pocket, and everything back again; nothing of it has an edge the stock fingers could grip (hidden: thread hands, clips, glue, connector forces, label side)."
+keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
+
+[metadata]
+title = "Phone battery change: back cover, connector and battery"
+setting = "electronics"
+# setting_other = ""                    # only with setting = "other": where it happens (a greenhouse, a ship's galley)
+mode = "standard"                         # standard (sensors only) | privileged (the derived twin)
+simulator = "isaac-sim-5.1"
+robot = "Franka Panda, one arm, fixed base"
+diy = 5                                   # tools the reference solution prints
+tool_changes = 8                          # tool changes in the reference solution
+stages = ["screws loosened", "cover off", "old connector off", "old battery in the bin", "new battery in the pocket", "new connector clicked", "cover clipped on", "screws tight", "done"]
+hidden_property = ["each screw's thread hand and friction torque (0.30-0.50 N m)", "the cover's snap clips: 3 or 4 pairs, where, how strong (24-32 N each to open, 5-9 N to close)", "which end of each battery its label covers", "the glue's force (6-10 N)", "the connector's snap: 4-10 N to lift off, 8-14 N to press on"]
+public_seed = 11                          # the task's scene in this repository
+sim_budget_s = 1600                       # simulated seconds per episode
+max_prints = 5                            # prints per episode: the reference prints five tools
+# arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
+workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.80], z = [0.775, 1.53] }   # as the scene's workspace(spec)
+authors = ["Yunbei Zhang"]
+license = "CC-BY-4.0"
+expert_time_estimate_hours = 4.0
+protocol = "robodiy/0.2"
+
+[agent]
+timeout_sec = 7200.0                      # the agent's time budget (wall clock; prints at the station count)
+network_mode = "allowlist"
+allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com"]
+
+[environment]
+build_timeout_sec = 3600.0
+cpus = 8                                  # the printer's collision decomposition uses 8 threads (./print_check.sh)
+memory_mb = 8192
+storage_mb = 20480
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[verifier.environment]
+build_timeout_sec = 3600.0
+cpus = 2
+memory_mb = 8192
+
+# when the agent's time is up (or it finished): stop what it left running, then let the robot service end the episode,
+# write its record and render the video by replaying the episode (ROBODIY_VIDEO=0: no video)
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 60
+
+[[verifier.collect]]
+service = "sim"
+command = "/opt/conda/envs/behavior/bin/python /opt/robodiy/runtime/finalize.py --data /data"
+timeout_sec = 3000

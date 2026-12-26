@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/brush-out-the-burette-standard"
-description = "Brush a band of dried residue off the inner wall of a clamped glass burette, all the way round, gently (its bore, 12-14 mm, is narrower than the fingertips and found by touch; where the band lies is hidden)."
+description = "Brush a band of dried residue off the inner wall of a clamped glass burette, all the way round, gently (its bore, 12-14 mm, is narrower than the fingertips; how wide exactly and where the band lies are not reported)."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

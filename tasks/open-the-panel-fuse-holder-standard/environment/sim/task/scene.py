@@ -20,8 +20,10 @@ Declared mechanism (DECLARED_JOINTS: /World/Cell/Mech/): the bayonet, a D6 joint
 so that its x axis is world z: along x (world z) -3 mm (pushed) to +17 mm, with a linear spring drive (hidden
 stiffness) toward 0; turning about x 0 to 90 deg, with an angular drive (velocity target 0, damping 1e4) whose force
 cap the runtime hook switches between 1000 N m (locked) and the hidden turning torque (unlocked: pushed 2 mm or turned
-10 deg); every other axis locked. At 85 deg the hook moves the spring drive's target to +16 mm (the cap pops up) and,
-once the cap is pulled 0.8 mm further up, lowers the joint's break force to 6 N: it comes out.
+10 deg); every other axis locked. At 85 deg the hook moves the spring drive's target to +16 mm (the cap pops up); once it
+is up, the hook switches on a ledge under its head (a static ring 0.7 mm below where it stands), so that a cap that is
+let go of again stays up as on its spring; once the cap is pulled 0.8 mm further up, it lowers the joint's break force to
+6 N: it comes out.
 """
 import math
 
@@ -64,6 +66,7 @@ CAP_MASS = 0.020
 PUSH, UNLOCK_MM, UNLOCK_DEG, POP_DEG, POP_UP = 0.003, 2.0, 10.0, 85.0, 0.016
 TURN_MAX, UP_MAX = 90.0, 0.017
 LOCK_NM, PULL_N = 1000.0, 6.0
+LEDGE_UP, LEDGE_N = 0.0153, 24                # the ledge that carries the popped cap: the cap's height on it; its segments
 TORQUE = (0.08, 0.15)                         # the bayonet's turning torque (N m; hidden)
 SPRING = (2000.0, 4000.0)                     # its spring (N/m; hidden)
 MU_CAP = 0.8                                  # the cap (knurled)
@@ -214,6 +217,33 @@ def _ring(A, P, x, y, ri, ro, z0, z1, pm, n=24, mat=None, invisible=True):
             UsdGeom.Imageable(h).MakeInvisible()
 
 
+def _skin(A, P, loops, mat):
+    """A drawn surface (no collider) through closed loops of equally many points, each joined to the next."""
+    n = len(loops[0]); pts = [p for lp in loops for p in lp]; faces = []
+    for i in range(len(loops) - 1):
+        for k in range(n):
+            a, b = i * n + k, i * n + (k + 1) % n
+            faces += [[a, b, b + n], [a, b + n, a + n]]
+    return A.mesh(P, pts, faces, mat, double=True)
+
+
+def _plate(A, P, lo, hi, x, y, r, bevel, mat):
+    """A drawn box lo..hi with a round hole (radius r, at x, y) from top to bottom."""
+    inset = [(lo[0] + b, lo[1] + b, hi[0] - b, hi[1] - b) for b in (0.0, bevel)]
+    an = sorted({round(2 * math.pi * k / 48, 6) for k in range(48)} |
+                {round(math.atan2(cy - y, cx - x) % (2 * math.pi), 6) for x0, y0, x1, y1 in inset for cx in (x0, x1) for cy in (y0, y1)})
+
+    def rect(box, z):
+        out = []
+        for a in an:
+            c, s = math.cos(a), math.sin(a)
+            d = min(((box[2] if c > 0 else box[0]) - x) / c if abs(c) > 1e-9 else 1e9, ((box[3] if s > 0 else box[1]) - y) / s if abs(s) > 1e-9 else 1e9)
+            out.append([x + d * c, y + d * s, z])
+        return out
+    hole = lambda z: [[x + r * math.cos(a), y + r * math.sin(a), z] for a in an]   # noqa: E731
+    return _skin(A, P, [hole(lo[2]), rect(inset[0], lo[2]), rect(inset[0], hi[2] - bevel), rect(inset[1], hi[2]), hole(hi[2]), hole(lo[2])], mat)
+
+
 def _disc_part(n, r, z0, z1, keep):
     pts = []
     for k in range(2 * n):
@@ -233,10 +263,11 @@ def add_task(A, spec):
     case = A.mat("AmpCaseBlack", (.05, .05, .055), .45, .4); alu = A.mat("PanelAlu", (.70, .72, .74), .35, .85)
     dark = A.mat("DarkPlastic2", (.03, .03, .035), .55); pm = A.pmat("amp_case", .5, .45)
     P = ROOT + "/Amp"
-    A.box(P + "/Case", (ax, ay, BT + H / 2 - 0.0015), (X, Y, H - 0.003), case, .004)
-    A.box(P + "/Panel", (ax, ay, panel - 0.0015), (X - 0.004, Y - 0.004, 0.003), alu, .001)
     w = 0.012                                                          # the well round the holder: 24 x 24 mm
     x0, x1, y0, y1 = ax - X / 2, ax + X / 2, ay - Y / 2, ay + Y / 2
+    rh = BEZEL_R - 0.0005                                              # the drawn hole: its edge is under the bezel
+    _plate(A, P + "/Case", (x0, y0, BT), (x1, y1, panel - 0.003), hx, hy, rh, .004, case)
+    _plate(A, P + "/Panel", (x0 + 0.002, y0 + 0.002, panel - 0.003), (x1 - 0.002, y1 - 0.002, panel), hx, hy, rh, .001, alu)
     for n_, (cx_, cy_, sx, sy) in {"CaseA": ((x0 + hx - w) / 2, ay, hx - w - x0, Y), "CaseB": ((hx + w + x1) / 2, ay, x1 - hx - w, Y),
                                    "CaseC": (hx, (y0 + hy - w) / 2, 2 * w, hy - w - y0), "CaseD": (hx, (hy + w + y1) / 2, 2 * w, y1 - hy - w)}.items():
         A.collider_box(P + f"/{n_}", (cx_, cy_, BT + H / 2), (sx, sy, H), pm, .0005)
@@ -247,7 +278,11 @@ def add_task(A, spec):
     _ring(A, P + "/CapBore", hx, hy, BORE_R, 0.0175, zh, panel, pm)
     _ring(A, P + "/FuseBore", hx, hy, FUSE_BORE_R, 0.0175, zf, zh, pm)
     _ring(A, P + "/Bezel", hx, hy, BORE_R, BEZEL_R, panel, top, pm, n=24, invisible=False, mat=dark)
-    A.prism(P + "/BoreShade", (hx, hy, panel + 0.0003), BORE_R, 0.0004, A.mat("BoreShade", (.01, .01, .01), .7), 32)
+    _skin(A, P + "/BoreSkin", [_circle(48, r_, z_, hx, hy) for r_, z_ in ((BORE_R, panel), (BORE_R, zh), (FUSE_BORE_R, zh), (FUSE_BORE_R, zf), (1e-4, zf))], dark)
+    zl = ct - CAP_H + LEDGE_UP                                         # the ledge under the popped cap's head: off until it has popped
+    _ring(A, P + "/Ledge", hx, hy, 0.0050, 0.0085, zl - 0.002, zl, pm, n=LEDGE_N)
+    for k in range(LEDGE_N):
+        UsdPhysics.CollisionAPI(A.stage.GetPrimAtPath(f"{P}/Ledge/Seg{k:02d}")).GetCollisionEnabledAttr().Set(False)
     # the panel's furniture (visual)
     A.box(P + "/Inlet", (ax - 0.07, ay + 0.02, panel + 0.001), (0.030, 0.026, 0.002), dark, .001)
     A.box(P + "/InletPins", (ax - 0.07, ay + 0.02, panel + 0.0022), (0.020, 0.014, 0.0004), A.mat("InletHole", (.01, .01, .01), .8), .0001)
@@ -262,7 +297,7 @@ def add_task(A, spec):
     c = spec["cap"]; C = PARTS["cap"]
     S._rigid(A, C, (hx, hy, ct), float(c["slot_yaw_deg"]), CAP_MASS)
     knurl = A.pmat("cap_knurl", MU_CAP, MU_CAP)
-    capm = A.mat("CapBlack", (.06, .06, .065), .25, .1)
+    capm = A.mat("CapBlack", (.06, .06, .065), .25, .1); face = A.mat("CapFaceGrey", (.42, .43, .44), .6)   # the slot shows dark in it
     sx, sy, sd = SLOT[0] / 2, SLOT[1] / 2, SLOT[2]
     pieces = {"TopN": lambda x, y: y >= sy, "TopS": lambda x, y: y <= -sy,
               "TopE": lambda x, y: x >= sx and abs(y) <= sy + 0.001, "TopW": lambda x, y: x <= -sx and abs(y) <= sy + 0.001}
@@ -276,7 +311,7 @@ def add_task(A, spec):
         else:
             s_ = 1 if n_ == "TopE" else -1
             pts += [[s_ * sx, y, z] for y in (-sy - 0.001, sy + 0.001) for z in (-sd, 0.0)]; pts = [p for p in pts if s_ * p[0] >= sx - 1e-9]
-        h = A.hull(C + f"/{n_}", pts, capm); A.make_collider(h, knurl, .0003)
+        h = A.hull(C + f"/{n_}", pts, face); A.make_collider(h, knurl, .0003)
     h = A.hull(C + "/SlotFloor", _circle(32, CAP_R - 0.0002, -sd - 0.0015) + _circle(32, CAP_R - 0.0002, -sd), capm)
     A.make_collider(h, knurl, .0003)
     h = A.hull(C + "/Head", _circle(32, CAP_R, -CAP_H) + _circle(32, CAP_R, -sd - 0.0015), capm); A.make_collider(h, knurl, .0003)
@@ -285,7 +320,8 @@ def add_task(A, spec):
         t = 2 * math.pi * k / 12
         A.box(C + f"/Rib{k:02d}", (CAP_R * math.cos(t), CAP_R * math.sin(t), -CAP_H / 2), (0.0008, 0.0008, CAP_H - 0.002), capm, .0001)
     z0 = -CAP_H
-    h = A.hull(C + "/Fuse", _circle(24, FUSE_R, z0 - FUSE_L) + _circle(24, FUSE_R, z0), A.mat("FuseGlass", (.80, .86, .88), .05, 0.0, opacity=0.5))
+    # opaque: the renderer draws a half-transparent fuse through the panel, as a black bar across the slot
+    h = A.hull(C + "/Fuse", _circle(24, FUSE_R, z0 - FUSE_L) + _circle(24, FUSE_R, z0), A.mat("FuseGlass", (.80, .86, .88), .05, 0.0))
     A.make_collider(h, A.pmat("fuse_glass", .3, .25), .0003)
     for k, zc in enumerate((z0 - 0.0035, z0 - FUSE_L + 0.0035)):
         A.prism(C + f"/FuseEnd{k}", (0.0, 0.0, zc), FUSE_R + 0.0002, 0.007, A.mat("FuseEndMetal", (.80, .80, .78), .3, .9), 20)
@@ -369,11 +405,12 @@ def extra_state(env):
     bayonet), cap_tray_dx_mm, cap_tray_dy_mm (its middle, 16.5 mm down its axis from its top face, from the tray's
     middle), cap_tray_up_mm (that middle above the tray's floor), cap_tilt_deg. The runtime hook sets the bayonet's
     angular drive cap: locked (1000 N m) unless the cap is pushed 2 mm or turned 10 deg (then the hidden turning
-    torque); at 85 deg it moves the spring drive's target to +16 mm (pop) and, once the cap is pulled 0.8 mm further
-    up, lowers the joint's break force to 6 N. Events: cap_unlocked, cap_popped, cap_out (20 mm up)."""
+    torque); at 85 deg it moves the spring drive's target to +16 mm (pop), switches on the ledge under the cap's head once
+    it is up and, once the cap is pulled 0.8 mm further up, lowers the joint's break force to 6 N. Events: cap_unlocked,
+    cap_popped, cap_out (20 mm up)."""
     st = getattr(env, "_fc", None)
     if st is None:
-        st = env._fc = {"unlocked": False, "ever": False, "pop": False, "loose": False, "out": False, "changes": []}
+        st = env._fc = {"unlocked": False, "ever": False, "pop": False, "ledge": False, "loose": False, "out": False, "changes": []}
     sp = env.spec; g = cap_geom(sp, env.part_state("cap")); tnow = round(float(env.world.current_time), 4)
     prim = env.stage.GetPrimAtPath(BAYONET_J)
     if not st["pop"]:
@@ -390,7 +427,12 @@ def extra_state(env):
             UsdPhysics.DriveAPI(prim, "transX").GetTargetPositionAttr().Set(POP_UP)
             st["changes"].append({"joint": BAYONET_J, "change": "transX drive target -> +16 mm (turned 85 deg: the cap pops up)", "t": tnow})
             env.event("cap_popped", label="the cap pops up")
-    elif not st["loose"] and g["up"] >= POP_UP + 0.0008:                # pulled up past where its spring holds it
+    if st["pop"] and not st["ledge"] and g["up"] >= LEDGE_UP + 0.0003:  # it is up: from now on it cannot fall back in
+        st["ledge"] = True
+        for k in range(LEDGE_N):
+            UsdPhysics.CollisionAPI(env.stage.GetPrimAtPath(f"{ROOT}/Amp/Ledge/Seg{k:02d}")).GetCollisionEnabledAttr().Set(True)
+        st["changes"].append({"collider": ROOT + "/Amp/Ledge", "change": "collision on (the ledge under the popped cap's head)", "t": tnow})
+    if st["pop"] and not st["loose"] and g["up"] >= POP_UP + 0.0008:  # pulled up past where its spring holds it
         st["loose"] = True
         jt = UsdPhysics.Joint(prim)
         jt.GetBreakForceAttr().Set(PULL_N)
@@ -407,7 +449,8 @@ def audit_extra(env):
     return {"declared_joint_changes": st.get("changes", []),
             "note": "the bayonet is a D6 joint world -> cap (along world z -3..+17 mm with a spring drive; turning 0..90 deg with an "
                     "angular drive whose force cap the runtime hook switches between locked and the hidden torque); at 85 deg the hook "
-                    "moves the spring drive's target to +16 mm and, the cap pulled further up, lowers the joint's break force to 6 N. No pose writes."}
+                    "moves the spring drive's target to +16 mm, switches on a static ledge under the popped cap's head and, the cap pulled "
+                    "further up, lowers the joint's break force to 6 N. No pose writes."}
 
 
 def hud(env):
@@ -441,7 +484,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -465,6 +508,6 @@ def CAMERAS(spec):
     return {
         "overview": MAIN_CAM,
         "panel": ((0.62, -0.30, t + 0.30), (0.42, -0.04, t), 28.0),
-        "holder": ((0.34, -0.14, t + 0.10), (0.40, -0.07, t), 45.0),
+        "holder": ((0.34, -0.14, t + 0.10), (0.40, -0.07, t), 34.0),   # wide enough for the holder of every seed
         "tray": ((0.20, -0.40, BT + 0.30), (0.36, -0.25, BT + 0.01), 30.0),
     }

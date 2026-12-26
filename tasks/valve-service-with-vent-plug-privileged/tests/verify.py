@@ -5,11 +5,12 @@ verify(record_dir) on the record the robot service wrote.
 
 Success = the predicates of replace-valve-cover-gasket (old gasket in the scrap bin; new gasket seated: axis within 0.4 mm,
 bottom within 0.4 mm of the groove floor, tilt < 1.5 deg; cover closed: on its seat within 0.4 mm, axis within 1 mm,
-tilt < 1 deg, yaw within 4 deg mod 180; screws tight: both within 30 deg of their seat after the clamp was released and
+tilt < 1 deg, yaw within 5 deg mod 180; screws tight: both within 30 deg of their seat after the clamp was released and
 re-engaged) AND the vent plug: vent_opened (loosened >= 360 deg at some time), vent_closed (at the end within 30 deg of its
-seat, after having been opened), vent_pocket_undamaged (the robot/tool never pressed on the vent boss with more than
-150 N, median over any 0.1 s window) AND, for the last >= 1 s, all of the above holds, nothing of the robot or its tool
-touches a part or the vent plug, no vacuum hold, and the cover and the new gasket are still (pose finite differences:
+seat, after having been opened), vent_pocket_undamaged (the robot/tool never pressed on the vent boss, i.e. rim, pocket
+wall and slot, with more than 150 N: the push N, averaged over 1/30 s, as the median over any 0.1 s) AND, for the last
+>= 1 s, all of the above holds, nothing of the robot or its tool touches a part or the vent plug (from 0.5 N, a gasket
+from 0.05 N), no vacuum hold, and the cover and the new gasket are still (pose finite differences:
 |v| < 1 cm/s, |w| < 0.1 rad/s) AND no part touched the floor AND physics integrity.
 
 Stages (in order, each a state of the world): vent plug opened, screws loosened (the clamp released), old gasket in the
@@ -25,8 +26,8 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"gasket_axis_mm": 0.4, "gasket_floor_mm": 0.4, "gasket_tilt_deg": 1.5, "cover_seat_mm": 0.4, "cover_axis_mm": 1.0, "cover_tilt_deg": 1.0,
-       "cover_yaw_deg": 4.0, "screw_tight_deg": 30.0, "vent_open_deg": 360.0, "vent_tight_deg": 30.0, "vent_boss_force_N": 150.0,
-       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "cover_yaw_deg": 5.0, "screw_tight_deg": 30.0, "vent_open_deg": 360.0, "vent_tight_deg": 30.0, "vent_boss_force_N": 150.0,
+       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.5, "touch_gasket_N": 0.05}
 STAGES = ["vent plug opened", "screws loosened", "old gasket in the bin", "new gasket seated", "cover closed", "screws tight",
           "vent plug closed", "done"]
 G_T, COVER_T = 0.0025, 0.008
@@ -42,6 +43,16 @@ def tilt_deg(q):
     return math.degrees(math.acos(max(-1.0, min(1.0, 1 - 2 * (x * x + y * y)))))
 
 
+def touches(row, things, by):
+    """Contact pairs of the row between one of things and a body whose name starts with one of by, from the touch limit on."""
+    out = []
+    for k, v in row.get("contacts", {}).items():
+        names = set(k.split("|")); lim = TOL["touch_gasket_N"] if names & {"old_gasket", "new_gasket"} else TOL["touch_N"]
+        if names & set(things) and any(n.startswith(by) for n in names) and v["F"] >= lim:
+            out.append(k)
+    return out
+
+
 def state_preds(row, spec):
     v = spec["valve"]; C = np.array(v["center_xy"]); out = {}
     og = row["parts"]["old_gasket"]; p = np.array(og["pos"]); b = spec["bin"]; B = np.array(b["center_xy"])
@@ -49,7 +60,8 @@ def state_preds(row, spec):
     out["old_gasket_in_bin"] = {"ok": bool(inside), "offset_from_bin_centre_mm": [round((p[0] - B[0]) * 1000, 1), round((p[1] - B[1]) * 1000, 1)],
                                 "height_above_bin_floor_mm": round((p[2] - b["floor_z"]) * 1000, 1)}
     ng = row["parts"]["new_gasket"]; p = np.array(ng["pos"])
-    lat = float(np.linalg.norm(p[:2] - C)) * 1000; dz = (p[2] - G_T / 2 - v["groove"]["floor_z"]) * 1000; tl = tilt_deg(ng["quat_wxyz"])
+    lat = float(np.linalg.norm(p[:2] - C)) * 1000; dz = (p[2] - G_T / 2 - v["groove"]["floor_z"]) * 1000
+    tl = tilt_deg(ng["quat_wxyz"]); tl = min(tl, 180.0 - tl)          # the ring has no upper side
     out["new_gasket_seated"] = {"ok": bool(lat <= TOL["gasket_axis_mm"] and abs(dz) <= TOL["gasket_floor_mm"] and tl < TOL["gasket_tilt_deg"]),
                                 "axis_offset_mm": round(lat, 3), "bottom_above_groove_floor_mm": round(dz, 3), "tilt_deg": round(tl, 3)}
     cv = row["parts"]["cover"]; p = np.array(cv["pos"])
@@ -84,7 +96,7 @@ def verify(ep_dir):
         r1["_lin"], r1["_ang"] = lin, ang
     final = state_preds(trace[-1], spec)
     def touching(r):
-        return [k for k in r.get("contacts", {}) if any(p in k for p in parts + ["vent_plug"]) and ("tool:" in k or "robot:" in k)]
+        return touches(r, parts + ["vent_plug"], ("tool:", "robot:"))
     tch = touching(trace[-1])
     final["released"] = {"ok": bool(not tch and not trace[-1].get("vacuum") and not trace[-1].get("attached")), "tool_contacts": tch}
     final["still"] = {"ok": bool(trace[-1].get("_lin", 0) < TOL["still_lin_mps"] and trace[-1].get("_ang", 0) < TOL["still_ang_rps"]),
@@ -96,17 +108,19 @@ def verify(ep_dir):
         if touching(r) or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"] or not all(v["ok"] for v in sp_.values()):
             hold_ok = False; bad = {"t": r["t"], "failed": [k for k, v in sp_.items() if not v["ok"]], "contacts": touching(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
-    floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items() if any(p in k for p in parts) and "floor" in k and v["F"] > TOL["floor_contact_N"]})
+    floor = sorted({k for r in trace for k in touches(r, parts, ("floor",))})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     vmax = max(r.get("vent_deg", 0.0) for r in trace)
     final["vent_opened"] = {"ok": bool(vmax >= TOL["vent_open_deg"]), "max_open_deg": round(vmax, 2), "thread_hand": spec["vent"]["thread_hand"],
                             "first_open_t": next((r["t"] for r in trace if r.get("vent_deg", 0.0) >= TOL["vent_open_deg"]), None)}
     fs = []
     for r in trace:
-        f, pr = 0.0, None
+        f, top, pr = 0.0, 0.0, None                          # the pushes of the hand, the fingers and the tool added up
         for k, v in r.get("contacts", {}).items():
-            if ("tool:" in k or "robot:" in k) and "vent_boss" in k and v["F"] > f:
-                f, pr = v["F"], {"t": r["t"], "pair": k, "z": v["z"]}
+            names = k.split("|"); n = v.get("N", v["F"])      # records older than platform 0.5.0 have no N
+            if "vent_boss" in names and any(b.startswith(("tool:", "robot:")) for b in names):
+                f += n
+                if n > top: top, pr = n, {"t": r["t"], "pair": k, "z": v["z"]}
         fs.append((f, pr))
     fmax, where = 0.0, None
     for i in range(len(fs) - 2):

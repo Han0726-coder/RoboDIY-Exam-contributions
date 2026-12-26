@@ -4,15 +4,15 @@ Unplug the blue network cable from the switch and leave its plug on the bench.
 
 An electronics service cell in a warehouse bay (the ESD bench of the CPU task). An 8-port network switch lies on the
 bench in front of the robot, its ports facing the robot (-x). All eight ports hold patch cables, side by side at the
-ports' 14.5 mm pitch: each RJ45 plug sits 15 mm deep in its jack behind a snagless boot (24 mm long, 12.4 mm wide at
+ports' 14.5 mm pitch: each RJ45 plug sits 15 mm deep in its jack behind a snagless boot (24.5 mm long, 12.4 mm wide at
 the jack, 8.4 mm at its tail) and its cable (6.5 mm thick) runs straight out 50 mm before it bends down out of the
 way. Between two cables there are 8 mm; between two boots, 2.1 mm at the jack. One cable is blue: the one to unplug
 (never at either end of the row). The plug's latch is under the boot's hood: a pad on the boot's top, 1.5-9 mm from
 the jack, 11 mm wide, 3 mm proud of the boot, springy (a compliant contact, 8 N/mm). The jack holds the plug until the
 latch is pressed (at least 3 N), and only while it is pressed; then the plug comes out once pulled harder than the
 jack's grip (hidden: 12-22 N). Pressing hard on the plug, its boot or its cable from above bends the jack's contacts:
-the jack's floor must never carry more than 50 N. The stock fingertips (9 mm thick) do not go between the cables, and
-one push cannot hold the latch while another pulls.
+the jack's floor must never carry more than 50 N (median over any 0.1 s). The stock fingertips (18 x 15 mm) do not go
+between the cables, and one push cannot hold the latch while another pulls.
 
 Coordinates: metres, Z up; worktop (ESD mat) top z = 0.78, robot base on a riser plate at z = 0.788. Everything a tool
 or the plug can touch is a real PhysX collider (the bench, the switch with its eight jack pockets, the seven other
@@ -274,7 +274,8 @@ def add_task(A, spec):
               A.mat("LEDAmber", (.7, .5, .1), .3, 0, emissive=(2.2, 1.4, .2)), .0001)
     A.box(P + "/Label", (xf - 0.0002, sy - W / 2 + 0.010, BT + H - 0.006), (0.0004, 0.012, 0.004), A.mat("LabelWhite", (.85, .85, .85), .5), .0001)
     A.box(P + "/Vents", (xf + D / 2, sy, BT + H + 0.0002), (D - 0.02, W - 0.03, 0.0004), A.mat("VentDark", (.12, .12, .13), .6), .0001)
-    clear = A.mat("PlugClear", (.85, .88, .90), .15, 0.0, opacity=0.55); gold = A.mat("ContactGold", (.90, .72, .25), .3, .9)
+    # the plugs are opaque: a translucent one was drawn black through the switch and hid the latch pads from the cameras
+    clear = A.mat("PlugClear", (.85, .88, .90), .15); gold = A.mat("ContactGold", (.90, .72, .25), .3, .9)
     pm_boot = A.pmat("boot", MU_BOOT, MU_BOOT - 0.03, combine="min"); pm_jacket = A.pmat("jacket", MU_JACKET, MU_JACKET - 0.05)
     pm_latch = A.pmat("latch_tab", MU_BOOT, MU_BOOT - 0.03, combine="min")                 # the springy latch tab: a compliant contact
     lx = PhysxSchema.PhysxMaterialAPI(pm_latch.GetPrim())
@@ -297,7 +298,7 @@ def add_task(A, spec):
     A.box(G + "/Plug", (PLUG[0] / 2 - 0.00025, 0.0, 0.0), (PLUG[0] + 0.0005, 2 * PLUG[1], 2 * PLUG[2]), clear, .0005)
     A.collider_box(G + "/PlugCol", (PLUG[0] / 2 - 0.00025, 0.0, 0.0), (PLUG[0] + 0.0005, 2 * PLUG[1], 2 * PLUG[2]), A.pmat("rj45", MU_PLUG, MU_PLUG - 0.05), .0003)
     for k in range(8):                                               # the contacts (visual)
-        A.box(G + f"/Pin{k}", (PLUG[0] - 0.004, -0.0045 + 0.0013 * k, PLUG[2] - 0.0004), (0.006, 0.0006, 0.0008), gold, .0001)
+        A.box(G + f"/Pin{k}", (PLUG[0] - 0.004, -0.0045 + 0.0013 * k, PLUG[2] - 0.0003), (0.006, 0.0006, 0.0008), gold, .0001)
     _cable_parts(A, G, blue, bboot, A.mat("LatchBlue", (.08, .26, .70), .45), pm_boot, pm_jacket, True, pm_latch)
     return {"switch": P, "plug": G, "cables": ROOT + "/Cables"}
 
@@ -358,7 +359,7 @@ def _st(env):
     st = getattr(env, "_nc", None)
     if st is None:
         st = env._nc = {"pressed": False, "ever": False, "loose": False, "out": False, "changes": [], "pose": None,
-                        "step": None, "sum": 0.0, "tick": 0.0, "jack_max": 0.0}
+                        "step": None, "sum": 0.0, "tick": 0.0, "jack": [], "jack_max": 0.0}
     return st
 
 
@@ -387,28 +388,26 @@ def on_contact(env, n0, n1, pts, friction=None):
 
 
 def jack_force(env):
-    f = 0.0
-    for k, v in (getattr(env, "contact_tick", None) or {}).items():
-        n = k.split("|")
-        if "jack floor" in n and "plug" in n:
-            f = max(f, float(v.get("force_max_N", 0.0)))
-    return f
+    """The plug's push on the jack's floor, averaged over the last 1/30 s (N of the pair's contact row)."""
+    v = (getattr(env, "contact_tick", None) or {}).get("jack floor|plug")
+    return 0.0 if v is None else float(env._contact_row(v)["N"])
 
 
 def extra_state(env):
     """30 Hz: plug_out_mm (how far the plug has come out of its jack, along -x), plug_up_mm, plug_tilt_deg, latch_N (the
-    robot's push on the latch pad over the last 1/30 s), latch_pressed, jack_floor_N (the jack floor's load over the last
-    1/30 s). The runtime hook sets the jack hold's break force to the hidden grip while the latch is pressed (>= 3 N)
+    robot's push on the latch pad over the last 1/30 s), latch_pressed, jack_floor_N (the plug's push on the jack's floor,
+    averaged over the last 1/30 s). The runtime hook sets the jack hold's break force to the hidden grip while the latch is pressed (>= 3 N)
     and back to 1e4 N when it is let go, until the plug has come loose (1.5 mm out). Events: latch_pressed,
-    plug_loose, plug_out (16 mm out: its front clear of the jack), jack_overloaded (> 50 N)."""
+    plug_loose, plug_out (16 mm out: its front clear of the jack), jack_overloaded (> 50 N, median over 0.1 s)."""
     st = _st(env); sp = env.spec; ps = env.part_state("plug"); g = plug_geom(sp, ps)
     st["pose"] = (g["p"], g["R"])
     f = max(st["tick"], st["sum"]); st["tick"] = 0.0; st["sum"] = 0.0; st["step"] = None
     jf = jack_force(env); tnow = round(float(env.world.current_time), 4)
-    if jf > st["jack_max"]:
-        if st["jack_max"] <= JACK_LIMIT_N < jf:
+    st["jack"] = st["jack"][-2:] + [jf]; jm = sorted(st["jack"])[1] if len(st["jack"]) == 3 else 0.0     # the median over 0.1 s
+    if jm > st["jack_max"]:
+        if st["jack_max"] <= JACK_LIMIT_N < jm:
             env.event("jack_overloaded", label="the jack's contacts are bent: more than 50 N on its floor")
-        st["jack_max"] = jf
+        st["jack_max"] = jm
     if not st["loose"]:
         want = f >= PRESS_N
         if want != st["pressed"]:
@@ -480,7 +479,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

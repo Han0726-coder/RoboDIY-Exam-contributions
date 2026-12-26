@@ -10,8 +10,8 @@ latch's face, 17.5 mm from the bay's centre), its other end inside the bay, its 
 the detector's +x) AND the latch has sprung back over it (within 0.5 mm of its rest position) AND the cover is closed
 (within 2 mm) AND the old battery lies in the bin (its centre inside the bin's inner outline, touching only the bin)
 AND, for the last >= 1 s, both batteries are still (|v| < 1 cm/s), nothing of the robot or its tool touches either, and
-the new one touches only the detector (its body, cover or latch) AND neither battery ever touched the floor AND physics
-integrity (parts dynamic with gravity; no undeclared joint: the cover's rail and the latch's spring are declared).
+the new one touches only the detector (its body, cover or latch) AND neither battery ever touched the floor (a touch
+counts from 0.4 N: a battery weighs 0.44 N) AND physics integrity (parts dynamic with gravity; no undeclared joint: the cover's rail and the latch's spring are declared).
 
 Stages (in order, each a state of the world): cover opened (>= 50 mm), old battery out (its underside 10 mm above the bay
 floor), old battery in the bin, new battery seated and latched, done (cover closed and the rest of success).
@@ -27,7 +27,7 @@ import numpy as np
 # every threshold, the same numbers as instruction.md
 TOL = {"floor_mm": 1.0, "tilt_deg": 5.0, "axis_mm": 1.5, "under_latch_mm": 0.5, "bay_end_mm": 0.5, "terminal_deg": 20.0,
        "latched_mm": 0.5, "cover_closed_mm": 2.0, "bin_inset_mm": 3.0, "still_lin_mps": 0.01, "hold_s": 1.0,
-       "cover_open_mm": 50.0, "out_mm": 10.0}
+       "cover_open_mm": 50.0, "out_mm": 10.0, "touch_N": 0.4}
 STAGES = ["cover opened", "old battery out", "old battery in the bin", "new battery seated and latched", "done"]
 DET = ("detector", "cover", "latch")
 
@@ -39,11 +39,12 @@ def rot(q):
                      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 
 
-def touching(row, part):
+def touching(row, part, least=TOL["touch_N"]):
+    """What pushes on the part with at least `least` newtons (0: also what is only near it)."""
     out = set()
-    for k in row.get("contacts", {}):
+    for k, c in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
-        if part in (a, b):
+        if part in (a, b) and c.get("N", c["F"]) >= least:
             out.add(b if a == part else a)
     return out
 
@@ -83,7 +84,7 @@ def in_bin(row, spec):
     R = rot(b["quat_wxyz"]); v = np.asarray(o["pos"], float) - np.asarray(b["pos"], float)
     u, w = float(v @ R[:, 0]), float(v @ R[:, 1]); lim = G["half"] - TOL["bin_inset_mm"] / 1000
     c = touching(row, "battery_old")
-    return abs(u) <= lim and abs(w) <= lim and c == {"bin"}, c
+    return abs(u) <= lim and abs(w) <= lim and c <= {"bin"} and "bin" in touching(row, "battery_old", 0.0), c
 
 
 def verify(ep_dir):
@@ -112,7 +113,7 @@ def verify(ep_dir):
     for r in win:
         cn, co = touching(r, "battery_new"), touching(r, "battery_old")
         rob = sorted(n for n in cn | co if n.startswith(("robot:", "tool:")))
-        if rob or not cn or not all(n in DET for n in cn) or r.get("_v_battery_new", 0.0) >= TOL["still_lin_mps"] or r.get("_v_battery_old", 0.0) >= TOL["still_lin_mps"]:
+        if rob or not touching(r, "battery_new", 0.0) or not all(n in DET for n in cn) or r.get("_v_battery_new", 0.0) >= TOL["still_lin_mps"] or r.get("_v_battery_old", 0.0) >= TOL["still_lin_mps"]:
             hold_ok = False; bad = {"t": r["t"], "new_touching": sorted(cn), "robot_or_tool": rob,
                                     "v_new_mps": round(r.get("_v_battery_new", 0.0), 4), "v_old_mps": round(r.get("_v_battery_old", 0.0), 4)}
             break

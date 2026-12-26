@@ -5,11 +5,12 @@ verify(record_dir) on the record the robot service wrote.
 
 Success = at the end the TV is on (switched by a press of the remote's power key while the remote lay on the coffee
 table: the declared switch model's state in the trace rows) AND the switch was never damaged AND at the end the remote touches only the tray (released: nothing of the robot or its tool, not the table, not
-the floor) AND its whole footprint (180 x 48 mm at its final pose) lies inside the tray's inner rectangle (236 x 92 mm,
-in the tray's frame) AND it rests on the tray's floor (its underside within -2..+5 mm of the floor's top, tilted less than
+the floor; a touch counts from 0.5 N) AND its whole footprint (180 x 48 mm at its final pose) lies inside the tray's inner rectangle (236 x 92 mm,
+in the tray's frame, to within 1 mm: it may lean on a wall) AND it rests on the tray's floor (its underside within -2..+5 mm of the floor's top, tilted less than
 8 deg) AND, for the last >= 1 s, it is still (pose finite differences: |v| < 1 cm/s), touches only the tray and nothing of
 the robot or its tool touches its power key AND the tray
-moved less than 25 mm and turned less than 10 deg, and at the end it touches only the coffee table (and the remote) AND
+moved less than 25 mm and turned less than 10 deg from where it stood when the agent began (the scene settles for 1 s
+before that, and the tray slides a few millimetres), and at the end it touches only the coffee table (and the remote) AND
 the sofa never moved more than 30 mm AND at some moment the remote's whole footprint was in front of the sofa's front
 edge AND physics integrity (parts dynamic with gravity, the declared paw dynamic with gravity disabled; no undeclared
 joint). The paw's phases (wait_clear, delay, push, back, done) are in the trace rows and reported.
@@ -28,7 +29,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"rest_low_mm": -2.0, "rest_high_mm": 5.0, "tilt_deg": 8.0, "still_lin_mps": 0.01, "hold_s": 1.0,
-       "tray_move_mm": 25.0, "tray_turn_deg": 10.0, "sofa_move_mm": 30.0, "in_sight_mm": 20.0, "lifted_mm": 50.0}
+       "touch_N": 0.5, "inside_mm": 1.0, "tray_move_mm": 25.0, "tray_turn_deg": 10.0, "sofa_move_mm": 30.0, "in_sight_mm": 20.0, "lifted_mm": 50.0}
 STAGES = ["remote in sight", "cleared", "lifted", "in the tray", "TV on", "done"]
 
 
@@ -48,14 +49,14 @@ def yaw_of(q):
     return math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
 
 
-def touching(row, part):
-    """What the part touches: the contact pairs that carry a force (> 5 mN). A pair PhysX reports within its contact
-    offset with no force is near, not touching (on the tray's 2 mm floor the remote is that near the table under it)."""
+def touching(row, part, least=TOL["touch_N"]):
+    """What the part touches: the contact pairs that carry at least 0.5 N. A pair PhysX reports within its contact offset
+    with no force is near, not touching (on the tray's 2 mm floor the remote is that near the table under it)."""
     out = set()
     for k, v in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
         f = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if part in (a, b) and f > 0.005:
+        if part in (a, b) and f >= least:
             out.add(b if a == part else a)
     return out
 
@@ -74,11 +75,16 @@ def inside_tray(row, spec):
         dx, dy = x - tr["pos"][0], y - tr["pos"][1]
         u, v = c * dx + s * dy, -s * dx + c * dy
         worst = max(worst, abs(u) - IX, abs(v) - IY)
-    return worst <= 0.0, worst
+    return worst <= TOL["inside_mm"] / 1000, worst
+
+
+def only_tray(row):
+    """the remote rests on the tray (any force) and touches nothing else"""
+    return "tray" in touching(row, "remote", 0.005) and touching(row, "remote") <= {"tray"}
 
 
 def in_tray(row, spec):
-    return inside_tray(row, spec)[0] and touching(row, "remote") == {"tray"}
+    return inside_tray(row, spec)[0] and only_tray(row)
 
 
 def cleared(row, spec):
@@ -98,9 +104,10 @@ def verify(ep_dir):
     for r0, r1 in zip(trace[:-1], trace[1:]):
         dt = max(r1["t"] - r0["t"], 1e-6)
         r1["_v"] = float(np.linalg.norm(np.array(r1["parts"]["remote"]["pos"]) - np.array(r0["parts"]["remote"]["pos"]))) / dt
-    first, last = trace[0], trace[-1]; rm, tr = last["parts"]["remote"], last["parts"]["tray"]
+    first = ([r for r in trace if r.get("phase") == "settle"] or trace[:1])[-1]      # the scene has settled: what the agent first sees
+    last = trace[-1]; rm, tr = last["parts"]["remote"], last["parts"]["tray"]
     c = touching(last, "remote")
-    preds = {"in_tray": {"ok": c == {"tray"}, "touching": sorted(c)}}
+    preds = {"in_tray": {"ok": only_tray(last), "touching": sorted(c)}}
     ok, worst = inside_tray(last, spec)
     rel = math.degrees((yaw_of(rm["quat_wxyz"]) - yaw_of(tr["quat_wxyz"]) + math.pi / 2) % math.pi - math.pi / 2)
     preds["inside"] = {"ok": bool(ok), "worst_corner_outside_mm": round(1000 * worst, 1), "yaw_vs_tray_deg": round(rel, 1)}
@@ -111,7 +118,7 @@ def verify(ep_dir):
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
         cr = touching(r, "remote"); ck = sorted(c for c in touching(r, "power_key") if c.startswith(("robot:", "tool:")))
-        if cr != {"tray"} or ck or r.get("_v", 0.0) >= TOL["still_lin_mps"]:
+        if not only_tray(r) or ck or r.get("_v", 0.0) >= TOL["still_lin_mps"]:
             hold_ok = False; bad = {"t": r["t"], "touching": sorted(cr), "key_touched_by": ck, "v_mps": round(r.get("_v", 0.0), 4)}
             break
     preds["released_and_still_1s"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}

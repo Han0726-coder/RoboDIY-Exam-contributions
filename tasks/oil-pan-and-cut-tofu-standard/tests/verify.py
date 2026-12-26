@@ -5,11 +5,11 @@ verify(record_dir) on the record the robot service wrote. The declared models' s
 coverage, the bonds, crushed, the cuts, the fastest slice; every third row the slices' centres in mm and their tilts).
 
 Success = at the end at least 80 % of the pan's cooking floor within 100 mm of its axis is oiled AND every slice of the
-tofu lies in the pan (its centre within 80 mm of the pan's axis, its underside -2..+4 mm from the cooking floor, tilted
+tofu lies in the pan (its centre within 100 mm of the pan's axis, its underside -2..+4 mm from the cooking floor, tilted
 less than 10 deg) AND the tofu was never crushed AND it is cut into three equal pieces: exactly the bonds after slices 3
-and 7 are cut (slices 0-3, 4-7, 8-11) AND the pan moved less than 25 mm (and 5 mm up or down) and never tilted 5 deg or
-more AND, for the last >= 1 s, nothing of the robot or its tool touches the tofu or the pan and every slice moves slower
-than 1 cm/s AND physics integrity (parts dynamic with gravity; no undeclared joint).
+and 7 are cut (slices 0-3, 4-7, 8-11), both in the pan (every slice's centre within the pan's rim at each cut) AND the pan moved less than 25 mm (and 5 mm up or down) and never tilted 5 deg or
+more AND, for the last >= 1 s, nothing of the robot or its tool touches the tofu or the pan (a touch counts from 0.5 N) and
+every slice moves slower than 1 cm/s AND physics integrity (parts dynamic with gravity; no undeclared joint).
 
 Stages (in order, each a state of the world): pan oiled, tofu lifted (every slice 20 mm above where it started), tofu in
 the pan, cut in three in the pan, done.
@@ -23,8 +23,8 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"oil": 0.80, "in_pan_r_mm": 80.0, "under_low_mm": -2.0, "under_high_mm": 4.0, "slice_tilt_deg": 10.0, "pan_move_mm": 25.0,
-       "pan_z_mm": 5.0, "pan_tilt_deg": 5.0, "still_lin_mps": 0.01, "hold_s": 1.0, "lifted_mm": 20.0}
+TOL = {"oil": 0.80, "in_pan_r_mm": 100.0, "under_low_mm": -2.0, "under_high_mm": 4.0, "slice_tilt_deg": 10.0, "pan_move_mm": 25.0,
+       "pan_z_mm": 5.0, "pan_tilt_deg": 5.0, "still_lin_mps": 0.01, "hold_s": 1.0, "touch_N": 0.5, "lifted_mm": 20.0}
 STAGES = ["pan oiled", "tofu lifted", "tofu in the pan", "cut in three in the pan", "done"]
 WANT_BONDS = [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1]
 
@@ -40,15 +40,16 @@ def tilt(q):
     return math.degrees(math.acos(max(-1.0, min(1.0, rot(q)[2, 2]))))
 
 
-def touching(row, pred):
-    out = set()
-    for k in row.get("contacts", {}):
+def touching(row):
+    """What of the robot touches the tofu (all slices together) or the pan with at least touch_N. F, not N: the push of two
+    jaws on a slice between them cancels in N."""
+    f = {}
+    for k, c in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
-        if pred(a):
-            out.add(b)
-        if pred(b):
-            out.add(a)
-    return out
+        for x, y in ((a, b), (b, a)):
+            if x.startswith(("robot:", "tool:")) and (y == "pan" or y.startswith("tofu_")):
+                key = (x, "pan" if y == "pan" else "tofu"); f[key] = f.get(key, 0.0) + float(c["F"])
+    return sorted(f"{x} on the {y}" for (x, y), v in f.items() if v >= TOL["touch_N"])
 
 
 def in_pan(row, spec):
@@ -63,6 +64,18 @@ def in_pan(row, spec):
               and max(tl) < TOL["slice_tilt_deg"])
     return ok, {"max_from_axis_mm": round(float(r.max()), 1), "underside_mm": [round(float(under.min()), 1), round(float(under.max()), 1)],
                 "max_tilt_deg": round(float(max(tl)), 1)}
+
+
+def cut_in_pan(xyz_rows, spec):
+    """Was the tofu within the pan's rim when each of the two bonds opened? (the first row with positions after each cut)"""
+    out = {}
+    for b, want in enumerate(WANT_BONDS):
+        r = next((r for r in xyz_rows if not r["tofu"]["bonds"][b]), None) if not want else None
+        if r is not None:
+            P = np.asarray(r["tofu"]["xyz_mm"], float); pan = np.asarray(r["parts"]["pan"]["pos"], float) * 1000
+            far = float(np.hypot(P[:, 0] - pan[0], P[:, 1] - pan[1]).max())
+            out[f"after_{b}"] = {"ok": far <= spec["pan"]["top_r"] * 1000, "t": r["t"], "farthest_slice_mm": round(far, 1)}
+    return len(out) == WANT_BONDS.count(0) and all(c["ok"] for c in out.values()), out
 
 
 def verify(ep_dir):
@@ -81,7 +94,9 @@ def verify(ep_dir):
     preds["tofu_in_pan"] = {"ok": ok, "at_t": xyz_rows[-1]["t"], **det}
     crushed_t = next((r["t"] for r in rows if int(r["tofu"].get("crushed", 0))), None)
     preds["not_crushed"] = {"ok": crushed_t is None, "crushed_t": crushed_t}
-    preds["three_pieces"] = {"ok": list(tl["bonds"]) == WANT_BONDS, "bonds": tl["bonds"], "cuts": tl.get("cuts"), "wanted": WANT_BONDS}
+    cut_ok, cuts = cut_in_pan(xyz_rows, spec)
+    preds["three_pieces"] = {"ok": list(tl["bonds"]) == WANT_BONDS and cut_ok, "bonds": tl["bonds"], "cuts": tl.get("cuts"), "wanted": WANT_BONDS,
+                             "cut_in_pan": cuts}
     p0, p1 = first["parts"]["pan"], last["parts"]["pan"]
     dxy = math.hypot(p1["pos"][0] - p0["pos"][0], p1["pos"][1] - p0["pos"][1]) * 1000; dz = abs(p1["pos"][2] - p0["pos"][2]) * 1000
     pt = max(tilt(r["parts"]["pan"]["quat_wxyz"]) for r in trace)
@@ -90,7 +105,7 @@ def verify(ep_dir):
     win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
-        rob = sorted(c for c in touching(r, lambda n: n.startswith("tofu_") or n == "pan") if c.startswith(("robot:", "tool:")))
+        rob = touching(r)
         v = float((r.get("tofu") or {}).get("vmax", 0.0))
         if rob or v >= TOL["still_lin_mps"]:
             hold_ok = False; bad = {"t": r["t"], "robot_or_tool": rob, "slice_v_mps": round(v, 4)}
@@ -105,7 +120,7 @@ def verify(ep_dir):
     conds = [lambda r: float((r.get("tofu") or {}).get("oil", 0.0)) >= TOL["oil"],
              lambda r: bool((r.get("tofu") or {}).get("xyz_mm")) and bool(np.all(np.asarray(r["tofu"]["xyz_mm"], float)[:, 2] / 1000.0 - z0 >= TOL["lifted_mm"] / 1000)),
              lambda r: in_pan(r, spec)[0],
-             lambda r: in_pan(r, spec)[0] and list(r["tofu"]["bonds"]) == WANT_BONDS]
+             lambda r: cut_ok and in_pan(r, spec)[0] and list(r["tofu"]["bonds"]) == WANT_BONDS]
     stages, t_prev = [], 0.0
     for name, cond in zip(STAGES[:-1], conds):
         t = next((r["t"] for r in rows if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None

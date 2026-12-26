@@ -20,7 +20,7 @@ Declared mechanism (DECLARED_JOINTS: /World/Cell/Retention/): the blown fuse's g
 joint between the world (the box is static) and the fuse: it resists only pull-out (transZ upper limit 0; push-in,
 tilt and sideways motion are left to the pocket contacts); PhysX breaks it when the pull exceeds the hidden pull-out
 force (15-35 N). The emptied socket has no grip modelled: a spare only rests in it. The free fuses' mass (20 g) and
-inertias (1e-5 kg m2) are raised for solver stability: at 8 g and 1e-6 the 68 N squeeze of a jaw sank into the head.
+inertias (1e-5 kg m2) are raised for solver stability: at 8 g and 1e-6 the squeeze of a jaw sank into the head.
 """
 import math
 
@@ -474,7 +474,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -499,5 +499,5 @@ def CAMERAS(spec):
         "overview": MAIN_CAM,
         "fusebox": ((0.62, -0.10, d + 0.30), (0.50, 0.03, d), 24.0),         # from above, onto the fuse field
         "rows": ((0.80, 0.03, d + 0.12), (0.49, 0.03, d + 0.004), 30.0),      # low, along the gaps between the rows
-        "bench": ((0.72, -0.02, BT + 0.42), (0.33, 0.0, BT + 0.01), 20.0),    # the spare card and the scrap bin
+        "bench": ((0.72, -0.02, BT + 0.42), (0.33, 0.015, BT + 0.01), 15.5),  # the spare card and the scrap bin, whole for every seed
     }

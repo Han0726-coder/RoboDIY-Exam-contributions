@@ -17,8 +17,8 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
                the runners' drag); its collisions with the cabinet are filtered (the slide guides it);
   DrawerStick  breakable D6 joint world -> drawer that holds the slide closed; breaks at the hidden break-away force;
   Crimp        fixed joint marked vial -> its cap; the runtime hook switches it off (one joint state change) once the pull
-               that goes through it, i.e. what the fork holds the vial's shoulder down with (mean over 50 ms), exceeds the
-               hidden crimp force.
+               that goes through it exceeds the hidden crimp force: the smaller of what the fork holds the vial's shoulder down
+               with and what the tool lifts the cap with (means over 50 ms).
 """
 import math
 from collections import deque
@@ -54,6 +54,7 @@ DECLARED_JOINTS = [ROOT + "/Mech/"]
 SLIDE_J, STICK_J, CRIMP_J = ART + "/DrawerSlide", ROOT + "/Mech/DrawerStick", ROOT + "/Mech/Crimp"
 HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 FAST_CONTACTS = True
+FRICTION_ANCHORS = True                       # on_contact also gets the friction (the tool on the cap)
 IK_SMOOTH = True
 
 BENCH_X0, BENCH_X1, BENCH_Y0, BENCH_Y1 = -0.34, 1.02, -0.45, 0.80
@@ -139,7 +140,7 @@ def make_spec(seed, variant=None):
         "dish": {"center_xy": r5([tx + DISH_DXY[0], ty + DISH_DXY[1]]), "floor_z": round(tf + DISH_T, 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["drawer.break_away_N (how hard the drawer sticks)", "cap.pull_N (the pull that the crimp lets go of)",
-                   "vial.glass_N (the squeeze or push that breaks a vial's glass)", "swab.lie_deg, swab.xy (how the swab roll lies in the closed jar)"],
+                   "vial.glass_N (the squeeze or push that breaks a vial's glass)", "swab.lie_deg, swab.xy (how the swab roll lies in the closed jar; reported in the privileged mode)"],
     }
 
 
@@ -342,6 +343,8 @@ def add_block(A, spec):
     for n, b in (("Floor", (-Bx / 2, Bx / 2, -By / 2, By / 2, 0, Bf)), ("N", (-Bx / 2, Bx / 2, By / 2 - t, By / 2, Bf, Bh)), ("S", (-Bx / 2, Bx / 2, -By / 2, -By / 2 + t, Bf, Bh)),
                  ("E", (Bx / 2 - t, Bx / 2, -By / 2 + t, By / 2 - t, Bf, Bh)), ("W", (-Bx / 2, -Bx / 2 + t, -By / 2 + t, By / 2 - t, Bf, Bh))):
         _solid(A, Q + "/" + n, _box(*b), yel, pb)
+    # the floor is only 3 mm thick, and a cap that falls in moves 4 mm in a physics step: contacts are found 6 mm ahead, and the solid goes on into the bench
+    A.collider_box(Q + "/FloorSolid", (0.0, 0.0, Bf / 2 - 0.015), (Bx, By, Bf + 0.030), pb, .005)
     A.box(Q + "/Sign", (0.0, -By / 2 - 0.0002, 0.040), (0.040, 0.0004, 0.026), A.mat("SharpsRed", (.80, .08, .06), .5), .0001)
 
 
@@ -376,7 +379,8 @@ def add_jar(A, spec):
         A.box(L + f"/Print{k}", (x0 + ll * u, 0.0, LID_T + lt + 0.00005), (0.0022, lw * (0.8 - 0.15 * k), 0.0001), A.mat("Ink", (.10, .15, .35), .8), .00001)
     s = spec["swab"]
     _, W = _part(A, "swab", (*s["xy"], BT + JAR_FLOOR + SWAB_R + 0.0002), float(s["lie_deg"]), SWAB_MASS, (0, 0, 0), (3e-6, 4e-6, 4e-6), 2.0)
-    cotton = A.mat("Cotton", (.97, .97, .95), .95); thread = A.mat("Thread", (.15, .45, .70), .8); ps = A.pmat("cotton", .6, .55)
+    # a faint glow of its own: hardly any light reaches the jar's floor in the camera images, and the roll was black on black there
+    cotton = A.mat("Cotton", (.97, .97, .95), .95, emissive=(.20, .20, .19)); thread = A.mat("Thread", (.15, .45, .70), .8, emissive=(.03, .10, .16)); ps = A.pmat("cotton", .6, .55)
     for n, p in swab_pieces():
         _solid(A, W + "/" + n, p, thread if n == "Waist" else cotton, ps, offset=.0004)
 
@@ -464,25 +468,36 @@ def name_of(p):
 def _state(env):
     st = getattr(env, "_it", None)
     if st is None:
-        st = env._it = {"latched": {}, "pull": deque([0.0] * 12, maxlen=12), "step": None, "pull_max": 0.0}
+        st = env._it = {"latched": {}, "pull": deque([0.0] * 12, maxlen=12), "lift": deque([0.0] * 12, maxlen=12), "step": None, "pull_max": 0.0}
     return st
 
 
 def on_contact_wants(n0, n1):
-    return n0 == "fork" and n1 == "vial"
+    return (n0 == "fork" and n1 == "vial") or (n0 == "cap" and n1.startswith(("tool:", "robot:")))
+
+
+def crimp_pull(st):
+    return min(sum(st["pull"]), sum(st["lift"])) / 12.0
 
 
 def on_contact(env, n0, n1, points, friction=()):
-    """Every step: the pull through the crimp = the vertical force the fork holds the vial's shoulder down with. Its mean
-    over 12 steps (50 ms) above the hidden force switches the crimp's joint off."""
-    st = _state(env); k = env.world.current_time_step_index; dq = st["pull"]
+    """Every step: the pull through the crimp = the smaller of the vertical force of the fork's underside on the vial's
+    shoulder and that of the tool on the cap (on its lower half, or by friction): neither a press on the cap of a vial that
+    stands on the fork nor a vial wedged under the fork by its glass counts. Its mean over 12 steps (50 ms) above the
+    hidden force switches the crimp's joint off."""
+    st = _state(env); k = env.world.current_time_step_index
     if st["latched"].get("cap_freed"):
         return
     if st["step"] != k:
         gap = 1 if st["step"] is None else min(12, k - st["step"])
-        dq.extend([0.0] * gap); st["step"] = k
-    dq[-1] += sum(abs(i[2]) for _, i in points) * 240.0
-    pull = sum(dq) / 12.0; st["pull_max"] = max(st["pull_max"], pull)
+        st["pull"].extend([0.0] * gap); st["lift"].extend([0.0] * gap); st["step"] = k
+    if n0 == "fork":
+        top = env.spec["block"]["seat_z"] + sum(FORK_Z) / 2
+        st["pull"][-1] += sum(abs(i[2]) for p, i in points if p[2] < top) * 240.0
+    else:
+        mid = env.part_state("cap")["pos"][2] + CAP_H / 2
+        st["lift"][-1] += (sum(abs(i[2]) for p, i in points if p[2] < mid) + sum(abs(i[2]) for _, i in friction)) * 240.0
+    pull = crimp_pull(st); st["pull_max"] = max(st["pull_max"], pull)
     if pull > env.spec["cap"]["pull_N"]:
         UsdPhysics.Joint(env.stage.GetPrimAtPath(CRIMP_J)).GetJointEnabledAttr().Set(False)
         st["latched"]["cap_freed"] = True
@@ -544,7 +559,7 @@ def extra_state(env):
     L.setdefault("cap_freed", False)
     return {**L, "drawer_open_mm": mm(d["open"]), "others_off_mm": mm(o["off"]), "others_up_mm": mm(o["up"]), "others_tilt_deg": round(o["tilt"], 2),
             "vial_tilt_deg": round(v["tilt"], 2), "vial_seat_off_mm": mm(v["seat_off"]), "vial_seat_up_mm": mm(v["seat_up"]),
-            "vial_ring_off_mm": mm(v["ring_off"]), "vial_ring_up_mm": mm(v["ring_up"]), "crimp_pull_N": round(sum(st["pull"]) / 12.0, 2),
+            "vial_ring_off_mm": mm(v["ring_off"]), "vial_ring_up_mm": mm(v["ring_up"]), "crimp_pull_N": round(crimp_pull(st), 2),
             "cap_lift_mm": mm(c["lift"]), "cap_bin_dx_mm": mm(c["bin"][0]), "cap_bin_dy_mm": mm(c["bin"][1]), "cap_bin_up_mm": mm(c["bin"][2]),
             "lid_above_seat_mm": mm(l["above_ledge"]), "lid_axis_off_mm": mm(l["off"]), "lid_tilt_deg": round(l["tilt"], 2),
             "swab_in_dish_outline": s["in_dish"], "swab_dish_up_mm": mm(s["dish"][2])}
@@ -597,7 +612,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -619,7 +634,7 @@ def CAMERAS(spec):
         "overview": MAIN_CAM,
         "drawer_front": ((0.24, -0.16, BT + 0.10), (0.60, 0.00, BT + 0.05), 30.0),     # low: the lip under the front
         "drawer_top": ((0.36, 0.00, BT + 0.55), (0.52, 0.00, BT + 0.06), 28.0),        # down into the open drawer
-        "block_side": ((0.30, -0.42, BT + 0.16), (0.42, -0.24, BT + 0.07), 34.0),      # the fork and the slot under the cap
+        "block_side": ((0.30, -0.42, BT + 0.16), (0.42, -0.24, BT + 0.07), 27.0),      # the fork, the slot under the cap, the round mark (for every seed)
         "bin": ((0.80, -0.44, BT + 0.38), (0.60, -0.29, BT + 0.02), 28.0),
         "jar_top": ((0.27, 0.40, BT + 0.72), (0.24, 0.43, BT + 0.08), 34.0),           # down the jar's bore
         "tray": ((0.70, 0.12, BT + 0.45), (0.50, 0.37, BT + 0.02), 28.0),

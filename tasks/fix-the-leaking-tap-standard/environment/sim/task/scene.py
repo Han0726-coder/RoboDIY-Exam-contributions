@@ -15,11 +15,12 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   * headgear and its captive nut: a floating articulation (the barrel with the spindle the root link, the nut on a revolute
     joint with a Coulomb friction torque and a one-way stop at its seat; thread hand and torque hidden). The thread's hold is a
     fixed joint world -> barrel: disabled when the nut is two turns loose, created again when the lifted headgear stands on its
-    landing again (the thread catches); the nut must then be turned back to its stop;
+    landing again, or is turned back there (the thread catches); the nut must then be turned back to its stop;
   * handle and its captive screw: the same with a right-hand slotted screw; the fixed joint world -> handle exists while the
-    screw is tight: disabled at two turns, created again when the handle is home and the screw is back at its seat;
+    screw is tight: disabled at two turns, created again when the handle is home and the screw, turned in by a full turn or more
+    since the handle is on the splines, is back at its seat;
   * limescale / spline fit of the handle: a D6 joint world -> handle, all axes free, with a velocity-0 drive along the spindle
-    capped at the hidden force (and small ones against turning and rocking), while the handle is within 10 mm of home;
+    capped at the hidden force (and small ones against rocking) and locked against turning, while the handle is within 10 mm of home;
   * cap snap: a breakable D6 joint world -> cap that resists only lifting (hidden force); made again when the cap lies flush in
     its recess and has been pressed down from above with more than the hidden snap force;
   * the worn washer sticks to the seat: a breakable D6 joint that resists only lifting (hidden force).
@@ -81,6 +82,9 @@ FIT_LEN = 0.010
 CAP_Z = SOCKET_D + WEB_T + WELL_D             # the cap recess's floor in the handle's frame
 # ---- the cap (its frame: its middle, z = 0 at its feet's undersides, x towards the notch)
 CAP_R, CAP_T, CAP_FEET, CAP_MASS = 0.0110, 0.0020, 0.0025, 0.020
+# a contact passes on at most mass x 0.5 m/s x 240 Hz x solver iterations: with 32, 77 N pushed a tool through this light disc; with 128, 170 N pushed its
+# feet into the handle. 255 carry what the arm can press (about 200 N), but slow everything down 2.4 times: only while the robot touches the cap
+CAP_ITERS, CAP_ITERS_PRESSED = 32, 255
 NOTCH_X, NOTCH_W = 0.0047, 0.0070             # the notch: from this x to the rim, its width
 # ---- the washers (their frame: the middle)
 WASHER_RO, OLD_RI, OLD_T, NEW_RI, NEW_T, WASHER_MASS = 0.0120, 0.0045, 0.0025, 0.0060, 0.0030, 0.010
@@ -257,6 +261,7 @@ def _art_root(A, path, iters=32):
     art = UsdGeom.Xform.Define(A.stage, path).GetPrim()
     UsdPhysics.ArticulationRootAPI.Apply(art)
     pa = PhysxSchema.PhysxArticulationAPI.Apply(art); pa.CreateEnabledSelfCollisionsAttr(False)
+    pa.CreateSleepThresholdAttr(0.0)      # never asleep, as the loose parts
     pa.CreateSolverPositionIterationCountAttr(iters); pa.CreateSolverVelocityIterationCountAttr(4)
 
 
@@ -443,13 +448,15 @@ def _hold_down(stage, path, part, pos, quat, force_N, lock_tilt):
 
 
 def _spline_fit(stage, path, pos, quat, force_N):
-    """The handle's fit on the spindle as Coulomb friction: every axis free, saturated velocity-0 drives along the spindle (the
-    hidden force) and about it and across it (it turns and rocks stiffly)."""
+    """The handle's fit on the spindle: the splines lock it against turning; along the spindle (the hidden force) and across it
+    (it rocks stiffly) Coulomb friction, i.e. saturated velocity-0 drives. No such drive about the spindle: the screw's friction
+    acts within the articulation, and a drive that forgets where it was let the handle turn along with its screw."""
     k = _world_joint(stage, UsdPhysics.Joint, path, "handle", pos, quat)
-    for axis, damp, cap in (("transZ", 1.0e5, force_N), ("rotZ", 1.0e2, 1.5), ("rotX", 1.0e2, 0.3), ("rotY", 1.0e2, 0.3)):
+    for axis, damp, cap in (("transZ", 1.0e5, force_N), ("rotX", 1.0e2, 0.3), ("rotY", 1.0e2, 0.3)):
         d = UsdPhysics.DriveAPI.Apply(k.GetPrim(), axis)
         d.CreateTypeAttr("force"); d.CreateStiffnessAttr(0.0); d.CreateDampingAttr(damp); d.CreateTargetVelocityAttr(0.0)
         d.CreateMaxForceAttr(float(cap))
+    la = UsdPhysics.LimitAPI.Apply(k.GetPrim(), "rotZ"); la.CreateLowAttr(1.0); la.CreateHighAttr(-1.0)     # low > high: locked
 
 
 def post_build(H, spec):
@@ -491,10 +498,16 @@ def on_contact_wants(n0, n1):
     return "cap" in (n0, n1) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
 
 
+def _cap_iterations(env, n):
+    if getattr(env, "_cap_iters", CAP_ITERS) != n:
+        PhysxSchema.PhysxRigidBodyAPI(env.stage.GetPrimAtPath(PARTS["cap"])).GetSolverPositionIterationCountAttr().Set(n); env._cap_iters = n
+
+
 def on_contact(env, n0, n1, points, friction=()):
     """The push of the robot down on the cap's top face (normal impulses there), summed between two trace rows."""
+    env._cap_touched = 0; _cap_iterations(env, CAP_ITERS_PRESSED)
     s = env.part_state("cap"); top = float(s["pos"][2]) + CAP_FEET + CAP_T
-    env._cap_push = getattr(env, "_cap_push", 0.0) + sum(abs(float(i[2])) for p, i in points if float(p[2]) > top - 0.0006)
+    env._cap_push = getattr(env, "_cap_push", 0.0) + sum(abs(float(i[2])) for p, i in points if float(p[2]) > top - 0.0010)   # its rim, if the handle leans
 
 
 def on_axis(env, part, z0):
@@ -503,12 +516,19 @@ def on_axis(env, part, z0):
     return float(p[2]) - z0, math.hypot(p[0] - tx, p[1] - ty), math.degrees(math.acos(max(-1.0, min(1.0, float(R[2, 2])))))
 
 
+def cap_in_recess(env):
+    """The cap against its place in the handle's recess: up (m), off the middle (m), tilted (deg), all in the handle's frame."""
+    h, c = env.part_state("handle"), env.part_state("cap"); Rh = _R(h["quat_wxyz"])
+    d = Rh.T @ (np.array(c["pos"], float) - np.array(h["pos"], float)); R = Rh.T @ _R(c["quat_wxyz"])
+    return float(d[2]) - CAP_Z, math.hypot(d[0], d[1]), math.degrees(math.acos(max(-1.0, min(1.0, float(R[2, 2])))))
+
+
 def _state(env):
     st = getattr(env, "_tap", None)
     if st is None:
-        st = env._tap = {"turn": {"nut": 0.0, "screw": 0.0}, "prev": {}, "n": 1, "changes": [], "thread": M + "Thread_0", "hg_lifted": False, "caught_at": None, "hu": 0.0, "rest_rows": 0,
+        st = env._tap = {"turn": {"nut": 0.0, "screw": 0.0}, "prev": {}, "n": 1, "changes": [], "thread": M + "Thread_0", "hg_lifted": False, "caught_at": None, "hu": 0.0, "rest_rows": 0, "hg_yaw": 0.0, "hg_back": 0.0,
                          "clamp": M + "HandleClamp_0", "clamp_off": False, "screw_in": False, "fit": M + "SplineFit_0", "snap": M + "CapSnap_0",
-                         "cap_out": False, "push_rows": 0}
+                         "cap_out": False, "push_rows": 0, "events_seen": 0}
     return st
 
 
@@ -537,13 +557,15 @@ def extra_state(env):
     """30 Hz: the turns, heights and holds verify.py reads; it switches the declared joints and logs an event for each."""
     st = _state(env); sp = env.spec; stage = env.stage
     nut = sp["headgear"]["loosen_sign"] * _turned(env, "nut", "headgear"); screw = _turned(env, "screw", "handle")
-    hu, ho, ht = on_axis(env, "headgear", LAND_Z); du, do, dt = on_axis(env, "handle", HOME_Z); cu, co, ct = on_axis(env, "cap", sp["cap"]["home_z"])
-    # the headgear's thread
+    hu, ho, ht = on_axis(env, "headgear", LAND_Z); du, do, dt = on_axis(env, "handle", HOME_Z); cu, co, ct = cap_in_recess(env)
+    # the headgear's thread; loose, the whole headgear turns with a tool on its nut: hg_back = how far it has been turned back
+    yaw = sp["headgear"]["loosen_sign"] * _yaw(_R(env.part_state("headgear")["quat_wxyz"]))
+    st["hg_back"] = max(0.0, st["hg_back"] - ((yaw - st["hg_yaw"] + 180.0) % 360.0 - 180.0)); st["hg_yaw"] = yaw
     if st["thread"]:
         if nut >= (LOOSE_DEG if st["caught_at"] is None else max(LOOSE_DEG, st["caught_at"] + 45.0)):
-            _switch(env, "thread", None, "the nut is two turns loose: the headgear is free"); st["hg_lifted"] = False
+            _switch(env, "thread", None, "the nut is two turns loose: the headgear is free"); st["hg_lifted"] = False; st["hg_back"] = 0.0
     else:
-        st["hg_lifted"] = st["hg_lifted"] or hu > 0.005
+        st["hg_lifted"] = st["hg_lifted"] or hu > 0.005 or st["hg_back"] > 45.0
         still = abs(hu - st["hu"]) < 0.00002; st["hu"] = hu             # it must have come to rest there, for 0.3 s
         st["rest_rows"] = st["rest_rows"] + 1 if st["hg_lifted"] and still and abs(hu) < 0.0004 and ho < 0.0010 and ht < 0.6 else 0
         if st["rest_rows"] >= 10:
@@ -551,30 +573,31 @@ def extra_state(env):
             _world_joint(stage, UsdPhysics.FixedJoint, path, "headgear", p, q, 1e6, 1e6); st["caught_at"] = nut
             _switch(env, "thread", path, "the headgear stands on its landing: its thread has caught")
     # the handle: its screw's clamp and its fit on the splines
-    home = abs(du) < 0.0006 and do < 0.0010 and dt < 1.0
+    on = -0.0010 < du <= FIT_LEN + 0.0005 and do <= 0.0030             # on the splines, however it leans in its play
+    home = abs(du) < 0.0006 and do < 0.0020 and dt < 3.0
+    st["screw_in"] = on and (st["screw_in"] or screw >= LOOSE_DEG / 2)  # turned in before the handle is on, it grips nothing
     if st["clamp"]:
         if screw >= LOOSE_DEG:
-            _switch(env, "clamp", None, "the handle's screw is out of the spindle"); st["clamp_off"] = True; st["screw_in"] = False
-    elif home and st["thread"]:
-        st["screw_in"] = st["screw_in"] or screw >= LOOSE_DEG / 2     # it can only catch with the handle home
-        if st["screw_in"] and screw <= TIGHT_DEG:
-            n, p, q = _new_joint_at(env, "handle"); path = f"{M}HandleClamp_{n}"
-            _world_joint(stage, UsdPhysics.FixedJoint, path, "handle", p, q, 1e6, 1e6)
-            _switch(env, "clamp", path, "the handle's screw is at its seat")
-    elif not home:
-        st["screw_in"] = False
-    if st["fit"] and (du > FIT_LEN + 0.0005 or do > 0.002):
+            _switch(env, "clamp", None, "the handle's screw is out of the spindle"); st["clamp_off"] = True
+    elif home and st["thread"] and st["screw_in"] and screw <= TIGHT_DEG:
+        n, p, q = _new_joint_at(env, "handle"); path = f"{M}HandleClamp_{n}"
+        _world_joint(stage, UsdPhysics.FixedJoint, path, "handle", p, q, 1e6, 1e6)
+        _switch(env, "clamp", path, "the handle's screw is at its seat")
+    if st["fit"] and not on:
         _switch(env, "fit", None, "the handle is off its splines")
-    elif not st["fit"] and 0 < du < FIT_LEN and do < 0.0012 and dt < 4.0 and st["thread"]:
+    elif not st["fit"] and -0.0006 < du < FIT_LEN and do < 0.0020 and dt < 4.0 and st["thread"]:
         n, p, q = _new_joint_at(env, "handle"); path = f"{M}SplineFit_{n}"
         _spline_fit(stage, path, p, q, sp["handle"]["press_on_N"]); _switch(env, "fit", path, "the handle is on its splines")
     # the cap's snap
     push = getattr(env, "_cap_push", 0.0) / (ROW_STEPS * PHYS_DT); env._cap_push = 0.0
-    if st["snap"] and (cu > 0.0010 or co > 0.002):
-        _switch(env, "snap", None, "the cap has snapped out"); st["cap_out"] = True
+    env._cap_touched = getattr(env, "_cap_touched", 0) + 1             # rows since the robot last touched it
+    if env._cap_touched > 15: _cap_iterations(env, CAP_ITERS)
+    new = env.events[st["events_seen"]:]; st["events_seen"] = len(env.events)
+    out = cu > 0.0010 or co > 0.002; st["cap_out"] = st["cap_out"] or out
+    if st["snap"] and (out or any(e["kind"] == "joint_broke" and e.get("joint") == st["snap"] for e in new)):     # broken, even if the cap lies there again
+        _switch(env, "snap", None, "the cap has snapped out")
     elif not st["snap"]:
-        # down on the recess's floor and level: it can only lie in the recess (the plays of cap and handle add up to 1.2 mm sideways)
-        flush = abs(cu) < 0.0005 and co < 0.0020 and ct < 2.0 and home and st["clamp"]
+        flush = abs(cu) < 0.0005 and co < 0.0020 and ct < 3.0 and st["clamp"]      # down on the recess's floor
         st["push_rows"] = st["push_rows"] + 1 if flush and push >= sp["cap"]["snap_in_N"] else 0
         if st["push_rows"] >= 3:
             n, p, q = _new_joint_at(env, "cap"); path = f"{M}CapSnap_{n}"
@@ -583,7 +606,8 @@ def extra_state(env):
     return {"nut_loose_deg": r(nut, 2), "thread_holds": bool(st["thread"]), "screw_loose_deg": r(screw, 2), "clamp_holds": bool(st["clamp"]), "clamp_was_off": st["clamp_off"],
             "fit_holds": bool(st["fit"]), "snap_holds": bool(st["snap"]), "cap_was_out": st["cap_out"], "cap_push_N": r(push, 2),
             "headgear_up_mm": r(1000 * hu), "headgear_off_mm": r(1000 * ho), "headgear_tilt_deg": r(ht), "handle_up_mm": r(1000 * du), "handle_off_mm": r(1000 * do),
-            "handle_tilt_deg": r(dt), "cap_up_mm": r(1000 * cu), "cap_off_mm": r(1000 * co), "cap_tilt_deg": r(ct)}
+            "handle_tilt_deg": r(dt), "cap_up_mm": r(1000 * cu), "cap_off_mm": r(1000 * co), "cap_tilt_deg": r(ct),
+            "wrist_N": r(np.linalg.norm(env.wrist_wrench()[0])), "cap_iterations": getattr(env, "_cap_iters", CAP_ITERS)}
 
 
 def hud(env):
@@ -642,7 +666,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

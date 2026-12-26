@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/stir-salad-in-deep-bowl-privileged"
-description = "Stir a two-colour salad at the bottom of a deep bowl the hand cannot enter until it is well mixed, without spilling; a declared bump moves the bowl at a hidden time, side and distance."
+description = "Stir a two-colour salad at the bottom of a deep bowl the hand cannot enter until it is mixed, without spilling; a declared bump moves the bowl at a hidden time, side and distance."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "omnigibson", "behavior-1k"]
 
 [metadata]
@@ -25,7 +25,7 @@ public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 900                         # simulated seconds per episode
 # max_prints = 3                          # prints per episode; 4 only if the reference needs a fourth tool
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
-workspace_bounds = { x = [-1.21, 0.03], y = [-7.41, -6.20], z = [0.892, 1.68] }   # varies a little with the bowl (scene_spec workspace)
+workspace_bounds = { x = [-1.21, 0.03], y = [-7.42, -6.20], z = [0.892, 1.68] }   # the same for every seed
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"
 expert_time_estimate_hours = 2.0

@@ -13,8 +13,8 @@ The lab and bench of the dewar task (bench top z = 0.80; robot at the origin on 
 (−0.02, −0.60)). An analytical balance (static): a housing 250 × 220 × 90 mm with its pan (90 mm across, a static
 collider, its top 15 mm above the housing) at (0.50, 0.10) ± 12/15 mm; a glass draft shield round it, 170 × 170 mm
 inside, 4 mm walls, 150 mm tall; rails along both sides of its top, running 130 mm on behind it. The lid (a rigid body,
-0.3 kg: a glass plate 178 × 178 × 5 mm 0.5 mm above the walls, with a handle bar 10 × 80 × 12 mm across its front
-edge). A 100 g calibration weight (a rigid body, steel, μ 0.35: body 26 mm across and 24 mm tall, a neck 12 × 4 mm, a
+0.3 kg: a plate 178 × 178 × 5 mm 0.5 mm above the walls, glass with a metal front edge 30 mm wide, and on that a
+handle bar 10 × 80 × 12 mm). A 100 g calibration weight (a rigid body, steel, μ 0.35: body 26 mm across and 24 mm tall, a neck 12 × 4 mm, a
 knob 16 × 9 mm) on a felt pad (60 × 60 × 3 mm) at (0.38, −0.20) ± 10 mm.
 
 **Declared mechanism** (`DECLARED_JOINTS`: `/World/Cell/Mech/`): the lid's slide, a D6 joint world → lid along x from
@@ -27,16 +27,16 @@ stays where it is let go.
 
 ## 3. Design intent
 A daily lab chore where the instrument's enclosure, not the object, makes the hand useless: the draft shield's only
-opening (at most 130 × 170 mm) is smaller than the hand (about 200 × 63 mm) whatever its yaw, and the pan is 140 mm
-below the lid, while the stock fingers reach only 47 mm below the hand. The weight has to arrive on the pan gently
+opening (at most 126 × 170 mm) is smaller than the hand (about 200 × 63 mm) whatever its yaw, and the pan is 140 mm
+below the lid, while the stock fingers reach only 46 mm below the hand. The weight has to arrive on the pan gently
 (a dropped weight damages a balance), so a long printed tweezers that sets it down from above is needed; the lid has to
 be slid open and closed again, which the same tweezers do by pushing its handle.
 
 ## 4. Why the stock gripper fails
 The hand meets the rails and the lid before its fingertips are below the shield's top; the lowest the stock fingers can
-hold the weight leaves it about 60 mm above the pan, and let go there it lands at about 1 m/s (a drop of more than
+hold the weight leaves it about 70 mm above the pan, and let go there it lands at about 1 m/s (a drop of more than
 about 5 mm already exceeds 0.15 m/s). `controls/stock_only.py` (the lid slid back by its handle, the weight taken by its
-knob and let go as low as the hand goes, the lid pushed shut): the weight is dropped. Tweezers 60 mm shorter
+knob and let go as low as the hand goes, the lid pushed shut): the weight is dropped. Tweezers 68 mm shorter
 (`controls/wrong_tool.py`, `short_tweezers`) stop on the rails with the weight about 50 mm above the pan.
 
 ## 5. Tool structure
@@ -52,10 +52,10 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `weight_on_pan` | its middle ≤ 10 mm from the pan's middle, its underside within 1 mm of the pan's top, tilt < 5°, in the last row |
-| `set_down_not_dropped` | slower than 0.15 m/s in the 0.1 s before it first touches the pan (30 Hz positions) |
-| `pan_not_overloaded` | the weight's contact force on the pan ≤ 10 N (median over any 0.1 s window) |
+| `set_down_not_dropped` | slower than 0.15 m/s in the 0.1 s before it touches the pan, each time it comes down on it (30 Hz positions) |
+| `pan_not_overloaded` | the push of the weight, the tool and the robot on the pan, added up, ≤ 10 N (`N`, averaged over 1/30 s; median over any 0.1 s) |
 | `shield_closed` | the lid open < 3 mm, in the last row |
-| `released_and_still_1s` | all this for the last ≥ 1 s, no robot/tool contact with the weight or the lid, the weight still |
+| `released_and_still_1s` | all this for the last ≥ 1 s, no robot/tool contact > 0.5 N with the weight or the lid, the weight still |
 | `nothing_dropped` | no weight contact > 0.5 N with the bench, the floor or the balance outside its pan |
 | `physics_integrity` | the weight and the lid dynamic with gravity at the end; every joint on them declared |
 

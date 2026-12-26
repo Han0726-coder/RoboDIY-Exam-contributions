@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/overhaul-the-coolant-pump-standard"
-description = "Open a recessed drain plug, take the flush cover off a coolant pump, replace its gasket and press-fitted bearing, close it all up again; every fastener has a hidden thread hand, and the stock fingers can do none of it but carry the new gasket."
+description = "Open a recessed drain plug, take the flush cover off a coolant pump, replace its gasket and press-fitted bearing, close it all up again; every fastener has a hidden thread hand, and the stock fingers can only carry the new parts."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

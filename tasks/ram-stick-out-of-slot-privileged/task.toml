@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/ram-stick-out-of-slot-privileged"
-description = "Release a memory module from its DIMM slot, whose two latch levers must be open at the same time (their tabs are 162 mm apart, wider than the jaws open; how far they must open is hidden), and put it in the anti-static tray."
+description = "Release a memory module from its DIMM slot, whose two latch levers must be open at the same time (their tabs end 182 mm apart, wider than the jaws open; how far they must open is hidden), and put it in the anti-static tray."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

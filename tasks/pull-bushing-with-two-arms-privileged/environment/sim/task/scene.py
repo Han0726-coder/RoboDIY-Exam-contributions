@@ -7,7 +7,7 @@ steel fitter's bench (right arm /World/Franka at y = -0.32, left arm /World/Fran
 robodiy_sim.bimanual), each with its own tool station. Between them, in front, an aluminium hub (60 mm across, 56 mm
 tall, 0.45 kg) stands loose on the bench. In its top face is a blind bore 22.6 mm across; a bronze bushing (22 mm outside,
 12 mm inside, 16-22 mm long) is pressed into it, its top flush with the hub's face. Nothing sticks out to grip from
-outside, and the 12 mm hole is narrower than the closed stock fingertips (2 x 9 mm thick, 26 mm wide). The press fit
+outside, and the 12 mm hole is narrower than the closed stock fingertips (2 x 15 mm thick, 18 mm wide). The press fit
 holds harder than the hub weighs: pulled on its own, the bushing lifts the whole hub. How hard it holds is hidden. A
 blue parts tray stands on the bench to the right.
 
@@ -17,11 +17,13 @@ inner one the bore's wall with friction 0.05 (min-combined: the press fit is the
 bushing: a ring of convex sectors); the bay around is visual only. The tray is static; the hub and the bushing are free
 rigid bodies.
 
-Declared mechanism (DECLARED_JOINTS: /World/Cell/Retention/): the press fit is a breakable D6 joint between the hub and
-the bushing at its pressed-in pose (transZ along the hub's axis held at 0, the other axes free: the bore holds it
-sideways); the bushing hangs in it 1 mm above the bore's floor (a bushing standing on the floor fought the joint's limit
-in the solver and broke it early); PhysX breaks it when the pull exceeds the hidden force (30-45 N; the hub weighs
-4.4 N).
+Declared mechanism (DECLARED_JOINTS: /World/Cell/Retention/): the press fit is a D6 joint between the hub and the bushing:
+along the hub's axis (transZ) a stiff spring (0.02 mm per newton) toward the pressed-in place, with a hard stop 1.5 mm
+above it; the other axes free: the bore holds it sideways, its floor carries it. The spring's stretch is the pull on the
+fit. extra_state switches the joint off once the pull has stayed above the hidden force (30-45 N; the hub weighs 4.4 N)
+for 0.1 s with the whole underside clear of the bore's floor: a steady pull. A jerk or a blow is much shorter; a bushing
+that is only levered askew keeps an edge on the floor; and a hub that nothing holds comes up long before (PhysX's own
+break force let go at any jerk, with the hub still on the bench).
 """
 import math
 
@@ -37,7 +39,7 @@ LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 33000
-FOOTER = "Tool change and 3D print = assumed black-box service (per arm) · press fit = declared breakable joint (pull-out force hidden)"
+FOOTER = "Tool change and 3D print = assumed black-box service (per arm) · press fit = declared joint (pull-out force hidden)"
 INTRO_LINE = "Two arms, open set: stock fingers + 3D printer (≤ 3 prints for both arms). Hidden: how hard the press fit holds the bushing."
 BT = 0.80                                     # bench top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -49,6 +51,7 @@ PIP_FOCAL = 45.0
 PARTS = {"bushing": ROOT + "/Bushing", "hub": ROOT + "/Hub"}
 SEALABLE = {"bushing": False, "hub": False}
 DECLARED_JOINTS = [ROOT + "/Retention/"]
+FIT_K, FIT_STOP, FIT_HOLD = 5.0e4, 0.0015, 0.1  # the press fit: spring (N/m), hard stop above the pressed-in place (m), how long the pull must last (s)
 FIT_J = ROOT + "/Retention/press_fit"
 HDRI = S.TEX + "/polyhaven/empty_warehouse_01_2k.hdr"
 FAST_CONTACTS = True
@@ -217,7 +220,7 @@ def _prism_hull(A, path, r, n, z0, z1, pm, offset=.0005):
 
 def add_task(A, spec):
     h = spec["hub"]; hx, hy = h["center_xy"]; yaw = h["yaw_deg"]
-    b = spec["bushing"]; L = b["length"]; zf = HUB_H - L - 0.001            # the bore floor, 1 mm below the bushing
+    b = spec["bushing"]; L = b["length"]; zf = HUB_H - L                    # the bore's floor: the bushing stands on it
     steel = A.mat("HubAlu", (.62, .64, .66), .30, .9)
     machined = A.mat("MachinedAlu", (.80, .81, .83), .18, .95)
     dark = A.mat("HubDark", (.08, .08, .09), .4, .7)
@@ -267,9 +270,9 @@ def add_task(A, spec):
 
 def post_build(H, spec):
     """The left arm (/World/Franka2) with its own tool library and station (robodiy_sim.bimanual); then the declared
-    mechanism: the press fit = a breakable D6 joint between the hub and the bushing at its pressed-in pose: transZ
-    (along the hub's axis) held at 0, the other axes free (the bore holds the bushing sideways); the bushing hangs in it
-    1 mm above the bore's floor; PhysX breaks it when its constraint force exceeds the hidden pull-out force."""
+    mechanism: the press fit = a D6 joint between the hub and the bushing: transZ (along the hub's axis) a
+    stiff spring toward the pressed-in place with a hard stop above it, the other axes free (the bore holds the bushing
+    sideways, its floor carries it). It never breaks by itself: extra_state switches it off."""
     from robodiy_sim import bimanual as BIM
     info = dict(BIM.add_second_arm(H, spec, None))
     stage = H["stage"]; b = spec["bushing"]; yaw = math.radians(spec["hub"]["yaw_deg"])
@@ -277,12 +280,13 @@ def post_build(H, spec):
     j = UsdPhysics.Joint.Define(stage, FIT_J)
     j.GetBody0Rel().SetTargets([Sdf.Path(PARTS["hub"])]); j.GetBody1Rel().SetTargets([Sdf.Path(PARTS["bushing"])])
     prim = j.GetPrim()
-    la = UsdPhysics.LimitAPI.Apply(prim, "transZ"); la.CreateLowAttr(0.0); la.CreateHighAttr(0.0)
+    la = UsdPhysics.LimitAPI.Apply(prim, "transZ"); la.CreateLowAttr(-0.010); la.CreateHighAttr(FIT_STOP)   # downward the bore's floor stops it
+    dr = UsdPhysics.DriveAPI.Apply(prim, "transZ"); dr.CreateTypeAttr("force"); dr.CreateTargetPositionAttr(0.0)
+    dr.CreateStiffnessAttr(FIT_K); dr.CreateDampingAttr(100.0)
     PhysxSchema.PhysxJointAPI.Apply(prim)
     j.CreateLocalPos0Attr(Gf.Vec3f(0.0, 0.0, float(HUB_H - b["length"])))
     j.CreateLocalRot0Attr(Gf.Quatf(float(math.cos(-yaw / 2)), 0.0, 0.0, float(math.sin(-yaw / 2))))
     j.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0)); j.CreateLocalRot1Attr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
-    j.CreateBreakForceAttr(float(b["pull_out_force_N"])); j.CreateBreakTorqueAttr(1.0e4)
     j.CreateJointEnabledAttr(True); j.CreateCollisionEnabledAttr(True)
     info["press_fit"] = FIT_J
     return info
@@ -312,20 +316,33 @@ def _up_mm(env):
     return 1000.0 * (float(d @ axis) - (HUB_H - env.spec["bushing"]["length"]))
 
 
+def _low_mm(env, up):
+    """How far the lowest edge of the bushing's underside is above the bore's floor (mm), its middle being up mm above it."""
+    a, c = (np.array([2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)])
+            for w, x, y, z in (env.part_state(k)["quat_wxyz"] for k in ("hub", "bushing")))
+    return up - 1000.0 * BUSH_RO * float(np.linalg.norm(np.cross(a, c)))
+
+
 def _lift_mm(env):
     return 1000.0 * (float(env.part_state("hub")["pos"][2]) - BT)
 
 
 def extra_state(env):
-    """30 Hz: how far the bushing has come up out of its seat in the hub (bushing_up_mm); the first rise > 0.5 mm means
-    the declared press fit let go (event press_fit_released); how far the hub's underside is above the bench
-    (hub_lift_mm)."""
+    """30 Hz: how far the bushing has come up out of its seat in the hub (bushing_up_mm); the pull on the
+    declared press fit (its spring's stretch): above the hidden force for FIT_HOLD, clear of the bore's floor, it lets go
+    (event press_fit_released); how far the hub's underside is above the bench (hub_lift_mm)."""
     st = getattr(env, "_bs", None)
     if st is None:
-        st = env._bs = {"freed": False, "lifted": False}
+        st = env._bs = {"freed": False, "lifted": False, "since": None}
     up = _up_mm(env); lift = _lift_mm(env)
-    if not st["freed"] and up > 0.5:
-        st["freed"] = True
+    if not st["freed"]:
+        t = float(env.world.current_time); pull = FIT_K * up / 1000.0
+        if pull <= env.spec["bushing"]["pull_out_force_N"] or _low_mm(env, up) < 0.02: st["since"] = None
+        elif st["since"] is None: st["since"] = t
+        st["freed"] = st["since"] is not None and t - st["since"] >= FIT_HOLD - 0.001
+    if st["freed"] and st["since"] is not None:
+        st["since"] = None
+        UsdPhysics.Joint(env.stage.GetPrimAtPath(FIT_J)).GetJointEnabledAttr().Set(False)
         env.event("press_fit_released", up_mm=round(up, 2), label="declared: the press fit let go of the bushing")
     if not st["lifted"] and lift > 3.0:
         st["lifted"] = True
@@ -360,8 +377,8 @@ def privileged_observation(env):
                     "diameter_m": 2 * HUB_R, "height_m": HUB_H, "mass_kg": h["mass"],
                     "note": "pos = the centre of the hub's underside (its axis vertical); turned aluminium (mu 0.4); it stands loose "
                             "on the bench and weighs less than the press fit holds"}}
-    fx = {"bore": {"diameter_m": 2 * BORE_R, "note": "a blind bore in the middle of the hub's top face, 1 mm deeper than the bushing is long"},
-          "press_fit": {"note": "the bushing is pressed into the hub's bore: pulled straight out it lets go above a force that is "
+    fx = {"bore": {"diameter_m": 2 * BORE_R, "note": "a blind bore in the middle of the hub's top face, as deep as the bushing is long"},
+          "press_fit": {"note": "the bushing is pressed into the hub's bore: pulled straight out it lets go once a steady pull (0.1 s) exceeds a force that is "
                                 "not reported, more than the hub's weight; the bore holds it sideways"},
           "tray": {"center_xy": t["center_xy"], "yaw_deg": t["yaw_deg"], "outer_size_m": list(TRAY), "wall_m": TRAY_WALL,
                    "floor_top_z": t["floor_z"]},
@@ -376,7 +393,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers), on BOTH arms",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

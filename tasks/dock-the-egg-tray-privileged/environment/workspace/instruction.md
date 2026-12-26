@@ -10,11 +10,11 @@ Place just the orange egg in the left tray cup, dock the tray under the shelf an
 
 The brown carton sits in an open bin. Its lid turns about the rear hinge. The blue tray and covered shelf are on the right. The storage patch is on the left. The carton, tray and shelf locations vary. Egg surface friction is hidden in both modes and varies across scenes. Eggs are rigid, flat-bottomed proxies. There is no fracture model. Lengths use metres, angles use degrees, and world z points up.
 
-The tray cup is the one on the tray's negative local x side. Each of the four egg centres must be within 18 mm horizontally of its assigned cup centre, 15 to 42 mm above the container origin, with supporting contact over 0.05 N. Leave white, blue and green in their starting cups.
+The left cup is the one at the smaller world x at the start, when the tray's axes are parallel to the world axes. The tray looks the same after half a turn, so the cup on that side at the end counts too. Each of the four egg centres must be within 18 mm horizontally of its assigned cup centre, 15 to 42 mm above the container origin, with supporting contact over 0.05 N. The origin of the carton and of the tray is the middle of its floor plate, that of the lid the middle of its hinge line, that of an egg its centre. Leave white, blue and green in their starting cups.
 
-For scoring, take the tight bounding box aligned with the tray, including its feet, and extend its top face by 4 mm along the tray’s own upward axis. All eight corners of this envelope must lie within the shelf footprint. No corner may extend more than 1 mm above the underside of the shelf roof. The carton centre must be within 15 mm horizontally of its mark. Both containers must be supported by the bench above 0.05 N and within 5 degrees of upright. Close the lid within 5 degrees of the carton and within 3 mm of the hinge position.
+For scoring, take the tight bounding box aligned with the tray, including its feet, and extend its top face by 4 mm along the tray’s own upward axis. All eight corners of this envelope must lie under the shelf roof, within its outline. No corner may extend more than 1 mm above the underside of the shelf roof. The carton centre must be within 15 mm horizontally of the centre of the brown storage patch. Both containers must be supported by the bench above 0.05 N and within 5 degrees of upright. Close the lid within 5 degrees of the carton and within 3 mm of the hinge position.
 
-Release all objects. No attachment or robot or tool contact above 0.05 N may remain. Both the hand origin and TCP must be at least 200 mm from every movable part origin. Throughout the two-second final hold (at least 1.9 seconds measured), all conditions must hold. Each part may span at most 2 mm per world axis and rotate at most 2 degrees from its first held orientation. The contact thresholds measure support and release, with no peak-force limit during manipulation.
+Release all objects. Nothing may stay attached, and neither the robot nor its tool may touch anything with more than 0.05 N. Both the hand flange and the TCP must be at least 200 mm from every movable part origin. Throughout the two-second final hold (at least 1.9 seconds measured), all conditions must hold. During the hold, each part may move at most 2 mm along each world axis and turn at most 2 degrees from its orientation at the start of the hold. The contact thresholds measure support and release, with no peak-force limit during manipulation.
 
 ## How you control the robot
 
@@ -34,8 +34,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

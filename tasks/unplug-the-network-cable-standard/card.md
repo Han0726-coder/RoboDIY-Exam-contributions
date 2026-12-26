@@ -29,6 +29,9 @@ latch pad from the contact points (normal impulses of the points over the pad's 
 step of each 1/30 s) and sets the break force to the hidden grip, U(12, 22) N, while that push is at least 3 N, and
 back to 1e4 N when it is let go, until the plug has come loose (1.5 mm out).
 
+**The two modes**: the privileged mode reports, besides poses and sizes, the push on the latch, whether it is pressed and
+the load on the jack's floor (all over the last 1/30 s); the standard mode reports none of these.
+
 ## 2. Goal sentence
 "Unplug the blue network cable from the switch and leave its plug on the bench."
 
@@ -37,24 +40,26 @@ The network technician's classic: a packed switch, a latch you cannot reach unde
 thick for the gaps. The latch has to be held down while the plug is pulled, and one push cannot do both: the tool
 itself must press and pull at once (thin blades that grip the cable in its 8 mm gaps, with thumbs that lie on the
 latch). The grip once unlatched is felt, not reported; pressing hard from above instead (to drag the plug out by
-friction) bends the jack.
+friction) bends the jack. The plug levers in its pocket: its floor carries 1.3 times a push on the latch and, by statics,
+2.5 to 6 times one on the cable; lifting the gripped cable loads it too.
 
 ## 4. Why the stock gripper fails
-The stock fingertips (9 mm thick) do not fit the 8 mm gaps between the cables (or the 2.1 mm between the boots): they
-stop on the neighbouring cables and close on nothing. Closed (18 mm across) they land on the neighbouring latches as
-well; pressing the latch and dragging the plug by friction fails on the slippery hood (μ 0.15) unless the press is so
-hard that the jack's floor carries more than 50 N. `controls/stock_only.py` (fingers open 20 mm over the cable,
-guarded down at 3 N, closed, pulled 20 mm; then the closed tips guarded down onto the latches, pressed 1.5 mm further
-and dragged 20 mm): the plug stays in. Thin blades without the thumbs (`controls/wrong_tool.py`, `plain_blades`) grip
-the cable but nothing holds the latch down: the plug stays in, and pulling it hard bends the jack.
+The stock fingertips (18 mm wide, 15 mm thick) do not fit the 8 mm gaps between the cables (or the 2.1 mm between the
+boots), whichever way they are turned: they stop on the neighbouring cables and close on nothing. Closed (18 x 30 mm) they land on the neighbouring latches as well;
+pressing the latch and dragging the plug by friction fails on the slippery hood (μ 0.15): 50 N drag with 7.5 N, less than
+the smallest grip (12 N). `controls/stock_only.py` (fingers open 20 mm over the cable, guarded down at 3 N, closed, pulled
+20 mm; then the closed tips guarded down onto the latches, pressed 1.5 mm further, about 36 N on the blue latch, and dragged
+20 mm): the latch is pressed, the plug stays in. Thin blades without the thumbs (`controls/wrong_tool.py`,
+`plain_blades`) grip the cable but nothing holds the latch down: the plug stays in, and lifting the gripped cable
+afterwards overloads the jack's floor.
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 3 printed designs per episode (60 s each). Reference: T00 → `net_fingers`
 (TPU95A finger pair: blades 12 mm wide and 3.5 mm thin down to 50 mm below the carriages, each with a thumb bar 68 mm
 long along the cable, 3 mm thin, its underside 7 mm above the TCP; TCP (0, 0, 45) = between the blades, 5 mm above
-their tips; 70 N per jaw). One tool change, one print. The thumbs reach both ways along the cable, so the finger works
-either way round. Wrong designs: blades thicker than about 4 mm (they hit the neighbours when open), thumbs too low
-(they land on the boot), too short (they do not reach the pad) or missing.
+their tips; limit 70 N per jaw, about 19 N on the cable). One tool change, one print. The thumbs reach both ways along
+the cable, so the finger works either way round. Wrong designs: blades thicker than about 6 mm (open 9 mm, they hit
+the neighbours), thumbs too low (they land on the boot), too short (they do not reach the pad) or missing.
 
 ## 6. Reference solution
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
@@ -63,8 +68,8 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `plug_out_on_bench` | the blue plug at least 20 mm out of its jack in the last row, touching the bench in the last 0.2 s |
-| `jack_not_overloaded` | the jack's floor never carries more than 50 N (largest contact force of any 1/30 s) |
-| `released_and_still_1s` | for the last ≥ 1 s the plug out, no robot/tool contact with it, the plug still (< 1 cm/s, < 0.2 rad/s) |
+| `jack_not_overloaded` | the jack's floor never carries more than 50 N (the plug's push on it, `N` of the contact row, averaged over 1/30 s; median over any 0.1 s) |
+| `released_and_still_1s` | for the last ≥ 1 s the plug out, no robot/tool contact with it (from 0.39 N, its weight), the plug still (< 1 cm/s, < 0.2 rad/s) |
 | `physics_integrity` | the plug dynamic with gravity at the end; every joint on it declared; no suction joint left on |
 
 ## 8. Stages
@@ -84,5 +89,11 @@ The latch is read from contact points: a thumb that touches the pad's top counts
 a compliant contact (8 N/mm) so that the hand's small rise under the pull (the arm is compliant) does not lose the
 press at once; the reference presses again if it does. The blades have 1.25 mm on each side of the cable while they go
 down (opening 9 mm): they must be centred to about 0.5 mm. The press is set by position: the reference lowers in 0.2
-mm steps and reads the push, so that the jack's floor stays far below 50 N (it carries about 1.3 times the push on the
-pad; at most 25 N in development, with a 19 N grip).
+mm steps and reads the push, so that the jack's floor stays far below 50 N (it presses the latch with 14 to 22 N; at
+most 23.1 N on the floor on seeds 11 and 42). The blades hold the cable by friction, with little to spare over the
+hardest jack: closed to 0 they push with about 19 N each. The reference therefore starts the pull in 0.25 mm steps; in
+1 mm steps the hand rose and let the latch go while the blades slipped (grip 21.5 N and more). With the cable gripped,
+1 to 2 mm of the hand up or down reach 50 N, and the wrist sensor does not feel that load (friction carries it): the
+instruction says so. A latch press of 8 N followed by a grip and a pull at the same height stays near 12 N. The plugs'
+visuals are opaque: a translucent material was drawn black through the switch and hid the latch pads from the `ports`
+camera.

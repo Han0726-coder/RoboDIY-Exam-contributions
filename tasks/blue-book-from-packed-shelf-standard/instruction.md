@@ -9,36 +9,36 @@ Everything you do happens in the scene that is graded: there are no resets.
 Take the blue book from the middle of the tightly packed shelf and put it on the desk, lying flat.
 
 The robot stands on a pedestal in an attic study (a BEHAVIOR-1K house in OmniGibson 3.9.2 on Isaac Sim 5.1, PhysX: real
-contacts, gravity on), at the east end of the study desk, facing west over it.
+contacts, gravity on), on the east side of the study desk, facing west over it.
 
 - On the desk stands a small wooden bookcase, open at the front (toward the robot), holding one row of twelve hardcover
   books standing upright, spines toward the robot, packed side by side with almost no play. The blue book is the
   tallest of the row, somewhere near the middle; there is a gap behind the row, between the books and the back panel.
   Between the tops of the books and the shelf's top board there is only a narrow gap, and its height is not reported.
-- The rest of the desk (south of the bookcase and in front of it) is free.
+- The rest of the desk (north and south of the bookcase, and in front of it) is free.
 - A grey tool-station cabinet with a black box on top (red rim stripes) stands north of the robot. The robot starts with
   its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
-  designs printed and mounted (`request_tool D:<name>`).
+  designs printed and mounted (`request_tool D:<name>`). No object here can be held by a vacuum cup.
 
 Success is judged on the episode:
 
-- **On the desk:** at the end the blue book touches only the desk, its centre lies off the shelf (more than 20 mm in
-  front of the shelf's front, or more than 50 mm beside its sides) and on the free part of the desk (x 2.50 to 3.25,
-  y −4.65 to −3.12).
+- **On the desk:** at the end the blue book touches only the desk (not the robot's pedestal or the tool-station
+  cabinet, which stand about 70 and 30 mm from the desk's east edge), its centre lies off the shelf (more than
+  20 mm in front of the shelf's front, or more than 50 mm beside its sides) and on the free part of the desk (x 2.50
+  to 3.25, y −4.65 to −3.12).
 - **Flat:** at the end it lies on a cover: the normal of its covers is within 15° of vertical.
 - **Released and still:** for at least the last 1 s of the episode it touches only the desk, nothing of the robot or
   its tool touches it, and it is still (speed below 1 cm/s).
 - **Neighbours stay:** at the end every other book touches only the shelf and other books, has moved less than 25 mm
-  and is tilted less than 10°.
+  and is tilted less than 12° (it may lean into the empty place).
 - **Clean:** during the whole episode the blue book touches nothing but the shelf, the other books, the desk, the robot
-  and its tools (never the floor).
+  and its tools (never the floor). A brush against the robot's pedestal or the tool station does no harm.
 
-None of these conditions holds at the start.
+A touch counts from 0.5 N (all contact forces between the two bodies added up). The task is not solved at the start.
 
 What differs from scene to scene: which book of the row is the blue one (the 5th to the 8th from the south), the
 thickness, height, depth and weight of every book (the blue one is always the tallest), the gap behind the row, where
-the bookcase stands on the desk, and the headroom between the blue book and the top board (it is hidden: not reported
-in either mode, and narrower than the stock fingers are wide).
+the bookcase stands on the desk, and the headroom between the blue book and the top board (not reported in either mode).
 
 Conventions:
 
@@ -50,12 +50,13 @@ Conventions:
   (cos ψ, sin ψ, 0). Because the robot faces −x, its wrist is mid-range at `yaw_deg` near 180: `move_hand` accepts a
   yaw within 170° of 180 (that is, any yaw except −10…10). `tilt_deg` tilts the tool axis about the jaw axis: at yaw
   180, a positive tilt leans the tool's lower end toward −x.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaw
-  drive pushes with up to its force limit in either direction (closing or opening).
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaw drive pushes with up to its force limit in either
+  direction (closing or opening).
 
 ## How you control the robot
 
@@ -75,8 +76,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

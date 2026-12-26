@@ -60,6 +60,7 @@ BASE_Z = 0.76                       # robot base
 PLATE = (0.260, 0.190, 0.012)       # bracket plate on the table: x, y, thickness
 PLATE_TOP = TABLE_Z + PLATE[2]
 SCREW_LOCAL = (0.030, 0.0)          # screw axis in the plate's own frame, from the plate centre
+NOMINAL = (0.55, -0.02)             # the screw's place in the middle of the seeds' range: where the cameras aim
 HEAD_AF = 0.0080                    # EXTERNAL hex head, across flats (published)
 HEAD_H = 0.0035                     # height of the flats themselves (published)
 HEAD_GAP = 0.0010                   # bearing face under the flats: the hex starts 1.0 mm above the plate (published)
@@ -133,7 +134,7 @@ HAND_WALL = 0.1040                  # WALL SIDE: how far the hand's own collider
 #                                     because it had turned. A clearance is a property of the collider, and the
 #                                     collider is in a file. The private part's checks/check_hand.py now asserts
 #                                     this number against that file rather than against any episode.
-ARM_CEILING_MM = 132.0              # PUBLISHED: the longest driver arm the ROBOT can hold in the run-in pose.
+ARM_CEILING_MM = 132.0              # in instruction.md: the longest driver arm the ROBOT can hold in the run-in pose.
 #                                     MEASURED, NOT DERIVED, and that is why it is a constant and not a
 #                                     function of the seed: the screw never moves between seeds (SCREW_LOCAL on
 #                                     a plate at a fixed place), so in the run-in pose the hand's distance from
@@ -150,7 +151,7 @@ ARM_CEILING_MM = 132.0              # PUBLISHED: the longest driver arm the ROBO
 #                                     gate that passes only because the oracle knows something it was never
 #                                     told is a gate endorsing a path no consumer can walk. The constraint is
 #                                     the robot's, so it belongs where the robot is described.
-TAU_RANGE = (0.35, 0.60)            # thread friction torque, N m (published in observe(): a declared property)
+TAU_RANGE = (0.35, 0.60)            # thread friction torque, N m (privileged observe() reports it; a declared property)
 # Lowered from 0.9-1.8 after six GPU rounds all stalled at 85-90 deg of 360. At 1.234 N*m the arm had to build
 # about 22 kN of contact on the hex to break static friction, and a stroke that could not build it turned the
 # screw under one degree -- there was no middle. Those are solver numbers on a PA12 cup, and the symptom chain
@@ -191,7 +192,7 @@ def make_spec(seed, variant=None):
     reach = float(rng.uniform(*REACH_RANGE))             # HIDDEN
     chan = float(rng.uniform(*CHANNEL_RANGE))            # HIDDEN
     tau = float(rng.uniform(*TAU_RANGE))
-    hand = "right" if rng.random() < 0.5 else "left"     # which way it loosens: reported, not hidden
+    hand = "right" if rng.random() < 0.5 else "left"     # which way it loosens: privileged observe() reports it
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     sx = cx + c * SCREW_LOCAL[0] - s * SCREW_LOCAL[1]
     sy = cy + s * SCREW_LOCAL[0] + c * SCREW_LOCAL[1]
@@ -226,7 +227,10 @@ def make_spec(seed, variant=None):
                     "arm_ceiling_mm": ARM_CEILING_MM,
                     "arm_window_mm": [round(1000 * (math.hypot(reach, LEDGE_HALF_Y) + HAND_HALF), 1),
                                       round(min(1000 * (reach + chan - HAND_WALL), ARM_CEILING_MM), 1)]},
-        "station": {"center_xy": [-0.02, 0.60], "top_z": TABLE_Z + 0.30, "opening": [0.25, 0.15], "depth": 0.27},
+        # 320 mm, not the usual 250: a tool may reach only half the opening less 3 mm to the side of the hand (platform
+        # 0.5.0), and an arm of up to 132 mm plus its socket has to come out. With 250 mm (122 mm of reach) no arm long
+        # enough to clear the shelf could be mounted on a third of the seeds.
+        "station": {"center_xy": [-0.02, 0.60], "top_z": TABLE_Z + 0.30, "opening": [0.32, 0.15], "depth": 0.27},
         "limits": {"ledge_force_N": 120.0, "plate_force_N": 120.0, "wall_force_N": 120.0},
         "hidden": ["ledge.reach (the shelf's near edge past the screw: the arm's lower bound)",
                    "channel.width (that edge across to the wall: the arm's upper bound)",
@@ -428,7 +432,8 @@ def add_screw_mech(A, spec):
 
 
 def add_ledge(A, spec):
-    """The cantilevered shelf: one upright at the plate's -x end carries a shelf that reaches out over the screw.
+    """The cantilevered shelf: one upright at the shelf's own -x end, 37 to 65 mm from the screw's
+    axis, carries a shelf that reaches out over the screw.
     Its underside is the hidden headroom above the screw's head."""
     p = spec["plate"]; lg = spec["ledge"]
     steel = A.mat("LedgeSteel", (.46, .48, .52), .4, .8)
@@ -478,18 +483,20 @@ def add_lights(A, spec):
 
 
 def CAMERAS(spec):
-    """The cell's fixed cameras (640 x 480, RGB + depth), where a real cell would have them; they do not follow the
-    seed. The wrist camera on the hand is added by the platform.
+    """The cell's fixed cameras (640 x 480, RGB + depth), where a real cell would have them. The wrist camera on the
+    hand is added by the platform. Their poses are reported to the agent, so they do not follow the seed: both are aimed
+    from NOMINAL, the screw's place in the middle of the seeds' range.
 
-    The `gap` view is level with the ledge's underside and looks in along the CHANNEL, from outside the wall: it is
-    the only angle that shows the screw, the shelf's near edge and the wall in one frame, which is the whole premise.
-    The `top` view shows the head's flats."""
-    sc = spec["screw"]; lg = spec["ledge"]
-    ax, ay = sc["axis_xy"]
+    The `gap` view is level with the ledge's underside and looks in from the bench's open side, across the channel: it
+    shows the screw, the shelf's near edge and the wall in one frame, which is the whole premise.
+    The `top` view looks down past the shelf's long side, steep enough to show the head's flats and low enough to pass
+    under the shelf on every seed."""
+    nx, ny = NOMINAL
+    under, head = PLATE_TOP + HEAD_GAP + HEAD_H + HEADROOM, PLATE_TOP + HEAD_GAP + HEAD_H
     return {
         "overview": MAIN_CAM,
-        "gap": ((ax + 0.26, ay + 0.02, lg["underside_z"] - 0.004), (ax, ay, sc["head_top_z"]), 40.0),
-        "top": ((ax + 0.10, ay + 0.12, lg["top_z"] + 0.17), (ax, ay, lg["top_z"]), 36.0),
+        "gap": ((nx + 0.105, ny - 0.50, under - 0.004), (nx + 0.105, ny, under - 0.004), 24.0),
+        "top": ((nx + 0.04, ny + 0.28, head + 0.215), (nx + 0.01, ny, head), 36.0),
     }
 
 
@@ -587,14 +594,13 @@ def privileged_observation(env):
                                   "head_yaw_deg": round(sc["head_yaw_deg"], 2),
                                   "head_yaw_note": "the bearing of ONE flat's outward normal; a hex repeats every "
                                                    "60 deg, so the other five are at this angle + 60 k",
-                                  "note": "the head's height and its flats are published; how much room there is "
-                                          "above the head is NOT"}},
+                                  }},
             "fixtures": {"bracket_plate": {"center_xy": [round(v, 5) for v in p["center_xy"]],
                                            "yaw_deg": round(p["yaw_deg"], 3),
                                            "size_m": list(PLATE), "top_z": round(PLATE_TOP, 5)},
                          "ledge": {"thickness_m": LEDGE_T, "headroom_m": round(HEADROOM, 5),
                                    "half_width_m": LEDGE_HALF_Y,
-                                   "note": "a shelf carried by ONE upright at the plate's -x end and reaching out "
+                                   "note": "a shelf carried by ONE upright at the shelf's own -x end and reaching out "
                                            "over the screw; open on the +x, +y and -y sides. Its thickness is "
                                            "published, and so is the height of its underside above the screw's head. What is NOT reported is how far it reaches past the screw, nor how wide the channel between its near edge and the wall is"},
                          # The wall's SIZE is published and its POSITION is not. Its +x face is the second of the
@@ -627,7 +633,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "name": "stock fingers", "kind": "parallel_jaw",
          "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": "18 at the tip, 21 further up",
                          "fingertip_below_flange": round(STRAIGHT_DRIVER_NEEDS * 1000),
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "notes": "Franka Hand, 0-80 mm opening; default end effector at episode start. A printed finger_pair "

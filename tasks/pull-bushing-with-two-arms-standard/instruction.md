@@ -15,29 +15,32 @@ last pose and keeps squeezing whatever its jaws hold. The two arms are real bodi
 
 - In front of the arms, between them, a turned aluminium hub (60 mm across, 56 mm tall, 0.45 kg) stands loose on the
   bench, its axis vertical. In the middle of its top face is a blind bore 22.6 mm across.
-- A bronze bushing (a tube 22 mm across outside and 12 mm inside, 16 to 22 mm long) is pressed into the bore, its top
-  flush with the hub's face. Pulled straight out it comes free only once the pull exceeds a
-  certain force, which is not reported; the bore holds it sideways. That force is always more than the hub weighs:
-  pulled on its own, the bushing lifts the whole hub off the bench.
+- A bronze bushing (a tube 22 mm across outside and 12 mm inside, 16 to 22 mm long) is pressed into the bore down to
+  its floor, its top flush with the hub's face. Pulled straight out it comes free only once a steady pull (0.1 s)
+  exceeds a certain force, which is not reported; jerks, blows and levering do not loosen it, and the bore holds it
+  sideways. That force is always more than the hub weighs: pulled on its own, the bushing lifts the whole hub off the
+  bench.
 - A blue parts tray (140 × 100 mm, walls 25 mm high) stands on the bench to the right of the hub.
 - Each arm has its own tool station (a black box with brush seals on a grey pedestal) beyond its end of the bench. Both
   arms start with their stock fingers (T00). At its station an arm gets the stock fingers back (`request_tool T00`) or
   has one of your designs printed and mounted (`request_tool D:<name>`): the active arm goes to its own station. The
-  prints of both arms count toward one limit; a design used on both arms is printed twice.
+  prints of both arms count toward one limit; a design used on both arms is printed twice. No object here can be held
+  by a vacuum cup.
 
 Success is judged on the episode:
 
 - **Out of the hub:** at some time the bushing has come all the way out (its underside at least 1 mm above the hub's
   top face).
-- **In the tray:** it stands upright in the parts tray: its axis within 15° of vertical, its centre inside the tray's
-  walls, its underside within 3 mm of the tray's floor.
+- **In the tray:** it stands upright in the parts tray, either way up: its axis within 15° of vertical, its centre inside
+  the tray's walls, its lower end within 3 mm of the tray's floor.
 - **Hub on the bench:** the hub's underside never comes more than 3 mm above the bench top, and at the end the hub
   stands upright (tilted less than 5°).
 - **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of either arm or its
-  tool touches the bushing or the hub, and both are still (speed below 1 cm/s, angular speed below 0.1 rad/s).
+  tool touches the bushing or the hub (a touch counts from 0.5 N, on the bushing from its own weight, about 0.4 N),
+  and both are still (speed below 1 cm/s, angular speed below 0.1 rad/s).
 - **Nothing dropped:** neither the bushing nor the hub ever touches the floor.
 
-None of these conditions holds at the start.
+At the start the bushing is neither out of the hub nor in the tray.
 
 What differs from scene to scene: where the hub stands, the bushing's length, where the tray stands and how it is
 turned, and the force it takes to pull the bushing out. That force is hidden: it is not reported in either mode.
@@ -56,17 +59,18 @@ Conventions:
   `yaw_deg = ψ` a finger tool's jaws close along world (−sin ψ, cos ψ, 0). Both arms face +x, so `move_hand` accepts a
   yaw within 170° of 0. `tilt_deg` (at most 75°) tilts the tool axis about the jaw axis: at yaw ψ, a positive tilt
   leans the tool's lower end toward (cos ψ, sin ψ, 0).
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - Each hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach
+  112 mm below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
+  wider than the commanded opening they push with a force that grows with the difference, up to the tool's force
   limit; stopped by something while opening, they push outward the same way.
 - A station's box opening is 250 mm along world x and 150 mm along world y and the box is 270 mm deep; the hand enters
-  it from above pointing down, its long axis along world x, with the jaws fully open. A tool that does not fit inside
-  that opening with the jaws open, or that reaches more than about 240 mm below the wrist flange, touches the box.
+  it from above pointing down, its long axis along world x, with the jaws fully open. A design too wide
+  for that opening (`max_reach_mm` in `./robot spec`) is not printed; a tool that reaches more than about 240 mm below
+  the wrist flange touches the box.
 
 ## How you control the robot
 
@@ -86,8 +90,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

@@ -25,7 +25,7 @@ public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 1500                        # simulated seconds per episode
 # max_prints = 3                          # prints per episode; 4 only if the reference needs a fourth tool
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
-workspace_bounds = { x = [-1.37, 0.03], y = [-7.41, -6.20], z = [0.892, 1.68] }   # varies a little with the bowl and the board (scene_spec workspace)
+workspace_bounds = { x = [-1.38, 0.03], y = [-7.42, -6.20], z = [0.892, 1.68] }
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"
 expert_time_estimate_hours = 5.0

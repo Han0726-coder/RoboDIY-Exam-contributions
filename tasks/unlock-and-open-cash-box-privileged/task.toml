@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/unlock-and-open-cash-box-privileged"
-description = "Unlock a steel cash box with the key that is in its lock (the key's bow stands in a 23 mm recess in the box's front ledge, too narrow for the stock fingers; which way it unlocks and how hard it turns are hidden), so that its spring-loaded lid opens all the way back."
+description = "Unlock a steel cash box with the key that is in its lock (the key's bow stands in a 23 mm recess in the box's front ledge, too narrow for the stock fingers to take hold of it; which way it unlocks and how hard it turns are hidden), so that its spring-loaded lid opens all the way back."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]

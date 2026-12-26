@@ -7,11 +7,12 @@ tray_dx_mm / tray_dy_mm (its centre from the tray's middle, along the tray), tra
 tray's floor), module_released (latched: both levers open past the release angle at once), module_free (latched: lifted
 6 mm, the eject spring off), module_out (latched: its lower edge 10 mm above the slot's top, or 30 mm away).
 
-Success = the module was released AND came out of its slot AND at the end it lies in the anti-static tray (its centre
-within 20 mm along the tray and 25 mm across it of the tray's middle, its lowest corner at most 4 mm above the tray's
-floor) AND the robot never pressed on either latch lever with more than 25 N (the median, over any 0.1 s window of the
-30 Hz contact log) AND, for the last >= 1 s, it lies there still and nothing of the robot or its tool touches it AND
-physics integrity (the module and the levers dynamic with gravity at the end; every joint on them declared).
+Success = the module was released AND came out of its slot AND at the end it lies or stands in the anti-static tray
+(its centre within 20 mm along the tray and 25 mm across it of the tray's middle, its lowest corner at most 4 mm above
+the tray's floor) AND the robot and its tool never pressed on either latch lever with more than 25 N (the push N of
+the 30 Hz contact log, averaged over the row's 1/30 s; the median over any 0.1 s window) AND, for the last >= 1 s, it
+stays there still and nothing of the robot or its tool touches it (a touch counts from 0.29 N, its weight) AND physics
+integrity (the module and the levers dynamic with gravity at the end; every joint on them declared).
 
 Stages (in order, each a state of the world): module released, out of the slot, in the tray, done.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
@@ -25,18 +26,24 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"tray_dx_mm": 20.0, "tray_dy_mm": 25.0, "low_mm": [-1.0, 4.0], "lever_force_N": 25.0, "force_window_s": 0.1,
-       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0}
+       "touch_N": 0.29, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0}
 STAGES = ["module released", "out of the slot", "in the tray", "done"]
 
 
-def robot_on(row, what):
-    """Contact pairs of the robot (or its tool) with `what` that carry a force (> 5 mN), and their force sum."""
-    keys, f = [], 0.0
-    for k, v in row.get("contacts", {}).items():
-        ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if what in k.split("|") and ("tool:" in k or "robot:" in k) and ff > 0.005:
-            keys.append(k); f += ff
-    return keys, f
+def pairs(row, what):
+    """The row's contact pairs of the robot (or its tool) with `what` (whole names)."""
+    return {k: v for k, v in row.get("contacts", {}).items() if what in k.split("|") and ("tool:" in k or "robot:" in k)}
+
+
+def touches(row, what):
+    """The pairs that touch `what`: from TOL touch_N of contact force F on (a squeeze between two jaws is a touch, too)."""
+    return [k for k, v in pairs(row, what).items() if float(v["F"]) >= TOL["touch_N"]]
+
+
+def push(row, what):
+    """The push of the robot and its tool on `what` (N), added over the pairs. Records older than platform 0.5.0 have no N:
+    their F is never smaller."""
+    return sum(float(v.get("N", v["F"])) for v in pairs(row, what).values())
 
 
 def in_tray(row):
@@ -68,18 +75,18 @@ def verify(ep_dir):
                         "tray_low_mm": last.get("tray_low_mm")}
     n = max(1, int(round(TOL["force_window_s"] * 30))); peak = {}
     for what in ("lever_a", "lever_b"):
-        fs = [robot_on(r, what)[1] for r in trace]
+        fs = [push(r, what) for r in trace]
         peak[what] = max((float(np.median(fs[i:i + n])) for i in range(0, max(1, len(fs) - n + 1))), default=0.0)
     final["levers_not_forced"] = {"ok": bool(max(peak.values()) <= TOL["lever_force_N"]), "peak_median_force_N": {k: round(v, 2) for k, v in peak.items()}}
-    tch = robot_on(last, "module")[0]
+    tch = touches(last, "module")
     final["released"] = {"ok": bool(not tch and not last.get("attached")), "tool_contacts": tch}
     final["still"] = {"ok": bool(last.get("_lin", 0) < TOL["still_lin_mps"] and last.get("_ang", 0) < TOL["still_ang_rps"]),
                       "lin_mps": round(last.get("_lin", 0), 5), "ang_rps": round(last.get("_ang", 0), 5)}
     tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
-        if robot_on(r, "module")[0] or r.get("attached") or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"] or not in_tray(r):
-            hold_ok = False; bad = {"t": r["t"], "in_tray": in_tray(r), "contacts": robot_on(r, "module")[0]}; break
+        if touches(r, "module") or r.get("attached") or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"] or not in_tray(r):
+            hold_ok = False; bad = {"t": r["t"], "in_tray": in_tray(r), "contacts": touches(r, "module")}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

@@ -43,9 +43,12 @@ def home(r):
     return r["new_latched"] and all(abs(v)<=lim for v,lim in zip(r["new_error_mm"],(2,2,1))) and r["new_tilt_deg"]<=2 and r["latch_depth_mm"]<.8
 
 
+def seated(r):
+    return r["cover_xy_mm"]<=2 and abs(r["cover_z_mm"])<=.8 and r["cover_tilt_deg"]<=1 and r["cover_yaw_deg"]<=2
+
+
 def closed(r):
-    return (r["cover_opened"] and r["cover_held"] and max(map(abs,r["screw_deg"]))<=12 and r["cover_xy_mm"]<=2
-            and abs(r["cover_z_mm"])<=.8 and r["cover_tilt_deg"]<=1 and r["cover_yaw_deg"]<=2)
+    return r["cover_opened"] and r["cover_held"] and max(map(abs,r["screw_deg"]))<=12 and seated(r)
 
 
 def verify(ep_dir):
@@ -71,7 +74,7 @@ def verify(ep_dir):
     sequence=[lambda r:r["cover_opened"] and min(r["screw_deg"])>=86,lambda r:on_mat(r,sp),
               lambda r:r["latch_down"],lambda r:r["old_out"] and in_tray(r,sp),
               lambda r:r["ssd_inserted"] and 20<=entry<=25 and wrist<=3.,flat,home,closed]
-    clicks={3:"latch_down",5:"ssd_entered",6:"ssd_clipped",7:"card_home",8:"cover_held"}
+    clicks={3:"latch_down",5:"ssd_entered",6:"ssd_clipped",7:"card_home"}
     for i,(name,cond) in enumerate(zip(STAGES,sequence),1):
         # A click must occur after the previous operation. A persistent latch bit
         # alone would credit installing the replacement before clipping the SSD.
@@ -79,20 +82,27 @@ def verify(ep_dir):
         click=previous
         if i in clicks:
             click=next((e["t"] for e in events if e["kind"]==clicks[i] and e["t"]>=previous-.0001),math.inf)
+        if i==8:
+            # Each fastener must be turned home over the seated panel, not beforehand over the open case.
+            click=max(next((r["t"] for r in rows[start:] if r["screw_deg"][k]>12 and seated(r)),math.inf) for k in (0,1))
         index=next((j for j in range(start,len(rows)) if rows[j]["t"]>=click-.0001 and cond(rows[j])),None)
         stage={"name":name,"ok":index is not None,"t":rows[index]["t"] if index is not None else None}
         checks[f"{i:02d}_"+name.replace(" ","_")]={k:stage[k] for k in ("ok","t")}
         stages.append(stage); start=len(rows) if index is None else index+1
     fifth=checks["05_SSD_in_socket"]
     fifth.update(max_wrist_deg=round(wrist,3),entry_deg=entry)
-    peaks={}
-    for k in ("ssd","latch","new_card","case","ssd socket","slot","cooler"):
+    # The contact log adds the loads at all contact points, so a wedged tool reads far more than the arm pushes: the smaller
+    # of that load and the net wrist force counts. The board alone keeps its contact load: the wrist cannot feel two jaws on it.
+    peaks={}; contact={}
+    top=lambda fs:max((median(fs[i-2:i+1]) for i in range(2,len(fs))),default=0.)
+    for k in ("ssd","latch","new_card","case","m2 socket","slot","cooler"):
         fs=[r["vertical_load_N"].get(k,0.) for r in rows]
-        peaks[k]=max((median(fs[i-2:i+1]) for i in range(2,len(fs))),default=0.)
-    checks["09_load_limits"]={"ok":all(v<=(30 if k in ("ssd","latch") else 80) for k,v in peaks.items()),"peak_N":peaks}
+        contact[k]=top(fs); peaks[k]=contact[k] if k=="ssd" else top([min(f,r["wrist_N"]) for f,r in zip(fs,rows)])
+    checks["09_load_limits"]={"ok":all(v<=(30 if k in ("ssd","latch") else 80) for k,v in peaks.items()),"peak_N":peaks,"peak_contact_N":contact,
+                              "peak_wrist_N":top([r["wrist_N"] for r in rows])}
     drops=sorted({k for r in rows for k,v in r["contacts"].items() if "floor" in k.split("|") and any(p in k.split("|") for p in PARTS) and v["F"]>.02})
     checks["10_nothing_on_floor"]={"ok":not drops,"pairs":drops}
-    win=[r for r in rows if r["t"]>=rows[-1]["t"]-1.-1e-5]
+    win=[r for r in rows if r["t"]>=rows[-1]["t"]-1.-1e-4]
     def still(r):
         for k in PARTS:
             p=r["parts"][k]

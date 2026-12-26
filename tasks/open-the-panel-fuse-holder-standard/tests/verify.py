@@ -9,10 +9,10 @@ middle above the tray's floor), cap_tilt_deg.
 Success = at the end the cap (with its fuse) lies in the parts tray (its middle within 35 mm of the tray's middle in x
 and in y, and between 2 mm below and 25 mm above the tray's floor: standing or lying) AND, for the last >= 1 s, it
 stays so, nothing of the robot or its tool touches it, and it is still (|v| < 1 cm/s, |w| < 0.1 rad/s) AND it never
-touched the bench or the floor AND physics integrity (the cap dynamic with gravity at the end; every joint on it
+touched the bench or the floor (a touch counts from 0.15 N: the cap weighs 0.2 N) AND physics integrity (the cap dynamic with gravity at the end; every joint on it
 declared).
 
-Stages (in order, each a state of the world): cap pushed in (2 mm), cap turned (85 deg), cap out (20 mm up), cap in
+Stages (in order, each a state of the world): cap pushed in (2 mm; pressing beside the slot does it too), cap turned (85 deg), cap out (20 mm up), cap in
 the tray, done.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
 """
@@ -25,7 +25,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"tray_xy_mm": 35.0, "tray_up_mm": [-2.0, 25.0], "pushed_mm": 2.0, "turned_deg": 85.0, "out_mm": 20.0,
-       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.15}
 STAGES = ["cap pushed in", "cap turned", "cap out", "cap in the tray", "done"]
 
 
@@ -33,7 +33,7 @@ def robot_on(row, names):
     keys = []
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k) and ff > TOL["touch_N"]:
             keys.append(k)
     return keys
 
@@ -68,7 +68,7 @@ def verify(ep_dir):
     final["released_and_still_1s"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
                     if "cap" in k.split("|") and ("floor" in k.split("|") or "bench" in k.split("|"))
-                    and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    and isinstance(v, dict) and v.get("F", 0.0) > TOL["touch_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

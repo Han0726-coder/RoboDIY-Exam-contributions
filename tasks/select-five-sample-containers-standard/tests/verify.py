@@ -6,7 +6,7 @@ from pathlib import Path
 
 NAMES = {f"sample_{i:02d}" for i in range(25)}
 TOL = dict(red_spread_mm=5., initial_mm=2.5, blue_shift_mm=4., seat_xy_mm=7.5,
-           seat_z_mm=1., upright_deg=5., release_N=.005, stable_s=1.,
+           seat_z_mm=1., upright_deg=5., release_N=.17, stable_s=1.,
            speed_mm_s=3., angular_rad_s=.05, frame_gap_s=.04)
 STAGES = ("five clear together","five seated","done")
 

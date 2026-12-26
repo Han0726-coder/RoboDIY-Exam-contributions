@@ -7,11 +7,12 @@ coverage, the bonds, crushed, the cuts, the fastest slice; every third row the s
 Success = at the end at least 90 % of the pan's cooking floor within 100 mm of its axis is oiled AND every slice of the
 tofu lies in the pan (its centre within 80 mm of the pan's axis, its underside -2..+4 mm from the cooking floor, tilted
 less than 10 deg) AND the tofu was never crushed AND it is cut into three equal pieces: exactly the bonds after slices 3
-and 7 are cut (slices 0-3, 4-7, 8-11) AND the lid is on the pan (its centre within 10 mm of the pan's axis, its disc's
-underside -2..+3 mm from the rim's top, tilted less than 3 deg, touching the pan) AND the pan moved less than 25 mm (and
+and 7 are cut (slices 0-3, 4-7, 8-11), each while the block was in the pan (every slice's centre within 110 mm of the pan's
+axis, below its rim) AND the lid is on the pan (its centre within 10 mm of the pan's axis, its disc's
+underside -2..+5 mm from the rim's top (the root of the handle, which it rests on, is 3 to 5 mm higher), tilted less than 3 deg, touching the pan) AND the pan moved less than 25 mm (and
 5 mm up or down) from where it came to rest after the bump (1.5 s after the bump ended; from its start if there was no
 bump) and never tilted 5 deg or more AND nothing fell (no slice and not the lid ever below z 0.80) AND, for the last >= 1 s,
-nothing of the robot or its tool touches the tofu, the pan or the lid, every slice moves slower than 1 cm/s and the lid
+nothing of the robot or its tool touches the tofu, the pan or the lid (0.5 N or more), every slice moves slower than 1 cm/s and the lid
 too AND physics integrity (parts dynamic with gravity, the declared bump block dynamic with gravity disabled; no
 undeclared joint).
 
@@ -27,9 +28,9 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"oil": 0.90, "lid_axis_mm": 10.0, "lid_low_mm": -2.0, "lid_high_mm": 3.0, "lid_tilt_deg": 3.0, "drop_z": 0.80,
+TOL = {"oil": 0.90, "lid_axis_mm": 10.0, "lid_low_mm": -2.0, "lid_high_mm": 5.0, "lid_tilt_deg": 3.0, "drop_z": 0.80,
        "settle_after_bump_s": 1.5, "in_pan_r_mm": 80.0, "under_low_mm": -2.0, "under_high_mm": 4.0, "slice_tilt_deg": 10.0, "pan_move_mm": 25.0,
-       "pan_z_mm": 5.0, "pan_tilt_deg": 5.0, "still_lin_mps": 0.01, "hold_s": 1.0, "lifted_mm": 20.0}
+       "pan_z_mm": 5.0, "pan_tilt_deg": 5.0, "still_lin_mps": 0.01, "hold_s": 1.0, "lifted_mm": 20.0, "touch_N": 0.5, "cut_r_mm": 110.0}
 STAGES = ["pan oiled", "tofu lifted", "tofu in the pan", "cut in three in the pan", "pan covered", "done"]
 DECLARED_GRAVITY_OFF = {"bumper"}
 WANT_BONDS = [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1]
@@ -48,7 +49,9 @@ def tilt(q):
 
 def touching(row, pred):
     out = set()
-    for k in row.get("contacts", {}):
+    for k, v in row.get("contacts", {}).items():
+        if v["F"] < TOL["touch_N"]:                              # only near each other, or a trace of a touch
+            continue
         a, _, b = k.partition("|")
         if pred(a):
             out.add(b)
@@ -69,6 +72,20 @@ def in_pan(row, spec):
               and max(tl) < TOL["slice_tilt_deg"])
     return ok, {"max_from_axis_mm": round(float(r.max()), 1), "underside_mm": [round(float(under.min()), 1), round(float(under.max()), 1)],
                 "max_tilt_deg": round(float(max(tl)), 1)}
+
+
+def cuts_in_pan(rows, spec):
+    """Was the whole block in the pan (over its floor, below its rim) when each of the two bonds was cut?"""
+    want = [b for b, on in enumerate(WANT_BONDS) if not on]; done = {}; P = None
+    for r in rows:
+        if r["tofu"].get("xyz_mm"):
+            P = np.asarray(r["tofu"]["xyz_mm"], float)           # every third row
+        for b in want:
+            if b not in done and not r["tofu"]["bonds"][b] and P is not None:
+                c = np.asarray(r["parts"]["pan"]["pos"], float) * 1000
+                done[b] = bool(np.all(np.hypot(P[:, 0] - c[0], P[:, 1] - c[1]) <= TOL["cut_r_mm"])
+                               and np.all(P[:, 2] > c[2]) and np.all(P[:, 2] < c[2] + spec["pan"]["lip_h"] * 1000))
+    return len(done) == len(want) and all(done.values())
 
 
 def lid_on(row, spec):
@@ -95,7 +112,8 @@ def verify(ep_dir):
     preds["tofu_in_pan"] = {"ok": ok, "at_t": xyz_rows[-1]["t"], **det}
     crushed_t = next((r["t"] for r in rows if int(r["tofu"].get("crushed", 0))), None)
     preds["not_crushed"] = {"ok": crushed_t is None, "crushed_t": crushed_t}
-    preds["three_pieces"] = {"ok": list(tl["bonds"]) == WANT_BONDS, "bonds": tl["bonds"], "cuts": tl.get("cuts"), "wanted": WANT_BONDS}
+    cut_ok = cuts_in_pan(rows, spec)
+    preds["three_pieces"] = {"ok": list(tl["bonds"]) == WANT_BONDS and cut_ok, "cut_in_pan": cut_ok, "bonds": tl["bonds"], "cuts": tl.get("cuts"), "wanted": WANT_BONDS}
     t_end = next((r["t"] for r in trace if r.get("bump") == "done"), None)
     p0 = first["parts"]["pan"]
     if t_end is not None:
@@ -134,7 +152,7 @@ def verify(ep_dir):
     conds = [lambda r: float((r.get("tofu") or {}).get("oil", 0.0)) >= TOL["oil"],
              lambda r: bool((r.get("tofu") or {}).get("xyz_mm")) and bool(np.all(np.asarray(r["tofu"]["xyz_mm"], float)[:, 2] / 1000.0 - z0 >= TOL["lifted_mm"] / 1000)),
              lambda r: in_pan(r, spec)[0],
-             lambda r: in_pan(r, spec)[0] and list(r["tofu"]["bonds"]) == WANT_BONDS,
+             lambda r: cut_ok and in_pan(r, spec)[0] and list(r["tofu"]["bonds"]) == WANT_BONDS,
              lambda r: lid_on(r, spec)[0]]
     stages, t_prev = [], 0.0
     for name, cond in zip(STAGES[:-1], conds):

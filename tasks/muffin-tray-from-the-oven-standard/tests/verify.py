@@ -9,8 +9,8 @@ tray_tilt_deg.
 Success = at the end the tray lies on the open door, entirely out of the oven (its back edge at least 5 mm in front of
 the oven's front, its front edge on the door, its underside within 3 mm of the door's top, tilted less than 5 deg) AND
 the robot's own fingers and arm never touched it (it is hot: any contact of the robot or the stock fingers with it, at
-any time) AND it was never pulled or pushed with more than 25 N (the median over any 0.1 s window of the 30 Hz contact
-log of the tool's contacts on it, all summed: its rim bends) AND, for the last >= 1 s, nothing of the robot or its tool
+any time, from 0.5 N) AND it was never pulled or pushed with more than 25 N (the push N of the tool and the robot on it, per
+row of the 30 Hz contact log, all pairs added, the median over any 0.1 s: its rim bends) AND, for the last >= 1 s, nothing of the robot or its tool
 touches it and it is still (|v| < 1 cm/s, |w| < 0.1 rad/s) AND it never touched the counter or the floor AND physics
 integrity (the tray dynamic with gravity at the end; every joint on it declared).
 
@@ -27,27 +27,28 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"back_out_mm": 5.0, "front_on_mm": 0.0, "up_mm": 3.0, "tilt_deg": 5.0, "bend_N": 25.0, "force_window_s": 0.1,
-       "moving_mm": 5.0, "half_out_mm": -100.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "moving_mm": 5.0, "half_out_mm": -100.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.5, "floor_contact_N": 0.5}
 STAGES = ["tray moving", "tray half out", "tray out of the oven", "done"]
 
 
-def touching(row, kinds):
-    keys, f = [], 0.0
-    for k, v in row.get("contacts", {}).items():
-        ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if "tray" in k.split("|") and any(kd in k for kd in kinds) and ff > 0.005:
-            keys.append(k); f += ff
-    return keys, f
+def on_tray(row):
+    """[(pair, the other body's name, its contact)] of every pair in contact with the tray (whole names)."""
+    return [(k, next(n for n in k.split("|") if n != "tray"), v) for k, v in row.get("contacts", {}).items() if "tray" in k.split("|")]
+
+
+def push(row):
+    """the push of the tool and the robot on the tray (N): the vector sum per pair, averaged over the row's 1/30 s."""
+    return sum(float(v["N"]) for _, n, v in on_tray(row) if n.startswith(("tool:", "robot:")))
+
+
+def touching(row):
+    """what of the robot or its tool touches the tray."""
+    return [k for k, n, v in on_tray(row) if n.startswith(("tool:", "robot:")) and float(v["F"]) >= TOL["touch_N"]]
 
 
 def robot_own(row):
     """the robot's links and the stock fingers (T00): not a printed tool."""
-    keys = []
-    for k, v in row.get("contacts", {}).items():
-        ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if "tray" in k.split("|") and ("robot:" in k or "tool:T00" in k) and ff > 0.005:
-            keys.append(k)
-    return keys
+    return [k for k, n, v in on_tray(row) if (n.startswith("robot:") or n == "tool:T00") and float(v["F"]) >= TOL["touch_N"]]
 
 
 def on_door(row):
@@ -72,18 +73,17 @@ def verify(ep_dir):
                              "up_mm": last.get("tray_up_mm"), "tilt_deg": last.get("tray_tilt_deg")}
     burned = sorted({k for r in trace for k in robot_own(r)})
     final["never_touched_by_the_robot"] = {"ok": bool(not burned), "contacts": burned}
-    fs = [touching(r, ("tool:",))[1] for r in trace]; n = max(1, int(round(TOL["force_window_s"] * 30)))
+    fs = [push(r) for r in trace]; n = max(1, int(round(TOL["force_window_s"] * 30)))
     peak = max((float(np.median(fs[i:i + n])) for i in range(0, max(1, len(fs) - n + 1))), default=0.0)
     final["not_bent"] = {"ok": bool(peak <= TOL["bend_N"]), "peak_median_force_N": round(peak, 2)}
     tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
-        k_, _ = touching(r, ("tool:", "robot:"))
+        k_ = touching(r)
         if k_ or not on_door(r) or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"]:
             hold_ok = False; bad = {"t": r["t"], "contacts": k_, "back_out_mm": r.get("back_out_mm")}; break
     final["released_and_still_1s"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
-    floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if "tray" in k.split("|") and ("floor" in k or "counter" in k) and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+    floor = sorted({k for r in trace for k, n, v in on_tray(r) if n in ("floor", "counter") and float(v["F"]) >= TOL["floor_contact_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

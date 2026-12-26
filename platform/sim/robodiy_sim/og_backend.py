@@ -27,7 +27,7 @@ and, as for Isaac tasks, build_scene(A, spec, backdrop) for its own parts (stati
 (may add nothing: the house is lit), PARTS, SEALABLE, name_of, make_spec, ...
 """
 from __future__ import annotations
-import os
+import os, sys
 from pathlib import Path
 import numpy as np
 
@@ -174,12 +174,14 @@ def start_app(out_dir, width=1920, height=1080):
         gm.USE_GPU_DYNAMICS = False
         gm.ENABLE_FLATCACHE = False
         gm.RENDER_VIEWER_CAMERA = False
+    from robodiy_sim.build import PHYSICS_IN_MAIN_THREAD
+    sys.argv += PHYSICS_IN_MAIN_THREAD                                 # Kit takes its settings from the command line
     og.launch(physics_dt=DT, rendering_dt=DT, sim_step_dt=DT, viewer_width=width, viewer_height=height)
     import carb
     st = carb.settings.get_settings()
     n = int(os.environ.get("ROBODIY_THREADS", "4"))
     for k, v in (("/plugins/omni.tbb.globalcontrol/maxThreadCount", n), ("/plugins/carb.tasking.plugin/threadCount", n),
-                 ("/physics/numThreads", n), ("/app/asyncRendering", False), ("/app/renderer/waitIdle", True),
+                 ("/app/asyncRendering", False), ("/app/renderer/waitIdle", True),
                  ("/rtx/shaderDb/shaderCachePath", str(CACHE / "shadercache")),
                  ("/rtx/shaderDb/driverShaderCachePath", str(CACHE / "nv_shadercache"))):
         try:
@@ -194,6 +196,36 @@ def _contact_report(stage, root):
     for prim in Usd.PrimRange(stage.GetPrimAtPath(root)):
         if prim.HasAPI(UsdPhysics.RigidBodyAPI):
             PhysxSchema.PhysxContactReportAPI.Apply(prim).CreateThresholdAttr(0.0)
+
+
+def _loose_furniture(stage, own):
+    """The bodies of a house's loose furniture of 10 kg or more: what is no wall or counter, has no doors or drawers (no joints), and is none of the task's own objects (own: their paths)."""
+    from pxr import Usd, UsdPhysics
+    loose = []
+    for prim in stage.Traverse():
+        path = str(prim.GetPath())
+        if not path.startswith("/World/scene_") or not prim.HasAPI(UsdPhysics.RigidBodyAPI) or "/".join(path.split("/")[:4]) in own: continue
+        rb = UsdPhysics.RigidBodyAPI(prim); top = stage.GetPrimAtPath("/".join(path.split("/")[:4]))
+        if rb.GetKinematicEnabledAttr().Get() or rb.GetRigidBodyEnabledAttr().Get() is False: continue
+        if float(UsdPhysics.MassAPI(prim).GetMassAttr().Get() or 0.0) < 10.0 or any(p.IsA(UsdPhysics.Joint) for p in Usd.PrimRange(top)): continue
+        loose.append(path)
+    return loose
+
+
+def _stand_still(stage, paths):
+    """A prep table of 58 kg that only stands on the floor is a moving body in the dataset, and what lay on it crept by itself: a pan's lid by 0.06 mm/s, 15 mm in four minutes. So this
+    furniture stands still, as the counters do, from where it has come to rest on the floor in the first second (a table came down by 15 mm). Tasks synced for 0.5.0."""
+    from omni.physx import get_physx_interface
+    from pxr import Gf, UsdGeom, UsdPhysics
+    for path in paths:
+        prim = stage.GetPrimAtPath(path); now = get_physx_interface().get_rigidbody_transformation(path)      # PhysX's own pose: the stage still has the dataset's
+        if not now["ret_val"]: raise RuntimeError(f"no pose of {path}")
+        x, y, z, w = now["rotation"]; T = Gf.Matrix4d(Gf.Rotation(Gf.Quatd(w, x, y, z)), Gf.Vec3d(*now["position"]))
+        P = UsdGeom.XformCache().GetParentToWorldTransform(prim); at = (T * P.GetInverse()).ExtractTranslation(); r = (T * P.RemoveScaleShear().GetInverse()).ExtractRotationQuat()
+        for op in UsdGeom.Xformable(prim).GetOrderedXformOps():        # the stage too: a body that stands still is drawn, and steered, from there
+            if op.GetOpType() == UsdGeom.XformOp.TypeTranslate: op.Set(type(op.Get())(at))
+            elif op.GetOpType() == UsdGeom.XformOp.TypeOrient: op.Set(type(op.Get())(r.GetReal(), *r.GetImaginary()))
+        UsdPhysics.RigidBodyAPI(prim).CreateKinematicEnabledAttr().Set(True)
 
 
 def _root_link(stage, obj_path):
@@ -244,6 +276,7 @@ def build_world(task, spec, backdrop=False, physics_dt=DT):
         for prim in stage.Traverse():
             if str(prim.GetPath()).startswith("/World/scene_") and prim.HasAPI(PhysxSchema.PhysxContactReportAPI):
                 prim.RemoveAPI(PhysxSchema.PhysxContactReportAPI)
+        info["loose_furniture"] = _loose_furniture(stage, {obj.prim_path for obj, _ in og_objs.values()}) if S.synced_for(task) >= (0, 5, 0) else []
         for name, (obj, o) in og_objs.items():
             root = _root_link(stage, obj.prim_path)
             _contact_report(stage, obj.prim_path)
@@ -252,7 +285,7 @@ def build_world(task, spec, backdrop=False, physics_dt=DT):
                 UsdPhysics.MassAPI.Apply(stage.GetPrimAtPath(root)).CreateMassAttr(float(o["mass"]))
             if o.get("part", True):
                 task.PARTS[name] = root
-        A = S.Author(stage)
+        A = S.Author(stage); S.EXACT_HULLS = S.synced_for(task) >= (0, 5, 0)
         info["scene"] = task.build_scene(A, spec, backdrop=backdrop)
         robot = Franka(prim_path="/World/Franka", name="franka", usd_path=str(robodojo_assets() / "Robots/franka/Franka.usd"),
                        position=np.array(spec["robot_base"]), end_effector_prim_name="panda_hand",
@@ -272,9 +305,13 @@ def build_world(task, spec, backdrop=False, physics_dt=DT):
                 info["physics_scene"] = str(prim.GetPath())
     H = {"world": world, "stage": stage, "robot": NP(robot), "groups": groups, "info": info, "author": A,
          "og_scene": scene, "og_objects": {k: v[0] for k, v in og_objs.items()}, "simulator": "omnigibson"}
+    if info["loose_furniture"]: H["settled"] = lambda: _stand_still(stage, info["loose_furniture"])      # after the first second (env.hold)
     if hasattr(task, "post_build"):                     # as in build.build_world: before the simulation plays
         with og.sim.editing_usd():
             info["post_build"] = task.post_build(H, spec)
+    if S.EXACT_HULLS:
+        with og.sim.editing_usd():
+            info["exact_thin_hulls"] = S.exact_thin_hulls(stage)
     og.sim.play()
     after_play()
     robot.initialize()

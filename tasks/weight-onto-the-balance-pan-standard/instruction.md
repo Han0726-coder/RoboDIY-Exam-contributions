@@ -12,9 +12,8 @@ The robot stands on a riser plate on a lab bench (Isaac Sim 5.1, PhysX: real con
 
 - An analytical balance stands on the bench. Its weighing pan (90 mm across, its top 105 mm above the bench) sits
   inside a glass draft shield: 170 x 170 mm inside, glass walls 4 mm thick, 150 mm tall above the balance's housing.
-- The only way in is the shield's top: a glass lid (5 mm thick, a handle bar 10 mm wide and 12 mm tall across its front
-  edge, toward the robot) that slides back (+x) in rails, up to 130 mm; it stays where it is let go. How hard it slides
-  is not reported.
+- The only way in is the shield's top: a glass lid (5 mm thick; on its metal front edge, toward the robot, a handle bar
+  80 mm long, 10 mm wide and 12 mm tall) that slides back (+x) in rails, up to 130 mm; it stays where it is let go.
 - A 100 g calibration weight stands on a felt pad on the bench: a steel body 26 mm across and 24 mm tall, a neck and a
   knob 16 mm across on top (37 mm tall in all).
 - A dropped weight damages the balance: the weight has to be set down on the pan, not let fall onto it, and the pan
@@ -22,22 +21,24 @@ The robot stands on a riser plate on a lab bench (Isaac Sim 5.1, PhysX: real con
 - A tool station (a black box with brush seals on a grey pedestal) stands beside the bench. The robot starts with its
   stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
   designs printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening (250 x 150
-  mm).
+  mm). No object here can be held by a vacuum cup.
 
 Success is judged on the episode:
 
 - **On the pan:** at the end the weight stands on the pan: its middle within 10 mm of the pan's middle, its underside
   within 1 mm of the pan's top, tilted less than 5°.
-- **Set down, not dropped:** in the 0.1 s before the weight first touches the pan it moves slower than 0.15 m/s (from
-  its positions at 30 Hz).
-- **Pan not overloaded:** the weight never presses on the pan with more than 10 N (the median over any 0.1 s of the
-  30 Hz contact log).
+- **Set down, not dropped:** each time the weight comes down on the pan, it moves slower than 0.15 m/s during the last
+  0.1 s before the touch (speed taken from its positions at 30 Hz).
+- **Pan not overloaded:** the weight and the tool together never press on the pan with more than 10 N (the push on it,
+  averaged over 1/30 s, as the median over any 0.1 s; the `contact_force_N` of a guarded stop is a peak and can read
+  much higher).
 - **Shield closed:** at the end the lid is closed (open less than 3 mm).
 - **Released and still:** for at least the last 1 s of the episode all this holds, nothing of the robot or its tool
   touches the weight or the lid, and the weight is still (speed below 1 cm/s, angular speed below 0.1 rad/s).
-- **Nothing dropped:** the weight never touches the bench, the floor or the balance anywhere but its pan.
+- **Nothing dropped:** the weight never touches the bench, the floor or the balance anywhere but its pan (its lid does
+  not count).
 
-None of these conditions holds at the start (the shield is closed, but the weight is on its felt pad).
+A touch counts from 0.5 N. At the start the shield is closed and the weight stands on its felt pad.
 
 What differs from scene to scene: where the balance and the felt pad stand, and how hard the lid slides (hidden: it is
 not reported in either mode).
@@ -52,14 +53,14 @@ Conventions:
   90`, along world x; at `yaw_deg = ψ` a flange tool's x axis, and a finger tool's x axis (across the finger's width),
   point along world (cos ψ, sin ψ, 0). `tilt_deg` tilts the tool axis about the jaw axis. A flange tool is fixed to
   the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit; stopped by something while opening, they push outward the same way.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and
+  closed on something wider than the commanded opening they push with a force that grows with the difference, up to the
+  tool's force limit; stopped by something while opening, they push outward the same way.
 
 ## How you control the robot
 
@@ -79,8 +80,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

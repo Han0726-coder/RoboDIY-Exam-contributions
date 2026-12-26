@@ -17,10 +17,11 @@ Gravity stays on. There are no software latches, suction seals or changes to the
 ## 4. Why the stock gripper fails (measured)
 The centers of buttons on opposite sides span at least 136 mm. The stock jaw planes open by up to 80 mm.
 Each side has two wells, with opposite depth order across the socket. This limits access while lifting.
-In the public stock-only trial, the fingers stopped above the rim without pressing the buttons.
-The module tilted as it was pushed. That tilt displaced a rocker by 5.09 degrees when the first
-flange corner reached 14 mm at 48.4 s. No rocker reached the required 7 degrees at that sample.
-The module never cleared the socket.
+The wells are 24 mm by 18 mm. A stock finger is 18 mm by 15 mm at its tip and 19 mm by 18 mm from 12 mm above it.
+Turned the way that fits, it stopped 11 mm below the rim (public scene). The buttons lie 15 to 51 mm below the rim,
+so the stock fingers reach none of them. Pulled by the handle alone, the module stops under the closed hooks, about
+10 mm up. In one stock-only pull it tilted by about 12 degrees and slipped past them corner by corner. No latch was
+open at 7 degrees, so the verdict was a failure.
 
 ## 5. Tool structure
 The housing masks the mechanisms except at four recessed faces. The robot needs to leave the central exit open.
@@ -37,7 +38,7 @@ in the task. Until the full flange bottom clears the housing rim, lowering all f
 below 14 mm resets the crossing and clears any previous violation. The bottom must then rise above the housing. In the final second the lower corners must land
 inside the pad within 3 mm of the surface. The module stays within 3 degrees of upright, at most 5 mm/s
 and 0.08 rad/s, unattached and free of hand and tool contact. The pad must contact it at least once that
-second. Contacts count above 0.005 N.
+second. A touch counts from 0.5 N.
 
 ## 8. Stages
 Four catches open together. The flange passes the hooks. The module clears the socket. The module rests

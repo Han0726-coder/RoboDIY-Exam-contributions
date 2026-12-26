@@ -1,5 +1,5 @@
 """Scene module of the RoboDIY Exam task stir-salad-in-deep-bowl (OmniGibson: a BEHAVIOR-1K house): stir the salad in the deep
-bowl until the tomato and the cucumber are well mixed, without spilling any. The kitchen is busy: someone may bump the
+bowl until the tomato and the cucumber are mixed, without spilling any. The kitchen is busy: someone may bump the
 bowl while the robot works (the short version of mix-and-cover-the-salad: the same scene, no lid asked).
 
 Coordinates: metres, Z up, the house's frame (Beechwood_0_int; only its kitchen is loaded). The arm stands on its pedestal
@@ -10,14 +10,15 @@ rigid, mu 0.35, that start unmixed (one colour on each side of a line through th
 stoneware disc 224 mm across with a knob and a tapered lip ring that fits just inside the rim; 450 g) lies on the island
 to the robot's left (+x).
 
-Declared disturbance (the hidden property): a padded block (orange, 0.12 x 0.08 x 0.07 m, 60 kg, gravity disabled: it
+Declared disturbance (the hidden property): a padded block (yellow in the pictures, 0.12 x 0.08 x 0.07 m, 60 kg, gravity disabled: it
 floats at the island's height) parked out of sight below the house. Once the robot's tool or hand has touched the salad
 and a hidden delay (8-30 s) has passed, at the first moment the tool's working point is out of the bowl (above its rim or
 away from it) and nothing of the robot touches the bowl, the block appears 30 mm clear of the bowl's wall on one side
 (+-x, +-20 deg, hidden) and is driven by velocity (5 cm/s, re-set every 1/30 s) against the bowl until it has pushed
 40-70 mm (hidden), then withdraws the way it came and is parked again. It acts only through contact (its momentum bounds
 the push; never a pose write on the bowl or the salad), at most once per episode, and it stops pushing as soon as the bowl
-meets the robot or its tool. Events bump_start / bump_blocked / bump_end are logged; every trace row carries its phase.
+meets the robot or its tool, or the episode ends (no bump starts after that). Events bump_start / bump_blocked / bump_end are logged; every
+trace row carries its phase.
 Dynamic parts: the bowl, the lid and the block (gravity disabled: declared); the 48 salad pieces are rigid bodies too
 (contact name "salad"; their poses are in the trace rows, see extra_state).
 """
@@ -29,7 +30,7 @@ from robodiy_sim import author as S
 
 TASK_ID = "stir-salad-in-deep-bowl"
 TITLE = "Stir the salad"
-GOAL = ("Stir the salad in the deep bowl until the tomato and the cucumber are well mixed, without spilling any. "
+GOAL = ("Stir the salad in the deep bowl until the tomato and the cucumber are mixed, without spilling any. "
         "The kitchen is busy: someone may bump the bowl while you work.")
 LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
@@ -105,8 +106,8 @@ def make_spec(seed, variant=None):
                            "yaw_deg": round(float(prng.uniform(-180.0, 180.0)), 2)})
             k += 1
     isl = ISLAND_TOP_Z
-    W = {"x": [round(bx - 0.40, 2), round(max(bx + 0.40, STATION_XY[0] + 0.10), 2)],
-         "y": [round(by - 0.30, 2), round(max(by + 0.60, STATION_XY[1] + 0.25), 2)],
+    W = {"x": [round(BOWL_XY[0] - 0.43, 2), round(STATION_XY[0] + 0.10, 2)],            # the same for every seed: it is reported
+         "y": [round(BOWL_XY[1] - 0.32, 2), round(STATION_XY[1] + 0.25, 2)],
          "z": [round(isl + 0.012, 3), round(isl + 0.80, 3)]}
     h = math.radians(HEADING) / 2
     return {
@@ -590,8 +591,9 @@ def _bump_tick(env, R, t, bp):
         return
     B = env.spec["bowl"]; N = env.spec["nudger"]; nud = env.parts["nudger"]
     bowl_robot = any("bowl" in k and any(_robotish(n) for n in k) for k in keys)
+    over = env.phase == "post_finish_hold"                      # the agent can no longer react: no new bump, a running one stops
     if R["phase"] == "idle":
-        if t < R["t_touch"] + float(b["delay_s"]) or bowl_robot or not _tool_out(env, bp, B):
+        if over or t < R["t_touch"] + float(b["delay_s"]) or bowl_robot or not _tool_out(env, bp, B):
             return
         a = float(b["angle"]); u = np.array([math.cos(a), math.sin(a), 0.0])
         start = bp - u * (B["r_in"] + B["wall"] + N["clear"] + N["size"][0] / 2)
@@ -609,7 +611,7 @@ def _bump_tick(env, R, t, bp):
             env.event("bump_blocked", label="declared disturbance stops: the bowl met the robot or its tool",
                       bowl_xy=[round(float(bp[0]), 4), round(float(bp[1]), 4)])
             R.update(phase="back", t_phase=t); _drive(nud, -R["u"] * N["speed"]); return
-        if R["d"] >= N["clear"] + float(b["dist"]) or t - R["t_phase"] > (N["clear"] + float(b["dist"])) / N["speed"] + 4.0:
+        if over or R["d"] >= N["clear"] + float(b["dist"]) or t - R["t_phase"] > (N["clear"] + float(b["dist"])) / N["speed"] + 4.0:
             R.update(phase="back", t_phase=t); _drive(nud, -R["u"] * N["speed"]); return
         _drive(nud, R["u"] * N["speed"])
         return
@@ -698,7 +700,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -716,7 +718,7 @@ def pip_focus(env):
 
 
 def CAMERAS(spec):
-    bx, by = spec["bowl"]["xy"]; isl = spec["island_top_z"]
+    bx, by = BOWL_XY; isl = spec["island_top_z"]              # the bowl's nominal place: the cameras do not follow the seed
     floor = isl + BOWL["base_t"]; rim = floor + BOWL["depth"]
     return {
         "overview": MAIN_CAM,

@@ -3,9 +3,8 @@ Author (materials, meshes, colliders), the black-box tool station, rigid-body he
 on the native Franka hand/finger links, the black-box tool state switch and printed-tool mounting.
 Coordinates: metres, Z up. A task's scene module (environment/sim/task/scene.py) uses them as `S`."""
 from __future__ import annotations
-import os as _os
+import json, math, os as _os
 from robodiy_sim import paths as _paths
-import math
 import numpy as np
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade, PhysxSchema, UsdLux
 
@@ -486,6 +485,111 @@ def set_tool_state(stage, groups, active):
 FLANGE_TOOL_Z = 0.066       # hand-frame z of the hand's lower face (printer flange-tool frame origin)
 
 
+EXACT_HULLS = True      # build_world (build.py, og_backend.py) sets it: False for a task that was synced before platform 0.5.0
+
+
+def synced_for(task):
+    """The platform version that the task was synced for, as a tuple: earlier tasks keep the behaviour of theirs."""
+    from pathlib import Path as _P
+    cfg = _P(getattr(task, "__file__", None) or "").parent / "robodiy.json"; ver = json.loads(cfg.read_text()).get("platform") if cfg.is_file() else None
+    return tuple(int(x) for x in (ver or "0").split("."))
+
+
+def exact_hull(mesh):
+    """PhysX builds a convex hull with a tolerance of 0.0007 in the units of its points. In metres that is 0.7 mm: a thinner
+    hull became up to 0.7 mm thicker, a round one lost corners (of a printed socket, 13.8 mm across its flats, 12.6 mm were
+    left). The same points in millimetres under a scale of 0.001 give the hull as it is written. mesh: what A.hull returns, or a UsdGeom.Mesh."""
+    mesh = UsdGeom.Mesh(mesh.GetPrim()); pts = mesh.GetPointsAttr(); pts.Set([Gf.Vec3f(1000 * v[0], 1000 * v[1], 1000 * v[2]) for v in pts.Get()])
+    s = mesh.GetPrim().GetAttribute("xformOp:scale")
+    if s and s.HasAuthoredValue(): s.Set(s.Get() * .001)
+    else: mesh.AddScaleOp().Set(Gf.Vec3f(.001, .001, .001))
+
+
+def fewer_corners(points, most=62, one_face=30):
+    """(points, triangles) of the convex hull of `points` with few enough corners and faces for PhysX, all corners its own:
+    it takes 64 corners, 64 faces and 32 corners in a face, and pushes the faces of a hull with more outwards."""
+    from scipy.spatial import ConvexHull
+
+    def faces(h):                                                # the corners of each flat face
+        F = {}
+        for t, e in zip(h.simplices, h.equations): F.setdefault(tuple(np.round(e * (1, 1, 1, 100), 3) + 0.0), set()).update(int(i) for i in t)
+        return F
+    P = np.unique(np.asarray(points, float), axis=0); V = P[ConvexHull(P).vertices]; h = ConvexHull(V); F = faces(h); drop = set()
+    for e, idx in F.items():
+        if len(idx) > one_face:                                  # a round face loses the corners that stand out least, one after the other
+            idx = sorted(idx); n = np.array(e[:3]); n = n * np.sign(n[np.abs(n).argmax()]); u = np.eye(3)[np.abs(n).argmin()]; u = u - n * (u @ n)
+            q = V[idx] - V[idx].mean(axis=0); q = np.c_[q @ u, q @ np.cross(n, u)]; loop = [int(k) for k in ConvexHull(q).vertices]
+            k = min(range(len(loop)), key=lambda k: round(float(np.arctan2(q[loop[k], 1], q[loop[k], 0])), 5)); loop = loop[k:] + loop[:k]; drop |= set(idx) - {idx[k] for k in loop}
+
+            def out(k):                                          # how far a corner stands out over the line between its neighbours
+                a, b, c = q[loop[k - 1]], q[loop[k]], q[loop[(k + 1) % len(loop)]]; d = c - a
+                return round(abs(d[0] * (b - a)[1] - d[1] * (b - a)[0]) / max(1e-9, float(np.hypot(*d))), 7)
+            while len(loop) > one_face: k = min(range(len(loop)), key=out); drop.add(idx[loop.pop(k)])
+    if drop: V = V[[i for i in range(len(V)) if i not in drop]]; h = ConvexHull(V); F = faces(h)
+    if len(V) > most or len(F) > most or max(map(len, F.values())) > one_face + 1:
+        D = np.array([d for d in np.ndindex(3, 3, 3) if d != (1, 1, 1)]) - 1.0       # the corners that lie farthest out, one after the other
+        keep = sorted({int((V @ d).argmax()) for d in D}); h = ConvexHull(V[keep]); full = False
+        while len(keep) < most and not full:
+            far = (h.equations[:, :3] @ V.T + h.equations[:, 3:]).max(axis=0); full = True
+            for k in np.argsort(-far)[:12]:
+                if far[k] < 1e-6: break
+                g = ConvexHull(V[keep + [int(k)]]); G = faces(g)
+                if len(G) <= most and max(map(len, G.values())) <= one_face + 1: keep.append(int(k)); h = g; full = False; break
+        V = V[keep]
+    return V, [list(t) if np.dot(np.cross(V[t[1]] - V[t[0]], V[t[2]] - V[t[0]]), e[:3]) > 0 else [t[0], t[2], t[1]] for t, e in zip(h.simplices, h.equations)]
+
+
+def inset(pieces, rest=.0002, loss=.00015):
+    """[(points, e)] for the convex pieces of a printed tool (m): each piece drawn smaller by e on the tool's surface, not where it lies against other pieces.
+    With a rest offset of e the collider is felt where the tool is drawn, without a groove between two pieces and with edges as round as e. The simulator then
+    finds a contact by the distance of two bodies and not by how far one is in the other: from a shallow overlap of narrow pieces it often took the wrong
+    side to push to, and the tool was thrown off. e: `rest`; less for a thin piece and at a sharp edge, which gives way by no more than `loss`."""
+    from scipy.spatial import ConvexHull, HalfspaceIntersection
+    P = []
+    for V in pieces:                                              # the corners of each piece (mm) and its flat faces: [plane, corners]
+        V = 1000 * np.asarray(V, float); h = ConvexHull(V); F = {}
+        for t, q in zip(h.simplices, h.equations): F.setdefault(tuple(np.round(q * (1, 1, 1, .1), 3) + 0.0), (q, set()))[1].update(map(int, t))
+        P.append((V[h.vertices], [(q, V[sorted(i)], i) for q, i in F.values()]))
+    A = [np.array([f[0] for f in F]) for _, F in P]; box = [(V.min(axis=0) - .1, V.max(axis=0) + .1) for V, _ in P]; out = []
+
+    def inside(i, q, C):                                          # a face that lies against other pieces all over
+        m = C.mean(axis=0); S = np.vstack([m, m + .5 * (C - m), m + .95 * (C - m)]); S = np.vstack([S + .05 * q[:3], S + 1000 * rest * q[:3]]); ok = np.zeros(len(S), bool)
+        for j, (lo, hi) in enumerate(box):
+            if j != i and (S.max(axis=0) > lo).all() and (S.min(axis=0) < hi).all(): ok |= (A[j][:, :3] @ S.T + A[j][:, 3:] <= .02).all(axis=0)
+        return ok.all()
+    for i, (V, F) in enumerate(P):
+        free = [f for f in F if not inside(i, f[0], f[1])]; e = 1000 * rest
+        if not free: out.append((V / 1000, 0.0)); continue
+        N = np.array([f[0][:3] for f in free]); e = min(e, float(np.ptp(V @ N.T, axis=0).min()) / 5)
+        for a in range(len(free)):
+            for b in range(a):
+                if len(free[a][2] & free[b][2]) > 1:              # an edge of the tool: a sharp one would draw back by e (1 / sin(half its angle) - 1)
+                    s = float(np.sqrt(max(1e-6, (1 + N[a] @ N[b]) / 2))); e = min(e, 1000 * loss / max(1e-9, 1 / s - 1))
+        g = np.array([any(f[0] is x[0] for x in free) for f in F], float); mid = V.mean(axis=0); W = None
+        for _ in range(8):
+            H = np.c_[A[i][:, :3], A[i][:, 3] + e * g]
+            if (H[:, :3] @ mid + H[:, 3]).max() < -1e-3:
+                try: W = np.unique(np.round(HalfspaceIntersection(H, mid).intersections, 5), axis=0); W = W[ConvexHull(W).vertices]; break
+                except Exception: pass
+            e *= .5
+        out.append((W / 1000, e / 1000) if W is not None else (V / 1000, 0.0))
+    return out
+
+
+def exact_thin_hulls(stage, root=ROOT, thin=.001):
+    """The convex colliders of a scene that are thinner than a millimetre keep their thickness as well (see exact_hull)."""
+    from scipy.spatial import ConvexHull
+    n = 0
+    for x in Usd.PrimRange(stage.GetPrimAtPath(root)):
+        if not x.IsA(UsdGeom.Mesh) or not x.HasAPI(UsdPhysics.CollisionAPI) or not x.HasAPI(UsdPhysics.MeshCollisionAPI): continue
+        if UsdPhysics.MeshCollisionAPI(x).GetApproximationAttr().Get() != "convexHull" or x.HasAPI(UsdPhysics.RigidBodyAPI) or x.GetChildren(): continue
+        P = np.array(UsdGeom.Mesh(x).GetPointsAttr().Get(), float)
+        try: e = ConvexHull(P, qhull_options="QJ").equations[:, :3] if len(P) > 3 else None
+        except Exception: continue                               # flat: the simulator makes its own of it, as before
+        if e is not None and np.ptp(P @ e.T, axis=0).min() < thin: exact_hull(UsdGeom.Mesh(x)); n += 1
+    return n
+
+
 def add_printed_tool(A, robot_root, groups, tid, printed_dir):
     """Copy the printer's USD geometry (visual mesh + convex hulls) onto the finger links (finger_pair) or the hand
     (flange_tool) as a new tool group `tid`. Returns a dict of tool parameters for the runtime."""
@@ -508,15 +612,23 @@ def add_printed_tool(A, robot_root, groups, tid, printed_dir):
         root = f"{link}/Tool_{tid}"
         A.xform(root, off)
         groups[tid]["roots"].append(root)
-        for p in Usd.PrimRange(src.GetPrimAtPath(f"/Tool/{side}")):
-            if not p.IsA(UsdGeom.Mesh):
-                continue
-            g = UsdGeom.Mesh(p); rel = str(p.GetPath())[len(f"/Tool/{side}"):]
+        meshes = [(UsdGeom.Mesh(p), str(p.GetPath())[len(f"/Tool/{side}"):]) for p in Usd.PrimRange(src.GetPrimAtPath(f"/Tool/{side}")) if p.IsA(UsdGeom.Mesh)]; drawn = {}
+        if EXACT_HULLS:
+            hulls = [(rel, np.array(g.GetPointsAttr().Get(), float)) for g, rel in meshes if "/Collision/" in rel]
+            drawn = dict(zip([rel for rel, _ in hulls], inset([fewer_corners(P)[0] if len(P) > 30 else P for _, P in hulls])))          # up to 30 corners have at most 56 faces
+        for g, rel in meshes:
             dst = UsdGeom.Mesh.Define(st, root + rel)
             dst.CreatePointsAttr(g.GetPointsAttr().Get()); dst.CreateFaceVertexCountsAttr(g.GetFaceVertexCountsAttr().Get())
             dst.CreateFaceVertexIndicesAttr(g.GetFaceVertexIndicesAttr().Get()); dst.CreateSubdivisionSchemeAttr("none")
             if "/Collision/" in rel:
-                A.make_collider(dst.GetPrim(), pm, .0008)
+                rest = 0.0
+                if EXACT_HULLS:
+                    V, rest = drawn[rel]; V, T = fewer_corners(V)
+                    dst.GetPointsAttr().Set([Gf.Vec3f(*map(float, v)) for v in V]); dst.GetFaceVertexCountsAttr().Set([3] * len(T))
+                    dst.GetFaceVertexIndicesAttr().Set([int(i) for t in T for i in t])
+                    exact_hull(dst)
+                A.make_collider(dst.GetPrim(), pm, .0008 + rest)
+                if rest: PhysxSchema.PhysxCollisionAPI(dst.GetPrim()).GetRestOffsetAttr().Set(rest)
                 UsdGeom.Imageable(dst).MakeInvisible()
                 groups[tid]["colliders"].append(str(dst.GetPath()))
             else:
@@ -531,6 +643,7 @@ def add_printed_tool(A, robot_root, groups, tid, printed_dir):
     if vc:
         out["vacuum"] = {"lip_hand_z": FLANGE_TOOL_Z + vc["center_mm"][2] / 1000.0, "center_xy": [vc["center_mm"][0] / 1000.0, vc["center_mm"][1] / 1000.0],
                          "radius": vc["lip_diameter_mm"] / 2000.0, "holding_force_N": rep["checks"]["vacuum_cup"]["holding_force_N"]}
+    out["bbox_mm"] = props["bbox_mm"]
     return out
 
 

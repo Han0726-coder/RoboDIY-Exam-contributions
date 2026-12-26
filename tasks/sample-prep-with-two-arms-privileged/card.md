@@ -10,11 +10,11 @@
 
 ## 1. Scenario
 A bench (top z = 0.80) with two Franka arms facing +x, bases (0, ∓0.32, 0.812); their tool stations at (−0.05, ∓0.92)
-(opening 250 × 150 mm, 270 mm deep). A single-row rack (blue, centre ≈ (0.48, 0) ± 10 mm) holds five 50 mL tubes along y at
+(opening 250 × 150 mm, 340 mm deep). A single-row rack (blue, centre ≈ (0.48, 0) ± 10 mm) holds five 50 mL tubes along y at
 32 mm pitch (Ø29 mm bodies: 3 mm gaps, 100 mm tall, a 6 mm neck boss Ø22 mm). Four are static open tubes. The capped
 tube (hole 1, 2 or 3) is a link of a fixed-base articulation (`/World/Cell/Mech/TubeArt`): revolute about its axis in
 the hole (0.02 N m rack friction), so it cannot tilt or lift but spins with the cap unless held. The cap (Ø31 × 16 mm,
-knurled polypropylene, μ 1.0) is the tube's child link while screwed on; the target tube is hollow (wall 1.5 mm, neck bore
+knurled polypropylene, μ 1.0) is held to the tube's thread link while screwed on; the target tube is hollow (wall 1.5 mm, neck bore
 Ø19 mm, 3 mm bottom). A green cap tray (inner 75 × 75 mm, 18 mm walls) stands at ≈ (0.40, −0.17); a glass graduated
 cylinder (inner Ø22–26 mm, 150–180 mm deep, static, on a hex foot, in a retort stand) at ≈ (0.30, −0.44) holds a PTFE
 stir bar (Ø6 × 12–14 mm, μ 0.1; its mass and inertia are raised to 15 g and 2e-6 kg m² for solver stability: at
@@ -32,8 +32,8 @@ Declared mechanisms (`DECLARED_JOINTS`: `/World/Cell/Mech/`):
   switched off (a declared joint state change, listed in `audit.json`); the cap is then free on the neck. No pose writes
   to parts. The cap's axial travel on the thread is not modelled.
 - Thread re-catch: a released cap that has been lifted ≥ 5 mm off the neck and set back on it (axis ≤ 1.5 mm, tilt
-  ≤ 4°, bottom within 1.5 mm of the shoulder) and turned ≥ 20° the tightening way relative to the tube catches the
-  thread: the thread link's joint position is set to the cap's angle (160–520° short of the seat, the drives' velocity
+  ≤ 4°, bottom within 1.5 mm of the shoulder) and turned ≥ 20° the tightening way relative to the tube (turning it the
+  other way first takes nothing off) catches the thread: the thread link's joint position is set to the cap's angle (160–520° short of the seat, the drives' velocity
   targets reset to 0) and the coupling joint is switched on again (listed in `audit.json`).
 
 ## 2. Goal sentence
@@ -48,7 +48,7 @@ glass bore with a tool the cap pads cannot replace, and the recap: the change ba
 and the same hidden hand now setting the tightening direction. A dependent chain with two arms that can collide.
 
 ## 4. Why the stock gripper fails
-The stock fingertips (9 mm thick) cannot enter the 3 mm gaps to hold the tube body (they stop on the neighbouring
+The stock fingertips (15 mm thick) cannot enter the 3 mm gaps to hold the tube body (they stop on the neighbouring
 tubes); turned with the stock fingers alone, the cap drags the loose tube round in its hole, so the cap hardly turns
 relative to it. Hard stock pads on the cap (μ 0.5, 70 N per jaw, r 15.5 mm) carry ≈ 1.1 N m, below the friction torque.
 The stock hand stops on the cylinder's rim, 150–180 mm above the stir bar. `controls/stock_only.py`. The gap blades
@@ -66,13 +66,15 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 ## 7. Success predicates
 Cap unscrewed (thread released at some time), stir bar in the tube (centre ≥ 0.5 mm inside the bore wall, between the
 bottom and the shoulder), cap screwed back on (thread engaged at the end after a release, within 30° of the seat), tube
-upright in its hole (axis ≤ 1.5 mm, bottom ±2 mm, tilt < 3°), glassware intact (arm/tool on the cylinder ≤ 25 N, 0.1 s
-median), released and still for the last ≥ 1 s (no contact of either arm or tool with the cap, the tube or the bar,
-|v| < 1 cm/s, |ω| < 0.1 rad/s), nothing dropped (no floor contact > 0.5 N), physics integrity (parts dynamic with gravity
-at the end; every joint on a part declared).
+upright in its hole (axis ≤ 1.5 mm, bottom ±2 mm, tilt < 3°), glassware intact (the arms' and tools' push on the cylinder ≤ 25 N,
+averaged over 1/30 s, 0.1 s median), released and still for the last ≥ 1 s (no contact of either arm or tool with the
+cap, the tube or the bar, |v| < 1 cm/s, |ω| < 0.1 rad/s), nothing dropped (no floor contact), physics integrity (parts
+dynamic with gravity at the end; every joint on a part declared). A contact counts from 0.4 N on the cap or the tube and
+0.1 N on the bar.
 
 ## 8. Stages
-Cap unscrewed → stir bar out of the cylinder (its centre above the rim) → stir bar in the tube → cap screwed back on →
+Cap unscrewed → stir bar out of the cylinder (its centre above the rim or beside the cylinder,
+also if it was taken out before the cap was off) → stir bar in the tube → cap screwed back on →
 done.
 
 ## 9. What varies between seeds

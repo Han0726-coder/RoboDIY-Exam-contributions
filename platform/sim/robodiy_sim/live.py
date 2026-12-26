@@ -17,6 +17,7 @@ Requests (JSON in, JSON out; every response has "ok"):
   POST /set_jaws  {opening_m}      POST /set_vacuum {on}      POST /wait {seconds}
   POST /design    {name, files: {relative path: base64}}       upload a design (designs/<name>/: design.json, design.py)
   POST /request_tool {tool_id}     "T00" or "D:<name>": print (once) and mount at the tool station
+  POST /inspect_tools              the tools, the one that is mounted, TCP offsets, your designs with the printer's verdict
   POST /caption   {text}           a line for the episode's video
   POST /use_arm   {arm}            two-arm tasks: "right" (the default) or "left", the arm the next requests drive
   POST /finish                     end the episode (the robot then holds still for 2 s)
@@ -159,11 +160,26 @@ def _T_world_cam(name):
     return (M @ np.diag([1.0, -1.0, -1.0, 1.0])).round(6).tolist()
 
 
+def _forget():
+    """The renderer blends each picture of a camera with the ones before. Where only something thin was taken away, a fixed camera went on showing it for dozens of
+    pictures (its depth was right). One frame from 500 m higher up, where nothing matches, makes it forget them."""
+    was = [(op, op.Get()) for op in (UsdGeom.Xformable(c["cam"].GetPrim()).GetOrderedXformOps()[0] for c in CAMS.values())]
+    for op, v in was:
+        if isinstance(v, Gf.Matrix4d):                        # a fixed camera: its pose in the world
+            m = Gf.Matrix4d(v); m.SetTranslateOnly(v.ExtractTranslation() + Gf.Vec3d(0, 0, 500)); op.Set(m)
+        else:                                                 # a wrist camera: its place on the hand, whose z points down
+            op.Set(v + type(v)(0, 0, -500))
+    rep.orchestrator.step(rt_subframes=1, delta_time=0.0, pause_timeline=False)
+    for op, v in was:
+        op.Set(v)
+
+
 def look(cameras=None, depth=True):
     names = [c for c in (cameras or list(CAMS)) if c in CAMS]
     import imageio.v2 as imageio
     if B.BEFORE_RENDER is not None:
         B.BEFORE_RENDER()
+    _forget()
     for _ in range(3):
         rep.orchestrator.step(rt_subframes=8, delta_time=0.0, pause_timeline=False)
     out = {}
@@ -208,6 +224,8 @@ def spec_info():
                             "width": CAM_RES[0], "height": CAM_RES[1]} for n in CAMS},
             "depth": "float16 metres, distance to the image plane, noise sigma = 2 mm + 2.5 mm * z^2, 1 % dropouts (0)",
             "wrist_force_torque": "noise 0.3 N, 0.03 N m; the tool's own weight is not included",
+            **({"tool_station": {"opening_mm": {"tool x": round(1000 * spec["station"]["opening"][1]), "tool y": round(1000 * spec["station"]["opening"][0])},
+                                 "max_reach_mm": env.station_reach(), "note": "from the hand's axis to each side, along the tool's own x and y"}} if env._v050 else {}),
             "tools": INV, "prints_max": MAX_PRINTS, "print_time_charged_s": env.print_time_s,
             "sim_budget_s": args.sim_budget}
     if BI:
@@ -216,14 +234,24 @@ def spec_info():
     return out
 
 
+def tool_id_of(name):
+    return "D_" + re.sub(r"[^A-Za-z0-9_]", "_", str(name))
+
+
 def upload_design(name, files):
     if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}", str(name)):
         return {"ok": False, "reason": "design names are 1-41 characters: letters, digits, _ . -"}
-    if name in DESIGNS:
-        return {"ok": False, "reason": f"a design named {name!r} was already printed in this episode; upload a changed design under a new name"}
-    dd = DATA / "designs" / name
-    if dd.exists():
-        shutil.rmtree(dd)
+    if name in DESIGNS and DESIGNS[name]["public"]["printable"]:
+        old = {str(p.relative_to(DATA / "designs" / name)): p.read_bytes() for p in (DATA / "designs" / name).rglob("*") if p.is_file()}
+        return {"ok": False, "changed": old != {k: base64.b64decode(v) for k, v in (files or {}).items()},
+                "reason": f"a design named {name!r} was already printed in this episode; upload a changed design under a new name"}
+    twin = next((k for k, v in DESIGNS.items() if k != name and v["tid"] == tool_id_of(name) and v["public"]["printable"]), None)
+    if twin:                                                    # they would share one tool, its shape and its print
+        return {"ok": False, "reason": f"the name {name!r} is too like that of the design {twin!r} (only - . _ differ): choose another name"}
+    DESIGNS.pop(name, None)                                     # it failed the printer's checks: nothing was printed yet
+    for dd in (DATA / "printed" / name, DATA / "designs" / name):
+        if dd.exists():
+            shutil.rmtree(dd)
     for rel, b64 in (files or {}).items():
         rel = Path(rel)
         if rel.is_absolute() or ".." in rel.parts or len(rel.parts) > 3:
@@ -242,7 +270,10 @@ def mount_design(name):
         return {"ok": False, "reason": f"no design named {name!r} was uploaded (POST /design; ./robot request_tool D:{name} uploads designs/{name}/)"}
     pout = DATA / "printed" / name
     rep_ = print_one(dd, pout, os.environ.get("ROBODIY_PRINT_CACHE", "/cache/print_cache"), log=DATA / "printer.log")
-    tid = "D_" + re.sub(r"[^A-Za-z0-9_]", "_", name)
+    tid = tool_id_of(name)
+    if rep_.get("ok") and env._v050:
+        fit = env.station_fit((rep_.get("design") or {}).get("mount"), rep_["properties"]["bbox_mm"])
+        rep_ = {**rep_, "ok": fit["ok"], "checks": {**rep_.get("checks", {}), "fits_station": fit}}
     pub = {"id": "D:" + name, "printable": bool(rep_.get("ok")),
            "failed_checks": ([rep_["error"]] if rep_.get("error") else []) +
                             [f"{k}: {json.dumps({kk: vv for kk, vv in v.items() if kk != 'ok'})[:200]}" for k, v in rep_.get("checks", {}).items() if not v.get("ok")],
@@ -260,12 +291,13 @@ def mount_design(name):
 
 
 def write_record(reason):
-    env.phase = "post_finish_hold"; env.caption = ""
+    env.phase = "post_finish_hold"; env.caption = ""; broken = None
     if not FINISHED["done"]:
         try:
             env.hold(2.0)
-        except Exception:
-            pass
+        except Exception as e:                                  # the final state was not reached: no verdict on it
+            broken = f"the simulator failed while the robot held still at the end ({type(e).__name__})"
+            STATUS["error"] = traceback.format_exc()[-3000:]; print("HOLD_ERROR", STATUS["error"], flush=True)
     FINISHED["done"] = True
     audit = env.integrity_audit()
     (REC / "trace.jsonl").write_text("".join(json.dumps(r) + "\n" for r in env.trace))
@@ -280,7 +312,7 @@ def write_record(reason):
     final = {"ended_by": reason, "sim_time_s": round(float(world.current_time), 4), "clock_s": round(env.clock(), 4),
              "wall_s": round(time.time() - STATUS["started"], 1), "n_actions": len(CALLS), "n_looks": N_LOOKS["n"],
              "prints": (env.prints_total() if BI else len(env.prints_done)), "tool_swaps": sum(1 for e in env.events if e.get("kind") == "service_done"),
-             "seed": SEED, "mode": args.mode,
+             "seed": SEED, "mode": args.mode, **({"infra_error": 1, "infra_reason": broken} if broken else {}),
              "parts_final": {k: env.part_state(k) for k in env.parts}}
     (REC / "final.json").write_text(json.dumps(final, indent=1, default=str))
     (REC / "run_status.json").write_text(json.dumps({"error": STATUS.get("error"), **{k: final[k] for k in ("sim_time_s", "n_actions")}}, indent=1))
@@ -302,6 +334,8 @@ def handle(path, body):
         return observe()
     if path == "/look":
         return look(body.get("cameras"), bool(body.get("depth", True)))
+    if path == "/inspect_tools":
+        return api.inspect_tools()
     if path == "/design":
         return upload_design(body.get("name"), body.get("files"))
     if path == "/finish":
@@ -314,6 +348,9 @@ def handle(path, body):
     if name == "request_tool":
         tid = str(kw.get("tool_id", ""))
         if tid.startswith("D:") and tid[2:] not in DESIGNS:
+            api._check(); no = env.not_now()                    # before a print that takes minutes
+            if no:
+                return shown(name, no)
             m = mount_design(tid[2:])
             if not m.get("ok"):
                 return m
@@ -322,21 +359,40 @@ def handle(path, body):
         r = api.caption(str(kw.get("text", "")), kw.get("focus_xyz"), bool(kw.get("closeup", True)))
     else:
         r = getattr(api, name)(**kw)
+    r = shown(name, r)
     if isinstance(r, dict) and "ok" not in r:
         r = {"ok": bool(r.get("reached", True)), **r}
     return r
 
 
+def shown(name, r):
+    """The reply as the agent sees it: in the standard mode without the names of the parts that the tool touches or holds."""
+    if args.mode == "standard" and env._v050 and isinstance(r, dict):
+        if name == "set_vacuum":
+            why = [re.sub(r"^surface is .*, not a workpiece$", "the surface there is not that of a loose part", re.sub(r"^.* cannot be held by suction \(.*$", "the surface there does not seal: it cannot be held by suction",
+                   re.sub(r"(several objects): .*$", r"\1", x))) for x in (r.get("seal_check") or {}).get("reasons", [])]
+            r = {**{k: v for k, v in r.items() if k in ("ok", "vacuum", "sealed", "reason")}, **({"why_not_sealed": why} if why and not r.get("sealed") else {})}
+        if name == "request_tool" and "holding/touching [" in str(r.get("reason")):
+            r = {**r, "reason": re.sub(r"holding/touching \[.*?\]", "holding or touching something", r["reason"])}
+    return r
+
+
 class Handler(BaseHTTPRequestHandler):
+    timeout = 60                                 # a connection that sends nothing does not stop the service for the others
+
     def log_message(self, *a):
         pass
 
     def _send(self, code, obj):
         b = json.dumps(obj, default=str).encode()
-        self.send_response(code); self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        try:
+            self.send_response(code); self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        except (ConnectionError, TimeoutError) as e:             # the agent's command was cut off meanwhile: its request is done all the same
+            print("REPLY_LOST", self.path, type(e).__name__, flush=True)
 
     def _do(self, body):
+        t0 = float(world.current_time)
         try:
             r = handle(self.path.split("?")[0], body)
             if r is None:
@@ -349,9 +405,10 @@ class Handler(BaseHTTPRequestHandler):
         except API.EpisodeOver as e:
             write_record(f"budget: {e}")
             return self._send(409, {"ok": False, "reason": str(e)})
-        except TypeError as e:
-            return self._send(400, {"ok": False, "reason": f"bad arguments: {e}"})
         except Exception as e:
+            if isinstance(e, (TypeError, ValueError)) and float(world.current_time) == t0:      # nothing has moved yet
+                print("BAD_REQUEST", traceback.format_exc()[-1500:], flush=True)
+                return self._send(400, {"ok": False, "reason": f"bad arguments: {e}"})
             STATUS["error"] = traceback.format_exc()[-3000:]
             print("REQUEST_ERROR", STATUS["error"], flush=True)
             return self._send(500, {"ok": False, "reason": f"{type(e).__name__}: {e}"})

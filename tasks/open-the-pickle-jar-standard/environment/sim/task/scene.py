@@ -386,7 +386,7 @@ def privileged_observation(env):
                          "counter_region_xy": {"x": [-2.66, -1.80], "y": [-2.93, -0.95]},
                          "cooktop_xy": {"x": [-2.67, -2.08], "y": [-1.87, -0.94], "note": "gas cooktop on the counter; do not put things on it"},
                          "jar_holder": {"aabb": [rnd([jo[0] - o, jo[1] - o, COUNTER_Z]), rnd([jo[0] + o, jo[1] + o, COUNTER_Z + P["holder"]["depth"]])],
-                                        "note": "counter-mounted holder, fixed; a square pocket 113.5 mm wide and 55 mm deep (it stops the jar from spinning, it does not hold it down)"},
+                                        "note": "counter-mounted holder, fixed; a square pocket 113.5 mm wide, its rim 55 mm above the counter (it stops the jar from spinning, it does not hold it down)"},
                          "jar": {"body": "glass, rounded-square 112 x 112 mm, its mouth and neck 190 mm above its base", "origin": "centre of the jar's base"},
                          "lid": {"diameter_m": 0.108, "skirt_height_m": 0.030,
                                  "skirt": "24 vertical knurl ribs, 2.5 mm wide, standing 1.5 mm proud of the skirt (r 54 mm -> 55.5 mm), from 1 to 27 mm above its bottom edge",
@@ -400,7 +400,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -418,7 +418,7 @@ def pip_focus(env):
 
 
 def CAMERAS(spec):
-    jx, jy = spec["jar_xy"]
+    jx, jy = JAR_XY                       # fixed cameras: aimed at the jar's nominal place, they do not follow the seed
     return {
         "overview": MAIN_CAM,
         "counter": ((-2.95, -2.05, 1.45), (-2.45, -2.10, 0.95), 28.0),

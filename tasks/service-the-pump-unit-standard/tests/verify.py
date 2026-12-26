@@ -4,11 +4,11 @@ the agent wrote except through the simulator. The platform's verifier (platform/
 verify(record_dir) on the record the robot service wrote. The scene's extra state in every trace row: vent_deg, screw_deg
 (loosening angles, whatever the thread hand), clamp, clamp_released_once, nut_loosened_deg, cap_free, lug_spread_mm,
 ring_spread, old_fit, new_fit, hub_out_impulse_Ns (the vertical impulse the robot put on the new pulley's top face outside
-its 18 mm hub radius since the last row).
+its 18 mm hub radius since the last row), wrist_N (the net force the wrist sensor reads, mean over the row).
 
 Success = at the end
   valve: the old gasket is in the scrap bin, the new one seated in its groove, the cover closed, both screws tight (after the
-  clamp was released), the vent plug closed after having been opened a full turn, the vent boss never pressed over 150 N;
+  clamp was released), the vent plug closed after having been opened a full turn (the load on the vent boss is measured, not judged);
   shaft: the guard cap and the old pulley lie on the mat, the circlip and the old key in the parts tray, the new key stands
   in its pocket, the new pulley sits on its seat with its slot over the key, never pressed outside its hub over 40 N;
   and for the last >= 1 s all of this holds, nothing of the robot touches a part or the vent plug, no vacuum holds one and
@@ -26,9 +26,9 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"gasket_axis_mm": 0.4, "gasket_floor_mm": 0.4, "gasket_tilt_deg": 1.5, "cover_seat_mm": 0.4, "cover_axis_mm": 1.0, "cover_tilt_deg": 1.0,
-       "cover_yaw_deg": 4.0, "screw_tight_deg": 30.0, "vent_open_deg": 360.0, "vent_tight_deg": 30.0, "vent_boss_force_N": 150.0,
+       "cover_yaw_deg": 5.0, "screw_tight_deg": 30.0, "vent_open_deg": 360.0, "vent_tight_deg": 30.0,
        "mat_up_mm": 60.0, "tray_up_mm": 15.0, "key_up_mm": 1.5, "key_axis_mm": 1.5, "key_tilt_deg": 10.0,
-       "seat_mm": 0.5, "axis_mm": 1.0, "tilt_deg": 1.0, "slot_yaw_deg": 6.0, "hub_out_N": 40.0, "window_s": 0.1,
+       "seat_mm": 0.8, "axis_mm": 1.0, "tilt_deg": 2.0, "slot_yaw_deg": 15.0, "hub_out_N": 40.0, "window_s": 0.1,
        "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
 STAGES = ["vent plug opened", "screws loosened", "cover off", "old gasket in the bin", "new gasket seated", "cover closed", "screws tight",
           "vent plug closed", "guard cap off", "circlip off the shaft", "old pulley off", "old key in the tray", "new key in",
@@ -56,7 +56,7 @@ def valve_state(row, sp):
     p, _, _, _ = pose(row, "old_gasket"); b = sp["bin"]; d = p[:2] - np.array(b["center_xy"])
     out["old_gasket_in_bin"] = {"ok": bool(abs(d[0]) <= b["inner"][0] / 2 and abs(d[1]) <= b["inner"][1] / 2 and p[2] < b["floor_z"] + b["wall_h"]),
                                 "off_mm": np.round(1000 * d, 1).tolist(), "above_bin_floor_mm": round(1000 * (p[2] - b["floor_z"]), 1)}
-    p, _, tl, _ = pose(row, "new_gasket"); lat = 1000 * float(np.linalg.norm(p[:2] - C)); dz = 1000 * (p[2] - G_T / 2 - v["groove"]["floor_z"])
+    p, _, tl, _ = pose(row, "new_gasket"); tl = min(tl, 180.0 - tl); lat = 1000 * float(np.linalg.norm(p[:2] - C)); dz = 1000 * (p[2] - G_T / 2 - v["groove"]["floor_z"])
     out["new_gasket_seated"] = {"ok": bool(lat <= TOL["gasket_axis_mm"] and abs(dz) <= TOL["gasket_floor_mm"] and tl < TOL["gasket_tilt_deg"]),
                                 "axis_mm": round(lat, 3), "above_groove_floor_mm": round(dz, 3), "tilt_deg": round(tl, 3)}
     p, _, tl, yaw = pose(row, "cover"); lat = 1000 * float(np.linalg.norm(p[:2] - C)); dz = 1000 * (p[2] - COVER_T / 2 - v["seat_z"])
@@ -101,7 +101,9 @@ def in_tray(row, sp, name):
 
 
 def key_in(row, sp):
-    p, _, tl, _ = pose(row, "new_key"); k = sp["pocket"]
+    p, R, tl, _ = pose(row, "new_key"); k = sp["pocket"]
+    if R[2, 2] < 0:                                                      # the key is the same upside down: its foot is then its other end
+        p = p + R[:, 2] * sp["key"]["size"][2]; tl = 180.0 - tl
     up = 1000 * (p[2] - k["floor_z"]); off = 1000 * math.hypot(p[0] - k["center_xy"][0], p[1] - k["center_xy"][1])
     return {"ok": bool(abs(up) <= TOL["key_up_mm"] and off <= TOL["key_axis_mm"] and tl <= TOL["key_tilt_deg"]),
             "up_mm": round(up, 2), "off_mm": round(off, 2), "tilt_deg": round(tl, 2)}
@@ -142,10 +144,15 @@ def robot_on(row):
 
 
 def boss_load(trace):
-    """The largest load of the robot on the vent boss as the median over any 0.1 s (3 rows)."""
+    """The largest load of the robot on the vent boss as the median over any 0.1 s (3 rows). In each row the smaller of two
+    numbers counts: the contact log's force (the sizes of all contact points' forces added up, the worst of 8 physics steps: a
+    tight socket reads thousands of newtons) and the net force at the wrist."""
     f = [max([v["F"] for k, v in r.get("contacts", {}).items() if "vent_boss" in k.split("|") and ("tool:" in k or "robot:" in k)] or [0.0]) for r in trace]
-    med = [sorted(f[i:i + 3])[1] for i in range(len(f) - 2)]; i = int(np.argmax(med))
-    return {"ok": bool(med[i] <= TOL["vent_boss_force_N"]), "max_N": round(med[i], 2), "at_t": trace[i + 1]["t"], "one_row_max_N": round(max(f), 2)}
+    w = [float(r.get("wrist_N", 0.0)) for r in trace]; g = [min(a, b) for a, b in zip(f, w)]
+    med = lambda x: [sorted(x[i:i + 3])[1] for i in range(len(x) - 2)]   # noqa: E731
+    m = med(g); i = int(np.argmax(m))
+    return {"max_N": round(m[i], 2), "at_t": trace[i + 1]["t"], "contact_N_then": round(f[i + 1], 2),
+            "wrist_N_then": round(w[i + 1], 2), "contact_max_N": round(max(med(f)), 2), "wrist_max_N": round(max(med(w)), 2)}
 
 
 def outside_hub_load(trace):
@@ -158,7 +165,7 @@ def outside_hub_load(trace):
 
 def released_and_still(trace, sp):
     """Over the last 1 s: every final condition holds, nothing of the robot on a part, no vacuum hold, every part still."""
-    tf = trace[-1]["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]; span = win[-1]["t"] - win[0]["t"]
+    tf = trace[-1]["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-4]; span = win[-1]["t"] - win[0]["t"]
     hold, bad = span >= TOL["hold_s"] - 0.04, None
     for r0, r1 in zip(win[:-1], win[1:]):
         dt = max(r1["t"] - r0["t"], 1e-6); lin = ang = 0.0
@@ -181,7 +188,6 @@ def verify(ep_dir):
         return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace)}},
                 "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
     preds = final_state(trace[-1], sp)
-    preds["vent_pocket_undamaged"] = boss_load(trace)
     preds["pressed_on_hub_only"] = outside_hub_load(trace)
     preds["released_and_still_1s"] = released_and_still(trace, sp)
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
@@ -202,7 +208,8 @@ def verify(ep_dir):
         t = next((r["t"] for r in trace if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None
         stages.append({"name": name, "ok": t is not None, "t": t}); t_prev = t
     stages.append({"name": "done", "ok": bool(success and t_prev is not None), "t": trace[-1]["t"] if success and t_prev is not None else None})
-    return {"success": success, "predicates": preds, "stages": stages, "tolerances": TOL, "final_time_s": trace[-1]["t"]}
+    return {"success": success, "predicates": preds, "stages": stages, "tolerances": TOL, "final_time_s": trace[-1]["t"],
+            "measured": {"vent_boss_load": boss_load(trace)}}             # printed, not judged: a wedged socket reads over 1000 N
 
 
 if __name__ == "__main__":

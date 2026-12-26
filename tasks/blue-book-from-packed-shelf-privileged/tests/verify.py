@@ -7,9 +7,11 @@ Success = the blue book lies on the desk (touching only the desk; its centre off
 the shelf's front or more than 50 mm beside its sides, and within the desk's free area x 2.50..3.25, y -4.65..-3.12;
 lying flat: its cover normal within 15 deg of vertical) AND, for the last >= 1 s, it touches only the desk, nothing of
 the robot or its tool touches it and it is still (pose finite differences: |v| < 1 cm/s) AND every other book stays in
-the shelf (at the end it touches only the shelf and other books, moved < 25 mm, tilted < 10 deg) AND over the whole
-episode the blue book touched nothing but the shelf, the other books, the desk, the robot and its tools AND physics
-integrity (parts dynamic with gravity; no undeclared joint).
+the shelf (at the end it touches only the shelf and other books, moved < 25 mm, tilted < 12 deg: a neighbour can lean up
+to 11 deg into the empty place) AND over the whole episode the blue book touched nothing but the shelf, the other books,
+the desk, the robot and its tools (a brush against the robot's pedestal or the tool station is allowed) AND physics
+integrity (parts dynamic with gravity; no undeclared joint). A touch counts from 0.5 N: F, all contact forces of the pair
+added up, because the two jaws of a grip cancel in N.
 
 Stages (in order, each a state of the world): blue book pulled out (its centre >= 40 mm in front of where it stood),
 out of the shelf (its centre off the shelf), on the desk (touching only the desk, off the shelf), lying flat (on the desk,
@@ -25,8 +27,9 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"front_off_mm": 20.0, "side_off_mm": 50.0, "desk_x": [2.50, 3.25], "desk_y": [-4.65, -3.12], "flat_deg": 15.0,
-       "still_lin_mps": 0.01, "hold_s": 1.0, "neighbour_move_mm": 25.0, "neighbour_tilt_deg": 10.0, "pulled_mm": 40.0}
-OK_TOUCH = ("shelf_", "book_", "blue_book", "house:desk", "tool:", "robot:")
+       "still_lin_mps": 0.01, "hold_s": 1.0, "neighbour_move_mm": 25.0, "neighbour_tilt_deg": 12.0, "pulled_mm": 40.0,
+       "touch_N": 0.5}
+OK_TOUCH = ("shelf_", "book_", "blue_book", "house:desk", "tool:", "robot:", "pedestal", "station")
 STAGES = ["blue book pulled out", "out of the shelf", "on the desk", "lying flat", "done"]
 
 
@@ -47,9 +50,9 @@ def flat_deg(q):
 
 def touching(row, part):
     out = set()
-    for k in row.get("contacts", {}):
+    for k, v in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
-        if part in (a, b):
+        if part in (a, b) and v["F"] >= TOL["touch_N"]:
             out.add(b if a == part else a)
     return out
 

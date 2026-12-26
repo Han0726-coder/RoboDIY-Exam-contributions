@@ -25,7 +25,8 @@ The mass of each filled container is hidden. The source and receiver cameras loo
 The profile and end views show the source rack from the side. The API uses metres and seconds.
 
 Scoring uses the simulator record at 30 Hz. The vertical axis is world +z. Bottom and top centres are
-the centre of the circular base and the centre of the flat cap roof, respectively. Check all samples, including the final hold.
+the centre of the circular base and the centre of the flat cap roof, respectively. Every recorded row counts,
+including the final hold.
 
 - All 25 containers start upright at their assigned well centres, with top and bottom centres within
   2.5 mm of their seated reference points. Throughout the run, both ends of each blue container
@@ -33,11 +34,11 @@ the centre of the circular base and the centre of the flat cap roof, respectivel
 - Transfer the five red containers together. They must first clear the source deck with all five
   bottom centres above deck level. They must also arrive together above five different receiving wells,
   in any order. A bottom centre is aligned when it projects within half the receiving well width of a
-  well centre. Arrival is the first sample of the final uninterrupted alignment of all five with distinct
+  well centre. Arrival is the first row of the final uninterrupted alignment of all five with distinct
   wells, starting above deck level. The two decks are at the same height.
 - From the start through arrival, the highest and lowest red bottom centres must differ by at most 5 mm.
   From clearance through arrival, all five must stay above deck level and must not be set down en route.
-  A set-down is a recorded sample where a red container meets the stillness limits below and touches
+  A set-down is a recorded row where a red container meets the stillness limits below and touches
   another surface without a connection to the robot, directly or through other red containers. For this
   check, a connection means positive recorded contact with the arm or tool, or a vacuum seal. Contacts
   between red containers can transmit that connection. After arrival, lowering need not be synchronous.
@@ -45,9 +46,10 @@ the centre of the circular base and the centre of the flat cap roof, respectivel
   Its bottom centre must be within 7.5 mm horizontally of the well centre and within 1 mm vertically of
   the well floor. Its axis must be within 5 degrees of upright.
 - During that same second, release all 25 containers. No attached part and no robot or tool contact
-  above 0.005 N with a container. This is a release check only. Each container must move at most
-  3 mm/s and rotate at most 0.05 rad/s. Both speed checks use the distance and shortest rotation between
-  consecutive recorded poses divided by elapsed time. Gravity and rigid body physics remain active.
+  above 0.17 N with a container (just under the weight of the lightest one). This is a release check only.
+  Each container must move at most 3 mm/s and rotate at most 0.05 rad/s. Both speed checks use the distance
+  and shortest rotation between consecutive recorded poses divided by elapsed time. Gravity and rigid body
+  physics remain active.
 
 ## How you control the robot
 
@@ -67,8 +69,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

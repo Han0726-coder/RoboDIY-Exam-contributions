@@ -36,6 +36,8 @@ def make_spec(seed, variant=None):
     np.random.default_rng(seed); nothing else may vary. Put the seed in it ("seed"): the verifier checks it."""
     rng = np.random.default_rng(seed)
     return {"seed": int(seed), "robot_base": [0.0, 0.0, 0.872],
+            "clear_top_z": 1.10,                  # a height above every fixture and workpiece (m, world): the arm changes its posture only up there
+            "station": {"center_xy": [-0.02, -0.60], "top_z": 1.18, "opening": [0.25, 0.15], "depth": 0.27},      # as S.add_station builds it
             # "hidden": [...] names the entries an agent cannot observe; they must still be in the spec
             }
 

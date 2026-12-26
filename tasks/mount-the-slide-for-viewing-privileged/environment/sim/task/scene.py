@@ -331,9 +331,10 @@ def add_vial(A, spec):
     A.prism(V + "/Neck", (0, 0, vb + (BODY_H + LIP_Z0) / 2), NECK_R, LIP_Z0 - BODY_H, glass, 32)
     A.prism(V + "/Lip", (0, 0, vb + (LIP_Z0 + LIP_TOP) / 2), LIP_R, LIP_TOP - LIP_Z0, glass, 32)
     _prism_hull(A, V + "/BodyCol", _poly(VIAL_R, 32), vb, vb + BODY_H, pg)
-    # the lip's bead under the cap is visual only (the joint stands in for the snap round it); its top carries the cap
+    # the lip's bead under the cap is visual only (the joint stands in for the snap round it); its top carries the cap and, 2 mm
+    # deep, holds it sideways (more than a fast hit travels in one step)
     _prism_hull(A, V + "/NeckCol", _poly(NECK_R, 32), vb + BODY_H, vb + LIP_TOP - 0.0002, pg)
-    _prism_hull(A, V + "/LipTopCol", _poly(LIPTOP_R, 32), vb + LIP_TOP - 0.0002, vb + LIP_TOP, pg, .0002)
+    _prism_hull(A, V + "/LipTopCol", _poly(LIPTOP_R, 32), vb + LIP_TOP - 0.002, vb + LIP_TOP, pg, .0002)
     C = PARTS["oil_cap"]; pc = A.pmat("cap_smooth", .15, .12); H = LIP_TOP - CURL_Z0
     cp = S.rigid(A, C, (bx, by, spec["cap"]["bottom_z"]), 0.0, CAP_MASS)
     _prism_hull(A, C + "/TopCol", _poly(CAP_R, 32), H, H + CAP_TOP_T, pc)
@@ -356,6 +357,7 @@ def add_magazine(A, spec):
     for i, n in enumerate(COVERS):
         c = S.rigid(A, PARTS[n], (*m["center_xy"], m["floor_z"] + i * COVER[2]), m["yaw_deg"], COVER_MASS)
         UsdPhysics.MassAPI(c).CreateDiagonalInertiaAttr(Gf.Vec3f(COVER_I, COVER_I, COVER_I))
+        PhysxSchema.PhysxRigidBodyAPI(c).CreateEnableSpeculativeCCDAttr(True)      # so thin that, dropped from 4 mm, it could pass through the slide
         _block(A, PARTS[n] + "/Glass", (0, 0, COVER[2] / 2), COVER, glass, pg, .0001, .0002)
 
 
@@ -519,7 +521,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

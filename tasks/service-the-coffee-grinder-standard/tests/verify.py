@@ -72,13 +72,13 @@ def verify(ep_dir):
     audit=json.loads((ep/"audit.json").read_text()) if (ep/"audit.json").is_file() else {}
     stages=[{"name":s,"ok":False,"t":None} for s in STAGES]
     stage_index=0
-    hold=deque(); forces=deque(maxlen=3); peak=[0.,0.]; floor=None; last=None
+    hold=deque(); forces=deque(maxlen=3); peak=[0.]*4; floor=None; last=None
     with (ep/"trace.jsonl").open() as stream:
         for line in stream:
             if not line.strip(): continue
             row=json.loads(line); last=row
             hold.append(row)
-            while hold and hold[0]["t"]<row["t"]-1.00001: hold.popleft()
+            while hold and hold[0]["t"]<row["t"]-1.0-1e-4: hold.popleft()
             if stage_index<9 and check_stage(row,sp,stage_index)["ok"]:
                 stages[stage_index].update(ok=True,t=row["t"])
                 stage_index+=1
@@ -94,9 +94,11 @@ def verify(ep_dir):
                 for k in PARTS:
                     if row["parts"][k]["pos"][2]<.05:
                         floor={"part":k,"t":row["t"]}; break
-            forces.append(f)
+            # Counted on the grinder: the smaller of the contact force on it and the net force at the wrist.
+            wrist=row["wrist_N"] if f[0]>0. else 0.
+            forces.append([min(f[0],wrist),f[1],f[0],wrist])
             if len(forces)==3:
-                for j in range(2): peak[j]=max(peak[j],statistics.median(v[j] for v in forces))
+                for j in range(4): peak[j]=max(peak[j],statistics.median(v[j] for v in forces))
     if last is None:
         return {"success":False,"predicates":{"record":{"ok":False}},"stages":stages,"tolerances":TOL}
     predicates={}
@@ -107,7 +109,8 @@ def verify(ep_dir):
         g["ok"]=bool(g["ok"] and stages[i]["ok"])
         predicates[f"{i+1:02d}_"+STAGES[i].replace(" ","_")]=g
     predicates["10_contact_limits"]={"ok":peak[0]<=100 and peak[1]<=50,
-                                     "grinder_peak_median_N":peak[0],"lid_peak_median_N":peak[1]}
+                                     "grinder_peak_median_N":peak[0],"lid_peak_median_N":peak[1],
+                                     "grinder_contact_only_N":peak[2],"wrist_while_on_grinder_N":peak[3]}
     predicates["11_off_floor"]={"ok":floor is None,"first_violation":floor}
     p0=hold[0]["parts"]; largest_shift=largest_angle=0.; released=True
     for row in hold:

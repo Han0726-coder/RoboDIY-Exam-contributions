@@ -24,7 +24,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"axis_mm": 2.0, "floor_mm": 1.0, "tilt_deg": 3.0, "beam_deg": 10.0, "fall_mps": 0.05, "out_of_rack_mm": 20.0,
-       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.25}   # a touch: a little less than the cuvette's weight (0.29 N)
 STAGES = ["cuvette out of the rack", "cuvette in the holder", "done"]
 PARTS = ("cuvette",)
 
@@ -51,11 +51,11 @@ def in_holder(row, spec):
 
 
 def robot_on(row):
-    """Contact pairs of the robot (or its tool) with the cuvette that carry a force (> 5 mN)."""
+    """Contact pairs of the robot (or its tool) with the cuvette that count as a touch."""
     keys = []
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if "cuvette" in k.split("|") and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if "cuvette" in k.split("|") and ("tool:" in k or "robot:" in k) and ff > TOL["touch_N"]:
             keys.append(k)
     return keys
 
@@ -97,7 +97,7 @@ def verify(ep_dir):
             hold_ok = False; bad = {"t": r["t"], "in_holder": in_holder(r, spec)["ok"], "contacts": robot_on(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if "cuvette" in k.split("|") and "floor" in k and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    if set(k.split("|")) == {"cuvette", "floor"} and isinstance(v, dict) and v.get("F", 0.0) > TOL["touch_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

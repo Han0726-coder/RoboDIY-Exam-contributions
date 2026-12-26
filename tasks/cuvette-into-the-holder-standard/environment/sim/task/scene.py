@@ -8,7 +8,7 @@ clear (the optical windows), the other two frosted. The spectrometer's sample ho
 its top face; the beam crosses it along the spectrometer's x axis. Seated on the holder's floor, the cuvette ends a few
 millimetres below the spectrometer's top face: the stock fingers, which can hold it only by its outside, cannot follow it
 down, and a quartz cuvette let fall into the holder cracks. How deep the holder is (where the cuvette's top ends: 4-10 mm
-below the face) is hidden.
+below the face) is hidden: the cameras see only the well's top 12 mm, below that it is drawn as a black floor.
 
 Coordinates: metres, Z up; bench top z = 0.80, robot base on a riser plate at z = 0.812. Everything a part can touch is
 a real PhysX collider (bench, rack: boxes around its wells, spectrometer: boxes around its holder well, cuvette: four
@@ -50,6 +50,8 @@ RACK = (0.100, 0.030, 0.020)                  # cuvette rack: x (along its wells
 RACK_HOLE, RACK_FLOOR, RACK_PITCH = 0.0136, 0.005, 0.024
 SPEC_BOX = (0.300, 0.240, 0.100)              # spectrometer body: x (the beam), y, height
 WELL, WELL_X = 0.0140, -0.075                 # the holder's well: square opening, its place along the body's x
+SHADE = 0.012                                 # visual only: how deep the cameras see into the well (deeper than any seated cuvette's top)
+JOINT = 0.040                                 # visual only: the joint line round the spectrometer's body, above the bench
 
 
 def _rot(yaw_deg, x, y):
@@ -156,7 +158,7 @@ def build_scene(A, spec, backdrop=True):
 
 
 # --------------------------------------------------------------------------------------------------- the task parts
-def _block_with_hole(A, P, name, hx, hy, z0, z1, size_xy, hole, mat, pm, offset=.0003, visual=True):
+def _block_with_hole(A, P, name, hx, hy, z0, z1, size_xy, hole, mat, pm, offset=.0003, visual=True, collide=True):
     """Four boxes (in the parent xform's frame) around a square hole of side `hole` centred at (hx, hy) inside a block
     whose footprint is size_xy centred on (0, 0), from z0 to z1."""
     X, Y = size_xy; h = hole / 2; hz = z1 - z0; zc = (z0 + z1) / 2
@@ -165,7 +167,8 @@ def _block_with_hole(A, P, name, hx, hy, z0, z1, size_xy, hole, mat, pm, offset=
     for k, c, sz in parts:
         if visual:
             A.box(f"{P}/{name}{k}", (c[0], c[1], zc), (sz[0], sz[1], hz), mat, .0004)
-        A.collider_box(f"{P}/{name}{k}Col", (c[0], c[1], zc), (sz[0], sz[1], hz), pm, offset)
+        if collide:
+            A.collider_box(f"{P}/{name}{k}Col", (c[0], c[1], zc), (sz[0], sz[1], hz), pm, offset)
 
 
 def add_task(A, spec):
@@ -178,13 +181,17 @@ def add_task(A, spec):
     pm_s = A.pmat("spec_abs", .45, .4); pm_w = A.pmat("holder_alu", .3, .25)
     PS = ROOT + "/Spectrometer"
     A.xform(PS, (sx, sy, BT), syaw)
-    # body (visual = colliders): below the holder's floor a full block, around the well four boxes
-    A.box(PS + "/Base", (0, 0, zf / 2), (SX, SY, zf), shell, .004)
+    # body: below the holder's floor a full block, around the well four boxes. Drawn with the joint at JOINT, the same for
+    # every seed: its line runs round the outside and would show how deep the holder is
+    A.box(PS + "/Base", (0, 0, JOINT / 2), (SX, SY, JOINT), shell, .004)
     A.collider_box(PS + "/BaseCol", (0, 0, zf / 2), (SX, SY, zf), pm_s, .0003)
-    _block_with_hole(A, PS, "Body", WELL_X, 0.0, zf, SZ, (SX, SY), WELL, shell, pm_w)
-    # the sample port: a dark square plate round the well, the beam marks along the body's x, the well's black walls
-    A.box(PS + "/Port", (WELL_X, 0, SZ + 0.0002), (0.060, 0.060, 0.0004), black, .0001)
-    A.box(PS + "/PortHoleShade", (WELL_X, 0, SZ + 0.0003), (WELL + 0.0004, WELL + 0.0004, 0.0002), A.mat("WellDark", (.01, .01, .012), .9), .00005)
+    _block_with_hole(A, PS, "Body", WELL_X, 0.0, JOINT, SZ, (SX, SY), WELL, shell, pm_w, collide=False)
+    _block_with_hole(A, PS, "Body", WELL_X, 0.0, zf, SZ, (SX, SY), WELL, shell, pm_w, visual=False)
+    # the sample port (visual): a dark square plate open at the well, lining its walls, the beam marks along the body's x;
+    # a black floor SHADE below the face keeps the holder's depth out of the colour and depth images
+    A.xform(PS + "/Port", (WELL_X, 0, 0))
+    _block_with_hole(A, PS + "/Port", "Plate", 0.0, 0.0, SZ - SHADE, SZ + 0.0004, (0.060, 0.060), WELL - 0.0002, black, None, collide=False)
+    A.box(PS + "/PortHoleShade", (WELL_X, 0, SZ - SHADE), (WELL + 0.0004, WELL + 0.0004, 0.0002), A.mat("WellDark", (.01, .01, .012), .9), .00005)
     for s in (-1, 1):
         A.box(PS + f"/BeamMark{'N' if s < 0 else 'P'}", (WELL_X + s * 0.020, 0, SZ + 0.00045), (0.012, 0.003, 0.0002), orange, .00005)
         A.box(PS + f"/BeamTip{'N' if s < 0 else 'P'}", (WELL_X + s * 0.0275, 0, SZ + 0.00045), (0.003, 0.007, 0.0002), orange, .00005)
@@ -220,7 +227,9 @@ def add_task(A, spec):
     prim = S.rigid(A, PARTS["cuvette"], (cx, cy, c["bottom_z"]), c["yaw_deg"], CUV_MASS)
     UsdPhysics.MassAPI(prim).CreateDiagonalInertiaAttr(Gf.Vec3f(CUV_I, CUV_I, CUV_I))
     UsdPhysics.MassAPI(prim).CreateCenterOfMassAttr(Gf.Vec3f(0.0, 0.0, CUV_H * 0.45))
-    quartz = A.mat("CuvetteQuartz", (.82, .92, .96), .03, opacity=0.35)
+    # nothing here has an opacity below 1: the renderer draws such surfaces over nearer opaque ones (the frosted faces, the
+    # spectrometer). A clear face is therefore drawn as its edges only; one sees through it to the sample
+    quartz = A.mat("CuvetteQuartz", (.45, .68, .78), .1)
     frost = A.mat("CuvetteFrost", (.93, .94, .94), .85)
     pm_c = A.pmat("cuvette_quartz", c["mu"], c["mu"] - .05)
     o = CUV / 2 - CUV_W / 2
@@ -228,10 +237,15 @@ def add_task(A, spec):
              ("FrostN", (0, -o, CUV_H / 2), (CUV - 2 * CUV_W, CUV_W, CUV_H), frost), ("FrostP", (0, o, CUV_H / 2), (CUV - 2 * CUV_W, CUV_W, CUV_H), frost),
              ("Floor", (0, 0, CUV_W / 2), (CUV - 2 * CUV_W, CUV - 2 * CUV_W, CUV_W), quartz)]
     for nm_, cc, sz, m in walls:
-        A.box(PARTS["cuvette"] + "/" + nm_, cc, sz, m, .0002)
+        if nm_.startswith("Clear"):
+            for k, y, z, w, h in (("E0", -o, CUV_H / 2, CUV_W, CUV_H), ("E1", o, CUV_H / 2, CUV_W, CUV_H),
+                                  ("Bottom", 0, CUV_W / 2, CUV - 2 * CUV_W, CUV_W), ("Top", 0, CUV_H - CUV_W / 2, CUV - 2 * CUV_W, CUV_W)):
+                A.box(PARTS["cuvette"] + "/" + nm_ + k, (cc[0], y, z), (CUV_W, w, h), m, .0002)
+        else:
+            A.box(PARTS["cuvette"] + "/" + nm_, cc, sz, m, .0002)
         A.collider_box(PARTS["cuvette"] + "/" + nm_ + "Col", cc, sz, pm_c, .0002)
     A.box(PARTS["cuvette"] + "/Sample", (0, 0, CUV_W + 0.0125), (CUV - 2 * CUV_W - 0.0002, CUV - 2 * CUV_W - 0.0002, 0.025),
-          A.mat("SampleBlue", (.25, .45, .85), .1, opacity=0.5), .0001)
+          A.mat("SampleBlue", (.10, .25, .80), .3), .0001)
     return {"spectrometer": PS, "rack": PR, "cuvette": PARTS["cuvette"]}
 
 
@@ -319,7 +333,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

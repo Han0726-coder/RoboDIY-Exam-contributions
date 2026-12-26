@@ -15,8 +15,8 @@ with four counterbored holes at its corners.
 
 A **hex-head screw** sits in the plate 30 mm off its centre: six flats 8.0 mm across and **3.5 mm tall**, their
 underside **1.0 mm above** the plate's top face with a bearing face filling that gap, so the top of the head stands
-4.5 mm proud. The size across flats, the head's height and that gap are published; the bearing of one flat varies per
-scene and is reported, and a hex repeats every 60°.
+4.5 mm proud. The size across flats, the head's height and that gap are in the instruction; the bearing of the flats
+varies per scene (the privileged mode reports it), and a hex repeats every 60°.
 
 That 1.0 mm is not cosmetic. Flush colliders between a static body and an articulation link jitter, and
 `loosen-recessed-hex-bolt` puts the same 1.0 mm under its own hex for the same reason. The bearing face itself is
@@ -24,7 +24,7 @@ visual: what stops a socket lowered too far is the **plate**, which the socket's
 while its cavity is 6.0 mm deep.
 
 Over the screw reaches a **ledge**: a steel shelf 150 mm long and only **60 mm wide**, 8 mm thick, carried by **one
-upright** at the plate's −x end and cantilevered so that it covers the screw, open on its +x, +y and −y sides.
+upright** at the shelf's own −x end (37 to 65 mm from the screw's axis) and cantilevered so that it covers the screw, open on its +x, +y and −y sides.
 Its underside sits **38 mm** above the screw head's top face and that height is **published**: it is the premise,
 not the secret. What is hidden is how far the shelf reaches past the screw (55–83 mm). Beyond its near edge
 stands a **wall** 16 mm thick and 120 mm tall; the gap from that edge across to the wall is the second hidden
@@ -32,10 +32,11 @@ length (155–175 mm). The shelf is narrow for a reason given in §3.
 
 Declared mechanism: **the thread**. The screw is the link of a fixed-base articulation; a revolute joint on its axis
 carries an angular drive with zero stiffness, damping 100 N·m·s/deg and a torque limit equal to the thread's friction
-torque (0.35–0.60 N·m, reported in `observe()`), plus a one-sided stop 0.3° past the seat in the tightening
+torque (0.35–0.60 N·m; the privileged `observe()` reports it), plus a one-sided stop 0.3° past the seat in the tightening
 direction.
 **No axial travel is modelled**: there is no pitch, the screw turns in place, and removal is neither possible nor
-judged. Which way it loosens is reported, not hidden.
+judged. Which way it loosens differs from seed to seed: the privileged mode reports it, in the standard mode the screw
+shows it (it does not turn the other way).
 
 ## 2. Goal sentence
 "Turn the hex-head screw in the bracket plate one full turn in its loosening direction."
@@ -53,14 +54,14 @@ The second half is **measure then print**, and it rests on the arm's length bein
 
 - how far the shelf reaches past the screw, 55–83 mm, sets the **shortest** arm that gets the hand out from under it
 - how wide the channel from that edge across to the wall is, 155–175 mm, sets the **longest** arm the fixture allows
-- and a third bound, **published**, is the robot's own: past a **132 mm** arm it cannot hold the run-in pose at all,
-  so `channel.arm_window_mm` reports the lesser of the fixture's upper bound and this one. On 96 of 202 seeds it is
-  the robot's bound that binds, which is why it is published rather than left to be discovered: a solver cannot
+- and a third bound, **stated in the instruction**, is the robot's own: past a **132 mm** arm it cannot hold the run-in
+  pose at all (`channel.arm_window_mm` in the scene's spec, which no mode reports, is the lesser of the fixture's upper
+  bound and this one). On 96 of 202 seeds it is the robot's bound that binds, which is why it is published rather than left to be discovered: a solver cannot
   measure it with a stop, and an unpublished bound would make those seeds unsolvable from what the task reports.
 
 Measured over 202 seeds, the shortest arm some seed demands is 123.2 mm and the longest another allows is 107.7 mm,
-so **no single arm length works everywhere** and nothing can be printed before both lengths are
-measured. The narrowest window any seed leaves is 8.6 mm wide, 2.2× the 4 mm pitch of the reference ladder.
+so **no single arm length works everywhere** while the hand is lower than the wall's top. (A tool that
+reaches more than about 107 mm below the hand keeps the hand above shelf and wall; then only its column has to pass between them.) The narrowest window any seed leaves is 8.6 mm wide, 2.2× the 4 mm pitch of the reference ladder.
 Both figures moved the unfavourable way in round nineteen, from 134.5/111.5 and 11.5 mm, when the robot's own
 132 mm bound began to be published and the hidden reach was narrowed to 55–83 mm so that no seed's lower bound
 could cross it. The 15.5 mm that still separates the two is what makes the measurement necessary; the price of
@@ -155,7 +156,7 @@ So: same fastener, same drive, and the tool a solver prints for one is useless f
 that as one idea submitted twice, this task is the one to drop — it is the newer of the two.
 
 ## 4. Why the stock gripper fails (measured)
-Stated honestly: reach is not the problem and grip is not the problem. The closed fingertips are 18 × 26 mm and the
+Stated honestly: reach is not the problem and grip is not the problem. The closed fingertips are 18 × 30 mm and the
 head is 8 mm across flats, so the fingers cannot close on the flats without the ledge taking the hand first, and
 nothing of them keys into a hex — but that alone would be answered by printing a socket, which is what the other
 recessed-fastener tasks need. The binding fact is the 113 mm the hand needs above the screw against the 38 mm the
@@ -163,8 +164,7 @@ ledge leaves, which no shaft length changes.
 
 `controls/stock_only.py` (the stock fingers' best attempt, graded 0) and `controls/straight_driver.py` (a printed
 hex socket of exactly the right size on the screw's own axis — the tool every other task in this family would want,
-and the same cup the reference uses, only mounted straight) both record their measurements here once the gate has
-run. The second is the sharper of the two: its socket is *right*, and it still cannot be used.
+and the same cup the reference uses, only mounted straight) are measured in §11. The second is the sharper of the two: its socket is *right*, and it still cannot be used.
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 3 printed designs per episode (60 s charged on the first mount of each). The
@@ -176,53 +176,58 @@ is required.
 ## 6. Reference solution
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
 
-**It solves 14 of 20 held-out seeds.** That is the number to hold this task to, not the gate: the gate runs every
+**Before platform 0.5.0 it solved 14 of 20 held-out seeds.** That is the number to hold this task to, not the gate: the gate runs every
 one of its six episodes on the public seed (`run.py:279`), so it cannot speak for any other scene. The per-seed
 table, the three failure mechanisms and the one failure that is a defect in the reference rather than in the task
 are at the end of §11.
 
 ## 7. Success predicates
-Eight, all of which must hold; the same numbers as instruction.md.
+Ten, all of which must hold; the same numbers as instruction.md.
 - `screw_loosened` — the screw's net rotation in its loosening direction is ≥ **360°**. The scene module signs this
   per seed, so a positive number is always the loosening direction
-- `turned_by_the_tool` — of that rotation, ≥ 360° must have advanced **while a robot or tool contact was bearing on
-  the screw above 0.5 N**. Rotation that advances with nothing touching the screw is not credited. The thread has a
-  friction torque and no pitch, so a screw nudged by a stray contact would otherwise count
+- `turned_by_the_tool` — of that net rotation, ≥ 360° must have advanced **while a robot or tool contact was bearing on
+  the screw above 0.5 N**, with the tool's working point at least half the flats' height below the top of the head. Rotation that advances with nothing touching the screw is not credited. The thread has a
+  friction torque and no pitch, so a screw nudged by a stray contact would otherwise count. Judged is the smaller of the
+  credited forward sum and the net rotation less the uncredited forward sum, so degrees wound back do not count twice
 - `not_wound_back` — the longest unbroken run in the *tightening* direction is ≤ **20°**. Small reversals are the
   seat's own stop and the tool re-indexing between sweeps; a large one means the count was padded by winding back and
   re-loosening
-- `ledge_undamaged` — ≤ **120 N** of robot/tool load on the ledge, as the median of 3 consecutive 30 Hz samples
-  (a 0.1 s window), never an instantaneous reading
-- `plate_undamaged` — ≤ **120 N** on the bracket plate, same 0.1 s median
-- `released` — no robot or tool contact on the screw at the end
+- `ledge_undamaged` — the robot and its tool never press on the ledge (shelf and upright) with more than **120 N**: the
+  push on it (`N` of the contact rows, averaged over 1/30 s, added up over the pairs), as the median over any 0.1 s
+- `wall_undamaged` — the same on the wall, **120 N**
+- `plate_undamaged` — the same on the bracket plate, **120 N**
+- `released` — no robot or tool contact of 0.5 N or more on the screw at the end
 - `still` — the screw under **0.10 rad/s**
 - `held_released_and_still` — turned, released and still at every sample of the last ≥ **1.0 s**
 - `physics_integrity` — the screw dynamic, the thread the only declared joint referencing it, no pose writes after
   reset
 
 ## 8. Stages
-1. **driver under the ledge** — the TCP is ≥ 2.0 mm below the ledge's underside: the tool is in the gap at all
-2. **socket on the flats** — a robot/tool contact bears on the screw above 0.5 N
+1. **driver under the ledge** — the TCP is under the shelf, ≥ 2.0 mm below its underside: the tool is in the gap at all
+2. **socket on the flats** — a robot/tool contact bears on the screw above 0.5 N, with the TCP at least half the
+   flats' height below the top of the head
 3. **screw turned one full turn** — 360° in the loosening direction
 4. **done** — every predicate holds
 
 ## 9. What varies between seeds
 - How far the shelf reaches past the screw, **55–83 mm** (hidden), drawn continuously — the arm's lower bound
 - The channel's width from that edge to the wall, **155–175 mm** (hidden), drawn independently — the fixture's
-  upper bound. `channel.arm_window_mm` reports the lesser of it and the robot's own **132 mm** bound, which is
-  **fixed and published** (`channel.arm_ceiling_mm`) and binds on 96 of 202 seeds
+  upper bound. The robot's own **132 mm** bound is fixed, stated in the instruction, and binds on 96 of 202 seeds
 - The headroom under the shelf is fixed at **38 mm** and **reported**: it denies the screw's axis to any coaxial
   driver, which is the task's premise, and it is no longer what has to be discovered
-- The thread's friction torque, 0.35–0.60 N·m, and which way it loosens — both **reported**, not hidden
-- The bearing of one of the head's flats, 0–60° (a hex repeats every 60°), reported
-- The plate's position (±20 mm) and yaw (±10°)
+- The thread's friction torque, 0.35–0.60 N·m, and which way it loosens — reported in the privileged mode
+- The bearing of one of the head's flats, 0–60° (a hex repeats every 60°), reported in the privileged mode
+- The plate's position (±20 mm) and yaw (±10°), reported in the privileged mode
+
+The fixed cameras do not follow the seed: `gap` looks in from the open side, level with the ledge's underside, and shows
+the screw, the shelf's near edge and the wall; `top` looks under the shelf's long side at the head.
 
 ## 10. Assets and licences
 Own geometry (table, pedestal, bracket plate, screw, ledge, walls, floor) authored in `scene.py`. From the platform
 image: the Franka (Apache-2.0); ambientCG Metal009 and Metal029 (CC0); NVIDIA Skies `autoshop_01_4k.hdr` (NVIDIA
 Isaac Sim additional software and materials terms).
 
-### Three faults found by running the measurement against the geometry, not by reading it
+### Faults found by running the measurement against the geometry, not by reading it
 
 The reference's first measurement was designed, read twice, and sent to a GPU without anything ever checking that
 it measures: the local stand-in answered every `move_hand` with "reached", so a probe that began on the wrong side
@@ -249,19 +254,16 @@ stands on the bench. And `_lbox` rotated each fixture's *position* by the seed's
 axis-aligned, so the published `yaw_deg` was a number the geometry did not honour -- a solver probing along the
 reported heading would have met a face square to the world. The fixtures are now children of one yawed frame.
 
-### The station will not take a long lateral tool back
+### The station's opening is wider here than usual
 
-`request_tool` drives the HAND to the centre of the station's opening, which is 250 x 150 mm, and it chooses the
-yaw itself from +-90 (`env.py:686`). A flange tool whose working point is more than about 125 mm to the side of
-the hand therefore cannot be handed back at all: the insertion is blocked and the call returns
+The hand goes into the station turned by 90°, so a tool may reach only half the opening less 3 mm to each side of the
+hand. The usual 250 × 150 mm lets 122 mm out along the tool's y: an arm of 115 mm with its socket. But the shortest arm
+that clears the shelf is up to 123 mm, so on about a third of the seeds no admissible arm could be mounted at all, and
+before platform 0.5.0 a tool that was too wide jammed in the opening. This task's station is **320 × 150 mm**: 157 mm
+along y (72 mm along x), which lets every arm up to the robot's 132 mm in and out. `./robot spec` reports the reach.
 
-> the hand could not be driven into the tool station (motion failed); tool unchanged
-
-which is what two real episodes returned, after which the reference kept the wrong arm and swept with it. The
-driver rungs are 100-132 mm, so **mounting one is a one-way move** -- which is fine, because it is the last swap.
-What is not fine is measuring with one. The reference therefore prints a 60 mm **feeler** first: the same bit on a
-short arm, carrying a thin probe plate whose own face is the TCP, so the station can still take it back. Measuring
-with a rung meant the measurement could never be acted on.
+The reference measures with a 60 mm **feeler**: the same bit on a short arm, carrying a thin probe plate whose own face
+is the TCP.
 
 This is also why nothing on either tool reaches past its working point. With the feeler's post overhanging the probe
 by 6 mm, the feeler read the wall -- tall enough to reach the post -- 6.3 mm near, while reading the shelf -- short
@@ -407,19 +409,25 @@ exactly at its socket's own outer flat, so the widest thing on the tool is the w
   **empty on 153 of 203 seeds**: for three quarters of its own seed set the task was unsolvable.
   With the channel at 155–175 mm and the clearance read from the asset, the window is a guarantee rather than a
   hint — `arm · cos(bearing) < reach + channel − 104` is worst at bearing 0, which is where the bound is set, so
-  no arm inside the window can reach the wall at any bearing. The reference still walks the sector unloaded with a
+  an arm inside the window with 3 mm to spare clears the wall at every bearing (a corner of the hand comes up to
+  2.4 mm nearer a few degrees off). The reference still walks the sector unloaded with a
   60 N guard, because the **wrist's** travel is genuinely unknown, but a contact stop on that walk is now reported
   as a bug rather than absorbed as one limit of three.
   What made all of this findable at all: **every over-cap row in round eight was in flight under an unguarded
   command; no guarded move exceeded 120 N all episode.**
+- **Friction on the head's top face does not turn the screw.** The depth condition of `turned_by_the_tool` reads the TCP,
+  which the solver declares, so a pad with its TCP below its face would meet it. Tried with a TPU pad and a TPU ring at up
+  to about 230 N, on 0.443 and 0.355 N·m threads: 0°. `controls/pad_on_top.py` keeps the attempt.
 - **What each control actually did at the gate, measured, including the part its docstring does not
   claim.** A control has to score 0 *for the reason it states*; "scored 0" is not the same thing, and
   this task has already been bitten by that — the gate's own test is `reward == 0.0 and not
   infra_error`, which **a crash satisfies**, and `blind_arm` once crashed at its gate and was recorded
   as a pass. So here is the whole picture of the 2026-12-21 gate rather than the two predicates each
-  docstring names. Forces are the **0.1 s window median the predicate judges**, with the raw
+  docstring names. Forces are the **0.1 s window median the predicate judged then** (`F`, all contact forces added up;
+  since platform 0.5.0 it judges the push `N`, which reads lower), with the raw
   single-row peak after the slash; this card used to print the peaks alone, which reads as four times
-  worse than what is actually judged.
+  worse than what is actually judged. Stage 1 did not yet ask that the TCP is under the shelf; with that rule
+  `blind_arm` and `stock_only` reach 0/4.
 
   | | stages | screw turned | ledge N | wall N | plate N | prints | actions |
   |---|---|---|---|---|---|---|---|
@@ -557,7 +565,8 @@ exactly at its socket's own outer flat, so the widest thing on the tool is the w
   paying. **That is a defect in the reference, not in the task**, and the task's own predicate is what
   caught it.
 
-- **The scene sets `IK_SMOOTH = True`, and that flag is why the socket stops falling through the plate.**
+- **Before platform 0.5.0 the flag `IK_SMOOTH = True` stopped the socket from falling through the plate; since then it
+  has no effect, because every straight move is planned before it starts.**
   Lula's inverse kinematics occasionally returns a solution on a different null-space branch: the hand
   arrives at the commanded pose, but by a path through a 13–24° commanded-joint step. On seed 40 all
   thirteen plate loads over 50 N fell within 0.2 s of such a step, four of them on the same frame

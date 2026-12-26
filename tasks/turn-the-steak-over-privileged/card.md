@@ -10,7 +10,7 @@
 
 ## 1. Scenario
 A skillet (the task's own: a 64-gon floor prism 280 mm across, 48 convex wall sectors flaring to 324 mm at 40 mm, a handle
-toward +x; 1.8 kg, μ 0.35, combine `min`; a free body) on a burner of the cooking island (base z 0.8845). A thick round
+toward +x; 1.8 kg, μ 0.35, combine `min`; a free body) on a burner of the cooking island (base z 0.8745). A thick round
 steak (the task's own: one convex hull, 110 mm across, 25 mm thick, 4 mm chamfers; 260 g, μ 0.6), its seared face (its
 local bottom face, brown) down. The arm stands on a 0.24 × 0.24 m pedestal at (−3.60, −13.04), base z = 0.86, facing +y;
 the tool station is at (−2.90, −13.20). No declared mechanism: the turn is plain rigid-body physics. Inspired by SwapBot
@@ -39,7 +39,8 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 ## 7. Success predicates
 Turned over (the raw face's normal > 155° from up), flat in the skillet (centre ≤ floor radius − 30 mm from the axis,
 lowest point ≤ 6 mm above the floor), stayed in the skillet (touched only the skillet, the robot and its tools), skillet in
-place (< 30 mm, never > 5°), released and still for the last ≥ 1 s, physics integrity.
+place (always < 30 mm from its first place, never > 5°), released and still for the last ≥ 1 s, physics integrity. A touch
+counts from 0.5 N: the simulator also lists near pairs with 0 N, such as the steak and the stove through the 4 mm floor.
 
 ## 8. Stages
 Steak lifted (its centre 30 mm above the floor) → past vertical → turned over and flat in the skillet → done.

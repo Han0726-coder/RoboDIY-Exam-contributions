@@ -27,12 +27,13 @@ to the agent. This differs from a single tube extraction against a breakable joi
 
 ## 4. Why the stock gripper fails (measured)
 On the public layout, even the narrowest projection of the five target centres spans 135.2 mm.
-The stock jaws open to 80 mm. During the group attempt, the hand rose 99.7 mm while all five
+The stock jaws open to 80 mm. During the group attempt, the hand rose 100 mm while all five
 bases stayed on the rack floor. Moving the samples individually eventually filled five wells,
 but broke the 5 mm limit on height differences during transfer.
 
-A printed control lifted all five together and reached the receiver. When the hand withdrew,
-one sample rose about 110 mm with it. Only three met the final seating conditions.
+A printed control with flat tongues lifted all five together and carried them to the receiver. While it lowered
+them, four tipped over onto the rack. The fifth rose about 120 mm with the hand when it withdrew. None was
+seated at the end.
 
 ## 5. Tool structure
 Open set. The station opening is 380 × 270 mm. Both reference runs used one print and one
@@ -41,12 +42,13 @@ or motion that meets the same conditions.
 
 ## 6. Reference solution
 The private package contains the program, designs and procedure. Both public reference runs
-seated all five samples. The maximum vertical spread through arrival was 0.46 mm in each run.
+seated all five samples. The maximum vertical spread through arrival was 0.11 mm in each run.
 The same program also passed all ten additional layouts tested.
 
 ## 7. Success predicates
 Scoring uses the simulator record at 30 Hz. The vertical axis is world +z. Bottom and top centres are
-the centre of the circular base and the centre of the flat cap roof, respectively. Check all samples, including the final hold.
+the centre of the circular base and the centre of the flat cap roof, respectively. Every recorded row counts,
+including the final hold.
 
 - All 25 containers start upright at their assigned well centres, with top and bottom centres within
   2.5 mm of their seated reference points. Throughout the run, both ends of each blue container
@@ -54,11 +56,11 @@ the centre of the circular base and the centre of the flat cap roof, respectivel
 - Transfer the five red containers together. They must first clear the source deck with all five
   bottom centres above deck level. They must also arrive together above five different receiving wells,
   in any order. A bottom centre is aligned when it projects within half the receiving well width of a
-  well centre. Arrival is the first sample of the final uninterrupted alignment of all five with distinct
+  well centre. Arrival is the first row of the final uninterrupted alignment of all five with distinct
   wells, starting above deck level. The two decks are at the same height.
 - From the start through arrival, the highest and lowest red bottom centres must differ by at most 5 mm.
   From clearance through arrival, all five must stay above deck level and must not be set down en route.
-  A set-down is a recorded sample where a red container meets the stillness limits below and touches
+  A set-down is a recorded row where a red container meets the stillness limits below and touches
   another surface without a connection to the robot, directly or through other red containers. For this
   check, a connection means positive recorded contact with the arm or tool, or a vacuum seal. Contacts
   between red containers can transmit that connection. After arrival, lowering need not be synchronous.
@@ -66,9 +68,10 @@ the centre of the circular base and the centre of the flat cap roof, respectivel
   Its bottom centre must be within 7.5 mm horizontally of the well centre and within 1 mm vertically of
   the well floor. Its axis must be within 5 degrees of upright.
 - During that same second, release all 25 containers. No attached part and no robot or tool contact
-  above 0.005 N with a container. This is a release check only. Each container must move at most
-  3 mm/s and rotate at most 0.05 rad/s. Both speed checks use the distance and shortest rotation between
-  consecutive recorded poses divided by elapsed time. Gravity and rigid body physics remain active.
+  above 0.17 N with a container (just under the weight of the lightest one). This is a release check only.
+  Each container must move at most 3 mm/s and rotate at most 0.05 rad/s. Both speed checks use the distance
+  and shortest rotation between consecutive recorded poses divided by elapsed time. Gravity and rigid body
+  physics remain active.
 
 ## 8. Stages
 Five clear together, five seated, done. The final stage requires every predicate, including physical integrity.
@@ -87,4 +90,4 @@ Franka, SimReady stool and bin and the surgery HDRI from its simulator image.
 ## 11. Risks
 A handle can obscure nearby caps. A successful lift alone does not establish that the
 containers will stay aligned when the spacing changes or that all five will release cleanly.
-The printed control illustrates this risk at withdrawal.
+The printed control illustrates this risk at the receiver.

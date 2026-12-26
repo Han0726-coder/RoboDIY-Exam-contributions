@@ -20,7 +20,7 @@ robot = "Franka Panda, two arms, fixed bases"
 diy = 1                                   # designs the reference solution prints (the hook, once on each arm)
 tool_changes = 2                          # tool changes in the reference solution (one per arm)
 stages = ["pot lifted", "over the trivet", "on the trivet", "done"]
-hidden_property = ["the full pot's mass (5.0-5.8 kg)", "what one handle's rivets hold (40-47 N)"]
+hidden_property = ["the full pot's mass, handles included (5.8-6.6 kg)", "what one handle's rivets hold (40-47 N)"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 600                        # simulated seconds per episode
 workspace_bounds = { x = [-0.40, 0.95], y = [-1.10, 1.10], z = [0.795, 1.55] }   # as the scene's workspace(spec)

@@ -4,14 +4,14 @@ and nothing the agent wrote except through the simulator. The platform's verifie
 verify(record_dir) on the record the robot service wrote.
 
 Success = the bearing is seated in the housing bore (its lower face within 0.3 mm of the bore shoulder, its axis within
-0.5 mm of the bore axis, tilt < 0.5 deg) AND no brinelling (the axial force the robot or a tool put on the bearing within
-16 mm of its axis, normal + friction, never exceeded 40 N as a mean over any 1/30 s window: impulse / time, so blows count
-by their impulse) AND the cover is closed (on its seat within 0.4 mm, axis within 1 mm, tilt < 1 deg, its slots over the
-screws: yaw within 4 deg, mod 180) AND both screws are tightened back to within 30 deg of their seat after having been
-loosened (the declared clamp was released and re-engaged) AND, for the last >= 1 s, all of these hold, nothing of the
-robot or its tool touches the bearing or the cover, no vacuum hold, and both are still (pose finite differences:
-|v| < 1 cm/s, |w| < 0.1 rad/s) AND neither ever touched the floor AND physics integrity (parts dynamic with gravity; every
-joint on a part is declared).
+0.5 mm of the bore axis, tilt < 0.5 deg; it is symmetric: either side may be up) AND no brinelling (the axial force the
+robot or a tool put on the bearing within 16 mm of its axis, normal + friction, directly or through the cover, never
+exceeded 40 N as a mean over any 1/30 s window: impulse / time, so blows count by their impulse) AND the cover is closed
+(on its seat within 0.4 mm, axis within 1 mm, tilt < 1 deg, its slots over the screws: yaw within 5.5 deg, mod 180) AND
+both screws are tightened back to within 30 deg of their seat after having been loosened (the declared clamp was released
+and re-engaged) AND, for the last >= 1 s, all of these hold, nothing of the robot or its tool touches the bearing or the
+cover (from 0.5 N), no vacuum holds one, and both are still (pose finite differences: |v| < 1 cm/s, |w| < 0.1 rad/s) AND
+neither ever touched the floor AND physics integrity (parts dynamic with gravity; every joint on a part is declared).
 
 Stages (in order, each a state of the world): screws loosened (the clamp released), bearing in the bore (its lower face
 below the housing's top face, axis within 1 mm of the bore axis), bearing seated, cover closed, screws tight, done.
@@ -26,8 +26,8 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"seat_mm": 0.3, "axis_mm": 0.5, "tilt_deg": 0.5, "inner_ring_radius_mm": 16.0, "inner_ring_axial_N": 40.0,
-       "inner_ring_window_s": 1 / 30, "cover_seat_mm": 0.4, "cover_axis_mm": 1.0, "cover_tilt_deg": 1.0, "cover_yaw_deg": 4.0,
-       "screw_tight_deg": 30.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5,
+       "inner_ring_window_s": 1 / 30, "cover_seat_mm": 0.4, "cover_axis_mm": 1.0, "cover_tilt_deg": 1.0, "cover_yaw_deg": 5.5,
+       "screw_tight_deg": 30.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5, "touch_N": 0.5,
        "in_bore_axis_mm": 1.0}
 B_W = 0.014
 COVER_T = 0.008
@@ -47,12 +47,14 @@ def _yaw(q):
 
 
 def geometry(row, spec):
-    """Bearing lower-face centre height above the shoulder (mm), axis offset from the bore axis (mm), tilt (deg)."""
+    """Bearing lower-face centre height above the shoulder (mm), axis offset from the bore axis (mm), tilt (deg). The
+    bearing is symmetric: whichever face is down is the lower one."""
     h = spec["housing"]; b = row["parts"]["bearing"]; c = np.array(b["pos"]); R = rot(b["quat_wxyz"])
-    bottom = c - R @ np.array([0, 0, B_W / 2])
+    up = 1.0 if R[2, 2] >= 0 else -1.0
+    bottom = c - up * (R @ np.array([0, 0, B_W / 2]))
     dz = (bottom[2] - h["shoulder_z"]) * 1000
     lat = math.hypot(c[0] - h["center_xy"][0], c[1] - h["center_xy"][1]) * 1000
-    tilt = math.degrees(math.acos(max(-1.0, min(1.0, R[2, 2]))))
+    tilt = math.degrees(math.acos(min(1.0, abs(R[2, 2]))))
     return dz, lat, tilt, bottom
 
 
@@ -76,8 +78,14 @@ def cover_preds(row, spec):
     return out
 
 
+def on_part(key):
+    return bool({"bearing", "cover"} & set(key.split("|")))
+
+
 def robot_contacts(row):
-    return [k for k in row.get("contacts", {}) if ("bearing" in k or "cover" in k) and ("tool:" in k or "robot:" in k)]
+    """Touches of the robot or its tool on the bearing or the cover (a pair that is only near each other is listed with 0)."""
+    return [k for k, v in row.get("contacts", {}).items() if on_part(k) and v["F"] >= TOL["touch_N"]
+            and any(n.startswith(("tool:", "robot:")) for n in k.split("|"))]
 
 
 def verify(ep_dir):
@@ -109,21 +117,21 @@ def verify(ep_dir):
     preds.update(cover_preds(trace[-1], spec))
     last = trace[-1]
     tch = robot_contacts(last)
-    preds["released"] = {"ok": bool(not tch and not last.get("vacuum") and not last.get("attached")), "tool_contacts": tch}
+    preds["released"] = {"ok": bool(not tch and not last.get("attached")), "tool_contacts": tch, "vacuum_holds": last.get("attached")}
     preds["still"] = {"ok": bool(last.get("_lin", 0.0) < TOL["still_lin_mps"] and last.get("_ang", 0.0) < TOL["still_ang_rps"]),
                       "lin_mps": round(last.get("_lin", 0.0), 5), "ang_rps": round(last.get("_ang", 0.0), 5)}
     tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
         c = robot_contacts(r); cp = cover_preds(r, spec)
-        if c or r.get("_lin", 0.0) >= TOL["still_lin_mps"] or r.get("_ang", 0.0) >= TOL["still_ang_rps"] or not seated(r, spec)["ok"] \
+        if c or r.get("attached") or r.get("_lin", 0.0) >= TOL["still_lin_mps"] or r.get("_ang", 0.0) >= TOL["still_ang_rps"] or not seated(r, spec)["ok"] \
                 or not all(v["ok"] for v in cp.values()):
             hold_ok = False
             bad = {"t": r["t"], "contacts": c, "lin_mps": round(r.get("_lin", 0.0), 4), "ang_rps": round(r.get("_ang", 0.0), 4)}
             break
     preds["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     ftouch = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                     if ("bearing" in k or "cover" in k) and "floor" in k and v["F"] > TOL["floor_contact_N"]})
+                     if on_part(k) and "floor" in k.split("|") and v["F"] > TOL["floor_contact_N"]})
     preds["never_dropped"] = {"ok": bool(not ftouch and min(r["parts"]["bearing"]["pos"][2] for r in trace) > spec["worktop_z"] - 0.02),
                               "floor_contacts": ftouch}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])

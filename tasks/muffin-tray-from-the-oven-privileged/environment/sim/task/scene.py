@@ -155,7 +155,7 @@ def add_oven(A, spec):
     visual wires), the open door 2 mm below the rack (a collider), the control panel and elements (visual)."""
     o = spec["oven"]; ox, oy = o["front_x"], o["center_y"]; D, W, H = OVEN
     steel = A.mat("OvenSteel", (.70, .71, .72), .3, .85); black = A.mat("OvenBlack", (.06, .06, .07), .5)
-    inner = A.mat("OvenInner", (.30, .29, .28), .6, .3); glass = A.mat("OvenGlass", (.10, .12, .13), .05, 0.0, opacity=0.55)
+    inner = A.mat("OvenInner", (.30, .29, .28), .6, .3); glass = A.mat("OvenGlass", (.10, .12, .13), .05)   # opaque: a see-through one is drawn over the tray on it
     pm = A.pmat("oven_steel", .5, .45)
     P = ROOT + "/Oven"; z0 = BT + FEET; z1 = z0 + H; cx = ox + D / 2
     parts = [("Floor", (cx, oy, (z0 + BT + CAV_Z0) / 2), (D, W, BT + CAV_Z0 - z0), steel),
@@ -165,7 +165,11 @@ def add_oven(A, spec):
              ("SideR", (cx, oy - (CAV_Y + W / 2) / 2, (z0 + z1) / 2), (D, W / 2 - CAV_Y, H), steel)]
     for n_, c, sz, m in parts:
         A.box(P + f"/{n_}", c, sz, m, .002); A.collider_box(P + f"/{n_}Col", c, sz, pm, .0005)
-    A.box(P + "/Lining", (cx + WALL / 2, oy, BT + (CAV_Z0 + CAV_Z1) / 2), (D - WALL - 0.002, 2 * CAV_Y - 0.002, CAV_Z1 - CAV_Z0 - 0.002), inner, .002)
+    lx, lz, lt = cx, BT + (CAV_Z0 + CAV_Z1) / 2, 0.001   # the lining: 1 mm sheets on the cavity's walls (visual; the cavity is open)
+    for n_, c, sz in (("Back", (ox + D - WALL - lt / 2, oy, lz), (lt, 2 * CAV_Y, CAV_Z1 - CAV_Z0)),
+                      ("Floor", (lx, oy, BT + CAV_Z0 + lt / 2), (D - WALL - 0.010, 2 * CAV_Y, lt)), ("Ceiling", (lx, oy, BT + CAV_Z1 - lt / 2), (D - WALL - 0.010, 2 * CAV_Y, lt)),
+                      ("L", (lx, oy + CAV_Y - lt / 2, lz), (D - WALL - 0.010, lt, CAV_Z1 - CAV_Z0)), ("R", (lx, oy - CAV_Y + lt / 2, lz), (D - WALL - 0.010, lt, CAV_Z1 - CAV_Z0))):
+        A.box(P + f"/Lining{n_}", c, sz, inner, .0002)
     A.box(P + "/Panel", (ox - 0.001, oy - (CAV_Y + W / 2) / 2, (z0 + z1) / 2), (0.002, W / 2 - CAV_Y - 0.004, H - 0.02), black, .001)
     for k, zz in enumerate((z1 - 0.06, z1 - 0.13)):
         A.box(P + f"/Knob{k}", (ox - 0.010, oy - (CAV_Y + W / 2) / 2, zz), (0.018, 0.022, 0.022), black, .008)
@@ -347,7 +351,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "fingertip_width": 18, "fingertip_thickness": 15, "finger_width_further_up": 21, "finger_thickness_further_up": 24, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

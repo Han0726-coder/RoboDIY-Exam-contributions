@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/cook-tofu-then-cover-pan-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-10T04:21:14",
- "finished": "2026-12-10T04:47:18",
+ "started": "2026-12-25T20:18:40",
+ "finished": "2026-12-25T21:20:58",
  "machine": {
-  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.178.04\nNVIDIA RTX 6000 Ada Generation, 580.178.04",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
   "cpus": "32",
-  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -24,6 +24,9 @@
    "ok": true
   },
   "stages of verify.py = [metadata] stages": {
+   "ok": true
+  },
+  "control blunt_cut.py (privileged): fails": {
    "ok": true
   },
   "control stock_only.py (privileged): fails": {
@@ -40,36 +43,43 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 6.7
+   "trial_minutes": 16.0
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 6.6
+   "trial_minutes": 14.7
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.4
+   "trial_minutes": 4.2
+  },
+  {
+   "label": "blunt_cut",
+   "check": "control blunt_cut.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.5,
+   "trial_minutes": 13.6
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 3.7
+   "trial_minutes": 7.3
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.167,
-   "trial_minutes": 7.2
+   "trial_minutes": 5.8
   }
  ],
- "private_digest": "9f374aa9172856dc06831c2440feac36d728dc789843b8c3dbdce4943ecfb2a7"
+ "private_digest": "aaeef8c6c6fd6d42adb082509389d3bf174bfce74275b5b47b56e8f21a5ae481"
 }

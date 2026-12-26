@@ -21,9 +21,7 @@ diy = 2                                   # tools the reference solution prints:
 tool_changes = 2                          # tool changes in the reference solution
 stages = ["driver under the ledge", "socket on the flats", "screw turned one full turn", "done"]
 hidden_property = ["how far the ledge reaches past the screw (55-83 mm), which sets the shortest driver arm that clears its corner", "how wide the channel is from the ledge's near edge across to the wall (155-175 mm), which sets the longest arm the fixture allows"]
-# Not hidden, and reported as channel.arm_ceiling_mm: past a 132 mm arm the robot cannot hold the run-in pose at
-# all. channel.arm_window_mm reports the lesser of the fixture's upper bound and that one, so the window stays a
-# guarantee. The robot's bound is the binding one on 96 of 202 seeds and no stop can measure it, so leaving it
+# Not hidden, and stated in instruction.md: past a 132 mm arm the robot cannot hold the run-in pose at all. The robot's bound is the binding one on 96 of 202 seeds and no stop can measure it, so leaving it
 # unpublished would make those seeds unsolvable from what the task reports -- which is what round eighteen
 # measured: 9 of 20 held-out seeds failed on an arm the window itself had called admissible.
 public_seed = 11                          # the task's scene in this repository

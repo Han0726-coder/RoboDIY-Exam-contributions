@@ -14,18 +14,20 @@ Declared mechanisms (all joints under /World/Cell/Mech/):
   * Crimp, Crimp_<n>: the sieve cap's clip, a breakable D6 joint world -> cap that resists a pull up (it lets go above a
     hidden force); made again when the cap has been pressed home (the click);
   * CapDetent_<n>: the clip's springs hold a cap that is put back 1.2 mm above its seat until it is pressed down with more than
-    a hidden force: a D6 joint with a lower limit only, that PhysX breaks;
+    a hidden force: a D6 joint with a lower limit only, that PhysX breaks. Made whenever a loose cap lies on the vent, straight,
+    cocked or flat;
   * Stick: the worn ring sticks in its groove: a breakable D6 joint world -> ring that resists a pull up (hidden force);
   * Spring_<n>_<k>: the new ring is soft and springy (the body is rigid): in the groove's mouth six springs round it, D6 joints
     world -> ring with a stiffness along z (hidden), push it back up to 1.6 mm above its seat wherever it is not held down. It
-    snaps home, and the springs are switched off, when at the same moment it is down to 0.4 mm at all six places and a tool presses
-    on it near each of them: pressed at one or two places, a real ring goes down there and comes up again elsewhere;
+    snaps home, and the springs are switched off, when at the same moment (any physics step) it is down to 0.5 mm at all six places and a tool presses
+    on it in each sixth of the circle, either face up: pressed at one or two places, a real ring goes down there and comes up again elsewhere;
   * PeaWedge: the pea's wedging, a breakable D6 joint world -> pea that resists a push down (hidden force);
   * PlateArt/NutTurn: the captive nut turns in the clamp plate (a revolute joint of a free articulation plate + nut) against a
-    friction torque (hidden) while it is on the stud's thread, with a stop at its seat;
+    friction torque (hidden) while it is on the stud's thread, with a stop at its seat; off the thread it turns freely, without a stop;
   * PlateClamp_<n>: while the nut is on the thread the plate cannot come off the stud: a fixed joint world -> plate, released
-    when the nut has been loosened one full turn and made again when the plate is back in place and the nut has been turned
-    20 deg the closing way (the thread catches). The nut's travel along the thread is not modelled.
+    when the nut has been loosened one full turn and made again when the plate is down over the stud again, at any yaw, and the nut has been turned
+    20 deg the closing way (the thread catches: its seat is then 340 deg further, however far the nut was turned while it was off).
+    The nut's travel along the thread is not modelled.
 """
 import math
 
@@ -70,6 +72,7 @@ GAP_RO, GAP_HALF, GAP_D = 0.087, 7.5, 0.011   # the two gaps (at +-90 deg): oute
 PIN_R, PIN_AT = 0.0025, 0.0759                # the pin for the ring's notch (at 0 deg): radius, distance from the axis
 R_RI, R_RO, R_T = 0.0660, 0.0750, 0.004       # the ring: inner / outer radius, thickness (150 mm across, 9 mm wide)
 NOTCH_RI, NOTCH_HALF = 0.0720, 3.2            # its notch: down to this radius, half-angle (deg)
+R_SKIN = 0.0002                               # its colliders are this much smaller all round and keep this distance (rest offset)
 R_MASS = 0.050
 VENT_X = 0.030                                # the vent's axis
 VENT_R, BOSS_R, BOSS_H = 0.0035, 0.0145, 0.0095   # its hole, the raised boss round it
@@ -89,7 +92,7 @@ LOOSE_DEG, TIGHT_DEG, CATCH_DEG = 360.0, 30.0, 20.0
 PEA_R, PEA_MASS = 0.0034, 0.015        # (a real one weighs 0.3 g; heavier for solver stability: a rod sank into a 3 g pea)
 PLACES = 6                                    # the new ring's springs: places round the groove, from 30 deg every 60 deg
 RING_UP = 0.0016                              # they push the ring up to this height above its seat (its top 0.4 mm below the edge)
-SNAP_UP, SNAP_DEG = 0.0004, 15.0              # home: every place this low, with a tool on the ring within this angle of it
+SNAP_UP, SNAP_DEG = 0.0005, 30.0              # home: every place this low, with a tool on the ring within this angle of it
 HOLD_R, HOLD_H, HUB_R, HUB_H = 0.0675, 0.030, 0.0652, 0.0030   # the new ring's holder: a round table and its centring hub
 BIN_IN, BIN_H = 0.210, 0.045
 TRAY_R, TRAY_H = 0.055, 0.014                 # the drip tray
@@ -336,14 +339,20 @@ def add_plate(A, spec):
 
 
 def _ring(A, path, xyz, yaw, look, stripe):
-    """A sealing ring: 40 convex segments and a narrower one at its notch (at its local +x). Frame: its middle."""
+    """A sealing ring: 40 convex segments and a narrower one at its notch (at its local +x). Frame: its middle.
+    The colliders are R_SKIN smaller and have R_SKIN as rest offset, so they touch where the visible ring is. Without it PhysX met the faces
+    of a press with separate pads exactly coplanar and pushed them apart sideways (thousands of newtons at a light touch)."""
     S.rigid(A, path, xyz, yaw, R_MASS)
+
+    def solid(name, r0, r1, a0, a1, s0=0.0, s1=0.0):
+        """One segment: what is seen, and its collider (s0, s1: the skin at an end that faces the notch, as an angle)."""
+        q = _sector(r0, r1, a0, a1); _solid(A, path + "/" + name, [(q, -h), (q, h)], look)
+        q = _sector(r0 + R_SKIN, r1 - R_SKIN, a0 + s0, a1 - s1); c = _solid(A, path + "/Col" + name, [(q, R_SKIN - h), (q, h - R_SKIN)], None, pm, 2 * R_SKIN)
+        PhysxSchema.PhysxCollisionAPI(c.GetPrim()).GetRestOffsetAttr().Set(R_SKIN)
     pm = A.pmat("ring_silicone", .9, .8); h = R_T / 2; n = 40; w = (360.0 - 2 * NOTCH_HALF) / n; ri = R_RI / math.cos(math.radians(w / 2))
-    q = _sector(ri, NOTCH_RI, -NOTCH_HALF, NOTCH_HALF)
-    _solid(A, path + "/Notch", [(q, -h), (q, h)], look, pm, .0002)
+    solid("Notch", ri, NOTCH_RI, -NOTCH_HALF, NOTCH_HALF); skin = math.degrees(R_SKIN / R_RO)
     for k in range(n):
-        q = _sector(ri, R_RO, NOTCH_HALF + k * w, NOTCH_HALF + (k + 1) * w)
-        _solid(A, path + f"/S{k:02d}", [(q, -h), (q, h)], look, pm, .0002)
+        solid(f"S{k:02d}", ri, R_RO, NOTCH_HALF + k * w, NOTCH_HALF + (k + 1) * w, skin * (k == 0), skin * (k == n - 1))
         for s in (-1, 1):
             q = _sector(0.0700, 0.0710, NOTCH_HALF + k * w, NOTCH_HALF + (k + 1) * w)
             _solid(A, path + f"/Line{'P' if s > 0 else 'M'}{k:02d}", [(q, s * h), (q, s * (h + 0.00006))], stripe)
@@ -476,8 +485,8 @@ def _state(env):
     if st is None:
         from isaacsim.core.prims import SingleRigidPrim
         nut = SingleRigidPrim(prim_path=ART + "/Nut", name="clamp_nut"); nut.initialize()
-        st = env._lid = {"nut": nut, "prev": None, "turn": 0.0, "max": 0.0, "low": 0.0, "clamp": MECH + "/PlateClamp_0", "nclamp": 0, "catch": -1e9, "off_max": 0.0,
-                         "cap": "clicked", "ncap": 0, "springs": 0, "nspring": 0, "home": False, "press": {}, "worn_out": False, "pea_free": False}
+        st = env._lid = {"nut": nut, "prev": None, "turn": 0.0, "max": 0.0, "zero": 0.0, "clamp": MECH + "/PlateClamp_0", "nclamp": 0, "off_max": 0.0,
+                         "cap": "clicked", "ncap": 0, "springs": 0, "nspring": 0, "home": False, "press": {}, "down": -100, "step": -1, "worn_out": False, "pea_free": False}
     return st
 
 
@@ -486,35 +495,38 @@ def _enable(env, path, on):
 
 
 def _nut(env, st):
-    """The nut's turn against the plate (deg; 0 = its seat, + = loosened: counter-clockwise from above), and the plate's clamp."""
+    """The nut's turn against the plate (deg; 0 = its seat, + = loosened: counter-clockwise from above), and the plate's clamp.
+    st["zero"]: the joint's angle at the seat; it moves when the thread catches at another angle than it was left at."""
     y = _yaw(np.asarray(st["nut"].get_world_pose()[1], float)) - _yaw(env.part_state("clamp_plate")["quat_wxyz"])
     if st["prev"] is not None:
         st["turn"] += (y - st["prev"] + 180.0) % 360.0 - 180.0
     st["prev"] = y; a = st["turn"]; st["max"] = max(st["max"], a)
-    drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(ART + "/NutTurn"), "angular").GetMaxForceAttr()
-    if st["clamp"] and a >= max(LOOSE_DEG, st["catch"] + 15.0):
-        _enable(env, st["clamp"], False); st["clamp"] = None; st["off_max"] = a; drive.Set(0.005)
+    turn = env.stage.GetPrimAtPath(ART + "/NutTurn"); drive = UsdPhysics.DriveAPI(turn, "angular").GetMaxForceAttr(); stop = UsdPhysics.RevoluteJoint(turn).GetLowerLimitAttr()
+    if st["clamp"] and a >= LOOSE_DEG:
+        _enable(env, st["clamp"], False); st["clamp"] = None; st["off_max"] = a; drive.Set(0.005); stop.Set(-7200.0)
         env.event("plate_released", nut_deg=round(a, 1), label="declared: the nut is off the stud's thread (one full turn)")
     elif not st["clamp"]:
         off, up, tilt, dy = _rel(env, "clamp_plate", STUD_X, 0.0)
-        if off > 1.0 or abs(up) > 0.5 or tilt > 1.0 or abs(dy) > 4.0:
-            st["off_max"] = a                                               # not in place: the nut turns freely
+        if off > 1.0 or abs(up) > 0.5 or tilt > 1.0:                        # not down over the stud: the nut turns freely. (At any yaw: a
+            st["off_max"] = a                                               # thread does not mind it, and the key can knock the loose plate round)
         st["off_max"] = max(st["off_max"], a)
         if a < st["off_max"] - CATCH_DEG:
-            s = env.part_state("clamp_plate"); st["nclamp"] += 1; st["clamp"] = MECH + f"/PlateClamp_{st['nclamp']}"; st["catch"] = a
+            s = env.part_state("clamp_plate"); st["nclamp"] += 1; st["clamp"] = MECH + f"/PlateClamp_{st['nclamp']}"
+            st["zero"] += a - (LOOSE_DEG - CATCH_DEG); a = st["turn"] = LOOSE_DEG - CATCH_DEG; stop.Set(st["zero"] - 0.3)
             _clamp(env.stage, st["clamp"], s["pos"], s["quat_wxyz"]); drive.Set(float(env.spec["nut"]["friction_torque_Nm"]))
             env.event("thread_caught", nut_deg=round(a, 1), plate_off_mm=round(off, 2), plate_yaw_deg=round(dy, 2), label="declared: the nut is on the stud's thread again")
 
 
 def _cap(env, st):
-    """The sieve cap's clip: clicked -> (pulled off) loose -> (near its seat) held 1.2 mm up by the springs -> (pressed) clicked."""
+    """The sieve cap's clip: clicked -> (pulled off) loose -> (on the vent) held 1.2 mm up by the springs -> (pressed) clicked.
+    A cap that lies cocked on the vent, or that a press or a fall brought flat between two samples, is on the vent too."""
     off, up, tilt, _ = _rel(env, "sieve_cap", VENT_X, BOSS_H); sp = env.spec
     if st["cap"] == "clicked" and (up > 1.0 or tilt > 5.0):
         st["cap"] = "loose"; env.event("cap_unclipped", label="the sieve cap's clip lets go")
-    elif st["cap"] == "loose" and off < 2.0 and 1000 * CAP_UP + 0.3 < up < 8.0 and tilt < 8.0:
+    elif st["cap"] == "loose" and off < 5.0 and up < 8.0 and tilt < 20.0:
         st["ncap"] += 1; st["cap"] = "sprung"
         _d6(env.stage, MECH + f"/CapDetent_{st['ncap']}", PARTS["sieve_cap"], (*lid_xy(sp, VENT_X, 0.0), sp["lid"]["face_z"] + BOSS_H), 0.0, (0, 0, 0), (CAP_UP, 10.0), sp["cap"]["click_N"])
-    elif st["cap"] == "sprung" and (off > 3.0 or up > 9.0):
+    elif st["cap"] == "sprung" and (off > 6.0 or up > 9.0):
         _enable(env, MECH + f"/CapDetent_{st['ncap']}", False); st["cap"] = "loose"
     elif st["cap"] == "sprung" and abs(up) < 0.25 and off < 2.0 and tilt < 1.0:
         _enable(env, MECH + f"/CapDetent_{st['ncap']}", False); _crimp(env.stage, sp, st["ncap"]); st["cap"] = "clicked"
@@ -525,28 +537,36 @@ def _place(k):
     return 360.0 / PLACES * (k + 0.5)
 
 
+def _under(env):
+    """The points of the new ring (in its own frame) that are underneath at the six places, either face up, and their heights above the groove's floor."""
+    L = env.spec["lid"]; s = env.part_state("new_ring"); R = _mat(s["quat_wxyz"]); pts = []
+    for k in range(PLACES):
+        a = math.radians(_place(k) + L["yaw_deg"]); d = R.T @ np.array([math.cos(a), math.sin(a), 0.0]); d *= (R_RI + R_RO) / 2 / max(math.hypot(d[0], d[1]), 1e-6)
+        pts.append(np.array([d[0], d[1], -math.copysign(R_T / 2, R[2, 2])]))
+    return pts, [s["pos"][2] + float((R @ p)[2]) - L["groove_floor_z"] for p in pts]
+
+
 def _ring_springs(env, st):
-    """The new ring's springs: on while it lies in the groove's mouth, off when it is taken away or has snapped home."""
-    sp = env.spec; L = sp["lid"]; off, up, tilt, dy = _rel(env, "new_ring", 0.0, -G_D + R_T / 2); r = (R_RI + R_RO) / 2
+    """The new ring's springs: on while it lies in the groove's mouth, off when it is taken away or has snapped home. Its two faces
+    are alike: either may be up."""
+    sp = env.spec; L = sp["lid"]; off, up, tilt, dy = _rel(env, "new_ring", 0.0, -G_D + R_T / 2); r = (R_RI + R_RO) / 2; tilt = min(tilt, 180.0 - tilt)
+    now = env.world.current_time_step_index; pts, ups = _under(env)
     path = lambda k: MECH + f"/Spring_{st['nspring']}_{k}"   # noqa: E731
     if not st["home"] and not st["springs"] and off < 1.0 and tilt < 2.0 and abs(dy) < 3.0 and up < 1000 * RING_UP + 0.4:
         st["nspring"] += 1; st["springs"] = PLACES
         for k in range(PLACES):
-            w = math.radians(_place(k)); b = w - math.radians(dy)
+            w = math.radians(_place(k))
             prim = _d6(env.stage, path(k), PARTS["new_ring"], (*lid_xy(sp, r * math.cos(w), r * math.sin(w)), L["groove_floor_z"]), 0.0,
-                       (r * math.cos(b), r * math.sin(b), -R_T / 2), (-1.0, 1.0))
+                       pts[k], (-1.0, 1.0))
             d = UsdPhysics.DriveAPI.Apply(prim, "transZ"); d.CreateTypeAttr("force"); d.CreateTargetPositionAttr(RING_UP)
             d.CreateStiffnessAttr(float(sp["new_ring"]["spring_N"][k]) / RING_UP); d.CreateDampingAttr(20.0); d.CreateMaxForceAttr(100.0)
         env.event("ring_in_mouth", off_mm=round(off, 2), notch_deg=round(dy, 2), label="the new ring lies in the groove's mouth, on its springs")
-    s = env.part_state("new_ring"); R = _mat(s["quat_wxyz"]); now = env.world.current_time_step_index
-    ups = [s["pos"][2] + float((R @ np.array([r * math.cos(b), r * math.sin(b), -R_T / 2]))[2]) - L["groove_floor_z"]
-           for b in (math.radians(_place(k) - dy) for k in range(PLACES))]
     pressed = [now - st["press"].get(k, -100) <= 8 for k in range(PLACES)]
     if st["springs"] and (up > 1000 * RING_UP + 1.0 or off > 2.0):           # taken away again
         for k in range(PLACES):
             _enable(env, path(k), False)
         st["springs"] = 0
-    elif st["springs"] and all(pressed) and max(ups) < SNAP_UP:
+    elif st["springs"] and all(pressed) and now - st["down"] <= 8:           # a short press between two samples counts too
         for k in range(PLACES):
             _enable(env, path(k), False)
         st["springs"] = 0; st["home"] = True
@@ -561,8 +581,13 @@ def on_contact_wants(n0, n1):
 
 
 def on_contact(env, n0, n1, points, friction=()):
-    """Which of the six places of the new ring a tool presses on from above (contact points in the upper half of the ring)."""
+    """Every physics step: which of the six places of the new ring a tool presses on from above (contact points in the upper half of
+    the ring), and whether the ring is down at all of them."""
     st = _state(env); L = env.spec["lid"]; c = L["center_xy"]; z = env.part_state("new_ring")["pos"][2]; now = env.world.current_time_step_index
+    if st["step"] != now:
+        st["step"] = now
+        if max(_under(env)[1]) < SNAP_UP:
+            st["down"] = now
     for p, _ in points:
         if p[2] > z:
             a = math.degrees(math.atan2(p[1] - c[1], p[0] - c[0])) - L["yaw_deg"]
@@ -573,7 +598,7 @@ def on_contact(env, n0, n1, points, friction=()):
 
 def ring_high_mm(spec, pos, quat):
     """The highest point of the ring's lower outer edge above the groove's floor (mm)."""
-    R = _mat(quat); n = R[:, 2]
+    R = _mat(quat); n = R[:, 2] * math.copysign(1.0, R[2, 2])
     c = np.asarray(pos, float) - R_T / 2 * n
     return 1000 * (c[2] + R_RO * math.hypot(n[0], n[1]) - spec["lid"]["groove_floor_z"])
 
@@ -581,7 +606,7 @@ def ring_high_mm(spec, pos, quat):
 def extra_state(env):
     """30 Hz: nut_deg (0 = its seat, + = loosened), nut_max_deg, plate_held (the nut is on the thread), cap_clicked, cap_was_off,
     ring_high_mm (the new ring's highest point above its seat), ring_home (it has snapped home), ring_places (how many of its six places
-    a tool presses on); and the declared joints' switches."""
+    a tool presses on), wrist_N (the net contact force at the wrist, mean of the 1/30 s); and the declared joints' switches."""
     st = _state(env)
     _nut(env, st); _cap(env, st); places = _ring_springs(env, st)
     if not st["worn_out"] and _rel(env, "worn_ring", 0.0, -G_D + R_T / 2)[1] > 1.0:
@@ -591,7 +616,7 @@ def extra_state(env):
     n = env.part_state("new_ring")
     return {"nut_deg": round(st["turn"], 2), "nut_max_deg": round(st["max"], 2), "plate_held": bool(st["clamp"]), "cap_clicked": st["cap"] == "clicked",
             "cap_was_off": st["ncap"] > 0 or st["cap"] != "clicked", "ring_high_mm": round(ring_high_mm(env.spec, n["pos"], n["quat_wxyz"]), 3),
-            "ring_home": bool(st["home"]), "ring_places": int(places)}
+            "ring_home": bool(st["home"]), "ring_places": int(places), "wrist_N": round(float(np.linalg.norm(env.wrist_wrench()[0])), 3)}
 
 
 def hud(env):
@@ -639,7 +664,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "further_up_width_x_thickness": [21, 24], "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

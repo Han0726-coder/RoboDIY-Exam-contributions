@@ -13,7 +13,7 @@ A bathroom (visual: tiles, mirror, bath, towel). The robot stands on a 12 mm ris
 pillar tap is fixed beside a basin (spout and basin are visual). Heights above the vanity top:
 - the body (static): Ø 46 mm to 90 mm; its collar Ø 37 mm inside, 20 mm deep; the headgear's landing at 70 mm; a bore Ø 30 mm down
   to the valve seat at 30 mm, a raised ring Ø 19 / 22 mm, 3 mm above the floor round it, the passage inside it 12 mm deep;
-- the worn washer on the seat: Ø 24 × 2.5 mm, hole Ø 9 mm, 10 g, μ 0.25 (combine "min"), up to 0.8 mm off the axis;
+- the worn washer on the seat: Ø 24 × 2.5 mm, hole Ø 9 mm, 10 g, μ 0.25 (combine "min"), up to 0.8 mm off the axis in x and in y;
 - the headgear (0.27 kg): a barrel Ø 29 × 28 mm with a tapered foot, a collar Ø 36 × 3 mm, a spindle Ø 9 mm to 37 mm above the
   landing, and round it a captive hex nut 24 mm across flats and 9 mm tall;
 - the cross handle (0.34 kg with its screw, μ 0.15, combine "min"), its underside at 93 mm: a hub Ø 30 × 56.5 mm, four arms
@@ -27,13 +27,15 @@ Beside the tap: a teal dish (220 × 110 mm inside, 15 mm high), a grey scrap bin
 - Headgear and nut (`HeadgearArt`): a floating articulation, the nut on a revolute joint on the barrel with a Coulomb friction torque
   and a one-way stop at its seat (thread hand and torque hidden). The thread's hold is a fixed joint world → barrel (`Thread_<n>`):
   disabled when the nut has been loosened 720°; created again when the headgear, lifted out since, has stood still on its landing for
-  0.3 s (within 0.4 mm); after that 45° or more of further loosening (and at least 720°) frees it again. There is no axial travel.
+  0.3 s (within 0.4 mm), or has been turned back by more than 45° while standing there; after that 45° or more of further loosening (and at least 720°) frees it again. There is no axial travel.
 - Handle and screw (`HandleArt`): the same with a right-hand screw. The fixed joint world → handle (`HandleClamp_<n>`) is disabled at
-  720° and created again when the handle is home (within 0.6 mm) and its screw, turned in there, is back within 30° of its seat.
-- Limescale and spline fit (`SplineFit_<n>`): Coulomb friction made by a D6 joint world → handle with all axes free and saturated
-  velocity-0 drives: along the spindle (the hidden force), about it (1.5 N·m) and across it (0.3 N·m). It exists only while the handle
+  720° and created again when the handle is home (within 0.6 mm, tilt below 3°) and its screw, at least 360° out at some time since the
+  handle is on the splines, is back within 30° of its seat.
+- Limescale and spline fit (`SplineFit_<n>`): a D6 joint world → handle: locked about the spindle, as splines are; along the spindle
+  (the hidden force) and across it (0.3 N·m) Coulomb friction, made by saturated velocity-0 drives. It exists only while the handle
   is within 10 mm of home on a caught headgear.
-- Cap snap (`CapSnap_<n>`): a breakable D6 joint world → cap that resists only lifting. It is created again when the cap lies flush in the
+- Cap snap (`CapSnap_<n>`): a breakable D6 joint world → cap that resists only lifting; once it breaks the cap counts as out, even if it lies in its
+  recess again. It is created again when the cap lies flush in the
   recess of the screwed-on handle and the robot's push down on its top exceeds the hidden force for 0.1 s.
 - Stuck washer (`WasherStick`): a breakable D6 joint world → worn washer that resists only lifting.
 
@@ -50,11 +52,11 @@ nut inside a collar with a spindle standing up through it, a flat ring 40 mm dow
 Four of the tools are needed twice, on the way in and on the way out.
 
 ## 4. Why the stock gripper fails
-The closed fingertips are 18 × 26 mm: they do not fit the cap's notch, the 11 mm well or the 30 mm bore, and opened round the 24 mm nut
-they do not fit the 37 mm collar. On the wet chrome (μ 0.15, "min") their 70 N hold about 21 N, less than the limescale, and the
+The closed fingertips are 18 × 30 mm (35 mm across the corners): they do not fit the cap's notch, the 11 mm well or the 30 mm bore, and opened
+round the 24 mm nut they are at least 54 mm across and do not fit the 37 mm collar. On the wet chrome (μ 0.15, "min") their 70 N hold about 21 N, less than the limescale, and the
 handle is clamped until its screw is out. `controls/stock_only.py` pries at the notch, twists and pulls the hub, and pulls on two
 arms: nothing comes off (cap and handle rise 0.0 mm). `controls/wrong_tool.py` gets the cap out and then uses a screwdriver bit with an ordinary 14 mm shank: it
-stands on the edge of the well, its blade 23 mm above the screw, which turns 0°. Among the reference's tools none replaces another: the placer's prongs
+stands on the edge of the well, its blade more than 20 mm above the screw, which turns 0°. Among the reference's tools none replaces another: the placer's prongs
 (8 × 6.4 mm) do not go into the worn washer's 9 mm hole, the hook leaves a ring hanging on edge, the puller's hooks and the
 socket do not go down the bore, the driver has nothing to grip with.
 
@@ -72,11 +74,11 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | `old_washer_in_bin` | its middle inside the bin's walls, below the rim |
 | `new_washer_seated` | axis within 1 mm of the seat's, on the seat ring within 0.5 mm, tilt at most 1.5° |
 | `headgear_tight` | collar within 0.5 mm of its landing, the thread caught, the nut within 30° of its seat |
-| `handle_on` | after having been unclamped: within 0.5 mm of home, clamped again, its screw within 30° of its seat |
-| `cap_in` | after having been out: snapped in, within 0.5 mm of flush, tilt at most 3° |
-| `seat_undamaged` | robot push on the seat ring (directly or through a washer it touches) at most 60 N, median over any 0.1 s |
-| `body_undamaged` | robot push on the rest of the tap's body at most 150 N, median over any 0.1 s |
-| `released_and_still_1s` | for the last ≥ 1 s all the end conditions, no robot contact (> 5 mN) with a part, every part slower than 1 cm/s and 0.1 rad/s |
+| `handle_on` | after having been unclamped: within 1 mm of home, tilt at most 4°, clamped again, its screw within 30° of its seat |
+| `cap_in` | after having been out: snapped in, within 1 mm of flush in the handle's recess, tilt in it at most 4° |
+| `seat_undamaged` | robot push on the seat ring (directly or through a washer it touches) at most 60 N: in each 1/30 s the smaller of the contact force and the net force at the wrist; median over any 0.1 s |
+| `body_undamaged` | robot push on the rest of the tap's body (all of it) at most 150 N, measured in the same way |
+| `released_and_still_1s` | for the last ≥ 1 s all the end conditions, no robot contact (> 5 mN) with a part, every part slower than 1 cm/s and 0.1 rad/s (the worn washer: 1 cm/s only) |
 | `nothing_dropped` | no contact of a part with the floor above 0.5 N |
 | `physics_integrity` | every part dynamic with gravity at the end; every joint on it declared |
 
@@ -102,3 +104,4 @@ Skies `hospital_room_4k.hdr` (NVIDIA Isaac Sim additional software and materials
 - The fit on the splines is a friction drive, not contact pressure: under the handle's own weight it creeps by hundredths of a millimetre
   per second.
 - The washers (10 g) and the cap (20 g) are heavier than real ones (2 to 5 g): steadier in the solver.
+- The cap is so light that a hard press needs many solver iterations: it gets 255 instead of 32 while the robot touches it (up to about 200 N tested).

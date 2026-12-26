@@ -15,7 +15,8 @@ The robot stands on an ESD service bench in a warehouse bay (Isaac Sim 5.1, Phys
 - Next to the label is a red bank of six slide switches, numbered 1 to 6 along the driver's long side, 6 mm apart. Each
   switch is a white knob (2.4 mm across, 1.6 mm thick, 2.5 mm tall) in a window 3.0 mm across and 10.4 mm long in the
   top face. A knob slides 4 mm along its window, across the driver's long side, between its OFF end and its ON end
-  (toward the ON mark); beyond the knob, the window has 2.4 mm of free space at either end. How deep the knobs' tops
+  (toward the ON mark, the one long white bar on the edge of the red bank; the six short marks on the opposite edge
+  stand for the numbers); beyond the knob, the window has 2.4 mm of free space at either end. How deep the knobs' tops
   are below the top face is not reported (2 to 3 mm).
 - Each switch has a detent: a knob pushes back as it is pushed toward the middle of its travel (with at most a few
   newtons there; how hard is not reported), and past the middle it snaps over to the other end. Pushed with more than
@@ -29,18 +30,16 @@ Success is judged on the episode:
 
 - **Switches set:** at the end all six switches are at the label's setting, each knob within 0.8 mm of that end of its
   travel.
-- **Switches not broken:** the robot and its tools never pushed on the knobs with more than 20 N (the median over any
-  0.1 s).
-- **Driver in place:** its centre within 10 mm of where it lay at the start, tilted less than 3°.
+- **Switches not broken:** the robot and its tools never pushed on a knob, from any side, with more than 20 N (the push
+  on it, averaged over 1/30 s, as the median over any 0.1 s).
+- **Driver in place:** at the end its centre is within 10 mm of where it lay at the start, and it is tilted less than 3°.
 - **Released and still:** for at least the last 1 s of the episode the switches stay set, nothing of the robot or its
-  tool touches the driver or a knob, no vacuum holds them, and the driver is still (speed below 1 cm/s, angular speed
-  below 0.1 rad/s).
+  tool touches the driver or a knob (a touch counts from 0.5 N), no vacuum holds them, and the driver is still (speed
+  below 1 cm/s, angular speed below 0.1 rad/s).
 - **Nothing dropped:** the driver never touches the floor.
 
-None of these conditions holds at the start.
-
 What differs from scene to scene: where the driver lies and how it is turned (a few degrees), which switches are ON at
-the start, how deep the knobs sit and how hard they snap over (hidden: not reported in either mode).
+the start, how deep the knobs sit and how hard they snap over (the last two are not reported in either mode).
 
 Conventions:
 
@@ -51,14 +50,16 @@ Conventions:
   `yaw_deg = 0` the jaws close along world y; with `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x
   axis points along world (cos ψ, sin ψ, 0). `tilt_deg` tilts the tool axis about the jaw axis, at most 75°. A flange
   tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
+- A guarded move that starts while the tool presses on the driver also counts the driver's push on the bench (its
+  weight, 12 N, plus the press) and stops at once if its limit is lower: lift the tool off first.
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and
+  closed on something wider than the commanded opening they push with a force that grows with the difference, up to
+  the tool's force limit.
 
 ## How you control the robot
 
@@ -78,8 +79,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

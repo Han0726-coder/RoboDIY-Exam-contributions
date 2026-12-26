@@ -65,6 +65,7 @@ LEV = (0.006, 0.0075, 0.012)                  # lever: x (along the slot), y, z;
 TAB_OUT, TAB_T = 0.018, 0.003
 LEV_GAP = 0.0005                              # between the module's end and the lever
 LEV_MAX = 35.0
+TAB_REST = 0.0002                             # rest offset of the tabs' colliders, which are drawn this much smaller
 TRAY_IN, TRAY_WALL, TRAY_H, TRAY_FLOOR = (0.170, 0.050), 0.004, 0.022, 0.003
 
 
@@ -279,7 +280,12 @@ def add_task(A, spec):
         A.box(PL + "/Hook", (-LEV[0] - 0.0008, 0, LEV[2] - 0.004), (0.0016, 0.0016, 0.004), white, .0002)
         pml = A.pmat("latch_pom", .05, .04)
         A.collider_box(PL + "/ColBody", (-LEV[0] / 2, 0, LEV[2] / 2), LEV, pml, .0002)
-        A.collider_box(PL + "/ColTab", (-LEV[0] + (LEV[0] + TAB_OUT) / 2, 0, LEV[2] + TAB_T / 2), (LEV[0] + TAB_OUT, LEV[1], TAB_T), pml, .0002)
+        # the tab gives way so softly that a tool hovers at zero distance from it, where the contact's direction is undefined
+        # (narrow prongs were thrown off sideways with 40-60 N); the rest offset keeps them apart, the felt surface is the same
+        e = TAB_REST
+        tab = A.collider_box(PL + "/ColTab", (-LEV[0] + (LEV[0] + TAB_OUT - e) / 2, 0, LEV[2] + (TAB_T - e) / 2),
+                             (LEV[0] + TAB_OUT - e, LEV[1] - 2 * e, TAB_T - e), pml, .001)
+        PhysxSchema.PhysxCollisionAPI(tab).GetRestOffsetAttr().Set(e)
         UsdPhysics.FilteredPairsAPI.Apply(lp).CreateFilteredPairsRel().SetTargets([Sdf.Path(PM)] + [Sdf.Path(c) for c in cols])
         jt = UsdPhysics.RevoluteJoint.Define(st, LEVER_J[key])
         jt.CreateBody1Rel().SetTargets([PL])
@@ -458,7 +464,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

@@ -38,12 +38,13 @@ FOOTER = "BEHAVIOR-1K kitchen (OmniGibson 3.9.2) · tool change and 3D print = a
 INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints)."
 BASE = [-0.78, -6.50, 0.86]
 HEADING = -90.0
-ISLAND_TOP_Z = 0.880                       # nominal (countertop_tpuwys_4); measured when the scene is built
+ISLAND_TOP_Z = 0.880                       # nominal, for the bounds and cameras; the built island measures 0.870 (countertop_tpuwys_4)
 BOWL_XY = (-0.78, -7.10)
 LID_XY = (-0.32, -7.04)
-STATION_XY = (-0.07, -6.45)
+STATION_XY = (-0.25, -6.45)               # near enough that the hand gets over it with a tool that reaches the bowl's floor
 PARK = (-0.78, -4.50, -2.50)               # the block's parking place, below the house (out of sight, touching nothing)
 BOWL = dict(r_in=0.095, depth=0.200, wall=0.006, base_t=0.022, mass=5.0, mu=1.0)
+WALL_K = (1.0e5, 100.0)                     # the bowl's wall gives way like a very stiff spring (N/m, N s/m): see k_deep_bowl
 LID = dict(r_disc=0.112, t_disc=0.006, r_lip_in=0.088, r_lip_out=0.093, h_lip=0.008, taper=0.008, r_knob=0.016, h_knob=0.035,
            mass=0.45, mu=0.5)
 NUDGER = dict(size=[0.12, 0.08, 0.07], mass=60.0, mu=0.6, speed=0.05, clear=0.030)
@@ -105,8 +106,9 @@ def make_spec(seed, variant=None):
                            "yaw_deg": round(float(prng.uniform(-180.0, 180.0)), 2)})
             k += 1
     isl = ISLAND_TOP_Z
-    W = {"x": [round(bx - 0.40, 2), round(max(bx + 0.40, STATION_XY[0] + 0.10), 2)],
-         "y": [round(by - 0.30, 2), round(max(by + 0.60, STATION_XY[1] + 0.25), 2)],
+    # reported to the agent, so the same for every seed: 0.40 / 0.30 m round the bowl's nominal place, plus its range
+    W = {"x": [round(BOWL_XY[0] - 0.43, 2), round(BOWL_XY[0] + 0.81, 2)],
+         "y": [round(BOWL_XY[1] - 0.31, 2), round(STATION_XY[1] + 0.25, 2)],
          "z": [round(isl + 0.012, 3), round(isl + 0.80, 3)]}
     h = math.radians(HEADING) / 2
     return {
@@ -378,6 +380,11 @@ def k_deep_bowl(A, name, pos, yaw_deg, r_in, depth, wall, base_t, mass, mu, rgb_
     a.link("base_link", mass)
     P = a.pmat("bowl", mu, mu, combine="min")
     a.collider("base_link", [[(r_in + wall) * math.cos(q), (r_in + wall) * math.sin(q), z] for q in np.linspace(0, 2 * math.pi, 48, endpoint=False) for z in (0.0, base_t)], P)
+    # The wall is a compliant contact. As a rigid one, a 4 g piece pressed by the arm against the 5 kg bowl sank into it (the
+    # solver does not converge between such masses) and came out through the 6 mm wall at a push of 25 N.
+    from pxr import PhysxSchema
+    P = a.pmat("wall", mu, mu, combine="min"); px = PhysxSchema.PhysxMaterialAPI(P.GetPrim())
+    px.CreateCompliantContactStiffnessAttr(WALL_K[0]); px.CreateCompliantContactDampingAttr(WALL_K[1])
     Hh = base_t + depth
     for pts in k_ring(n, r_in, r_in + wall, base_t - 0.001, r_in + flare, r_in + flare + wall, Hh):
         a.collider("base_link", pts, P)
@@ -698,7 +705,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -716,9 +723,9 @@ def pip_focus(env):
 
 
 def CAMERAS(spec):
-    bx, by = spec["bowl"]["xy"]; isl = spec["island_top_z"]
+    bx, by = BOWL_XY; isl = spec["island_top_z"]
     floor = isl + BOWL["base_t"]; rim = floor + BOWL["depth"]
-    return {
+    return {                                                     # their poses are reported: aimed at the nominal place, not the seed's
         "overview": MAIN_CAM,
         "bowl": ((bx + 0.55, by + 0.40, isl + 0.55), (bx, by, isl + 0.10), 26.0),
         "into_bowl": ((bx, by - 0.15, rim + 0.60), (bx, by, floor), 26.0),

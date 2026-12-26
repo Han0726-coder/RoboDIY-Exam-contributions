@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/open-the-paint-can-standard"
-description = "Open a paint can held in a bench clamp and put its lid on the newspaper; the lid is pressed into the chime at hidden snap spots that one pry cannot free and the stock fingers cannot pull out."
+description = "Open a paint can held in a bench clamp and put its lid on the newspaper; the lid is pressed into the chime at hidden snap spots, and its thin, slippery edge gives the stock fingers little hold."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "omnigibson", "behavior-1k"]
 
 [metadata]
@@ -25,7 +25,7 @@ public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 900                        # simulated seconds per episode
 # max_prints = 3                          # prints per episode; 4 only if the reference needs a fourth tool
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
-workspace_bounds = { x = [2.70, 3.95], y = [3.05, 4.00], z = [0.90, 1.50] }   # as the scene's workspace(spec)
+workspace_bounds = { x = [2.70, 3.97], y = [2.95, 4.00], z = [0.90, 1.50] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"
 expert_time_estimate_hours = 2.5

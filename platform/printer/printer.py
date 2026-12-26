@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-VERSION = "robodiy-printer/0.1 (CoACD threshold 0.01, <= 64 hulls)"
+VERSION = "robodiy-printer/0.2 (CoACD threshold 0.01, <= 256 hulls)"
 MATERIALS = {
     "PA12": {"density_kg_m3": 1010.0, "mu_static": 0.40, "mu_dynamic": 0.35, "color": (0.80, 0.79, 0.75), "roughness": 0.8,
              "note": "SLS nylon 12, rigid"},
@@ -159,13 +159,29 @@ def render(meshes, path, title):
     fig.suptitle(title); fig.tight_layout(); fig.savefig(path); plt.close(fig)
 
 
-def convex_decomp(mesh):
+def convex_decomp(mesh, most=256):
+    """The convex pieces of the collision shape. most: a hexagon socket needs 70 to 200 pieces; with 64 one of them bridged a corner of its pocket by up to two millimetres."""
     import coacd, trimesh
     coacd.set_log_level("error")
     cm = coacd.Mesh(mesh.vertices.astype(np.float64), mesh.faces.astype(np.int64))
-    parts = coacd.run_coacd(cm, threshold=0.01, max_convex_hull=64, preprocess_mode="auto", seed=0)   # finer than the coarse default (0.03/32) so cavities (sockets, bores) keep their shape
+    # threshold: finer than the coarse default (0.03/32) so cavities (sockets, bores) keep their shape. preprocess "off":
+    # the mesh is closed (checked above). With "auto" CoACD calls a union with flush faces (a 30 mm block on the 30 mm
+    # mount pad) not manifold, replaces it by a voxel surface of 70,000 triangles and then cuts that up for an hour.
+    parts = coacd.run_coacd(cm, threshold=0.01, max_convex_hull=most, preprocess_mode="off", seed=0)
     hulls = [trimesh.Trimesh(v, f, process=True) for v, f in parts]
     return [h for h in hulls if len(h.faces) >= 4]
+
+
+def into_cavities(mesh, hulls, n=4000):
+    """How far the collision pieces reach into open space of the drawing (a piece can bridge an inner corner): (mm, where)."""
+    import manifold3d as m3, trimesh
+    solid = lambda m: m3.Manifold(m3.Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
+    g = (m3.Manifold.batch_boolean([solid(h.convex_hull) for h in hulls], m3.OpType.Add) - solid(mesh)).to_mesh()
+    if not len(g.tri_verts): return 0.0, None
+    extra = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts), process=False)
+    pts, _ = trimesh.sample.sample_surface(extra, n, seed=0)
+    d = trimesh.proximity.closest_point(mesh, pts)[1]; k = int(np.argmax(d))
+    return float(d[k]), pts[k]
 
 
 def write_usd(out, parts, d, mat):
@@ -262,14 +278,21 @@ def check(ddir, out):
                          "material": matname, "mu_static": mat["mu_static"], "mu_dynamic": mat["mu_dynamic"],
                          "est_print_time_min": round(20 + vol_mm3 / 1000 * 4, 1)}
     if mount == "finger_pair":
-        rep["properties"]["grip_force_limit_N_per_jaw"] = round(FINGER_FORCE_N * min(1.0, FINGER_FORCE_REF_LEVER_MM / max(tcp[2], 1.0)), 1)
-        rep["properties"]["reach_below_carriage_mm"] = round(float(mesh.vertices[:, 2].max()), 2)
+        tip = float(mesh.vertices[:, 2].max())                  # a working point declared far above the tip does not make a long finger strong at its tip
+        rep["properties"]["grip_force_limit_N_per_jaw"] = round(FINGER_FORCE_N * min(1.0, FINGER_FORCE_REF_LEVER_MM / max(tcp[2], tip - 20.0, 1.0)), 1)
+        rep["properties"]["reach_below_carriage_mm"] = round(tip, 2)
     if not rep["ok"]:
         (out / "report.json").write_text(json.dumps(rep, indent=1)); render([(mesh, (0.9, 0.4, 0.35))], out / "render.png", f"{d.get('name','design')}: REJECTED"); return rep
     # ---------------- print: collision decomposition + USD
-    hulls = convex_decomp(mesh)
+    most = 64 if vc else 256                                    # a suction cup's hollow does nothing: its seal is checked on the lip circle
+    hulls = convex_decomp(mesh, most)
     hv = sum(abs(h.volume) for h in hulls)
-    rep["collision"] = {"method": "CoACD 1.0 (threshold 0.01, <= 64 hulls)", "hulls": len(hulls), "hull_volume_over_part_volume": round(hv / vol_mm3, 3)}
+    rep["collision"] = {"method": f"CoACD 1.0 (threshold 0.01, <= {most} hulls)", "hulls": len(hulls), "hull_volume_over_part_volume": round(hv / vol_mm3, 3)}
+    try:
+        far, at = into_cavities(mesh, hulls)
+        rep["collision"].update(into_cavities_mm=round(far, 2), at_mm=None if at is None else np.round(at, 1).tolist())
+    except Exception:
+        pass                                                    # a number for the designer, not a check
     parts = {"Left": (mesh, hulls)} if mount == "finger_pair" else {"Tool": (mesh, hulls)}
     if mount == "finger_pair":
         M = np.diag([1.0, -1.0, 1.0, 1.0])

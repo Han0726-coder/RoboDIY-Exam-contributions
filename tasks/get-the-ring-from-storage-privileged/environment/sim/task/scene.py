@@ -7,7 +7,7 @@ A room at home. On an oak dresser in front of the robot stands a cash box, screw
 stand three terracotta herb pots in a row, 190 mm apart, each on its own thick saucer with a drain hole in its middle
 (rims 132 mm across, wider than the stock fingers open). In the drain hole of one of them (hidden: which) stands the
 key, its flat bow up in the hollow under the pot. In the solid front of the box an escutcheon goes 30 mm down, 24 mm
-across (the stock fingers are 26 mm wide), to the lock's keyhole; which way the key turns, and how hard, are hidden. The
+across (the closed stock fingers are 18 x 30 mm), to the lock's keyhole; which way the key turns, and how hard, are hidden. The
 lid is lacquered, flush with the box's front and has no handle, only a notch in front of its edge; a magnetic catch
 (hidden force) holds it even when the lock is open. Under the lid lies a flat tray, flush with the walls round it, a paper
 label on it; under the tray, in a block of velvet, a slot 24 x 40 mm and 75 mm deep with the ring at its bottom, held by
@@ -23,7 +23,7 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   * Bolt: a fixed joint world -> lid; switched off once the cylinder has turned 85 deg (one declared state change).
   * Catch: the magnet, a D6 joint world -> lid at the lid's front edge that only keeps it from rising; PhysX breaks it
     when the pull exceeds the hidden force (8-14 N).
-  * Velvet: a fixed joint world -> ring, breakForce = the hidden hold (0.5-1.5 N).
+  * Velvet: a fixed joint world -> ring, breakForce = the hidden hold (0.5-1.5 N); no torque limit in effect.
 """
 import math
 
@@ -277,6 +277,7 @@ def add_key(A, spec):
         _hull(A, f"{K}/{n}Col", p, pm=pm, offset=.0002); _hull(A, f"{K}/{n}", p, brass)
     A.box(K + "/Mark", (0, 0, BOW[2] + 0.0001), (0.001, 0.012, 0.0002), A.mat("KeyInk", (.25, .15, .08), .6), .0001)
     PhysxSchema.PhysxRigidBodyAPI(A.stage.GetPrimAtPath(K)).CreateAngularDampingAttr(0.5)
+    PhysxSchema.PhysxRigidBodyAPI(A.stage.GetPrimAtPath(K)).CreateEnableSpeculativeCCDAttr(True)      # dropped in, it must not sink into the lock
 
 
 def add_box(A, spec):
@@ -345,6 +346,7 @@ def add_lid_tray_ring(A, spec):
     _shell(A, PR + "/Col", [(RING_RI, RING_RO, 0.0), (RING_RI, RING_RO, RING_H)], 12, pm=A.pmat("ring_gold", .40, .35))
     _shell(A, PR + "/Band", [(RING_RI, RING_RO, 0.0), (RING_RI, RING_RO, RING_H)], 48, look=A.mat("RingGold", (.95, .72, .30), .18, 1.0))
     PhysxSchema.PhysxRigidBodyAPI(rp).CreateAngularDampingAttr(0.8)
+    PhysxSchema.PhysxRigidBodyAPI(rp).CreateEnableSpeculativeCCDAttr(True)                            # nor the ring into the dish
 
 
 def add_mat_dish(A, spec):
@@ -395,7 +397,7 @@ def post_build(H_, spec):
     la = UsdPhysics.LimitAPI.Apply(c.GetPrim(), "transZ"); la.CreateLowAttr(-0.001); la.CreateHighAttr(0.0)
     c.CreateBreakForceAttr(ld["catch_N"]); c.CreateBreakTorqueAttr(1.0e4)
     v = _joint(UsdPhysics.FixedJoint, stage, "Velvet", "ring", r["pos"], r["yaw_deg"])
-    v.CreateBreakForceAttr(r["hold_N"]); v.CreateBreakTorqueAttr(r["hold_N"] * 0.020)
+    v.CreateBreakForceAttr(r["hold_N"]); v.CreateBreakTorqueAttr(1.0e6)     # the force alone decides: PhysX takes the torque about the world's origin
     return {"mechanisms": MECH}
 
 
@@ -525,7 +527,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

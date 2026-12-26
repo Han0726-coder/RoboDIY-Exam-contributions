@@ -6,9 +6,10 @@ verify(record_dir) on the record the robot service wrote.
 Success = at the end the steak is turned over (the normal of its raw face more than 155 deg from up: its seared side faces
 up) AND it lies flat in the skillet (its centre within the floor's radius minus 30 mm of the skillet's axis, its lowest
 point at most 6 mm above the floor's top) AND over the whole episode it touched nothing but the skillet, the robot and its
-tools AND the skillet moved less than 30 mm and tilted less than 5 deg AND, for the last >= 1 s, nothing of the robot or
+tools AND the skillet was always less than 30 mm from its first place and tilted less than 5 deg AND, for the last >= 1 s, nothing of the robot or
 its tool touches the steak or the skillet and the steak is still (|v| < 1 cm/s) AND physics integrity (parts dynamic with
-gravity; no undeclared joint).
+gravity; no undeclared joint). A touch counts from 0.5 N (F: the squeeze of two jaws would cancel in N): the simulator also
+lists pairs that are only near each other, with 0 N, such as the steak and the stove through the skillet's 4 mm floor.
 
 Stages (in order, each a state of the world): steak lifted (its centre 30 mm above the floor), past vertical (its raw
 face's normal pointing below horizontal), turned over and flat in the skillet, done.
@@ -23,7 +24,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"flipped_deg": 155.0, "inset_mm": 30.0, "flat_mm": 6.0, "pan_move_mm": 30.0, "pan_tilt_deg": 5.0, "still_lin_mps": 0.01,
-       "hold_s": 1.0, "lifted_mm": 30.0}
+       "hold_s": 1.0, "lifted_mm": 30.0, "touch_N": 0.5}
 STAGES = ["steak lifted", "past vertical", "turned over and flat in the skillet", "done"]
 
 
@@ -36,8 +37,10 @@ def rot(q):
 
 def touching(row, part):
     out = set()
-    for k in row.get("contacts", {}):
+    for k, f in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
+        if f["F"] < TOL["touch_N"]:
+            continue
         if part in (a, b):
             out.add(b if a == part else a)
     return out
@@ -81,10 +84,10 @@ def verify(ep_dir):
             if not (n == "pan" or n.startswith(("robot:", "tool:"))):
                 forb.setdefault(n, row["t"])
     preds["stayed_in_pan"] = {"ok": not forb, "forbidden_contacts_first_t": forb}
-    p0, p1 = first["parts"]["pan"], last["parts"]["pan"]
-    dp = math.hypot(p1["pos"][0] - p0["pos"][0], p1["pos"][1] - p0["pos"][1]) * 1000
+    p0 = first["parts"]["pan"]["pos"]
+    dp = max(math.hypot(row["parts"]["pan"]["pos"][0] - p0[0], row["parts"]["pan"]["pos"][1] - p0[1]) for row in trace) * 1000
     pt = max(math.degrees(math.acos(max(-1.0, min(1.0, rot(row["parts"]["pan"]["quat_wxyz"])[2, 2])))) for row in trace)
-    preds["pan_ok"] = {"ok": bool(dp < TOL["pan_move_mm"] and pt < TOL["pan_tilt_deg"]), "moved_mm": round(dp, 1), "max_tilt_deg": round(pt, 2)}
+    preds["pan_ok"] = {"ok": bool(dp < TOL["pan_move_mm"] and pt < TOL["pan_tilt_deg"]), "max_moved_mm": round(dp, 1), "max_tilt_deg": round(pt, 2)}
     tf = last["t"]; win = [row for row in trace if row["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for row in win:

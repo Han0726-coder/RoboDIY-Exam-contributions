@@ -6,12 +6,12 @@ wire_above_nail_mm (the wire's middle above the nail's root), wire_y_off_mm (alo
 back_wall_mm (the frame's back's top from the wall's face), roll_deg (the slope of its width).
 
 Success = at the end the frame hangs on the nail: it touches the nail, touches neither the desk nor its stand, its
-centre is 200 mm or more above the desk, its wire's middle within 40 mm of the nail along the wall, and its width level
-within 5 deg AND, for the last >= 1 s, it stays so, nothing of the robot or its tool touches it (and no suction holds
-it), and it moves less than 2 mm AND physics integrity (the frame dynamic with gravity at the end).
+centre is 200 mm or more above the desk, its wire's middle within 40 mm of the nail along the wall and 0 to 10 mm above
+the nail's root (the wire carries it, not an edge of the frame), and its width level within 5 deg AND, for the last >= 1 s, it stays so, nothing of the robot or its tool touches it (and no suction holds
+it), and it moves less than 2 mm AND physics integrity (the frame dynamic with gravity at the end). A touch counts from 0.5 N.
 
 Stages (in order, each a state of the world): frame lifted (50 mm), frame at the wall (its back's top within 20 mm of
-the wall), frame on the nail, done.
+the wall, touching neither desk nor stand), frame on the nail, done.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
 """
 import json
@@ -21,7 +21,7 @@ from pathlib import Path
 
 # every threshold, the same numbers as instruction.md
 TOL = {"wire_y_mm": 40.0, "roll_deg": 5.0, "center_above_desk_m": 0.20, "lifted_mm": 50.0, "at_wall_mm": 20.0,
-       "still_mm": 2.0, "hold_s": 1.0}
+       "still_mm": 2.0, "hold_s": 1.0, "touch_N": 0.5, "wire_above_nail_mm": [0.0, 10.0]}
 STAGES = ["frame lifted", "frame at the wall", "frame on the nail", "done"]
 
 
@@ -30,18 +30,22 @@ def _F(v):
 
 
 def touching(row, other):
-    return any(set(k.split("|")) == {"frame", other} and _F(v) > 0.05 for k, v in row.get("contacts", {}).items())
+    return any(set(k.split("|")) == {"frame", other} and _F(v) >= TOL["touch_N"] for k, v in row.get("contacts", {}).items())
 
 
 def robot_on(row):
-    """Contact pairs of the robot (or its tool) with the frame that carry a force (> 5 mN)."""
+    """Contact pairs of the robot (or its tool) with the frame that count as a touch."""
     return [k for k, v in row.get("contacts", {}).items()
-            if "frame" in k.split("|") and ("tool:" in k or "robot:" in k) and _F(v) > 0.005]
+            if "frame" in k.split("|") and ("tool:" in k or "robot:" in k) and _F(v) >= TOL["touch_N"]]
+
+
+def clear(row):
+    return not touching(row, "desk") and not touching(row, "stand")
 
 
 def on_nail(row, desk_z):
-    c = row["parts"]["frame"]["pos"]
-    return (touching(row, "nail") and not touching(row, "desk") and not touching(row, "stand")
+    c = row["parts"]["frame"]["pos"]; lo, hi = TOL["wire_above_nail_mm"]
+    return (touching(row, "nail") and clear(row) and lo <= float(row.get("wire_above_nail_mm", 1e3)) <= hi
             and float(c[2]) >= desk_z + TOL["center_above_desk_m"] and abs(float(row.get("wire_y_off_mm", 1e3))) <= TOL["wire_y_mm"]
             and abs(float(row.get("roll_deg", 90.0))) <= TOL["roll_deg"])
 
@@ -58,6 +62,7 @@ def verify(ep_dir):
     final["frame_on_nail"] = {"ok": bool(on_nail(last, dz)), "touches_nail": touching(last, "nail"),
                               "touches_desk": touching(last, "desk"), "touches_stand": touching(last, "stand"),
                               "center_z": last["parts"]["frame"]["pos"][2], "wire_y_off_mm": last.get("wire_y_off_mm"),
+                              "wire_above_nail_mm": last.get("wire_above_nail_mm"),
                               "roll_deg": last.get("roll_deg")}
     tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
@@ -76,7 +81,7 @@ def verify(ep_dir):
                                   "parts": parts, "joints": joints}
     success = bool(all(v["ok"] for v in final.values()))
     conds = [lambda r: float(r.get("frame_up_mm", 0.0)) >= TOL["lifted_mm"],
-             lambda r: float(r.get("back_wall_mm", 1e3)) <= TOL["at_wall_mm"], lambda r: on_nail(r, dz)]
+             lambda r: float(r.get("back_wall_mm", 1e3)) <= TOL["at_wall_mm"] and clear(r), lambda r: on_nail(r, dz)]
     stages, t_prev = [], 0.0
     for name, cond in zip(STAGES[:-1], conds):
         t = next((r["t"] for r in trace if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None

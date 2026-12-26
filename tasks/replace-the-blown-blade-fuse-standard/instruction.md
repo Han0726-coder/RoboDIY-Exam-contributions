@@ -26,7 +26,7 @@ The robot stands on an ESD service bench in a warehouse bay (Isaac Sim 5.1, Phys
   deck. An open red scrap bin stands on the bench as well.
 - A tool station (a black box with brush seals on a grey pedestal) stands next to the bench. The robot starts with
   its stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of
-  your designs printed and mounted (`request_tool D:<name>`).
+  your designs printed and mounted (`request_tool D:<name>`). No object here can be held by a vacuum cup.
 
 Success is judged on the episode:
 
@@ -36,14 +36,14 @@ Success is judged on the episode:
   face within 1.0 mm of the socket's axis and within 0.8 mm of the deck, tilted less than 3°, its width along the
   socket's (within 5°).
 - **Released and still:** for at least the last 1 s of the episode both of the above hold, nothing of the robot or its
-  tool touches a fuse, no vacuum holds one, and every fuse is still (speed below 1 cm/s, angular speed below
-  0.1 rad/s).
-- **Nothing dropped:** no fuse ever touches the floor.
+  tool touches the blown fuse or a spare (a touch counts from 0.19 N, the weight of a fuse), no vacuum holds one, and
+  every fuse is still (speed below 1 cm/s, angular speed below 0.1 rad/s).
+- **Nothing dropped:** no fuse ever touches the floor (counted from 0.19 N as well).
 
-None of these conditions holds at the start.
+Neither of the first two conditions holds at the start.
 
-What differs from scene to scene: where the fuse box, the spare card and the scrap bin lie and how they are turned (a
-few degrees), the ratings of the fuses, which fuse is blown, which spares are on the card and in which order, and the
+What differs from scene to scene: where the fuse box, the spare card and the scrap bin lie, how the box and the card are
+turned (a few degrees), the ratings of the fuses, which fuse is blown, which spares are on the card and in which order, and the
 force it takes to pull the blown fuse out. That force is hidden: it is not reported in either mode.
 
 Conventions:
@@ -54,14 +54,14 @@ Conventions:
   for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
   `yaw_deg = 0` the jaws close along world y; with `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x
   axis points along world (cos ψ, sin ψ, 0). A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and
+  closed on something wider than the commanded opening they push with a force that grows with the difference, up to the
+  tool's force limit.
 
 ## How you control the robot
 
@@ -81,8 +81,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

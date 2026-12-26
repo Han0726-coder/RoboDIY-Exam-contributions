@@ -5,7 +5,7 @@
 | Setting / robot | Industrial valve repair shop, maintenance bench; Franka Panda, one arm, fixed base |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
 | DIY | ×4 (13 mm socket `vsock`, screwdriver bit `driver`, vacuum cup `cup`, gasket hook `hook`); 8 tool changes, with change-backs; `max_prints = 4` |
-| Hidden property | vent plug thread hand; each screw's thread hand; label spot (centre, east or west); groove depth 2.6–3.0 mm; friction torques (screws 0.35–0.60 N·m, vent plug 1.6–3.0 N·m) |
+| Hidden property | vent plug thread hand; each screw's thread hand; label spot (centre, east or west; not reported, but visible); groove depth 2.6–3.0 mm (not reported; in the privileged mode it follows from the old gasket's height); friction torques (screws 0.35–0.60 N·m, vent plug 1.6–3.0 N·m) |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -14,7 +14,7 @@ two slotted screws, the old gasket in a 2.6–3.0 mm groove with a removal notch
 a scrap bin), plus a vent boss cast onto the valve body 115 mm from its axis (valve local +x): its rim 30 mm above the
 valve top, a Ø 28 mm pocket 55–65 mm deep from the rim to the head top, and at its bottom the vent plug (13 mm hex,
 5.5 mm head on a washer, μ 0.4), seen through a narrow inspection slot. The tool station (assumed tool-change and print
-service) is a cabinet beside the bench. The reference uses about 660–690 s of the 900 s of simulated time (measured).
+service) is a cabinet beside the bench. The reference uses about 650–670 s of simulated time and 240 s for its four prints, of the 1200 s (measured).
 
 **Declared mechanisms** (`DECLARED_JOINTS`; the video footer states them):
 - Vent plug (`/World/Cell/Mech/Vent`): a revolute joint with a Coulomb friction torque (1.6–3.0 N·m) and a one-sided
@@ -32,7 +32,7 @@ gasket into the scrap bin, new one into its groove), put the cover back and scre
 again."
 
 ## 3. Design intent
-The longest dependent chain of the set: eight tool changes, four printed tools, three kinds of fastener whose turning
+The longest dependent chain of the set: eight tool changes, four printed tools, three fasteners whose turning
 direction must be found by touch, a cup spot found by a failed seal, a sunken gasket hooked out at a notch, and the
 whole sequence undone in reverse order at the end. It measures whether an agent can keep a long plan, its tools and
 the state of the world straight over a full episode.
@@ -40,9 +40,10 @@ the state of the world straight over a full episode.
 ## 4. Why the stock gripper fails (measured)
 The stock fingers stop on the vent boss's rim (the hand cannot enter the 28 mm pocket); they cannot straddle the flush
 Ø 90 mm cover, turn a 2 mm slot, or reach the sunken gasket. `controls/stock_only.py` (the pocket with closed and
-straddling fingers and a wrist turn, then the cover, a screw head, the cover edge and the new gasket) moves nothing that
-matters; the clamp stays on. `controls/wrong_tool.py` runs the reference program with a Ø 70 mm vacuum cup: wherever it
-is put its rim lands on the label or reaches into the screw slots, so it never seals and the cover stays on.
+straddling fingers and a wrist turn, then the cover, both screw heads and the cover edge) moves nothing that
+matters; the clamp stays on. `controls/wrong_tool.py` runs the reference program with a Ø 70 mm vacuum cup: at each
+of the three spots it tries, the rim lands on the label, reaches into the screw slots or hangs over the cover's edge, so it
+does not seal and the cover stays on.
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 4 printed designs per episode (`max_prints = 4`, 60 s each). Reference
@@ -57,16 +58,16 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | predicate | condition |
 |---|---|
 | `old_gasket_in_bin` | centre inside the bin's inner footprint, below its rim |
-| `new_gasket_seated` | axis ≤ 0.4 mm from the groove axis, bottom within 0.4 mm of the groove floor, tilt < 1.5° |
-| `cover_closed` | on its seat within 0.4 mm, axis ≤ 1 mm, tilt < 1°, yaw within 4° of the valve's (mod 180°) |
+| `new_gasket_seated` | axis ≤ 0.4 mm from the groove axis, bottom within 0.4 mm of the groove floor, tilt < 1.5° (either side up) |
+| `cover_closed` | on its seat within 0.4 mm, axis ≤ 1 mm, tilt < 1°, yaw within 5° of the valve's (mod 180°) |
 | `screws_tight` | both within 30° of their seat, the clamp re-engaged after having been released |
 | `vent_closed` | at the end within 30° of its seat, after having been opened ≥ 360° |
 | `vent_opened` | loosened ≥ 360° at some time |
-| `vent_pocket_undamaged` | robot/tool ↔ vent boss contact force ≤ 150 N as the median over every 0.1 s window |
-| `released` | no robot/tool contact with a part or the vent plug, no vacuum hold, in the last row |
+| `vent_pocket_undamaged` | push of the robot/tool on the vent boss (rim, pocket wall, slot; not the floor or the washer) ≤ 150 N, averaged over 1/30 s, as the median over every 0.1 s |
+| `released` | no robot/tool contact with a part or the vent plug (from 0.5 N, a gasket from 0.05 N), vacuum off, in the last row |
 | `still` | cover and new gasket: speed < 1 cm/s, angular speed < 0.1 rad/s (finite differences of the logged poses) |
 | `hold_1s_final` | the state predicates, released and still in every row of the last ≥ 1 s |
-| `nothing_dropped` | no part–floor contact above 0.5 N |
+| `nothing_dropped` | no part–floor contact from 0.5 N (a gasket: 0.05 N) |
 | `physics_integrity` | parts dynamic with gravity; every joint referencing a part is declared |
 
 ## 8. Stages

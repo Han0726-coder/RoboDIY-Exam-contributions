@@ -1,16 +1,16 @@
 {
  "task": "robodiy-exam/fixture-changeover-with-clamp-bolt-standard",
  "ok": true,
- "platform": "0.3.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-08T22:57:51",
- "finished": "2026-12-08T23:51:33",
+ "started": "2026-12-25T21:36:29",
+ "finished": "2026-12-25T21:47:38",
  "machine": {
-  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.178.04\nNVIDIA RTX 6000 Ada Generation, 580.178.04",
+  "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
   "cpus": "32",
-  "os": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
   "harbor": "0.28.0"
  },
  "checks": {
@@ -40,36 +40,36 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 18.5
+   "trial_minutes": 3.3
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 15.4
+   "trial_minutes": 3.0
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 0.9
+   "trial_minutes": 0.8
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 3.3
+   "trial_minutes": 1.1
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.2,
-   "trial_minutes": 15.1
+   "trial_minutes": 2.6
   }
  ],
- "private_digest": "9c222617bd93b0fee3c1bfeb787d07481d39723f545efc1295c9112e2919ec5f"
+ "private_digest": "feb1396c7a7cb378b93328f3595435e3d1303b6c08922cad45969515346c6e19"
 }

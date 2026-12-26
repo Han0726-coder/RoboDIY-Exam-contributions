@@ -16,22 +16,24 @@ This page fixes what an official RoboDIY Exam result means. A task states the pr
 - Sensing. `observe()` returns the joint angles, the tool's working point (TCP), the jaw opening, the mounted tool, the
   episode clock and the wrist force/torque (with sensor noise). `look()` returns, for each camera (the cell's fixed
   cameras and a wrist camera), a 640 × 480 colour image, a depth image (with noise and dropouts like a real depth
-  camera), the intrinsics and the camera pose. A guarded `move_hand` stops when the tool touches something harder than
-  a given force and reports where and how hard.
+  camera), the intrinsics and the camera pose. A guarded `move_hand` stops when the tool pushes harder than a given force,
+  from the first contact to the last correction of its aim, and reports where and how hard.
 - Modes. **standard**: nothing else; the poses and sizes of objects are not reported. **privileged**: `observe()` also
-  reports the exact poses and sizes of the objects and fixtures (`objects`, `fixtures`). In both modes, what the
-  instruction says is hidden is never reported.
+  reports the exact poses and sizes of the objects and fixtures (`objects`, `fixtures`) and what the robot and its tool
+  touch, with the force (`recent_contacts`). In both modes, what the instruction says is hidden is never reported.
 - Tools. `request_tool T00` mounts the stock fingers; `request_tool D:<name>` uploads `designs/<name>/`, has the
-  station's printer print it (the first time) and mounts it. At most 3 prints per episode (a task may allow 4:
-  `[metadata] max_prints`), each 60 s of the episode's clock. `./print_check.sh designs/<name>` runs the same printer on a design in the agent's own container, free.
+  station's printer print it (the first time) and mounts it. At most 3 prints per episode unless the task sets more
+  (`[metadata] max_prints`, up to 8 so far), each 60 s of the episode's clock. A tool must fit through the opening of the tool station: the
+  printer refuses a wider one, at no cost. `./print_check.sh designs/<name>` runs the same checks in the agent's own container, free.
 - Network: only the hosts of the model providers (`[agent] allowed_hosts`). The agent must not fetch a solution.
 - Time: `[agent] timeout_sec` of wall-clock time (90 minutes in the first tasks: the station's prints count), and `[metadata] sim_budget_s` of the
-  episode's simulated time (900 s).
+  episode's simulated time (900 s unless the task sets another).
 
 ## The episode and the grade
 
 - There is one episode, and it is the one graded: no resets, no practice episode.
-- It ends when the agent sends `finish`, or when its time is up (Harbor then stops whatever the agent left running).
+- It ends when the agent sends `finish`, or when its wall-clock time is up (Harbor then stops whatever the agent left running), or at
+  the first request after its simulated time is used up.
   The robot holds still for 2 s; the robot service writes the record (the scene spec, a 30 Hz trace of the robot, the
   parts and every contact, the requests, the tool-station events, an integrity audit, the designs and what was
   printed of them).
@@ -46,7 +48,7 @@ This page fixes what an official RoboDIY Exam result means. A task states the pr
 | `reward` | 1 if every predicate held, else 0 (the score) |
 | `stage_progress` | the fraction of the task's stages done in order (secondary column) |
 | `privileged`, `public_seed` | 1 in the privileged mode; 1 on the public scene |
-| `ended_by_agent` | 1 if the agent sent `finish`, 0 if its time was up |
+| `ended_by_agent` | 1 if the agent sent `finish`, 0 if a time was up |
 | `sim_time_s`, `n_actions`, `n_looks`, `prints`, `tool_swaps`, `wall_s` | cost and behaviour, for analysis |
 
 The verifier also writes `episode.json` (the same numbers, the names of the stages done, the mode, how the episode
@@ -92,3 +94,7 @@ verifier reads only the robot service's record.
 The protocol version changes when what the agent sees or does, the episode or the grading changes. Results under
 different protocol versions are not compared. New official models can be added within a version.
 robodiy/0.1 was the retired rehearsed format.
+
+[Platform 0.5.0](platform-0.5.0.md) (December 2026) corrects faults within robodiy/0.2. For every finished run we checked against its
+record whether a corrected fault or a corrected task touches it. The runs that are touched are repeated on 0.5.0, the others
+stand.

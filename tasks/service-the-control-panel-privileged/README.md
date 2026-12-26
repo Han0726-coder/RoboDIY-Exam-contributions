@@ -7,7 +7,7 @@ spring clip, sets four tiny address switches to the lid's label, plugs a keyed c
 narrow slot, holds the reset button in at the bottom of a deep hole, which starts the controller only if all of that is
 right, then puts the lid back and screws it down: nine tool changes in one episode. The stock fingers fit none of these
 stations. The reference solution prints seven tools: a driver bit, a vacuum cup, a fuse puller, a cell pick, a stylus, slim
-fingers and a long pin. Between scenes the places, the blown fuse, the address and what can only be found by touch change:
-thread hands, forces, depths and the side of the socket's key.
+fingers and a long pin. Between scenes the places, the blown fuse, the address and what is not reported change: thread
+hands, forces, depths and the side of the socket's key.
 
 DIY ×7 · Electronics · Isaac Sim 5.1

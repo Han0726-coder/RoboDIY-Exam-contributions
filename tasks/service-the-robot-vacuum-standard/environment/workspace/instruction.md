@@ -15,8 +15,8 @@ The robot stands on a riser plate on a table at home (Isaac Sim 5.1, PhysX: real
 - **The brush guard:** an orange plate with a rib on its middle and two narrow windows, let into the underside over the brush.
   Two spring latches hold it, 100 mm apart, one on each side of the rib: each is a blue button at the bottom of a slot (7 x 14
   mm) in a small orange tower. Only while both buttons are pushed down far enough at the same time does the guard let go; it
-  then springs up by a few millimetres and is loose. How hard the buttons push back is not reported, and they must not be
-  forced.
+  then springs up by a few millimetres and can be lifted straight off. Soon after that point the buttons reach a hard stop,
+  and pressing on against it forces them. How hard they push back is not reported.
 - **The brush roller:** under the guard, in a bed with only 2 mm of room beside the green bristles. The bristles are soft and
   must not be squeezed; the only firm places to hold it are the two bare white collars, one at each end of the bristles.
   One end of the roller is a square that sits in the square socket of the drive (the black hub at the end of the bed nearer to the robot),
@@ -41,23 +41,27 @@ The robot stands on a riser plate on a table at home (Isaac Sim 5.1, PhysX: real
 Success is judged on the episode. At the end:
 
 - **Guard on:** it lies in its recess, within 0.8 mm of its seat's height, its middle within 2 mm of its place, tilted at most
-  1.5°, and both latches have clicked: pushed home against their springs, to within 0.4 mm of its seat, they catch and hold it.
+  1.5°, and both latches have clicked: when the guard is pushed down against their springs to within 0.4 mm of its seat, they catch and hold it.
 - **Roller in the drive:** it lies in its bed with its square end at least 5 mm deep in the drive's socket (8.5 mm when it is all the
   way in), its axis within 1.5 mm of its place and tilted at most 2°.
 - **Wheel clicked in:** the unit is in its socket, its top within 0.8 mm of the underside, its middle within 3 mm of its place,
-  tilted at most 2°, and it has clicked: pressed home against its spring to within 0.4 mm, it catches.
+  tilted at most 2°, and it has clicked: pressed home against its spring to within 0.4 mm, it catches. The wheel and the guard are
+  the same after half a turn: either way round counts.
 - **Hair ring and pebble in the bin:** the middle of each is inside the bin, at most 30 mm above its floor.
 
 And over the whole episode:
 
-- **Latches not forced:** the robot never pushes on either latch button with more than 60 N (median over any 0.1 s).
-- **Bristles not squeezed:** the robot never presses on the bristles with more than 15 N (all its contacts on them together, mean
-  over any 0.1 s).
+- **Latches not forced:** the robot never pushes on either latch button with more than 60 N. What counts is the smaller of the
+  contact force on the button and the net force that the wrist sensor reads (`wrist_wrench`), averaged over 1/30 s, as the median
+  over any 0.1 s, at any time in the episode.
+- **Bristles not squeezed:** the robot never presses on the bristles with more than 15 N (all its contacts on them
+  together, so the forces of both jaws add up; median over any 0.1 s).
 - **Nothing dropped:** no part touches the floor. Parts may be put down on the table.
 - **Released and still:** for at least the last 1 s of the episode all of this holds, nothing of the robot or its tool touches a
   part, and every part is still (below 10 mm/s and 0.1 rad/s).
 
-You may do the jobs in any order the scene allows.
+You may do the jobs in any order the scene allows. Partial progress counts the wheel as put back only once the pebble is in the
+bin, the roller only once the ring of hair is in the bin, and the guard only after the roller.
 
 What differs from scene to scene: where the vacuum, the stand with the bin and the mat are and how they are turned (by a centimetre or
 so and a few degrees), the angle of the drive's square socket, and where the pebble lies in the well. Hidden, not reported in
@@ -75,13 +79,13 @@ Conventions:
   `yaw_deg = 90`, along world x. At `yaw_deg = ψ` a tool's x axis (for a finger tool, across the finger's width) points
   along world (cos ψ, sin ψ, 0) and a flange tool's y axis along world (sin ψ, -cos ψ, 0). `tilt_deg` tilts the tool axis
   about the jaw axis. A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm below the flange; they
   open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
+  wider than the commanded opening they push with a force that grows with the difference, up to the tool's force
   limit; stopped by something while opening, they push outward the same way.
 
 ## How you control the robot
@@ -102,8 +106,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

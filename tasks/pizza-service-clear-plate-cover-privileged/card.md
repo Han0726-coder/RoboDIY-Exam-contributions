@@ -43,6 +43,7 @@ dome level; a failed rim grip of the pizza is set down, slid to the middle of th
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
 
 ## 7. Success predicates
+A touch counts from 0.5 N; the island does not count while the pizza lies within the sheet's outline (its floor is 2 mm thin).
 Pizza on the board (touching the board only; centre within 40 mm of the board's centre; underside −3…+12 mm from the
 board's top; tilt < 10°). Covered (the dome touches only the board; rim −2…+4 mm from the board's top; tilt < 5°;
 dome–pizza horizontal distance + the pizza's radius ≤ 167 mm). Released and still for the last ≥ 1 s. Clean (the pizza

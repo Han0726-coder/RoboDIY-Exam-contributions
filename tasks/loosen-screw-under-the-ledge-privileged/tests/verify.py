@@ -3,8 +3,9 @@
 judge and nothing the agent wrote except through the simulator. The platform calls verify(record_dir).
 
 Success = the screw has turned one full turn in its loosening direction, and the turning was done BY A TOOL BEARING
-ON ITS FLATS rather than by anything else; nothing was driven into the ledge or the bracket plate; and at the end the
-robot has let go and everything is still, for the last >= 1 s.
+ON ITS FLATS rather than by anything else: of the net rotation, 360 deg remain after every forward degree that was not
+turned that way is taken off, so degrees that were wound back never count twice; nothing was driven into the ledge, the
+bracket plate or the wall; and at the end the robot has let go and everything is still, for the last >= 1 s.
 
 The screw turns in place: the thread is a revolute joint with a friction torque and no axial travel, so there is no
 "removed" state to judge and none is judged. `screw_loosened_deg` comes from the scene module, signed so that a
@@ -22,8 +23,10 @@ TOL = {"rotation_deg": 360.0, "ledge_force_N": 120.0, "plate_force_N": 120.0, "f
 STAGES = ["driver under the ledge", "socket on the flats", "screw turned one full turn", "done"]
 
 
-def robot_side(k):
-    return "tool:" in k or "robot:" in k
+def robot_on(k, name):
+    """Is this contact pair the robot or its tool on the body `name`? Whole names: a tool may be called D_screw_wrench."""
+    ends = k.split("|")
+    return name in ends and any(e.startswith(("tool:", "robot:")) for e in ends)
 
 
 def on_flats(row, spec):
@@ -42,20 +45,24 @@ def on_flats(row, spec):
     if z > need:
         return []
     return [k for k, v in row.get("contacts", {}).items()
-            if robot_side(k) and "screw" in k and float(v.get("F", 0.0)) > TOL["engaged_force_N"]]
+            if robot_on(k, "screw") and float(v.get("F", 0.0)) > TOL["engaged_force_N"]]
 
 
 def under_ledge(row, spec):
-    """The TCP below the ledge's underside: the tool has got into the gap at all.
+    """The TCP under the shelf, below its underside: the tool has got into the gap at all.
 
     The trace row's key is "tcp". An earlier version read "tcp_xyz", which no row carries, so this stage
     could never fire however the arm moved -- and test_stages3.py built its synthetic rows with the same
     invented name, so the local test confirmed the invention rather than catching it. check_trace_keys.py
     now takes the key set from a real trace.jsonl instead of from anyone's memory."""
-    z = float(np.asarray(row["tcp"], float)[2]) if "tcp" in row else None
-    if z is None:
+    if "tcp" not in row:
         return False
-    return z <= spec["ledge"]["underside_z"] - TOL["under_ledge_mm"] / 1000.0
+    x, y, z = (float(v) for v in row["tcp"])
+    lg, (sx, sy), a = spec["ledge"], spec["screw"]["axis_xy"], math.radians(spec["plate"]["yaw_deg"])
+    u = (x - sx) * math.cos(a) + (y - sy) * math.sin(a)          # from the screw, in the plate's frame
+    v = (y - sy) * math.cos(a) - (x - sx) * math.sin(a)
+    return (lg["reach"] - lg["length"] <= u <= lg["reach"] and abs(v) <= lg["half_y"]
+            and z <= lg["underside_z"] - TOL["under_ledge_mm"] / 1000.0)
 
 
 def loosened(row):
@@ -63,15 +70,12 @@ def loosened(row):
 
 
 def window_median_force(trace, want):
-    """Per 1/30 s row the largest robot/tool contact force on `want`; the criterion is the median over each 0.1 s
-    window (3 rows), so a press that lasts counts and a one-step solver spike does not."""
+    """Per 1/30 s row the push of the robot and its tools on `want` (N, averaged over the row; added up over the pairs);
+    the criterion is the median over each 0.1 s window (3 rows), so a press that lasts counts and a spike does not."""
     fs = []
     for r in trace:
-        f, at = 0.0, None
-        for k, v in r.get("contacts", {}).items():
-            if robot_side(k) and want in k and float(v.get("F", 0.0)) > f:
-                f, at = float(v["F"]), {"t": r["t"], "pair": k}
-        fs.append((f, at))
+        on = {k: float(v.get("N", v.get("F", 0.0))) for k, v in r.get("contacts", {}).items() if robot_on(k, want)}
+        fs.append((sum(on.values()), {"t": r["t"], "pair": max(on, key=on.get)} if on else None))
     raw = max([f for f, _ in fs], default=0.0)
     best, where = 0.0, None
     for i in range(len(fs) - 2):
@@ -117,7 +121,9 @@ def verify(ep_dir):
                                    "the thread has no pitch, so the screw turns in place and removal is not judged"}
 
     # the turning must have been done BY A TOOL ON THE FLATS. Walk the trace and credit only the rotation that
-    # advanced while a robot/tool contact was bearing on the screw above the engagement force.
+    # advanced while a robot/tool contact was bearing on the screw above the engagement force. The forward sum alone
+    # would count degrees twice that were wound back and turned again, so the net rotation less the uncredited part
+    # must reach the full turn as well.
     credited, uncredited = 0.0, 0.0
     for a, b in zip(trace[:-1], trace[1:]):
         d = loosened(b) - loosened(a)
@@ -127,12 +133,16 @@ def verify(ep_dir):
             credited += d
         else:
             uncredited += d
-    P["turned_by_the_tool"] = {"ok": bool(credited >= TOL["rotation_deg"]),
+    by_tool = min(credited, net - uncredited)
+    P["turned_by_the_tool"] = {"ok": bool(by_tool >= TOL["rotation_deg"]), "by_tool_deg": round(by_tool, 2),
                                "credited_deg": round(credited, 2), "uncredited_deg": round(uncredited, 2),
+                               "net_minus_uncredited_deg": round(net - uncredited, 2),
                                "needed_deg": TOL["rotation_deg"],
                                "note": "only rotation that advanced while a tool bore on the flats above "
                                        f"{TOL['engaged_force_N']} N is credited. A screw spun by anything else, or "
-                                       "by a tool that had already let go, does not count"}
+                                       "by a tool that had already let go, does not count. The smaller of the "
+                                       "credited sum and the net rotation less the uncredited part is judged, so "
+                                       "degrees that were wound back do not count twice"}
 
     # the screw must not have been wound back the other way and re-loosened to pad the count
     worst_back = 0.0
@@ -161,8 +171,9 @@ def verify(ep_dir):
                             "cap_N": TOL["plate_force_N"], "at": pat,
                             "raw_single_row_max_N_diagnostic_only": round(praw, 2)}
 
-    def touching(r):
-        return [k for k in r.get("contacts", {}) if robot_side(k) and "screw" in k]
+    def touching(r):                              # a pair that is only near each other is listed with 0 N
+        return [k for k, v in r.get("contacts", {}).items()
+                if robot_on(k, "screw") and float(v.get("F", 0.0)) >= TOL["engaged_force_N"]]
 
     def angvel(r):
         return float(np.linalg.norm(r["parts"]["screw"]["angvel"]))

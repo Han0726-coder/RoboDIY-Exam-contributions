@@ -5,7 +5,7 @@ record the robot service wrote. scene.py's extra_state() describes the numbers i
 
 Success = at the end the spike is through the marked port of the green-banded bottle down to its collar, upright, the air vent is
 open, the clamp's roller is at the closed end, the cap disc and the sleeve lie in the waste bin and the two other bottles are closed
-AND the bare spike was never touched by anything but the bottle AND the clear chamber and the bottle's neck were never loaded above
+AND the bare spike was never touched by anything but the bottle AND the clear chamber and the bottle were never loaded above
 their limits AND the other bottles were never touched AND nothing loose ever touched the trolley or the floor AND, for the last >= 1
 s, nothing of the robot or its tool touches any part and they stay put AND physics integrity.
 
@@ -44,6 +44,12 @@ def num(row, key):
 
 def in_bin(r, k):
     return bool(abs(num(r, k + "_bin_dx_mm")) <= TOL["bin_xy_mm"] and abs(num(r, k + "_bin_dy_mm")) <= TOL["bin_xy_mm"] and -2.0 <= num(r, k + "_bin_up_mm") <= TOL["bin_up_mm"])
+
+
+def over_bin(r, k):
+    """Is the part's middle inside the bin's outline? A part that drops in can sink through the bin's 3 mm floor for a step or two
+    and touch the trolley under it: that is not dropped."""
+    return abs(num(r, k + "_bin_dx_mm")) <= TOL["bin_xy_mm"] and abs(num(r, k + "_bin_dy_mm")) <= TOL["bin_xy_mm"]
 
 
 def cap_in_bin(r):
@@ -85,22 +91,27 @@ def verify(ep_dir):
     final = {name: {"ok": bool(f(last)), **{k: v for k, v in last.items() if k.startswith(keys)}} for name, (f, keys) in PLACED.items()}
     # loads: medians over any 0.1 s (one-step spikes do not break anything)
     n = max(1, int(round(TOL["force_window_s"] * 30)))
-    peak = lambda fs: float(max(np.median(fs[i:i + n]) for i in range(len(fs) - n + 1))) if np.any(fs) else 0.0   # noqa: E731
-    for name, key, lim in (("chamber_whole", "chamber_N", "chamber_N"), ("neck_whole", "neck_N", "neck_N")):
-        p = peak(np.array([num(r, key) for r in trace])); final[name] = {"ok": bool(p <= TOL[lim]), "peak_median_force_N": round(p, 2)}
+    med = lambda fs: [float(np.median(fs[i:i + n])) for i in range(len(fs) - n + 1)]   # noqa: E731
+    p = max(med([num(r, "chamber_N") for r in trace])); final["chamber_whole"] = {"ok": bool(p <= TOL["chamber_N"]), "peak_median_force_N": round(p, 2)}
+    # on what stands fixed, the smaller of the contact force and the net force at the wrist counts in each row: the sizes of the contact
+    # forces of a part that sits tight add up to far more than the arm pushes with
+    wrist = [num(r, "wrist_N") for r in trace]
+    other = [max((f for q, f in pairs(r) if any(is_robot(x) for x in q) and any(x == "other bottle" or x in OTHERS for x in q)), default=0.0) for r in trace]
+    for name, force, lim in (("neck_whole", [num(r, "neck_N") for r in trace], "neck_N"), ("other_bottles_untouched", other, "other_bottles_N")):
+        m = med([min(f, w) for f, w in zip(force, wrist)]); k = int(np.argmax(m)); w = trace[k:k + n]
+        final[name] = {"ok": bool(m[k] <= TOL[lim]), "peak_median_force_N": round(m[k], 2), "t": w[0]["t"], "contact_N_then": round(float(np.median(force[k:k + n])), 2),
+                       "wrist_N_then": round(float(np.median(wrist[k:k + n])), 2), "peak_median_contact_N": round(max(med(force)), 2)}
     touch = max(trace, key=lambda r: num(r, "spike_N"))
     final["spike_sterile"] = {"ok": bool(num(touch, "spike_N") <= TOL["spike_touch_N"]), "max_N": num(touch, "spike_N"), "t": touch["t"]}
-    other = max((f for r in trace for p, f in pairs(r) if any(is_robot(x) for x in p) and any(x == "other bottle" or x in OTHERS for x in p)), default=0.0)
-    final["other_bottles_untouched"] = {"ok": bool(other <= TOL["other_bottles_N"]), "max_N": round(other, 2)}
     dropped = {}
     for r in trace:
         for names, f in pairs(r):
             if f > TOL["dropped_N"] and ("trolley" in names or "floor" in names):
                 for p in LOOSE:
-                    if p in names:
+                    if p in names and not (p in ("cap", "sleeve") and "trolley" in names and over_bin(r, p)):
                         dropped.setdefault(p, r["t"])
     final["nothing_dropped"] = {"ok": not dropped, "first_t": dropped}
-    tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
+    tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-4]
     span = win[-1]["t"] - win[0]["t"]; bad = None
     moved = {p: max(1000.0 * math.dist(r["parts"][p]["pos"], win[0]["parts"][p]["pos"]) for r in win) for p in PARTS}
     for r in win:

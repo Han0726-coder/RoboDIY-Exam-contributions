@@ -3,10 +3,10 @@
 nothing the agent wrote except through the simulator. The platform's verifier (platform/runtime/grade_live.py) calls
 verify(record_dir) on the record the robot service wrote.
 
-Success = the pizza lies on the pizza board (touching nothing else; its centre within 40 mm of the board's centre; its
-underside -3..+12 mm from the board's top; tilted less than 10 deg) AND the dome stands on the board over it (touching
+A touch counts from 0.5 N. Success = the pizza lies on the pizza board (touching nothing else; its centre within 40 mm of
+the board's centre; its underside -3..+12 mm from the board's top; tilted less than 10 deg) AND the dome stands on the board over it (touching
 nothing but the board; its rim -2..+4 mm from the board's top; tilted less than 5 deg; covering: the horizontal distance
-dome-pizza plus the pizza's radius at most the dome's inner radius, 167 mm) AND, for the last >= 1 s, all of this holds,
+dome-pizza plus the pizza's radius at most 170 mm) AND, for the last >= 1 s, all of this holds,
 nothing of the robot or its tool touches the pizza or the dome and both are still (pose finite differences: |v| < 1 cm/s)
 AND over the whole episode: the pizza touched nothing but the baking sheet, the board, the dome, the robot and its tools;
 the baking sheet was never lifted (< 5 mm) or tipped (< 5 deg); the board never moved more than 30 mm or tipped more
@@ -24,12 +24,13 @@ from pathlib import Path
 
 import numpy as np
 
-# every threshold, the same numbers as instruction.md
+# every threshold, the same numbers as instruction.md (cover_mm: the dome's inner radius is 167 mm across its flats and 168.4 mm
+# in its corners, and the pizza is not quite round: a dome that stands flat round it can read up to about 169 mm)
 TOL = {"centre_mm": 40.0, "rest_lo_mm": -3.0, "rest_hi_mm": 12.0, "pizza_tilt_deg": 10.0, "dome_rim_lo_mm": -2.0,
-       "dome_rim_hi_mm": 4.0, "dome_tilt_deg": 5.0, "dome_inner_r_mm": 167.0, "still_lin_mps": 0.01, "hold_s": 1.0,
+       "dome_rim_hi_mm": 4.0, "dome_tilt_deg": 5.0, "cover_mm": 170.0, "still_lin_mps": 0.01, "hold_s": 1.0,
        "sheet_rise_mm": 5.0, "sheet_tilt_deg": 5.0, "board_shift_mm": 30.0, "board_tilt_deg": 5.0, "lifted_mm": 10.0,
-       "contact_N": 0.0}
-ALLOWED = ("tray", "board", "dome", "pizza", "tool:", "robot:")       # what the pizza may touch during the episode
+       "contact_N": 0.5}
+ALLOWED = ("tray", "board", "dome")                                   # what the pizza may touch, besides the robot and its tools
 STAGES = ["pizza lifted", "pizza on the board", "dome lifted", "dome over the pizza", "done"]
 
 
@@ -39,7 +40,8 @@ def tilt(q):
 
 
 def touching(row, part):
-    """Names of what `part` touches in this row (the pair contacts of the last 1/30 s)."""
+    """Names of what `part` touches in this row (the pair contacts of the last 1/30 s). A touch counts from 0.5 N: a pair that
+    is only within the contact offset is listed with 0 N."""
     out = set()
     for k, v in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
@@ -66,11 +68,11 @@ def dome_over(row, spec, need_contacts=True):
     dz = (dm["pos"][2] - board_top(row, spec)) * 1000; tl = tilt(dm["quat_wxyz"]); c = touching(row, "dome")
     dd = math.hypot(dm["pos"][0] - pz["pos"][0], dm["pos"][1] - pz["pos"][1]) * 1000
     r = spec["pizza"]["radius"] * 1000
-    cov = dd + r <= TOL["dome_inner_r_mm"]
+    cov = dd + r <= TOL["cover_mm"]
     rim = TOL["dome_rim_lo_mm"] <= dz <= TOL["dome_rim_hi_mm"] and tl < TOL["dome_tilt_deg"]
     return {"ok": bool(cov and rim and (c == {"board"} or not need_contacts)), "touching": sorted(c),
             "rim_above_board_top_mm": round(dz, 1), "tilt_deg": round(tl, 2), "dome_pizza_xy_mm": round(dd, 1),
-            "pizza_radius_mm": round(r, 1), "cover_margin_mm": round(TOL["dome_inner_r_mm"] - dd - r, 1)}
+            "pizza_radius_mm": round(r, 1), "cover_margin_mm": round(TOL["cover_mm"] - dd - r, 1)}
 
 
 def verify(ep_dir):
@@ -100,7 +102,7 @@ def verify(ep_dir):
     bad_pz = {}
     for r in trace:
         for n in touching(r, "pizza"):
-            if not n.startswith(ALLOWED):
+            if n not in ALLOWED and not n.startswith(("tool:", "robot:")):
                 bad_pz.setdefault(n, r["t"])
     preds["pizza_clean"] = {"ok": not bad_pz, "forbidden_contacts_first_t": bad_pz}
     z0 = trace[0]["parts"]["tray"]["pos"][2]

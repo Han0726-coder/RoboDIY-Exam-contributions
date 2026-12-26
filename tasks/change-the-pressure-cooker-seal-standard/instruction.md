@@ -17,27 +17,29 @@ The robot stands on a kitchen counter (Isaac Sim 5.1, PhysX: real contacts, grav
   valve), and a blue clamp plate with a round collar.
 - The sieve cap covers the vent, a short brass tube through the lid. It is clipped on: between its lower edge and the lid a low slot
   is open all round. It lets go of a straight pull upwards that is hard enough; its sides are glossy. To put it back, lay it on
-  the vent (its springs hold it a little above its seat) and press it down until it clicks. It is used again.
+  the vent (its springs hold it about 1 mm above its seat) and press it down until it clicks and stays down. It is used again.
 - The clamp plate is a flat piece that reaches over the sealing ring towards the rim: while it is on, the ring cannot come out. A
   steel hex nut holds it on a stud of the lid. The nut sits at the bottom of the plate's collar, with little space
   round it, and it is captive: it stays in the plate when the plate is lifted off. It has an ordinary right-hand thread and turns
   against a friction torque. Loosened by one full turn (360°) it is off the thread, and the plate lifts off the stud. To put the
-  plate back, set it over the stud as it was and turn the nut clockwise: after about 20° the thread catches, and one turn brings the
-  nut to its seat.
+  plate back, set it over the stud as it was and turn the nut clockwise: after about 20° the thread catches and the friction torque is
+  back, and just under one more turn brings the nut to its seat, a stop. This holds however far the nut was loosened. Until the thread catches
+  the plate lies loose and can be knocked round; from then on it is held as it lies.
 - The worn sealing ring (dark, a flat ring much wider than the hand opens) lies in a groove round the lid, its top a little below the
   groove's edge. Two short gaps in the groove's outer wall, opposite each other and deeper than the groove, are the only places to get
   under it. It is stuck; it lets go of a straight pull upwards.
-- A dried pea is wedged in the vent, out of sight, down the narrow hole. Pushed from above hard enough it lets go and falls through the
-  lid into the white drip tray under the stand.
+- A dried pea is wedged deep in the vent's narrow hole, where it is dark and hard to see. Pushed from above hard enough it lets go and falls through the
+  lid into the round drip tray under the stand.
 - The new ring (white, the same size) lies on a round teal holder, turned by some angle. Each ring has one notch in its outside, and
   the lid has a small brass pin in the groove's outer wall: the ring only goes down into the groove when its notch is over the pin.
   The new ring is springy: in the groove's mouth it lies a little above its seat, its top already just below the groove's edge, and
   pressed at one or two places it goes down there and comes up again when let go. It snaps home, and stays, only when it is pressed
-  down flat all the way round at the same moment.
+  down flat all the way round at the same moment (with gaps of no more than 60° between the places pressed on). Its two faces are
+  alike: either may be up.
 - An olive mat with a round cork on it is for the parts that are used again; a grey bin is for the worn ring. A grey tool-station
   cabinet with a black box on top (orange rim stripes) stands next to the counter. The robot starts with its stock fingers (T00). At
   the station the robot gets the stock fingers back (`request_tool T00`) or has one of your designs printed and mounted
-  (`request_tool D:<name>`).
+  (`request_tool D:<name>`). No object here can be held by a vacuum cup.
 
 Success is judged on the episode:
 
@@ -45,16 +47,21 @@ Success is judged on the episode:
 - **Vent clear:** the pea lies in the drip tray (its centre inside the tray's outline, below the tray's rim).
 - **New ring in its groove:** its axis within 0.8 mm of the lid's axis, its notch on the pin (within 3°), and flat: no point of its
   underside more than 0.5 mm above (or below) the groove's floor.
-- **Clamp plate on:** back over the stud as it was at the start, within 1 mm sideways, 0.5 mm in height, 1° of tilt and 4° of yaw.
+- **Clamp plate on:** back over the stud as it was at the start, within 1 mm sideways, 0.5 mm in height, 1° of tilt and 10° of yaw.
 - **Nut at its seat:** on the thread again and turned back to within 30° of its seat, after having been loosened by at least 360°.
 - **Sieve cap clicked on:** on the vent again (within 2 mm sideways and 0.4 mm in height) and clicked, after having been off.
 - **Nothing damaged:** the robot and its tools never load the worn ring with more than 45 N (it would tear, and its bits would stay in
-  the groove), the new ring with more than 200 N, or the vent's brass tube with more than 60 N. The forces are read from the contact
-  log at 30 Hz, as the median over any 0.1 s window.
+  the groove): all contact forces on it add up, those of both jaws too. They never press on the new ring with more than 200 N, or on
+  the vent (its brass tube and the raised boss round it) with more than 60 N: what counts here is the smaller of the contact force on
+  it and the net force that the wrist sensor reads (`wrist_wrench`), averaged over 1/30 s. All three hold as the median over any 0.1 s,
+  at any time in the episode.
 - **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of the robot or its tool touches a
-  part (cap, plate, nut, rings, pea), and the sieve cap, the clamp plate and the new ring are still (speed below 1 cm/s, angular
+  part (cap, plate, nut, rings, pea), no vacuum is switched on, and the sieve cap, the clamp plate and the new ring are still (speed below 1 cm/s, angular
   speed below 0.1 rad/s).
 - **Nothing dropped:** no part ever touches the floor.
+
+Progress is counted in this order, each step from the time of the one before: cap off, pea in the tray, plate off, worn ring in the
+bin, new ring laid in, new ring flat, plate on and nut at its seat, cap clicked on. Success does not depend on the order.
 
 At the start the cap, the plate and the nut are in place, the worn ring is in the groove and the pea in the vent.
 
@@ -71,11 +78,12 @@ Conventions:
   for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
   `yaw_deg = 0` the jaws close along world y; at `yaw_deg = ψ` a flange tool's x axis points along world
   (cos ψ, sin ψ, 0). A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach
+  112 mm below the flange; they open to 80 mm.
 
 ## How you control the robot
 
@@ -95,8 +103,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

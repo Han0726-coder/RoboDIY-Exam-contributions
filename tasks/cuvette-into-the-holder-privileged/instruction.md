@@ -12,15 +12,16 @@ The robot stands on an epoxy lab bench (Isaac Sim 5.1, PhysX: real contacts, gra
 
 - A quartz cuvette (12.5 × 12.5 mm, 45 mm tall, walls 1.25 mm, open at the top: its mouth is 10 × 10 mm) stands in one
   well of a white cuvette rack (four square wells 13.6 mm across and 15 mm deep). Two opposite faces of the cuvette are
-  clear (its optical windows); the other two are frosted.
+  clear (its optical windows: one sees through them to the blue sample inside); the other two are frosted white.
 - A UV-Vis spectrometer stands on the bench; it does not move. Its sample holder is a square well 14 mm across in the
   black sample port on its top face; the light beam crosses the holder along the spectrometer's long axis, marked by the
-  two orange arrows either side of the port. Standing on the holder's floor, the cuvette ends a few millimetres below
-  the spectrometer's face; how deep the holder is, is not reported.
+  two orange arrows on the port, either side of the holder. Standing on the holder's floor, the cuvette ends a few
+  millimetres below the spectrometer's face. The cameras see only the top 12 mm of the well: enough for the rim of a
+  seated cuvette; below that it is drawn black.
 - Quartz cracks when it falls: inside the holder the cuvette must be lowered, not let go.
 - A tool station (a black box with brush seals on a grey pedestal) stands beside the bench. The robot starts with its
   stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
-  designs printed and mounted (`request_tool D:<name>`).
+  designs printed and mounted (`request_tool D:<name>`). No object here can be held by a vacuum cup.
 
 Success is judged on the episode:
 
@@ -29,12 +30,13 @@ Success is judged on the episode:
 - **Facing the beam:** its clear faces look along the beam: the normal of its clear faces within 10° of the
   spectrometer's long axis (either way round).
 - **Never let fall:** inside the holder (its underside below the spectrometer's face, its centre within 7 mm of the
-  holder's axis) it never moves down faster than 5 cm/s.
+  holder's axis) it never moves down faster than 5 cm/s, averaged over 1/30 s. In the middle of a
+  `move_hand` the hand goes 1.5 times as fast as its `speed`.
 - **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of the robot or its
   tool touches the cuvette, and it is still (speed below 1 cm/s, angular speed below 0.1 rad/s).
-- **Nothing dropped:** it never touches the floor.
+- **Nothing dropped:** it never touches the floor of the room.
 
-None of these conditions holds at the start.
+A touch counts from 0.25 N (the cuvette weighs 0.29 N). At the start the cuvette is not in the holder.
 
 What differs from scene to scene: where the spectrometer and the rack stand and how they are turned, which well of the
 rack holds the cuvette and which way its clear faces look, and how deep the holder is. That depth is hidden: it is not
@@ -49,14 +51,14 @@ Conventions:
   tool axis points straight down unless you tilt it. With `yaw_deg = 0` the jaws close along world y; with
   `yaw_deg = 90`, along world x; at `yaw_deg = ψ` a flange tool's x axis points along world (cos ψ, sin ψ, 0). A flange
   tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide, about 9 mm thick at their tips, and reach 113 mm below the flange; they
-  open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and closed on something
-  narrower than the commanded opening they push with a force that grows with the difference, up to the tool's force
-  limit; stopped by something while opening, they push outward the same way.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaws are position-driven: `set_jaws` sets the opening, and
+  closed on something wider than the commanded opening they push with a force that grows with the difference, up to the
+  tool's force limit; stopped by something while opening, they push outward the same way.
 
 ## How you control the robot
 
@@ -76,8 +78,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

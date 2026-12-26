@@ -3,11 +3,13 @@
 nothing the agent wrote except through the simulator. The platform's verifier (platform/runtime/grade_live.py) calls
 verify(record_dir) on the record the robot service wrote.
 
-Success = the ring lies in the dish (its centre within 30 mm of the dish's centre, horizontally; its lowest point between
-3 mm below the dish's floor top and the dish's rim top; touching only the dish) AND it is out of the drain (its centre
+Success = the ring lies in the dish (its centre within 42 mm of the dish's centre, horizontally: anywhere inside its wall,
+whose inner radius is 44 mm, a ring on edge against the wall included; its lowest point between 3 mm below the
+dish's floor top and the dish's rim top; touching only the dish) AND it is out of the drain (its centre
 above the sink's deck) AND, for the last >= 1 s, nothing of the robot or its tool touches it and it is still (pose finite
 differences: |v| < 1 cm/s) AND the dish stayed in place (moved < 30 mm, tilted < 10 deg) AND the ring never touched the
-floor AND physics integrity (parts dynamic with gravity; no undeclared joint).
+floor AND physics integrity (parts dynamic with gravity; no undeclared joint). A touch counts from 0.04 N (F), a little less
+than the lightest ring weighs (5 g: 0.049 N); a pair that is only near each other is listed with 0 N.
 
 Stages (in order, each a state of the world): ring caught (its centre >= 10 mm above where it stood), out of the drain
 (its centre above the deck), in the dish, done.
@@ -21,8 +23,8 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"centre_mm": 30.0, "below_floor_mm": 3.0, "still_lin_mps": 0.01, "hold_s": 1.0, "dish_shift_mm": 30.0, "dish_tilt_deg": 10.0,
-       "caught_mm": 10.0}
+TOL = {"centre_mm": 42.0, "below_floor_mm": 3.0, "still_lin_mps": 0.01, "hold_s": 1.0, "dish_shift_mm": 30.0, "dish_tilt_deg": 10.0,
+       "caught_mm": 10.0, "touch_N": 0.04}
 STAGES = ["ring caught", "out of the drain", "in the dish", "done"]
 
 
@@ -35,9 +37,9 @@ def rot(q):
 
 def touching(row, part):
     out = set()
-    for k in row.get("contacts", {}):
+    for k, v in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
-        if part in (a, b):
+        if part in (a, b) and v["F"] >= TOL["touch_N"]:
             out.add(b if a == part else a)
     return out
 

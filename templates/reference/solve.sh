@@ -3,4 +3,4 @@
 # episode through the same robot service an agent uses (in the privileged twin, so it can read exact poses).
 set -e
 cd /app/output
-python3 /app/output/run_program.py /solution/program.py --designs /solution/designs
+python3 /app/output/run_program.py /solution/program.py --designs /solution/designs --finish

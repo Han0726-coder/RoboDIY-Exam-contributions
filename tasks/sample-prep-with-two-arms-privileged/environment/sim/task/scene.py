@@ -127,6 +127,16 @@ def _poly(r, n, phase=0.0):
     return [[r * math.cos(2 * math.pi * k / n + phase), r * math.sin(2 * math.pi * k / n + phase)] for k in range(n)]
 
 
+def _see_through(A, mat, *roots):
+    """Make what stands in clear glass or plastic visible to the cameras: the material does not bend the light, and the meshes
+    under `roots` cast no shadow (they did, like opaque ones: the stir bar lay in the dark). Looks only, no physics."""
+    UsdShade.Shader(A.stage.GetPrimAtPath(str(mat.GetPath()) + "/Surface")).CreateInput("ior", Sdf.ValueTypeNames.Float).Set(1.0)
+    for root in roots:
+        for p in Usd.PrimRange(A.stage.GetPrimAtPath(root)):
+            if p.IsA(UsdGeom.Mesh):
+                UsdGeom.PrimvarsAPI(p).CreatePrimvar("doNotCastShadows", Sdf.ValueTypeNames.Bool).Set(True)
+
+
 def _prism_hull(A, path, poly_xy, z0, z1, mat=None, pm=None, offset=.0004, invisible=False):
     pts = [[x, y, z] for x, y in poly_xy for z in (z0, z1)]
     h = A.hull(path, pts, mat)
@@ -295,7 +305,7 @@ def add_target(A, spec):
     clear = A.mat("TubePPClear", (.90, .92, .92), .25, opacity=0.35)
     A.prism(PARTS["tube"] + "/Vis/Body", (0, 0, H / 2), TUBE_R, H, clear, 40)
     A.prism(PARTS["tube"] + "/Vis/Neck", (0, 0, H + NECK_H / 2), NECK_R, NECK_H, clear, 32)
-    A.prism(PARTS["tube"] + "/Vis/Bore", (0, 0, H + NECK_H + 0.0002), NECK_RI, 0.0004, A.mat("TubeInsideDark", (.30, .32, .33), .6), 24)
+    _see_through(A, clear, PARTS["tube"] + "/Vis/Body", PARTS["tube"] + "/Vis/Neck")
     A.box(PARTS["tube"] + "/Vis/Label", (-TUBE_R - 0.0002, 0, 0.07), (0.0004, 0.018, 0.030), label, .0001)
     A.box(PARTS["tube"] + "/Vis/Stripe", (-TUBE_R - 0.0004, 0, 0.082), (0.0004, 0.012, 0.004), A.mat("LabelStripeRed", (.75, .10, .08), .6), .0001)
     js = UsdPhysics.RevoluteJoint.Define(st, ART + "/TubeSpin")
@@ -346,14 +356,14 @@ def _cap_body(A, path, pos, yaw, c, pmc, visible, colliders):
     if not colliders:
         for h in cols:
             UsdPhysics.CollisionAPI(h).GetCollisionEnabledAttr().Set(False)
+    if not visible:        # the thread link: nothing to see (hiding its /Vis did not work: a second cap stayed on the tube)
+        return cp
     orange = A.mat("CapOrange", (.95, .42, .05), .45)
     A.prism(path + "/Vis/Body", (0, 0, CAP_H / 2), CAP_R, CAP_H, orange, 48)
     for kk in range(36):     # knurl ribs (visual)
         a = 2 * math.pi * kk / 36
         A.box(path + f"/Vis/Rib{kk:02d}", (CAP_R * math.cos(a), CAP_R * math.sin(a), CAP_H / 2 - 0.001), (0.0012, 0.0012, CAP_H - 0.004), orange, .0002)
     A.prism(path + "/Vis/TopDisc", (0, 0, CAP_H + 0.0002), CAP_R - 0.002, 0.0004, A.mat("CapTopOrange", (.98, .55, .15), .4), 40)
-    if not visible:
-        UsdGeom.Imageable(A.stage.GetPrimAtPath(path + "/Vis")).MakeInvisible()
     return cp
 
 
@@ -369,6 +379,7 @@ def add_cylinder(A, spec):
     h = A.hull(P + "/Bottom", [[p[0], p[1], z] for z in (z0 - 0.004, z0) for p in _poly(r + c["wall"], 40)], glass); A.make_collider(h, pm, .0004)
     A.hull(P + "/Spout", [[p[0], p[1], z] for z in (z1 - 0.003, z1) for p in _poly(r + c["wall"] + 0.0015, 40)], glass)
     h = A.hull(P + "/Foot", [[p[0], p[1], z] for z in (BENCH_Z, z0 - 0.004) for p in _poly(0.040, 6, math.pi / 6)], blue); A.make_collider(h, pm, .0004)
+    _see_through(A, glass, P + "/Wall", P + "/Bottom", P + "/Spout")
     white = A.mat("Graduation", (.97, .97, .97), .4)
     for k in range(1, 10):
         z = z0 + (z1 - z0) * k / 10 * 0.92
@@ -491,7 +502,8 @@ def _tube_art(env):
 
 def _maybe_catch(env, st, sg):
     """Declared thread re-catch: the free cap sits on the neck (axis <= 1.5 mm off, tilt <= 4 deg, bottom within 1.5 mm of
-    the shoulder) and has been turned >= CATCH_DEG the tightening way relative to the tube since it sat down."""
+    the shoulder) and has been turned >= CATCH_DEG the tightening way relative to the tube since it sat down (turning it the
+    other way first, as one does to find the thread, takes nothing off)."""
     c = env.part_state("cap"); t = env.part_state("tube")
     cp = np.asarray(c["pos"], float); tp = np.asarray(t["pos"], float)
     w, x, y, z = c["quat_wxyz"]; tilt = math.degrees(math.acos(max(-1.0, min(1.0, 1 - 2 * (x * x + y * y)))))
@@ -511,7 +523,7 @@ def _maybe_catch(env, st, sg):
     if st.get("seat_ref") is None:
         st["seat_ref"] = rel; st["seat_prev"] = rel; st["seat_acc"] = 0.0
         return
-    st["seat_acc"] += (rel - st["seat_prev"] + 180.0) % 360.0 - 180.0; st["seat_prev"] = rel
+    st["seat_acc"] = sg * min(0.0, sg * (st["seat_acc"] + (rel - st["seat_prev"] + 180.0) % 360.0 - 180.0)); st["seat_prev"] = rel
     if -sg * st["seat_acc"] < CATCH_DEG:
         return
     stg = env.stage
@@ -607,7 +619,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers), on BOTH arms",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": "18 at the tip, 21 further up", "fingertip_thickness": "15 at the tip, 24 further up", "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

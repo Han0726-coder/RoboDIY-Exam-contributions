@@ -4,7 +4,7 @@
 |---|---|
 | Setting / robot | Industrial, one fixed-base Franka Panda |
 | Simulator | Isaac Sim 5.1, PhysX 5, CPU dynamics at 240 Hz, TGS |
-| DIY | ×1, up to 1 changes in the reference |
+| DIY | ×1, one tool change in the reference |
 | Hidden property | Which opposed pair of pockets has the undercuts |
 | Author | Yuan Liu |
 
@@ -57,10 +57,11 @@ The private package contains the program, designs, controls and test records.
   lowest point −0.5 to +2.0 mm from the mat surface and tilt at most 5°.
 - No tool or robot contact above 0.5 N, no attachment or vacuum, TCP clearance at least 25 mm,
   speed below 1 mm/s and angular speed below 2°/s. All these and placement must hold for the last second.
-- Once the top rises 18 mm, tilt at most 12° at every sample with load above 0.5 N on the tool.
+- Once the cover's centre has risen 18 mm, tilt at most 12° at every sample with load above 0.5 N on the tool.
   Wet blind pockets retain solvent. This handling limit represents spill prevention without a fluid solver.
-- Peak three-sample median forces at 30 Hz at most 150 N for cover against fixtures and 60 N
-  for robot or tool against the machined plate and hoods. No floor contact or descent over 5 mm below mat level.
+- Push (vector sum, averaged over 1/30 s, median over 0.1 s) at most 150 N for the cover on any one fixture (top plate
+  with rebate and hoods, tank with hold-downs, mat, bench, floor) and 60 N for robot and tool together on the
+  top plate with rebate and hoods. No floor contact or descent over 5 mm below mat level.
 - The four slides return within 0.5 mm of their stops. Gravity and rigid-body dynamics stay enabled.
   No driven joint acts on the cover.
 
@@ -73,7 +74,7 @@ inside the mat. All conditions pass.
 
 Tank and mat positions vary independently by ±20 mm, tank yaw by ±20° and cover yaw relative
 to the tank by ±0.15°. Either opposed pair can have the undercuts. Their depth varies from 7.5 to
-8.5 mm. Neither the pair nor the depth is in the observation. The mass interval spans both orientations.
+8.5 mm. Neither the pair nor the depth is reported; touch, or a slanted look into a pocket, tells the pair. The mass interval spans both orientations.
 
 ## 10. Assets and licences
 

@@ -18,5 +18,6 @@
   "output": 86032
  },
  "cost_usd": 4.6254029999999995,
- "harbor_exception": null
+ "harbor_exception": null,
+ "stands": "The task and platform 0.5.0 have changed since this run, but nothing that decided it."
 }

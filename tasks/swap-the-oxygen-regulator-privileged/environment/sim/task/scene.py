@@ -56,7 +56,8 @@ def make_spec(seed, variant=None):
               "mass_kg":.05,"mu":.40,"thread_hand":rng.choice(["right","left"]).item(),
               "thread_friction_torque_Nm":float(rng.uniform(.65,1.15))},
         gasket={"r_in":.006,"r_out":.009,"t":.003,"mass":.0015,"mu":.85},
-        groove_z=FOOT_Z-.00284, tray_xy=xy(.305,-.16),tray_z=BT+.018,
+        # The ring stands 0.06 mm proud: the foot bears on it and on the broad face. Prouder, the foot rocks on the ring alone.
+        groove_z=FOOT_Z-.00294, tray_xy=xy(.305,-.16),tray_z=BT+.018,
         red_xy=xy(.260,.205),scrap_xy=xy(.465,.245),waste_xy=xy(.655,-.075),
         stands={"a":xy(.355,-.325),"b":xy(.565,-.325)},
         holes={"a":PATTERNS[swap],"b":PATTERNS[1-swap]},
@@ -277,9 +278,37 @@ def cylinder(A,path,center,r,h,look,pm,axis="Z"):
     A.make_collider(p,pm,.00015)
     return p
 
-def ring(A,path,xy,ri,ro,z0,z1,look,pm,n=20,skip=None):
+def ring(A,path,xy,ri,ro,z0,z1,look,pm,n=20,skip=None,solid=True):
     for p in S.ring_colliders(A,path,xy,ri,ro,z0,z1,pm,n=n,visual_mat=look,skip=skip):
         PhysxSchema.PhysxCollisionAPI(p).CreateContactOffsetAttr(.00012)
+        if not solid: UsdPhysics.CollisionAPI(p).CreateCollisionEnabledAttr().Set(False)
+
+# Foot, outlet and pins meet as boxes and capsules only, invisible, inside the drawn shapes. Between two convex hulls that just
+# touch, the solver now and then finds an overlap of millimetres in a wrong direction and throws the regulator into a pin.
+def block(A,path,xy,deg,u,t,z0,z1,pm):
+    """Box collider: u = from, to along the direction deg from xy, t = from, to across it."""
+    c,s=math.cos(math.radians(deg)),math.sin(math.radians(deg)); a,b=sum(u)/2,sum(t)/2
+    p=A.collider_box(path,(xy[0]+a*c-b*s,xy[1]+a*s+b*c,(z0+z1)/2),(u[1]-u[0],t[1]-t[0],z1-z0),pm,.00012)
+    UsdGeom.XformCommonAPI(p).SetRotate(Gf.Vec3f(0,0,deg))
+
+def bore_blocks(dx,dy,xlo,xhi):
+    """The plate xlo..xhi, -13..13 mm without its 16-sided hole, as (deg, u, t) about the hole."""
+    r=HOLE_R/math.cos(math.pi/16); W,E,S_,N=dx-xlo,xhi-dx,.013+dy,.013-dy
+    return [(0,(r,E),(-S_,N)),(90,(r,N),(-E,W)),(180,(r,W),(-N,S_)),(270,(r,S_),(-W,E))]+[
+        (22.5*(i+.5),(HOLE_R,HOLE_R+.0015),(-.00105,.00105)) for i in range(16)]
+
+def ledge_blocks(ri,ro,rn=None):
+    """A 32-sided ring ri..ro, open over the five sectors of the notch at +x (there it begins at rn, if given)."""
+    h=math.pi/32; w=ro*math.sin(h); far=ro*math.cos(h); out=[]
+    for k in range(-15,17):
+        a=11.25*k
+        if abs(k)<=2:
+            if rn: out.append((a,(rn,far),(-w,w)))
+            continue
+        near=min(w,ri*math.tan(math.radians(abs(a)-28.125))) if abs(a)<118 else w; wide=w*1.5 if abs(k)==3 else w
+        out.append((a,(ri,far),(-near,wide) if k>0 else (-wide,near)))
+    for q in (1,-1): out.append((q*28.125,(ri/math.cos(h),far),(0,w) if q>0 else (-w,0)))
+    return out
 
 def tray(A,name,xy,inner,height,look,pm):
     x,y=xy; w,d=inner
@@ -305,14 +334,19 @@ def outlet(A,sp,m):
     cylinder(A,p+"/NotchFloor",(x,y,z-.0074),.041,.0012,brass,pm)
     # Opening at +x lets a thin J blade descend beyond the seal and pass under its band.
     skip=lambda a: abs((a+180)%360-180)<23
-    ring(A,p+"/Face",(x,y),.00936,.041,z-.0068,z,steel,pm,32,skip)
-    ring(A,p+"/NotchOuter",(x,y),.018,.041,z-.0068,z,steel,pm,32,lambda a:not skip(a))
-    ring(A,p+"/GrooveFloor",(x,y),.00475,.0101,z-.0068,sp["groove_z"],brass,pm,32,skip)
+    ring(A,p+"/Face",(x,y),.00936,.041,z-.0068,z,steel,pm,32,skip,solid=False)
+    ring(A,p+"/NotchOuter",(x,y),.018,.041,z-.0068,z,steel,pm,32,lambda a:not skip(a),solid=False)
+    for i,(deg,u,t) in enumerate(ledge_blocks(.00936,.041,.018)): block(A,p+f"/FaceBlock{i}",(x,y),deg,u,t,z-.0068,z,pm)
+    ring(A,p+"/GrooveFloor",(x,y),.00475,.0101,z-.0068,sp["groove_z"],brass,pm,32,skip,solid=False)
+    for i,(deg,u,t) in enumerate(ledge_blocks(.00475,.0101)): block(A,p+f"/FloorBlock{i}",(x,y),deg,u,t,z-.0068,sp["groove_z"],pm)
     # Open inner bore gives the expanding placer clearance to retract.
     for i,(dx,dy) in enumerate(sp["valve"]["pins"]):
-        cylinder(A,p+f"/Pin{i}",(x+dx,y+dy,z+PIN_H/2),PIN_R,PIN_H,brass,pm)
+        A.prism(p+f"/Pin{i}",(x+dx,y+dy,z+PIN_H/2),PIN_R,PIN_H,brass,32,axis="Z")
         A.prism(p+f"/PinLead{i}",(x+dx,y+dy,z+PIN_H+.0004),PIN_R,.0008,brass,24,r_top=.0018)
-        A.make_collider(A.stage.GetPrimAtPath(p+f"/PinLead{i}"),pm,.00012)
+        # Same radius and height as the drawn pin with its lead; the lower end is in the block.
+        c=UsdGeom.Capsule.Define(A.stage,p+f"/PinCol{i}"); c.CreateAxisAttr("Z"); c.CreateRadiusAttr(PIN_R); c.CreateHeightAttr(PIN_H+.0008-PIN_R+.004)
+        UsdGeom.XformCommonAPI(c).SetTranslate(Gf.Vec3d(float(x+dx),float(y+dy),z+(PIN_H+.0008-PIN_R-.004)/2))
+        A.make_collider(c.GetPrim(),pm,.00012); UsdGeom.Imageable(c).MakeInvisible()
     _gasket(A,PARTS["old_seal"],(x,y,sp["groove_z"]+.00155),0,sp,m["dark"])
     tx,ty=sp["tray_xy"]; top=sp["tray_z"]
     cylinder(A,ROOT+"/SealTray/Base",(tx,ty,(BT+top)/2),.031,top-BT,m["blue"],pm)
@@ -361,10 +395,13 @@ def foot_plate(A,path,dx,dy,xlo,xhi,look,pm):
             for yy in (-.013,.013):
                 if step*i < math.degrees(math.atan2(yy-dy,xx-dx))%360 < step*(i+1):
                     pts.append([xx,yy])
-        _prism_hull(A,path+f"/S{i}",pts,0,.0155,look,pm,offset=.00012)
+        _prism_hull(A,path+f"/S{i}",pts,0,.0155,look)
+    for i,(deg,u,t) in enumerate(bore_blocks(dx,dy,xlo,xhi)): block(A,path+f"/B{i}",(dx,dy),deg,u,t,0,.0155,pm)
 
 def regulator(A,sp,k,xy,z,holes,m):
-    p=PARTS[k]; S.rigid(A,p,(*xy,z),0,.60)
+    p=PARTS[k]; mass=UsdPhysics.MassAPI(S.rigid(A,p,(*xy,z),0,.60))
+    # Of the drawn solid; the solver would count the overlapping blocks of the bores twice.
+    mass.CreateCenterOfMassAttr(Gf.Vec3f(0,0,.0369)); mass.CreateDiagonalInertiaAttr(Gf.Vec3f(2.65e-4,4.01e-4,3.07e-4)); mass.CreatePrincipalAxesAttr(Gf.Quatf(1,0,0,0))
     # One seamless central land bears on the seal. Only the two wings need segmented bores.
     box(A,p+"/SealLand",(0,0,.00775),(.026,.026,.0155),m["brass"],m["pm"])
     for i,(dx,dy) in enumerate(holes):
@@ -441,6 +478,9 @@ def build_scene(A,spec,backdrop=True):
     tray(A,"RedTray",spec["red_xy"],(.133,.105),.012,m["red"],m["pm"])
     tray(A,"Scrap",spec["scrap_xy"],(.093,.082),.027,m["dark"],m["pm"])
     tray(A,"CapBin",spec["waste_xy"],(.124,.149),.028,m["blue"],m["pm"])
+    # The solver takes the bolt mechanism's 64 iterations for all bodies while a tool is on the bolt. With fewer of their
+    # own, the seated parts would settle anew at each touch of the bolt, and the foot could be thrown against its pins.
+    for p in PARTS.values(): PhysxSchema.PhysxRigidBodyAPI(A.stage.GetPrimAtPath(p)).GetSolverPositionIterationCountAttr().Set(64)
     return info
 
 def name_of(p):
@@ -468,7 +508,7 @@ def on_contact(env,a,b,points,friction=()):
             r=env.part_state("new_seal"); w,i,j,k=r["quat_wxyz"]
             env._face_pose=(np.array(r["pos"]),np.array([2*(i*k+w*j),2*(j*k-w*i),1-2*(i*i+j*j)]))
             env._face_step=step
-        c,n=env._face_pose
+        c,n=env._face_pose; n=n if n[2]>=0 else -n   # the upper face, whichever side of the ring that is
         raw=sum(abs(float(np.dot(n,imp))) for pos,imp in points if np.dot(np.asarray(pos)-c,n)>.0011)
     else:
         raw=sum(j[1] for p,j in (*points,*friction))
@@ -499,7 +539,8 @@ def extra_state(env):
             env._snaps[l]=False; env.event("cap_snap_released",part=cap)
     mean=lambda k:sum(abs(s.get(k,0.)) for s in loads.values())/8
     return dict(bolt_deg=angle,clamped=env._clamped,yoke_deg=yoke_deg,snaps=dict(env._snaps),
-                face_load_N=mean("new_seal"),bolt_torque_Nm=mean("bolt"))
+                face_load_N=mean("new_seal"),bolt_torque_Nm=mean("bolt"),
+                wrist_N=round(float(np.linalg.norm(env.wrist_wrench()[0])),3))
 
 def privileged_observation(env):
     sp=env.spec; v=sp["vent"]; p,q=env._bolt.get_world_pose() if hasattr(env,"_bolt") else ((*v["axis_xy"],v["head_top_z"]),[math.cos(math.radians(v["hex_yaw_deg"]/2)),0,0,math.sin(math.radians(v["hex_yaw_deg"]/2))])
@@ -508,7 +549,10 @@ def privileged_observation(env):
     return {"objects":objects,"fixtures":{"outlet_xy":sp["valve"]["center_xy"],"seat_z":FOOT_Z,"pin_offsets_xy":sp["valve"]["pins"],
         "red_xy":sp["red_xy"],"scrap_xy":sp["scrap_xy"],"waste_xy":sp["waste_xy"],"tray_z":sp["tray_z"],
         "yoke_radius_m":BAR_LENGTH,"bolt":{"pocket_axis_xy":v["axis_xy"],"pocket_rim_z":v["rim_z"],
-        "head_top_center_xyz":list(map(float,p)),"hex_yaw_deg":_yaw(q),"turned_deg":getattr(env,"_turn",0.)}}}
+        "head_top_center_xyz":list(map(float,p)),"hex_yaw_deg":_yaw(q),"turned_deg":getattr(env,"_turn",0.)},
+        "sizes_m":{"hex_across_flats":VENT_AF,"hex_height":VENT_HEAD_H,"guard_bore_d":2*VENT_POCKET_R,"ring_inner_d":.012,"ring_outer_d":.018,"ring_thickness":.003,
+            "groove_depth":FOOT_Z-sp["groove_z"],"pin_d":2*PIN_R,"pin_height":PIN_H,"foot_hole_d":2*HOLE_R,"shoulder_xy":[.090,.060],"shoulder_underside_z":.038,
+            "protector_stud_d":.012,"protector_lip_d":.022,"red_tray_inner_xy":[.133,.105],"scrap_bin_inner_xy":[.093,.082],"waste_bin_inner_xy":[.124,.149]}}}
 
 def pip_focus(env):
     return [*env.spec["valve"]["center_xy"],FOOT_Z+.04]
@@ -524,7 +568,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

@@ -7,9 +7,10 @@ blown fuse's head bottom above the deck), blown_pulled (its declared grip has le
 Success = the blown fuse is in the scrap bin (its centre inside the bin's inner footprint and below its rim, its lowest
 point within 6 mm of the bin floor) AND a spare of the blown fuse's rating is seated in the emptied socket (its head's
 bottom centre within 1.0 mm of the socket's axis and within 0.8 mm of the deck, tilt < 3 deg, its width axis within
-5 deg of the socket's) AND, for the last >= 1 s, all of this holds, nothing of the robot or its tool touches a fuse, no
-vacuum hold, and every fuse is still (pose finite differences: |v| < 1 cm/s, |w| < 0.1 rad/s) AND no fuse ever touched
-the floor AND physics integrity (parts dynamic with gravity at the end; every joint on a part is declared).
+5 deg of the socket's) AND, for the last >= 1 s, all of this holds, nothing of the robot or its tool touches a free
+fuse (from 0.19 N), no vacuum hold, and every fuse is still (pose finite differences: |v| < 1 cm/s, |w| < 0.1 rad/s)
+AND no fuse ever touched the floor (from 0.19 N) AND physics integrity (parts dynamic with gravity at the end; every
+joint on a part is declared).
 
 Stages (in order, each a state of the world): blown fuse out (its head 5 mm above the deck), blown fuse in the bin, spare
 fuse seated, done.
@@ -24,7 +25,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"seat_axis_mm": 1.0, "seat_height_mm": 0.8, "seat_tilt_deg": 3.0, "seat_yaw_deg": 5.0, "bin_floor_mm": 6.0,
-       "out_mm": 5.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "out_mm": 5.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.19}   # a touch: from the weight of a fuse (20 g)
 STAGES = ["blown fuse out", "blown fuse in the bin", "spare fuse seated", "done"]
 HEAD = (0.0051, 0.0191, 0.0120)
 BLADE_H = 0.0065
@@ -87,11 +88,12 @@ def state_preds(row, spec):
 
 
 def robot_contacts(row):
-    """Contact pairs of the robot (or its tool) with a fuse that carry a force (> 5 mN)."""
+    """Contact pairs of the robot (or its tool) with a free fuse, from TOL["touch_N"] on. F, not N: the pushes of two
+    jaws that hold a fuse cancel in N."""
     out = []
     for k, v in row.get("contacts", {}).items():
         f = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if any(p in k for p in PARTS) and ("tool:" in k or "robot:" in k) and f > 0.005:
+        if set(k.split("|")) & set(PARTS) and ("tool:" in k or "robot:" in k) and f >= TOL["touch_N"]:
             out.append(k)
     return out
 
@@ -128,7 +130,7 @@ def verify(ep_dir):
             hold_ok = False; bad = {"t": r["t"], "failed": [k for k, v in sp_.items() if not v["ok"]], "contacts": robot_contacts(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if any(p in k for p in PARTS) and "floor" in k and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    if set(k.split("|")) & set(PARTS) and "floor" in k.split("|") and isinstance(v, dict) and v.get("F", 0.0) >= TOL["touch_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

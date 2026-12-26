@@ -13,25 +13,26 @@ gravity on).
 
 - A cast-iron gearbox housing (green-grey paint) stands on the machine table; it does not move. On its top is a round
   boss with a narrow blind pocket. At the bottom of the pocket, deep below its rim, the hex head of a bolt sits on a
-  washer. A narrow inspection slot in the side wall of the boss shows the head; nothing fits through it.
+  washer. A narrow inspection slot in the side wall of the boss shows the head; the robot's fingers do not fit through
+  it.
 - The bolt is tight. It turns only in its loosening direction, and only against a torque of a few newton-metres (below
   that it does not move at all); in the tightening direction it is seated and does not turn. With a right-hand thread
   it loosens counter-clockwise seen from above (positive rotation about +z), with a left-hand thread clockwise.
 - A black tool-station box with yellow rim stripes stands on a cabinet beside the robot. The robot starts with its
   stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
-  designs printed and mounted (`request_tool D:<name>`).
+  designs printed and mounted (`request_tool D:<name>`). No object here can be held by a vacuum cup.
 
 Success is judged on the episode:
 
 - **Bolt loosened:** from the start of the episode to its end, the bolt head has turned by a net 360° or more in its
   loosening direction.
-- **Pocket undamaged:** the robot and its tool never press on the gearbox housing (block, boss, pocket wall, rim,
-  washer) with more than 150 N. The force is read from the contact log at 30 Hz, as the median over any 0.1 s window:
-  a press that lasts counts, a single-step spike does not.
+- **Pocket undamaged:** the robot and its tool never press on the gearbox housing (block, boss, pocket wall and floor,
+  rim, washer) with more than 150 N. The push on the housing is averaged over 1/30 s, and the median over any
+  0.1 s counts. While the tool also touches the bolt, no more than the arm's own push is counted.
 - **Released and still:** for at least the last 1 s of the episode, nothing of the robot or its tool touches the bolt
-  or the housing, and the bolt is still (angular speed below 0.1 rad/s).
+  or the housing (a touch counts from 0.5 N), and the bolt is still (angular speed below 0.1 rad/s).
 
-None of these conditions holds at the start.
+The bolt is not loosened at the start.
 
 What differs from scene to scene: where the housing stands on the table and how it is turned, the depth of the pocket,
 the orientation of the hex head, the size of the hex head (a standard metric size across flats, with its head height
@@ -46,11 +47,14 @@ Conventions:
   for your designs the `tcp_mm` of the design. The tool axis points straight down unless you tilt it. With
   `yaw_deg = 0` the jaws close along world y; at `yaw_deg = ψ` a flange tool's x axis points along world
   (cos ψ, sin ψ, 0). A flange tool is fixed to the hand: it turns with the wrist.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
+- `reached` and `error_mm` in the reply to `move_hand` are about the position only. The angle that the hand really has is
+  in `observe` (`hand_quat_wxyz`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange.
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, and 21 mm wide and 24 mm thick from 35 mm
+  above the tips on. They reach 112 mm below the flange.
 
 ## How you control the robot
 
@@ -70,8 +74,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

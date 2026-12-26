@@ -14,6 +14,9 @@ than 5 deg; the dome touched nothing but the board, the side table, the pizza, t
 was cleared first: before the pizza first touches the board, the dome was carried off it (>= 0.5 s touching only the
 robot or its tools) and stood still on the side table, touching only it, for >= 1 s AND physics integrity (parts
 dynamic with gravity; no undeclared joint).
+A touch counts from 0.5 N: the simulator also lists pairs that are only near each other, with 0 N. The island under the
+baking sheet does not count while the pizza lies within the sheet's outline: a pizza that falls back into the sheet can
+reach the island through the simulated floor of the sheet, which is 2 mm thin.
 
 Stages (in order, each a state of the world): dome off the board (carried, touching only the robot or its tools, its rim
 >= 10 mm above the board's top), dome parked (on the side table, touching only it, still), pizza on the board, dome over
@@ -31,7 +34,7 @@ import numpy as np
 TOL = {"centre_mm": 40.0, "rest_lo_mm": -3.0, "rest_hi_mm": 12.0, "pizza_tilt_deg": 10.0, "dome_rim_lo_mm": -2.0,
        "dome_rim_hi_mm": 4.0, "dome_tilt_deg": 5.0, "dome_inner_r_mm": 167.0, "still_lin_mps": 0.01, "hold_s": 1.0,
        "sheet_rise_mm": 5.0, "sheet_tilt_deg": 5.0, "board_shift_mm": 30.0, "board_tilt_deg": 5.0, "lifted_mm": 10.0,
-       "contact_N": 0.0, "carried_s": 0.5, "parked_s": 1.0}
+       "contact_N": 0.5, "carried_s": 0.5, "parked_s": 1.0}
 ALLOWED = ("tray", "board", "dome", "pizza", "tool:", "robot:")       # what the pizza may touch during the episode
 DOME_ALLOWED = ("board", "side_table", "pizza", "tool:", "robot:")   # what the dome may touch during the episode
 STAGES = ["dome off the board", "dome parked", "pizza on the board", "dome over the pizza", "done"]
@@ -43,13 +46,27 @@ def tilt(q):
 
 
 def touching(row, part):
-    """Names of what `part` touches in this row (the pair contacts of the last 1/30 s)."""
+    """Names of what `part` touches in this row (the pair contacts of the last 1/30 s) with at least 0.5 N."""
     out = set()
     for k, v in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
         if part in (a, b) and v.get("F", 0.0) >= TOL["contact_N"]:
             out.add(b if a == part else a)
     return out
+
+
+def rests_only_on(row, part, base):
+    """`part` touches `base` and nothing else. The base may show less than 0.5 N: older records list only the most loaded of
+    the dome's 24 wall panels, and a light dome weighs 3.4 N."""
+    return any(set(k.split("|")) == {part, base} for k in row.get("contacts", {})) and touching(row, part) <= {base}
+
+
+def in_sheet(row, spec):
+    """Does the whole pizza lie within the outline of the baking sheet (seen from above)?"""
+    pz, tr, p = row["parts"]["pizza"]["pos"], row["parts"]["tray"], spec["pan"]
+    w, x, y, z = tr["quat_wxyz"]; a = math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+    dx, dy = pz[0] - tr["pos"][0], pz[1] - tr["pos"][1]; r = spec["pizza"]["radius"] - p["flare"]
+    return abs(dx * math.cos(a) + dy * math.sin(a)) + r <= p["lx"] / 2 and abs(dy * math.cos(a) - dx * math.sin(a)) + r <= p["ly"] / 2
 
 
 def board_top(row, spec):
@@ -61,7 +78,7 @@ def pizza_on_board(row, spec):
     exy = math.hypot(pz["pos"][0] - bd["pos"][0], pz["pos"][1] - bd["pos"][1]) * 1000
     dz = (pz["pos"][2] - spec["pizza"]["origin_above_underside"] - board_top(row, spec)) * 1000
     tl = tilt(pz["quat_wxyz"]); c = touching(row, "pizza")
-    return {"ok": bool(c == {"board"} and exy <= TOL["centre_mm"] and TOL["rest_lo_mm"] <= dz <= TOL["rest_hi_mm"] and tl < TOL["pizza_tilt_deg"]),
+    return {"ok": bool(rests_only_on(row, "pizza", "board") and exy <= TOL["centre_mm"] and TOL["rest_lo_mm"] <= dz <= TOL["rest_hi_mm"] and tl < TOL["pizza_tilt_deg"]),
             "touching": sorted(c), "centre_offset_mm": round(exy, 1), "underside_above_board_top_mm": round(dz, 1), "tilt_deg": round(tl, 2)}
 
 
@@ -72,7 +89,7 @@ def dome_over(row, spec, need_contacts=True):
     r = spec["pizza"]["radius"] * 1000
     cov = dd + r <= TOL["dome_inner_r_mm"]
     rim = TOL["dome_rim_lo_mm"] <= dz <= TOL["dome_rim_hi_mm"] and tl < TOL["dome_tilt_deg"]
-    return {"ok": bool(cov and rim and (c == {"board"} or not need_contacts)), "touching": sorted(c),
+    return {"ok": bool(cov and rim and (rests_only_on(row, "dome", "board") or not need_contacts)), "touching": sorted(c),
             "rim_above_board_top_mm": round(dz, 1), "tilt_deg": round(tl, 2), "dome_pizza_xy_mm": round(dd, 1),
             "pizza_radius_mm": round(r, 1), "cover_margin_mm": round(TOL["dome_inner_r_mm"] - dd - r, 1)}
 
@@ -104,7 +121,7 @@ def verify(ep_dir):
     bad_pz = {}
     for r in trace:
         for n in touching(r, "pizza"):
-            if not n.startswith(ALLOWED):
+            if not n.startswith(ALLOWED) and not (n.startswith("house:countertop") and in_sheet(r, spec)):
                 bad_pz.setdefault(n, r["t"])
     preds["pizza_clean"] = {"ok": not bad_pz, "forbidden_contacts_first_t": bad_pz}
     z0 = trace[0]["parts"]["tray"]["pos"][2]
@@ -126,7 +143,7 @@ def verify(ep_dir):
     for r0, r1 in zip(before[:-1], before[1:]):
         dt = r1["t"] - r0["t"]; c = touching(r1, "dome")
         carried = carried + dt if c and all(n.startswith(("tool:", "robot:")) for n in c) else 0.0
-        parked = parked + dt if c == {"side_table"} and r1.get("_v_dome", 1.0) < TOL["still_lin_mps"] else 0.0
+        parked = parked + dt if rests_only_on(r1, "dome", "side_table") and r1.get("_v_dome", 1.0) < TOL["still_lin_mps"] else 0.0
         best_c, best_p = max(best_c, carried), max(best_p, parked)
     off = bool(before) and "board" not in touching(before[-1], "dome")
     preds["board_cleared"] = {"ok": bool(t_pb is not None and best_c >= TOL["carried_s"] and off), "pizza_first_on_board_t": t_pb,
@@ -142,7 +159,7 @@ def verify(ep_dir):
         return bool(c) and all(n.startswith(("tool:", "robot:")) for n in c) and \
             r["parts"]["dome"]["pos"][2] - board_top(r, spec) >= TOL["lifted_mm"] / 1000
     conds = [off_board,
-             lambda r: touching(r, "dome") == {"side_table"} and r.get("_v_dome", 1.0) < TOL["still_lin_mps"],
+             lambda r: rests_only_on(r, "dome", "side_table") and r.get("_v_dome", 1.0) < TOL["still_lin_mps"],
              lambda r: pizza_on_board(r, spec)["ok"],
              lambda r: dome_over(r, spec, need_contacts=False)["ok"]]
     stages, t_prev = [], 0.0

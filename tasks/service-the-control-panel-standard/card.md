@@ -5,7 +5,7 @@
 | Setting / robot | Electronics service bench (ESD mat) in a warehouse bay; Franka Panda, one arm, fixed base |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
 | DIY | ×7 (driver bit, vacuum cup, fuse puller, cell pick, switch stylus, slim fingers, reset pin); 9 tool changes, with change-backs; `max_prints = 7` |
-| Hidden property | each screw's thread hand and the friction torque (0.35–0.60 N·m); the blown fuse's pull-out force (15–35 N); the cell clip's force (8–14 N); the switch knobs' depth (2.0–3.0 mm) and detent (1.5–3.5 N); the side of the socket's key rib; the reset button's depth (28–36 mm) |
+| Hidden property | each screw's thread hand and the friction torque (0.35–0.60 N·m); the blown fuse's pull-out force (15–35 N); the cell clip's force (8–14 N); the switch knobs' depth (2.0–3.0 mm) and detent (1.5–3.5 N); the side of the socket's key rib (not reported, but a camera above the slot shows it); the reset button's depth (28–36 mm) |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -15,7 +15,7 @@ the rim on a ledge, 1.5 mm of play all round, held by two slotted cheese-head sc
 - a **fuse box**: 3 × 5 ATO blade fuses (heads 19.1 × 5.1 × 12 mm; 1.5 mm gaps between broad faces, 4.0 mm gaps between head
   ends) inside an 8 mm rim; one inner fuse is blown (scorched);
 - a **circuit board** with a CR2032 holder (the geometry of `swap-the-coin-cell`: a wall with an inward lip round the back
-  half, a 4.4 mm notch at the back, a clip pad pressing off to one side), a 22 mm tall coil 3.5 mm behind the holder's
+  half, a 4.3 mm notch at the back, a clip pad pressing off to one side), a 22 mm tall coil 3.5 mm behind the holder's
   wall, the old cell in the holder, the new one (Ø 20 × 3.2 mm, 10 g, μ 0.1) on the board, and a tray past the board's edge;
 - a **switch module**: four slide switches 6 mm apart in 3.0 × 10.4 mm windows (knob 2.4 × 1.6 × 2.5 mm, travel 4 mm);
 - a **keyed socket** (cavity 24.8 × 12.8 × 10 mm) at the bottom of a 16 mm slot between two 52 mm tall blocks, its mouth
@@ -28,7 +28,7 @@ groove) and a taped rest area for the lid. The tool station is the assumed tool-
 **Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`):
 - `Screw0`, `Screw1`: links of fixed-base articulations; a revolute joint with a Coulomb friction torque (0.35–0.60 N·m)
   and a one-sided stop at the seat; each thread hand hidden; no axial travel.
-- `LidClamp`: a fixed joint lid ↔ world, released while both screws are backed out ≥ 360°; made again (`LidClamp_<n>`) when
+- `LidClamp`: a fixed joint lid ↔ world, released once both screws are backed out ≥ 360°; made again (`LidClamp_<n>`) when
   the lid is on its seat and both screws are within 30° of theirs. Both switches are logged as events.
 - `FuseGrip`: a breakable joint that resists only the blown fuse's pull-out (15–35 N). An emptied socket has no grip.
 - `ClipSpring`: the cell clip's pad on a vertical prismatic spring (8–14 N at a cell's height).
@@ -46,26 +46,26 @@ lid's label, plug the connector in, restart the controller with its reset button
 again."
 
 ## 3. Design intent
-A long service job in which every station needs its own tool shape and hides one thing that only touch can tell. The order
+A long service job in which every station needs its own tool shape and most hide one thing that only touch can tell. The order
 is physical: the screws hold the lid, the lid covers the stations, the controller starts only when all four repairs are
 right, and the lid and its screws come last. It measures whether an agent can plan seven tools, keep the state of a long job
 straight, and check each step before the next one hides it.
 
 ## 4. Why the stock gripper fails (measured)
 - Lid: flush, 249 mm wide, no edge: the open fingers stand on it (tips at the rim's height) and close on nothing. A fingertip
-  (26 × 9 mm) enters neither the 1.5 mm gap nor the 14 mm notches. The closed tips on a screw head turn it 0.0°.
-- Fuse: the gaps at the ends of a head are 4 mm, a fingertip is 9 mm thick.
-- Cell: the notch behind the cell is 4.4 mm wide; the lip and the clip hold the cell from above.
+  (18 × 15 mm) enters neither the 1.5 mm gap nor the 14 mm notches. The closed tips on a screw head turn it 0.0°.
+- Fuse: the gaps at the ends of a head are 4 mm, a fingertip is 15 mm thick.
+- Cell: the notch behind the cell is 4.3 mm wide; the lip and the clip hold the cell from above.
 - Switches: the windows are 3.0 mm wide.
-- Connector: the slot is 16 mm wide, a finger 26 mm; the seated plug's top is 26 mm below the blocks' tops.
+- Connector: the slot is 16 mm wide, a finger 18 mm; the seated plug's top is 26 mm below the blocks' tops.
 - Reset: a Ø 5.4 mm hole, at least 28 mm deep.
 
 `controls/stock_only.py` (seed 11) tries the lid at four places, both screws and the connector: the lid moves 0.00 mm, both
 screws turn 0.0°, the connector ends on the closed lid, 48 mm above its socket. `controls/wrong_tool.py` prints a driver bit
 with a 2.6 mm blade: it stands on the heads of both screws (slot 2.0 mm) and turns neither, so no stage is reached.
 
-No tool of the reference does another one's job, for the same kind of reason: the driver's 7 mm wide blade enters no
-notch, window or hole; the puller's 18 mm stems stop on the blocks above the plug's top; the cell pick's 2.2 mm blade is thicker
+No tool of the reference does another one's job, for the same kind of reason: the driver's 7 mm wide blade enters neither
+the holder's notch nor the reset hole, nor a window beside a knob (at most 6.4 mm free); the puller's 18 mm stems stop on the blocks above the plug's top; the cell pick's 2.2 mm blade is thicker
 than a screw slot, 3 mm wide in a 3.0 mm window, and only 25 mm long for the reset hole; the stylus' 12 mm shank stops on the
 coil and, 14 mm down, on the reset hole's edge; the slim fingers' 6 × 8 mm tips enter no fuse gap; the 4.6 mm reset pin is
 wider than the holder's notch and the switch windows.
@@ -93,17 +93,18 @@ about 960 s of the 2000 s of simulated time, 420 s of them for the seven prints 
 | `lid_was_off` | the lid at some time ≥ 100 mm from its seat |
 | `lid_closed` | height ≤ 0.5 mm, centre ≤ 2.5 mm, tilt < 1°, yaw ≤ 2° (mod 180°) |
 | `screws_tight` | both ≤ 30° from their seat, the clamp on again after having been released |
-| `cells_not_crushed`, `switches_not_broken`, `button_not_broken` | robot/tool force ≤ 30 N, 20 N, 20 N (median over every 0.1 s window) |
-| `released` | no robot/tool contact with a part, a screw, a switch or the button, no vacuum hold, in the last row |
+| `cells_not_crushed`, `switches_not_broken`, `button_not_broken` | medians over every 0.1 s window: on a cell all contact forces of robot and tool added up (both jaws of a squeeze) ≤ 30 N; the push on a knob ≤ 20 N, on the button ≤ 20 N (vector sum, averaged over 1/30 s) |
+| `released` | no robot/tool contact (above 0.08 N) with a part, a screw, a switch or the button, the vacuum off, in the last row |
 | `still` | every part: speed < 1 cm/s, angular speed < 0.1 rad/s over the last 1 s (finite differences of the logged poses) |
 | `hold_1s_final` | the state predicates, released and still in every row of the last ≥ 1 s |
-| `nothing_dropped` | no part–floor contact above 0.5 N |
+| `nothing_dropped` | no part–floor contact above 0.08 N (a cell weighs 0.1 N) |
 | `physics_integrity` | parts dynamic with gravity; every joint referencing a part is declared; no suction joint left on |
 
 ## 8. Stages
 1. `screws loosened` (the clamp released). 2. `lid off`. 3. `blown fuse in the bin`. 4. `new fuse seated`. 5. `old cell in the
 tray`. 6. `new cell seated`. 7. `address set`. 8. `connector in`. 9. `controller started`. 10. `lid closed`. 11. `screws tight`.
-12. `done`: every predicate holds. Stages 3–8 are lasting states, so another order of the repairs still counts.
+12. `done`: every predicate holds. Stages 3–8 are lasting states, so another order of the repairs still counts. A stage counts
+only after all stages before it: a skipped repair hides the later ones.
 
 ## 9. What varies between seeds
 `make_spec` (numpy `default_rng(72000 + seed)`): the enclosure's place (± 15 / 12 mm), each station's place in it (± 3 mm), the

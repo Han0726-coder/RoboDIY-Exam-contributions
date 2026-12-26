@@ -37,11 +37,12 @@ Success is judged on the episode:
   it is still (speed below 1 cm/s).
 - **Never dropped:** the lid never touches the floor.
 
-None of these conditions holds at the start.
+A touch counts from 0.3 N (the lid weighs 0.34 N). At the start the lid is on the can, so the first two conditions do
+not hold yet.
 
 What differs from scene to scene: the can's diameter (64 to 72 mm, the lid's with it), where the newspaper lies (within
-25 mm), and the press fit (hidden: not reported in either mode): the number of snap spots (3 to 5), where they are round
-the rim and how strong each is (15 to 25 N).
+25 mm along x, 20 mm along y), and the press fit (hidden: not reported in either mode): the number of snap spots (3 to
+5), where they are round the rim and how strong they are (15 to 25 N each).
 
 Conventions:
 
@@ -53,12 +54,13 @@ Conventions:
   (cos ψ, sin ψ, 0). Because the robot faces +y, its wrist is mid-range at `yaw_deg` near 90: `move_hand` accepts a
   yaw within 170° of 90 (that is, any yaw except −100…−80). `tilt_deg` tilts the tool axis about the jaw axis: at yaw
   90, a positive tilt leans the tool's lower end toward +y.
-- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round (never more than
-  180° in one request), so a larger rotation takes several requests. How far the wrist can turn at one place is
-  limited by the arm's joint ranges.
+- `move_hand` turns the hand from its current yaw to the requested `yaw_deg` the shorter way round, so a larger
+  rotation takes several requests. If the wrist's stop is in the way, the hand turns the other way round (the reply
+  has a `note`), or it does not move and the reply says why (`reason`).
 - The hand body is about 200 mm long (along the jaw axis) and 63 mm wide; its lower face is 66 mm below the wrist
-  flange. The stock fingers are 26 mm wide and reach 113 mm below the flange; they open to 80 mm. A finger tool's jaw
-  drive pushes with up to its force limit in either direction (closing or opening).
+  flange. The stock fingers are 18 mm wide and 15 mm thick at their tips, 21 mm and 24 mm further up, and reach 112 mm
+  below the flange; they open to 80 mm. A finger tool's jaw drive pushes with up to its force limit in either direction
+  (closing or opening).
 
 ## How you control the robot
 
@@ -78,8 +80,9 @@ a request runs: between requests the world stands still, however long you think.
   waits for it.
   `./print_check.sh designs/<name>` checks a design with the same printer first, for free. `printer.md` says how to
   design a tool.
-- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up. The robot then holds
-  still for 2 s, and the state it ends in is judged.
+- `./robot finish` ends the episode. If you do not finish, the episode ends when your time is up, or at the first request
+  after its simulated time is used up (`time_s` in `./robot observe`). The robot then holds still for 2 s, and the state
+  it ends in is judged.
 
 ## Rules
 

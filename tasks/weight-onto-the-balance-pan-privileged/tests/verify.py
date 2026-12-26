@@ -6,12 +6,13 @@ far the draft shield's lid is slid back), weight_lift_mm (the weight's underside
 middle from the pan's middle), pan_up_mm (its underside above the pan's top), weight_tilt_deg.
 
 Success = at the end the weight stands on the pan (its middle within 10 mm of the pan's middle, its underside within
-1 mm of the pan's top, tilted less than 5 deg) AND it was set down, not dropped (in the 0.1 s before it first touches
-the pan it moves slower than 0.15 m/s, from its 30 Hz positions) AND the pan was never loaded with more than 10 N (the
-median over any 0.1 s window of the weight's contact force on it) AND the draft shield is closed (its lid open less
-than 3 mm) AND, for the last >= 1 s, all this holds, nothing of the robot or its tool touches the weight or the lid,
-and the weight is still (|v| < 1 cm/s, |w| < 0.1 rad/s) AND the weight never touched the bench, the floor or the
-balance anywhere but its pan AND physics integrity (the weight and the lid dynamic with gravity at the end; every joint
+1 mm of the pan's top, tilted less than 5 deg) AND it was set down, not dropped (in the 0.1 s before it touches the pan,
+each time it comes down on it, it moves slower than 0.15 m/s, from its 30 Hz positions) AND the pan was never loaded
+with more than 10 N (the push N of the weight, the tool and the robot on it, averaged over each 1/30 s row and added up;
+the median over any 0.1 s) AND the draft shield is closed (its lid open less than 3 mm) AND, for the last >= 1 s, all
+this holds, nothing of the robot or its tool touches the weight or the lid, and the weight is still (|v| < 1 cm/s,
+|w| < 0.1 rad/s) AND the weight never touched the bench, the floor or the balance anywhere but its pan (a touch counts
+from 0.5 N) AND physics integrity (the weight and the lid dynamic with gravity at the end; every joint
 on them declared).
 
 Stages (in order, each a state of the world): lid open (100 mm), weight lifted (20 mm), weight on the pan, lid closed
@@ -28,7 +29,7 @@ import numpy as np
 # every threshold, the same numbers as instruction.md
 TOL = {"pan_r_mm": 10.0, "pan_up_mm": 1.0, "tilt_deg": 5.0, "land_speed_mps": 0.15, "land_window_s": 0.1, "pan_max_N": 10.0,
        "force_window_s": 0.1, "closed_mm": 3.0, "open_mm": 100.0, "lifted_mm": 20.0,
-       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.5}
 STAGES = ["lid open", "weight lifted", "weight on the pan", "lid closed again", "done"]
 
 
@@ -36,17 +37,22 @@ def robot_on(row, names):
     keys = []
     for k, v in row.get("contacts", {}).items():
         ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k) and ff > 0.005:
+        if any(n in k.split("|") for n in names) and ("tool:" in k or "robot:" in k) and ff > TOL["touch_N"]:
             keys.append(k)
     return keys
 
 
-def pan_force(row):
+def weight_touches_pan(row):
+    return any(set(k.split("|")) == {"weight", "pan"} and float(v.get("F", 0.0)) > 0.0 for k, v in row.get("contacts", {}).items())
+
+
+def pan_push(row):
+    """The push on the pan (N, averaged over the row's 1/30 s) by the weight, the tool and the robot, added up."""
     f = 0.0
     for k, v in row.get("contacts", {}).items():
         n = k.split("|")
-        if "weight" in n and "pan" in n:
-            f += float(v.get("F", 0.0)) if isinstance(v, dict) else 0.0
+        if "pan" in n and any(x == "weight" or x.startswith(("tool:", "robot:")) for x in n):
+            f += float(v.get("N", v.get("F", 0.0)))          # records made before platform 0.5.0 have only F (never less than N)
     return f
 
 
@@ -74,14 +80,15 @@ def verify(ep_dir):
     last = trace[-1]; final = {}
     final["weight_on_pan"] = {"ok": on_pan(last), "pan_r_mm": last.get("pan_r_mm"), "pan_up_mm": last.get("pan_up_mm"),
                               "tilt_deg": last.get("weight_tilt_deg")}
-    first = next((i for i, r in enumerate(trace) if pan_force(r) > 0.0), None)
-    if first is None:
-        final["set_down_not_dropped"] = {"ok": False, "first_pan_contact_t": None}
-    else:
-        t1 = trace[first]["t"]
-        v = max((float(r.get("_lin", 0.0)) for r in trace[:first + 1] if r["t"] >= t1 - TOL["land_window_s"] - 1e-6), default=0.0)
-        final["set_down_not_dropped"] = {"ok": bool(v < TOL["land_speed_mps"]), "first_pan_contact_t": t1, "speed_before_mps": round(v, 4)}
-    fs = [pan_force(r) for r in trace]; n = max(1, int(round(TOL["force_window_s"] * 30)))
+    on = [weight_touches_pan(r) for r in trace]; lands = []                  # every time the weight comes down on the pan
+    for i in (i for i in range(len(trace)) if on[i] and not (i and on[i - 1])):
+        t1 = trace[i]["t"]
+        v = max((float(r.get("_lin", 0.0)) for r in trace[max(0, i - 10):i + 1] if r["t"] >= t1 - TOL["land_window_s"] - 1e-6), default=0.0)
+        lands.append((v, t1))
+    v, t1 = max(lands, default=(None, None))
+    final["set_down_not_dropped"] = {"ok": bool(lands) and v < TOL["land_speed_mps"], "first_pan_contact_t": lands[0][1] if lands else None,
+                                     "landings": len(lands), "fastest_t": t1, "speed_before_mps": round(v, 4) if lands else None}
+    fs = [pan_push(r) for r in trace]; n = max(1, int(round(TOL["force_window_s"] * 30)))
     peak = max((float(np.median(fs[i:i + n])) for i in range(0, max(1, len(fs) - n + 1))), default=0.0)
     final["pan_not_overloaded"] = {"ok": bool(peak <= TOL["pan_max_N"]), "peak_median_force_N": round(peak, 2)}
     final["shield_closed"] = {"ok": closed(last), "lid_open_mm": last.get("lid_open_mm")}
@@ -94,7 +101,7 @@ def verify(ep_dir):
     final["released_and_still_1s"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
                     if "weight" in k.split("|") and any(x in k.split("|") for x in ("floor", "bench", "balance"))
-                    and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+                    and isinstance(v, dict) and v.get("F", 0.0) > TOL["touch_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())

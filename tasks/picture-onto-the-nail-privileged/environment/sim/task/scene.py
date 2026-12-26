@@ -5,8 +5,8 @@ Hang the framed picture on the nail in the wall by its hanging wire.
 A home office. The robot's desk stands against the wall (its face 20 mm behind the desk's back edge). A framed
 picture (300 x 220 x 18 mm, 0.3 kg) leans back 15 deg on a stand on the desk, its glass front to the robot; across its
 back, 45 mm below its top edge, runs a taut hanging wire, 5 mm off the back. A nail sticks out of the wall 14 mm
-(rising 10 deg, a 6 mm head), how high is hidden (300-360 mm above the desk). Hung, the wire rests on the nail between
-its head and the wall, so the frame's back must come within about 10 mm of the wall: the stock fingers can lift the
+(rising 10 deg, a 6 mm head), how high is not reported (300-360 mm above the desk). Hung, the wire rests on the nail between
+its head and the wall, so the frame's back must come within about 15 mm of the wall: the stock fingers can lift the
 frame by its top edge (pinching its 18 mm thickness), but the hand is 200 mm long along the jaws and stops on the wall
 with the frame's back ~90 mm from it, and the jaws cannot close across the 300 mm width.
 
@@ -30,7 +30,7 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 63000
 FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · no declared mechanism: the wire rests on the nail"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Hidden: how high the nail is."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Not reported: how high the nail is."
 BT = 0.78                                     # desk top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((0.10, -1.05, 1.45), (0.50, 0.02, 1.02), 26.0)
@@ -360,7 +360,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_thickness": 9, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": 18, "fingertip_thickness": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,

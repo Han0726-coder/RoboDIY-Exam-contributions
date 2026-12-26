@@ -9,14 +9,14 @@ Success = the cap was unscrewed (its thread let go at some time) AND the stir ba
 tube's bore, 0.5 mm or more from the bore wall, between the tube's bottom and its shoulder) AND the cap is screwed back
 on (its thread engaged at the end, after having been released, and the cap within 30 deg of its seat) AND the tube
 stands upright in its rack hole (axis within 1.5 mm of the hole's axis, bottom within 2 mm of its start height, tilt
-< 3 deg) AND the robot and its tools never pressed on the graduated cylinder with more than 25 N (median over any 0.1 s
-window of the 30 Hz contact log) AND, for the last >= 1 s, all of this holds, nothing of either arm or its tool touches
-the cap, the tube or the stir bar, no vacuum hold, and all three are still (pose finite differences: |v| < 1 cm/s,
+< 3 deg) AND the robot and its tools never pushed on the graduated cylinder (wall, bottom, foot) with more than 25 N
+(contact force N, summed over the pairs; median over any 0.1 s) AND, for the last >= 1 s, all of this holds, nothing of either arm or its tool touches
+the cap, the tube or the stir bar (from 0.4 N; 0.1 N on the bar), no vacuum hold, and all three are still (pose finite differences: |v| < 1 cm/s,
 |w| < 0.1 rad/s) AND none of them ever touched the floor AND physics integrity (parts dynamic with gravity at the end;
 every joint on a part is declared).
 
 Stages (in order, each a state of the world): cap unscrewed, stir bar out of the cylinder (its centre above the
-cylinder's rim), stir bar in the tube, cap screwed back on, done.
+cylinder's rim or beside the cylinder: it may have been taken out before the cap was off), stir bar in the tube, cap screwed back on, done.
 usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
 """
 import json
@@ -28,7 +28,8 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"seat_deg": 30.0, "glass_force_N": 25.0, "bar_in_bore_margin_mm": 0.5, "tube_axis_mm": 1.5, "tube_height_mm": 2.0,
-       "tube_tilt_deg": 3.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
+       "tube_tilt_deg": 3.0, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0,
+       "touch_N": {"cap": 0.4, "tube": 0.4, "bar": 0.1}}
 STAGES = ["cap unscrewed", "stir bar out of the cylinder", "stir bar in the tube", "cap screwed back on", "done"]
 PARTS = ("cap", "tube", "bar")
 
@@ -68,14 +69,27 @@ def state_preds(row, spec):
     return out
 
 
-def robot_contacts(row):
-    """Contact pairs of either arm (or its tool) with the cap, the tube or the bar that carry a force (> 5 mN)."""
+def is_robot(name):
+    return name.startswith(("tool:", "robot:"))
+
+
+def touches(row, other):
+    """Contact pairs of the cap, the tube or the bar with a body for whose name other(name) holds, from the touch force on."""
     out = []
     for k, v in row.get("contacts", {}).items():
-        f = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if any(p in k for p in PARTS) and ("tool:" in k or "robot:" in k) and f > 0.005:
+        a, b = k.split("|")
+        if any(p in TOL["touch_N"] and other(o) and v["F"] >= TOL["touch_N"][p] for p, o in ((a, b), (b, a))):
             out.append(k)
     return out
+
+
+def robot_contacts(row):
+    return touches(row, is_robot)
+
+
+def glass_push(row):
+    """Push of both arms and their tools on the cylinder (N). Records older than platform 0.5.0 have only F, which is never less."""
+    return sum(v.get("N", v["F"]) for k, v in row.get("contacts", {}).items() if "cylinder" in k.split("|") and any(map(is_robot, k.split("|"))))
 
 
 def verify(ep_dir):
@@ -97,12 +111,11 @@ def verify(ep_dir):
     rel_t = next((r["t"] for r in trace if r.get("thread_released_once")), None)
     final["cap_unscrewed"] = {"ok": bool(rel_t is not None), "first_release_t": rel_t,
                               "max_loosen_deg": round(max(float(r.get("cap_loosen_deg") or 0.0) for r in trace), 1)}
-    fs = [max([v["F"] for k, v in r.get("contacts", {}).items() if ("tool:" in k or "robot:" in k) and "cylinder" in k and isinstance(v, dict)] or [0.0])
-          for r in trace]
+    fs = [glass_push(r) for r in trace]
     gmax = max([sorted(fs[i:i + 3])[1] for i in range(len(fs) - 2)] or [0.0])
     final["glassware_intact"] = {"ok": bool(gmax <= TOL["glass_force_N"]), "peak_force_N_0p1s_median": round(gmax, 2), "raw_max_N": round(max(fs or [0.0]), 2)}
     tch = robot_contacts(trace[-1])
-    final["released"] = {"ok": bool(not tch and not trace[-1].get("vacuum") and not trace[-1].get("attached")), "tool_contacts": tch}
+    final["released"] = {"ok": bool(not tch and not trace[-1].get("attached")), "tool_contacts": tch}
     final["still"] = {"ok": bool(trace[-1].get("_lin", 0) < TOL["still_lin_mps"] and trace[-1].get("_ang", 0) < TOL["still_ang_rps"]),
                       "lin_mps": round(trace[-1].get("_lin", 0), 5), "ang_rps": round(trace[-1].get("_ang", 0), 5)}
     tf = trace[-1]["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
@@ -112,17 +125,16 @@ def verify(ep_dir):
         if robot_contacts(r) or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"] or not all(v["ok"] for v in sp_.values()):
             hold_ok = False; bad = {"t": r["t"], "failed": [k for k, v in sp_.items() if not v["ok"]], "contacts": robot_contacts(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
-    floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if any(p in k for p in PARTS) and "floor" in k and isinstance(v, dict) and v.get("F", 0.0) > TOL["floor_contact_N"]})
+    floor = sorted({k for r in trace for k in touches(r, lambda n: n == "floor")})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     pa = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(pa) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in pa.values())
                                   and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),
                                   "parts": pa, "joints": joints, "declared_joint_changes": audit.get("declared_joint_changes")}
     success = bool(all(v["ok"] for v in final.values()))
-    rim = spec["cylinder"]["rim_z"]
+    cyl = spec["cylinder"]
     conds = [lambda r: bool(r.get("thread_released_once")),
-             lambda r: r["parts"]["bar"]["pos"][2] > rim,
+             lambda r: r["parts"]["bar"]["pos"][2] > cyl["rim_z"] or math.dist(r["parts"]["bar"]["pos"][:2], cyl["center_xy"]) > cyl["inner_d"] / 2 + cyl["wall"],
              lambda r: bar_in_tube(r, spec)["ok"],
              lambda r: cap_on(r)["ok"]]
     stages, t_prev = [], 0.0

@@ -8,7 +8,7 @@ pedestal in the aisle between the six-burner range (on its left, +y) and the ste
 270 mm, the handle toward -x; 1.4 kg; a free body). On the prep table: the task's own cutting board (320 x 220 x 18 mm,
 1.2 kg) with a silken tofu block on it (120 x 55 x 30 mm, 200 g). The tool station stands on the floor 0.71 m ahead of the
 robot. Declared models (tofu = 12 bonded slices, crush, cut, oil): see the kitchen models below. Hidden: the tofu's
-wetness (friction 0.11-0.24) and its crush strength (7.0-15.0 kPa; wetter blocks are weaker), so the grip must be found by
+wetness (friction 0.11-0.24) and its crush strength (7.0-15.0 kPa; wetter blocks are stronger), so the grip must be found by
 contact. Dynamic parts: the pan and the board (the tofu's slices are bodies too; their state is in the trace rows).
 """
 import math
@@ -49,7 +49,7 @@ IK_SMOOTH = True
 def make_spec(seed, variant=None):
     """The scene of a seed. Varies: the pan's place on the burner (+-15 mm, +-10 mm), the board's on the table (+-30 mm,
     +-12 mm), the tofu's on the board (+-30 mm, +-20 mm) and its turn (+-15 deg). Hidden: the tofu's wetness (friction) and
-    crush strength (a wetter block is weaker; every block has a grip window, no single grip works on all)."""
+    crush strength (a wetter block is stronger; every block has a grip window)."""
     rng = np.random.default_rng(2100 + 97 + int(seed))
     U = lambda a, b: float(rng.uniform(a, b))
     px, py = PAN_XY[0] + U(-0.015, 0.015), PAN_XY[1] + U(-0.010, 0.010)
@@ -366,10 +366,11 @@ def k_bowl_lid(A, name, pos, yaw_deg, r_disc, t_disc, r_lip_in, r_lip_out, h_lip
 #    the edge: that bond is disabled, and until the tool is lifted 10 mm clear of the block, its contacts with the two
 #    slices beside the cut do not count toward crushing (the blade passes through the cut).
 #  - OIL: the tool station oils the TPU95A surfaces of a printed tool (TPU stands in for a silicone brush). Oil is
-#    deposited on the pan's cooking floor where such a surface touches it (contact points touching it, within
-#    3 mm of the floor and 100 mm of the pan's axis): the hull of the touching points (+3 mm) is marked oiled on a 4 mm
+#    deposited on the pan's cooking floor where such a surface touches it (the contact points of all its shapes, within
+#    3 mm of the floor's height, out to its rim at 110 mm): the hull of the touching points (+3 mm) is marked oiled on a 4 mm
 #    grid; 12 mm tiles of oil sheen show where >= half of their cells are oiled.
 N_SLAB, SLAB_W, TOFU_W, TOFU_H, TOFU_MASS = 12, 0.010, 0.055, 0.030, 0.200
+TOFU_BEVEL = 0.001     # a flat printed pad has seams of about 0.01 mm between its collision pieces: on a sharp edge they catch and press
 COVER_R, OIL_CELL, OIL_TILE = 0.100, 0.004, 0.012
 _g = np.arange(-COVER_R, COVER_R + 1e-9, OIL_CELL)
 OIL_G = np.array([[x, y] for x in _g for y in _g if x * x + y * y <= COVER_R * COVER_R])
@@ -394,6 +395,9 @@ def add_tofu(A, spec):
     A.mat("TofuCrumbled", (0.78, 0.70, 0.46), 0.9, 0.0)
     c, s = math.cos(math.radians(T["yaw_deg"])), math.sin(math.radians(T["yaw_deg"]))
     Q = np.array([[x, y, z] for x in (-SLAB_W / 2, SLAB_W / 2) for y in (-TOFU_W / 2, TOFU_W / 2) for z in (-TOFU_H / 2, TOFU_H / 2)])
+    b = TOFU_BEVEL                                                 # the collider's long top edges are bevelled (see TOFU_BEVEL)
+    C = np.array([[x, s1 * y, z] for x in (-SLAB_W / 2, SLAB_W / 2) for s1 in (-1, 1)
+                  for y, z in ((TOFU_W / 2, -TOFU_H / 2), (TOFU_W / 2, TOFU_H / 2 - b), (TOFU_W / 2 - b, TOFU_H / 2))])
     for i in range(N_SLAB):
         d = (i - (N_SLAB - 1) / 2) * SLAB_W
         x = A.xform(tofu_slab_path(i), (T["xy"][0] + c * d, T["xy"][1] + s * d, T["z"] + TOFU_H / 2), float(T["yaw_deg"]))
@@ -403,7 +407,7 @@ def add_tofu(A, spec):
         rb = PhysxSchema.PhysxRigidBodyAPI.Apply(prim)
         rb.CreateSolverPositionIterationCountAttr(32); rb.CreateSolverVelocityIterationCountAttr(8)
         rb.CreateSleepThresholdAttr(0.0); rb.CreateMaxDepenetrationVelocityAttr(0.3)
-        col = A.hull(tofu_slab_path(i) + "/c", Q, None)
+        col = A.hull(tofu_slab_path(i) + "/c", C, None)
         A.make_collider(col, pm, .0012)
         UsdGeom.Imageable(col).CreatePurposeAttr("guide")
         A.hull(tofu_slab_path(i) + "/v", Q, look)
@@ -426,13 +430,13 @@ def tofu_bonds(stage):
     return out
 
 
-def add_oil_tiles(A, pan_link):
+def add_oil_tiles(A, pan_link, floor_z):
     """The oil's visual: thin golden tiles on the pan's cooking floor (children of the pan's body), hidden until oiled."""
     from pxr import UsdGeom
     look = A.mat("OilSheen", (0.80, 0.62, 0.18), 0.05, 0.0, opacity=0.55)
     for k, (x, y) in enumerate(OIL_TILES):
         p = f"{pan_link}/oil/t{k}"
-        A.hull(p, box_pts([x - OIL_TILE / 2, y - OIL_TILE / 2, 0.0], [x + OIL_TILE / 2, y + OIL_TILE / 2, 0.0004]), look)
+        A.hull(p, box_pts([x - OIL_TILE / 2, y - OIL_TILE / 2, floor_z], [x + OIL_TILE / 2, y + OIL_TILE / 2, floor_z + 0.0004]), look)
         UsdGeom.Imageable(A.stage.GetPrimAtPath(p)).MakeInvisible()
 
 
@@ -449,21 +453,18 @@ def on_contact_wants(n0, n1):
 
 
 def on_contact(env, n0, n1, pts, friction=None):
-    """Keep the contact points of the last physics step for the pairs the models need (tofu-robot, pan-tool)."""
-    st = getattr(env, "_kitchen_contacts", None)
-    if st is None:
-        st = env._kitchen_contacts = {}
-    st[(n0, n1)] = (env.world.current_time_step_index, pts)
+    """Keep the contact points of the last physics step for the pairs the models need (tofu-robot, pan-tool). It is called
+    once per pair of shapes: both jaws, and all pieces of a printed tool, come under the same name."""
+    k = env.world.current_time_step_index; st = getattr(env, "_kitchen_contacts", None)
+    if st is None or st[0] != k:
+        st = env._kitchen_contacts = (k, [])
+    st[1].append((n0, n1, pts))
 
 
 def _last_contacts(env):
-    st = getattr(env, "_kitchen_contacts", None) or {}
-    if not st:
-        return []
-    k = max(v[0] for v in st.values())
-    out = [(a, b, pts) for (a, b), (kk, pts) in st.items() if kk == k]
-    st.clear()
-    return out
+    st = getattr(env, "_kitchen_contacts", None)
+    env._kitchen_contacts = None
+    return st[1] if st else []
 
 
 def _rot(q):
@@ -481,7 +482,7 @@ def tool_material(env, name):
     """The material of the printed tool behind contact name 'tool:<X>' (None for the stock fingers or unknown)."""
     x = name.split(":", 1)[1] if ":" in name else name
     for tid, par in (getattr(env, "printed", {}) or {}).items():
-        if x in (str(tid), _san_tid(tid)) or (par.get("name") and x.endswith(str(par["name"]))):
+        if x in (str(tid), _san_tid(tid)):
             return str(par.get("material", ""))
     return None
 
@@ -585,7 +586,7 @@ def tofu_tick(env, spec):
     c_blk = P.mean(axis=0)
     edge_hits, acc = {}, {}
     over_now = [False] * N_SLAB
-    pan_pts = []
+    pan_pts, faces = [], {}
     for a, b, pts in contacts:
         if "pan" in (a, b):
             tool = b if a == "pan" else a
@@ -601,6 +602,12 @@ def tofu_tick(env, spec):
         F = float(np.linalg.norm(I, axis=1).sum()) / DT_PHYS
         if F <= 1e-4 or len(X) == 0:
             continue
+        n = I.sum(axis=0); R = _rot(Q[i])
+        la = int(np.argmax(np.abs(n @ R)))                         # the face it presses on (slice axes: length, width, height)
+        side = 1 if float((X.mean(axis=0) - c_blk) @ R[:, la]) >= 0.0 else -1
+        f = faces.setdefault((tool, i, la, side), ([], [])); f[0].append(X); f[1].append(I)
+    for (tool, i, la, side), (Xs, Is) in faces.items():            # all shapes of one tool on one face of one slice
+        X = np.concatenate(Xs); I = np.concatenate(Is); F = float(np.linalg.norm(I, axis=1).sum()) / DT_PHYS
         n = I.sum(axis=0); n = n / (np.linalg.norm(n) + 1e-12)
         R = _rot(Q[i]); loc = (X - P[i]) @ R
         on_top = abs(float(n[2])) > math.cos(math.radians(35)) and float(X[:, 2].mean()) > P[i][2]
@@ -609,11 +616,11 @@ def tofu_tick(env, spec):
         if on_top and tool.startswith("tool:") and tool != "tool:T00" and float(loc[:, 0].max() - loc[:, 0].min()) <= 0.003:
             bnd = i if float(loc[:, 0].mean()) >= 0.0 else i - 1
             if 0 <= bnd < N_SLAB - 1:
-                L = min(float(loc[:, 1].max()), TOFU_W / 2) - max(float(loc[:, 1].min()), -TOFU_W / 2)
+                L, y1 = 0.0, -TOFU_W / 2                          # the width that the shapes themselves span: two jaws are no edge
+                for lo, hi in sorted((float(y.min()), float(y.max())) for y in (((x - P[i]) @ R)[:, 1] for x in Xs)):
+                    lo, hi = max(lo, y1), min(hi, TOFU_W / 2); L += max(0.0, hi - lo); y1 = max(y1, hi)
                 h = edge_hits.setdefault(bnd, [0.0, 0.0, tool]); h[0] += F; h[1] = max(h[1], L)
             continue
-        la = int(np.argmax(np.abs(n @ R)))                         # the face it presses on (slice axes: length, width, height)
-        side = 1 if float((X.mean(axis=0) - c_blk) @ R[:, la]) >= 0.0 else -1
         Fn = abs(float((I @ R[:, la]).sum())) / DT_PHYS            # the normal force on that face (friction is not pressure)
         e = acc.setdefault((tool, la, side), [0.0, [], set()])
         e[0] += Fn; e[1].append(X); e[2].add(i)
@@ -679,7 +686,8 @@ def _oil(env, T, spec, X):
     pp, R = _pan_frame(env)
     L = (X - pp) @ R
     zf = spec["pan"]["base_t"]
-    ok = (np.abs(L[:, 2] - zf) < 0.003) & (np.hypot(L[:, 0], L[:, 1]) <= COVER_R + 0.003)
+    # every point on the cooking floor, to its rim: the wall's inner face starts 1 mm outside it at this height
+    ok = (np.abs(L[:, 2] - zf) < 0.003) & (np.hypot(L[:, 0], L[:, 1]) <= spec["pan"]["floor_r"] + 1e-4)
     L = L[ok][:, :2]
     if len(L) == 0:
         return
@@ -739,7 +747,7 @@ def build_scene(A, spec, backdrop=False):
     Pn, Bd = spec["pan"], spec["board"]
     k_frying_pan(A, "Pan", (Pn["xy"][0], Pn["xy"][1], Pn["z"]), 0.0, floor_r=Pn["floor_r"], lip_h=Pn["lip_h"], top_r=Pn["top_r"],
                  wall=Pn["wall"], base_t=Pn["base_t"], handle_len=0.20, handle_dir=math.pi, mass=Pn["mass"], mu=Pn["mu"], n_wall=48)
-    add_oil_tiles(A, PARTS["pan"])
+    add_oil_tiles(A, PARTS["pan"], Pn["base_t"])
     k_box_body(A, "Board", (Bd["xy"][0], Bd["xy"][1], Bd["z"]), 0.0, tuple(Bd["size"]), Bd["mass"], Bd["mu"], (0.66, 0.47, 0.28), rough=0.7)
     add_tofu(A, spec)
     return info
@@ -803,7 +811,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width": "18 at the tip, 21 further up", "finger_thickness": "15 at the tip, 24 further up", "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -821,9 +829,9 @@ def pip_focus(env):
 
 
 def CAMERAS(spec):
-    px, py = spec["pan"]["xy"]; tx, ty = spec["tofu"]["xy"]
+    """Fixed cameras: aimed at the nominal places, not at the seed's."""
     return {
         "overview": MAIN_CAM,
-        "pan": ((3.24, 17.02, 1.32), (px, py, 0.93), 30.0),
-        "board": ((3.30, 16.45, 1.30), (tx, ty, 0.90), 30.0),
+        "pan": ((3.24, 17.02, 1.32), (*PAN_XY, 0.93), 30.0),
+        "board": ((3.30, 16.45, 1.30), (*BOARD_XY, 0.90), 30.0),
     }

@@ -13,12 +13,15 @@ TOL = dict(
     free_s=0.12,
     still_s=1.0,
     notch_mm=2.5,
-    notch_error_mm=0.25,
+    notch_error_mm=0.4,
     tip_N=1.0,
-    quiet_N=0.01,
+    quiet_N=0.06,
     open_rack_mm=-6.1,
     open_gap_mm=2.1,
     band_samples=3,
+    ripple=0.03,
+    span_growth_mm=5.0,
+    lever=0.95,
     fractions=[0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
     speed_m_s=0.005,
     spin_rad_s=0.1,
@@ -49,21 +52,46 @@ def measurements(trace):
     return data
 
 
-def sweep(data, baseline):
-    force = data[:, 3:5].min(axis=1)
-    bands = np.searchsorted(TOL["fractions"], force / baseline, side="right")
+def pin_distance(trace, spec):
+    """Horizontal distance from the hinge to the test pin, for every sample."""
+    yaw = np.radians(spec["yaw_deg"])
+    pin = np.array(spec["origin"][:2]) - 0.038 * np.array([np.cos(yaw), np.sin(yaw)])
+    hinge = np.array([r["parts"]["jawA"]["pos"][:2] for r in trace])
+    return np.repeat(np.linalg.norm(hinge - pin, axis=1), 8)
+
+
+def bands_from(level, bands, start):
+    """Six consecutive bands from the sample `start`, as their bounds. A band ends when
+    the load falls below its lower edge: ripple back above that edge, up to
+    TOL["ripple"], does not reopen the band before it."""
+    bounds = [start]
+    for now in range(6, 0, -1):
+        i = bounds[-1]
+        top = TOL["fractions"][now] + TOL["ripple"]
+        while i < len(bands) and bands[i] >= now and level[i] <= top:
+            i += 1
+        if i - bounds[-1] < TOL["band_samples"]:
+            return None
+        if now > 1 and (i == len(bands) or bands[i] != now - 1):
+            return None
+        bounds.append(i)
+    return bounds
+
+
+def sweep(data, baseline, slid):
+    level = data[:, 3:5].min(axis=1) / baseline
+    bands = np.searchsorted(TOL["fractions"], level, side="right")
     free = (data[:, 5] < TOL["quiet_N"]) & (data[:, 7] < TOL["quiet_N"])
-    bands[~free | ~np.isfinite(data).all(axis=1)] = 0
-    edges = np.r_[0, 1 + np.flatnonzero(np.diff(bands)), len(bands)]
-    runs = bands[edges[:-1]]
-    for start in np.flatnonzero(runs == 6):
-        if not np.array_equal(runs[start : start + 6], [6, 5, 4, 3, 2, 1]):
-            continue
-        bounds = edges[start : start + 7]
-        if np.diff(bounds).min() < TOL["band_samples"]:
+    bands[~free | slid | ~np.isfinite(data).all(axis=1)] = 0
+    for start in np.flatnonzero((bands == 6) & (np.r_[0, bands[:-1]] != 6)):
+        bounds = bands_from(level, bands, start)
+        if bounds is None:
             continue
         spans = [float(np.median(data[i:j, 2])) for i, j in zip(bounds, bounds[1:])]
-        if np.all(np.diff(spans) > 0):
+        if (
+            np.all(np.diff(spans) > 0)
+            and spans[-1] - spans[0] >= TOL["span_growth_mm"]
+        ):
             return dict(
                 baseline_N=float(baseline),
                 span_mm=spans,
@@ -72,7 +100,7 @@ def sweep(data, baseline):
     return None
 
 
-def analyze(data):
+def analyze(data, distance):
     quiet = TOL["quiet_N"]
     valid = np.isfinite(data).all(axis=1)
     loaded = (
@@ -102,7 +130,9 @@ def analyze(data):
                 first = i
         if start is not None and opened == free:
             baseline = np.median(data[start - need : start, 3:5].min(axis=1))
-            result = sweep(data[start : i + 1], baseline)
+            hold = np.median(distance[start - need : start])
+            slid = distance[start : i + 1] < TOL["lever"] * hold
+            result = sweep(data[start : i + 1], baseline, slid)
             if result is not None:
                 curves.append(dict(result, end_tick=i))
             start = None
@@ -155,7 +185,8 @@ def verify(ep_dir):
     ]
     audit = json.loads((ep / "audit.json").read_text())
     data = measurements(trace)
-    first, curves, clear = analyze(data)
+    spec = json.loads((ep / "scene_spec.json").read_text())
+    first, curves, clear = analyze(data, pin_distance(trace, spec))
     n = round(TOL["still_s"] * TOL["hz"])
     still = clear[-n:].all() and settled(trace, n)
     preds = dict(

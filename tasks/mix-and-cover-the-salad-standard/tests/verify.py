@@ -11,12 +11,14 @@ averaged over all 48 pieces (the unmixed start gives M ~ 0.02; a random mix ~ 0.
 Success = at the end M >= 0.30 AND nothing is spilled (at the end every piece's centre is within the bowl's inner radius
 + 3 mm of its axis, between its inner floor - 3 mm and its rim top; no piece ever left the bowl's footprint, its centre
 farther than the outer wall + 10 mm from the axis) AND the bowl stands (tilt < 5 deg over the last 1 s) and moved less
-than 30 mm from where it came to rest after the bump (1.5 s after the bump ended; from its start if there was no bump)
+than 30 mm from its start to the moment the bump began, and less than 30 mm from where it came to rest after the bump
+(1.5 s after the bump ended) to the end; without a bump, less than 30 mm from its start to the end
 AND the lid is seated on the bowl (its centre within 4 mm of the bowl's axis, its underside within 2 mm of the rim's
 top, tilted < 3 deg, touching the bowl) AND, for the last >= 1 s, nothing of the robot or its tool touches the bowl,
 the lid or the salad, every piece moves slower than 2 cm/s and the lid and the bowl slower than 1 cm/s AND physics
 integrity (the bowl and the lid dynamic with gravity, the declared disturbance block dynamic with gravity disabled; no
-undeclared joint).
+undeclared joint). A touch counts from 0.5 N, on a salad piece from 0.03 N (less than its weight): F, all contact forces
+added up, because the jaws' squeeze on the knob cancels in N.
 
 Stages (in order, each a state of the world): mixing under way (M >= 0.15), mixed (M >= 0.30), lid seated on the bowl,
 done.
@@ -32,7 +34,7 @@ import numpy as np
 # every threshold, the same numbers as instruction.md
 TOL = {"mix": 0.30, "mix_half": 0.15, "in_bowl_mm": 3.0, "left_mm": 10.0, "bowl_move_mm": 30.0, "bowl_tilt_deg": 5.0,
        "settle_after_bump_s": 1.5, "lid_axis_mm": 4.0, "lid_rim_mm": 2.0, "lid_tilt_deg": 3.0, "piece_still_mps": 0.02,
-       "still_lin_mps": 0.01, "hold_s": 1.0}
+       "still_lin_mps": 0.01, "hold_s": 1.0, "touch_N": 0.5, "touch_piece_N": 0.03}
 STAGES = ["mixing under way", "mixed", "lid seated on the bowl", "done"]
 DECLARED_GRAVITY_OFF = {"nudger"}
 
@@ -49,10 +51,11 @@ def tilt(q):
 
 
 def touching(row, part):
-    out = set()
-    for k in row.get("contacts", {}):
+    """What touches the part in this row (a pair that is only near each other is listed with 0 N)."""
+    out = set(); least = TOL["touch_piece_N" if part == "salad" else "touch_N"]
+    for k, c in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
-        if part in (a, b):
+        if part in (a, b) and float(c["F"]) >= least:
             out.add(b if a == part else a)
     return out
 
@@ -86,10 +89,11 @@ def verify(ep_dir):
     first, last = trace[0], trace[-1]
     tf = last["t"]
     fx = xyz_rows[-1]; P = np.asarray(fx["salad"]["xyz_mm"], float) / 1000.0
-    M = mix_index(P, red)
+    exact = (last.get("salad") or {}).get("M")                   # from the exact positions; the logged ones are rounded to 1 mm
+    M = mix_index(P, red) if exact is None else float(exact)
     M0 = mix_index(np.asarray(xyz_rows[0]["salad"]["xyz_mm"], float) / 1000.0, red)
     preds = {"mixed": {"ok": M >= TOL["mix"], "M": round(M, 4), "M_start": round(M0, 4), "required": TOL["mix"],
-                       "at_t": fx["t"], "end_t": tf}}
+                       "at_t": fx["t"] if exact is None else tf, "end_t": tf}}
     bp = np.asarray(fx["parts"]["bowl"]["pos"], float); floor = bp[2] + B["base_t"]; rim = floor + B["depth"]
     r = np.hypot(P[:, 0] - bp[0], P[:, 1] - bp[1])
     inside = (r <= B["r_in"] + TOL["in_bowl_mm"] / 1000) & (P[:, 2] >= floor - TOL["in_bowl_mm"] / 1000) & (P[:, 2] <= rim)
@@ -106,19 +110,19 @@ def verify(ep_dir):
             left.setdefault(pieces[i]["name"], row["t"])
     preds["no_spill"] = {"ok": not out_now and not left, "outside_bowl_at_end": out_now, "left_bowl_first_t": left}
     t_end = next((row["t"] for row in trace if row.get("bump") == "done"), None)
-    ref = first["parts"]["bowl"]["pos"]
-    if t_end is not None:
-        later = [row for row in trace if row["t"] >= t_end + TOL["settle_after_bump_s"]]
-        if later:
-            ref = later[0]["parts"]["bowl"]["pos"]
-    bl = last["parts"]["bowl"]["pos"]
-    dxy = math.hypot(bl[0] - ref[0], bl[1] - ref[1]) * 1000
+    at_bump = next((row for row in trace if row.get("bump") in ("push", "back", "done")), None)
+    first_bp, bl = first["parts"]["bowl"]["pos"], last["parts"]["bowl"]["pos"]
+    dist = lambda a, b: math.hypot(a[0] - b[0], a[1] - b[1]) * 1000
+    before = ref = first_bp                                       # no bump: from the start to the end
+    if at_bump is not None:                                       # bumped: up to the bump, and from the rest after it (the last row if the episode ends sooner)
+        before = at_bump["parts"]["bowl"]["pos"]
+        ref = next((row["parts"]["bowl"]["pos"] for row in trace if t_end is not None and row["t"] >= t_end + TOL["settle_after_bump_s"]), bl)
+    d0, dxy = dist(before, first_bp), dist(bl, ref)
     win = [row for row in trace if row["t"] >= tf - TOL["hold_s"] - 1e-6]
     tb = max(tilt(row["parts"]["bowl"]["quat_wxyz"]) for row in win)
-    t_start = next((row["t"] for row in trace if row.get("bump") in ("push", "back", "done")), None)
-    preds["bowl_ok"] = {"ok": bool(dxy < TOL["bowl_move_mm"] and tb < TOL["bowl_tilt_deg"]), "moved_mm": round(dxy, 1),
-                        "tilt_last_1s_deg": round(tb, 2), "bump_started_t": t_start, "bump_ended_t": t_end,
-                        "bump_pushed_mm": round(1000 * math.hypot(ref[0] - first["parts"]["bowl"]["pos"][0], ref[1] - first["parts"]["bowl"]["pos"][1]), 1)}
+    preds["bowl_ok"] = {"ok": bool(max(d0, dxy) < TOL["bowl_move_mm"] and tb < TOL["bowl_tilt_deg"]), "moved_mm": round(dxy, 1),
+                        "moved_before_bump_mm": round(d0, 1), "tilt_last_1s_deg": round(tb, 2),
+                        "bump_started_t": at_bump["t"] if at_bump else None, "bump_ended_t": t_end, "bump_pushed_mm": round(dist(ref, before), 1)}
     off, dz, tl, ok = seated(last, spec)
     on_bowl = any("bowl" in touching(row, "lid") for row in trace[-3:])
     preds["covered"] = {"ok": bool(ok and on_bowl), "lid_off_axis_mm": round(off * 1000, 1), "lid_above_rim_mm": round(dz * 1000, 1),

@@ -381,14 +381,15 @@ def k_bowl_lid(A, name, pos, yaw_deg, r_disc, t_disc, r_lip_in, r_lip_out, h_lip
 #    >= 0.2 s (6 trace rows). Pressure = the normal force of one tool body on one side of the block (summed over the
 #    slices it touches) / the area of the faces it touches on that side (the touched slices' faces: a long side
 #    10 mm x 30 mm per slice, the top 10 x 55 mm per slice, an end 55 x 30 mm). A crushed piece loses its bonds. A slice falling faster than 0.55 m/s crumbles too.
-#  - CUT: a printed edge (the contact points of a printed tool on the block's top narrower than 3 mm along the block)
+#  - CUT: a printed edge (the contact points of a printed tool on the tops of a slice and its two neighbours together
+#    narrower than 3 mm along the block, square to an edge that may lie up to 2 deg from square across the block)
 #    pressing >= 1 N down on the top across >= 40 mm of its 55 mm width cuts the block at the slice boundary nearest to
 #    the edge: that bond is disabled, and until the tool is lifted 10 mm clear of the block, its contacts with the two
 #    slices beside the cut do not count toward crushing (the blade passes through the cut).
 #  - OIL: the tool station oils the TPU95A surfaces of a printed tool (TPU stands in for a silicone brush). Oil is
 #    deposited on the pan's cooking floor where such a surface touches it (contact points touching it, within
 #    3 mm of the floor and 100 mm of the pan's axis): the hull of the touching points (+3 mm) is marked oiled on a 4 mm
-#    grid; 12 mm tiles of oil sheen show where >= half of their cells are oiled.
+#    grid; 12 mm tiles of oil sheen, just above the floor, show where all of their cells are oiled.
 N_SLAB, SLAB_W, TOFU_W, TOFU_H, TOFU_MASS = 12, 0.010, 0.055, 0.030, 0.200
 COVER_R, OIL_CELL, OIL_TILE = 0.100, 0.004, 0.012
 _g = np.arange(-COVER_R, COVER_R + 1e-9, OIL_CELL)
@@ -446,13 +447,14 @@ def tofu_bonds(stage):
     return out
 
 
-def add_oil_tiles(A, pan_link):
-    """The oil's visual: thin golden tiles on the pan's cooking floor (children of the pan's body), hidden until oiled."""
+def add_oil_tiles(A, pan_link, base_t):
+    """The oil's visual: thin golden tiles on the pan's cooking floor (children of the pan's body), hidden until oiled;
+    0.2 to 0.6 mm above the opaque floor (z = base_t), or nobody could see them."""
     from pxr import UsdGeom
     look = A.mat("OilSheen", (0.80, 0.62, 0.18), 0.05, 0.0, opacity=0.55)
     for k, (x, y) in enumerate(OIL_TILES):
         p = f"{pan_link}/oil/t{k}"
-        A.hull(p, box_pts([x - OIL_TILE / 2, y - OIL_TILE / 2, 0.0], [x + OIL_TILE / 2, y + OIL_TILE / 2, 0.0004]), look)
+        A.hull(p, box_pts([x - OIL_TILE / 2, y - OIL_TILE / 2, base_t + 0.0002], [x + OIL_TILE / 2, y + OIL_TILE / 2, base_t + 0.0006]), look)
         UsdGeom.Imageable(A.stage.GetPrimAtPath(p)).MakeInvisible()
 
 
@@ -469,11 +471,15 @@ def on_contact_wants(n0, n1):
 
 
 def on_contact(env, n0, n1, pts, friction=None):
-    """Keep the contact points of the last physics step for the pairs the models need (tofu-robot, pan-tool)."""
+    """Keep the contact points of the last physics step for the pairs the models need (tofu-robot, pan-tool). It is called
+    once per pair of colliders: both jaws, and all convex pieces of a tool, come under one name, so every call is kept."""
     st = getattr(env, "_kitchen_contacts", None)
     if st is None:
         st = env._kitchen_contacts = {}
-    st[(n0, n1)] = (env.world.current_time_step_index, pts)
+    k = env.world.current_time_step_index
+    if (n0, n1) not in st or st[(n0, n1)][0] != k:
+        st[(n0, n1)] = (k, [])
+    st[(n0, n1)][1].append(pts)
 
 
 def _last_contacts(env):
@@ -481,7 +487,7 @@ def _last_contacts(env):
     if not st:
         return []
     k = max(v[0] for v in st.values())
-    out = [(a, b, pts) for (a, b), (kk, pts) in st.items() if kk == k]
+    out = [(a, b, pts) for (a, b), (kk, calls) in st.items() if kk == k for pts in calls]
     st.clear()
     return out
 
@@ -593,6 +599,11 @@ def _ext2(P, axis):
     return float(P[:, u].max() - P[:, u].min()), float(P[:, v].max() - P[:, v].min())
 
 
+def _edge_width(W):
+    """How wide a contact is along the block (m), measured square to an edge that lies up to 2 deg from square across it."""
+    return min(float(np.ptp(W[:, 0] * math.cos(a) + W[:, 1] * math.sin(a))) for a in np.radians(np.arange(-2.0, 2.01, 0.5)))
+
+
 def tofu_tick(env, spec):
     """Advance the declared tofu and oil models once per trace row (30 Hz); returns the row's record."""
     T = tofu_state(env)
@@ -606,6 +617,12 @@ def tofu_tick(env, spec):
     edge_hits, acc = {}, {}
     over_now = [False] * N_SLAB
     pan_pts = []
+    top_pts = {}                                                  # all points of a tool on the tops of the slices: (tool, slice) -> world points
+    for a, b, pts in contacts:
+        sl, tool = (a, b) if a.startswith("tofu_") else (b, a)
+        if sl.startswith("tofu_") and tool.startswith("tool:"):
+            i = int(sl.split("_")[1]); X = np.array([p for p, imp in pts], float).reshape(-1, 3)
+            top_pts.setdefault((tool, i), []).extend(X[((X - P[i]) @ _rot(Q[i]))[:, 2] > TOFU_H / 2 - 0.002])
     for a, b, pts in contacts:
         if "pan" in (a, b):
             tool = b if a == "pan" else a
@@ -626,7 +643,8 @@ def tofu_tick(env, spec):
         on_top = abs(float(n[2])) > math.cos(math.radians(35)) and float(X[:, 2].mean()) > P[i][2]
         if (tool, i) in T["passing"]:
             continue
-        if on_top and tool.startswith("tool:") and tool != "tool:T00" and float(loc[:, 0].max() - loc[:, 0].min()) <= 0.003:
+        if on_top and tool.startswith("tool:") and tool != "tool:T00" and \
+                _edge_width((np.array([p for j in (i - 1, i, i + 1) for p in top_pts.get((tool, j), [])] or X) - P[i]) @ R) <= 0.003:
             bnd = i if float(loc[:, 0].mean()) >= 0.0 else i - 1
             if 0 <= bnd < N_SLAB - 1:
                 L = min(float(loc[:, 1].max()), TOFU_W / 2) - max(float(loc[:, 1].min()), -TOFU_W / 2)
@@ -730,7 +748,7 @@ def _oil_tiles(env, T):
         if k in T["tiles"]:
             continue
         m = (np.abs(OIL_G[:, 0] - x) <= OIL_TILE / 2) & (np.abs(OIL_G[:, 1] - y) <= OIL_TILE / 2)
-        if m.any() and T["oil"][m].mean() >= 0.5:
+        if m.any() and T["oil"][m].all():
             T["tiles"].add(k)
             try:
                 UsdGeom.Imageable(env.stage.GetPrimAtPath(f"{pan_link}/oil/t{k}")).MakeVisible()
@@ -759,7 +777,7 @@ def build_scene(A, spec, backdrop=False):
     Pn, Bd = spec["pan"], spec["board"]
     k_frying_pan(A, "Pan", (Pn["xy"][0], Pn["xy"][1], Pn["z"]), 0.0, floor_r=Pn["floor_r"], lip_h=Pn["lip_h"], top_r=Pn["top_r"],
                  wall=Pn["wall"], base_t=Pn["base_t"], handle_len=0.20, handle_dir=math.pi, mass=Pn["mass"], mu=Pn["mu"], n_wall=48)
-    add_oil_tiles(A, PARTS["pan"])
+    add_oil_tiles(A, PARTS["pan"], Pn["base_t"])
     k_box_body(A, "Board", (Bd["xy"][0], Bd["xy"][1], Bd["z"]), 0.0, tuple(Bd["size"]), Bd["mass"], Bd["mu"], (0.66, 0.47, 0.28), rough=0.7)
     add_tofu(A, spec)
     L, Bm = spec["lid"], spec["bumper"]
@@ -912,7 +930,7 @@ def public_inventory(open_set=True):
     return [
         {"id": "T00", "form": "parallel two-finger gripper (the robot's native Franka Hand fingers)",
          "mount": "Franka Hand finger carriages (actuated)",
-         "geometry_mm": {"finger_length_below_hand_face": 47, "finger_width": 26, "fingertip_below_flange": 113,
+         "geometry_mm": {"finger_length_below_hand_face": 46, "finger_width_at_tip": 18, "finger_thickness_at_tip": 15, "fingertip_below_flange": 112,
                          "hand_body_mm": "about 200 x 63, its lower face 66 mm below the wrist flange"},
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70,
          "payload_kg": 3.0,
@@ -930,10 +948,10 @@ def pip_focus(env):
 
 
 def CAMERAS(spec):
-    px, py = spec["pan"]["xy"]; tx, ty = spec["tofu"]["xy"]
+    """Fixed: aimed at the nominal places, not at the seed's (the poses are reported to the agent)."""
     return {
         "overview": MAIN_CAM,
-        "pan": ((3.24, 17.02, 1.32), (px, py, 0.93), 30.0),
-        "board": ((3.30, 16.45, 1.30), (tx, ty, 0.90), 30.0),
-        "lid": ((spec["lid"]["xy"][0] - 0.32, spec["lid"]["xy"][1] + 0.46, 1.28), (spec["lid"]["xy"][0], spec["lid"]["xy"][1], 0.90), 30.0),
+        "pan": ((3.24, 17.02, 1.32), (*PAN_XY, 0.93), 30.0),
+        "board": ((3.30, 16.45, 1.30), (*BOARD_XY, 0.90), 30.0),
+        "lid": ((LID_XY[0] - 0.32, LID_XY[1] + 0.46, 1.28), (*LID_XY, 0.90), 30.0),
     }
