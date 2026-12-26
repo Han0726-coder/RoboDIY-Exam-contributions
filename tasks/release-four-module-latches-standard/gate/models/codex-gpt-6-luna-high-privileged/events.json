@@ -1,0 +1,262 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_press_neg",
+  "arm": "right"
+ },
+ {
+  "t": 7.775,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 8.775,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_press_neg",
+  "name": "press_neg",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/press_neg/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.775,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_press_neg",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.29167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_press_neg",
+  "arm": "right"
+ },
+ {
+  "t": 13.29167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_press_pos",
+  "arm": "left"
+ },
+ {
+  "t": 20.05833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 21.05833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_press_pos",
+  "name": "press_pos",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/press_pos/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 21.05833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_press_pos",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 25.575,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_press_pos",
+  "arm": "left"
+ },
+ {
+  "t": 44.60834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.12,
+  "stopped_by": "force",
+  "lag_mm": 0.45,
+  "held": [],
+  "remaining_mm": 37.92
+ },
+ {
+  "t": 44.60834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_press_neg",
+  "to_tool": "D_press_all",
+  "arm": "right"
+ },
+ {
+  "t": 48.425,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 49.425,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_press_all",
+  "name": "press_all",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/press_all/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 49.425,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_press_neg",
+  "to_tool": "D_press_all",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 54.14167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_press_all",
+  "arm": "right"
+ },
+ {
+  "t": 67.49167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.1
+ },
+ {
+  "t": 70.525,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.73
+ },
+ {
+  "t": 80.075,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 3.73
+ },
+ {
+  "t": 108.39167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.3,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [],
+  "remaining_mm": 47.68
+ },
+ {
+  "t": 115.80834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.44,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [],
+  "remaining_mm": 47.68
+ },
+ {
+  "t": 125.24167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.06,
+  "stopped_by": "force",
+  "lag_mm": 0.31,
+  "held": [],
+  "remaining_mm": 47.79
+ },
+ {
+  "t": 135.19167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 14.38,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [],
+  "remaining_mm": 47.68
+ },
+ {
+  "t": 142.15834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.1,
+  "stopped_by": "force",
+  "lag_mm": 1.98,
+  "held": [],
+  "remaining_mm": 5.11
+ },
+ {
+  "t": 166.12501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 46.89,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 47.78
+ }
+]

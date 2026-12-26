@@ -1,0 +1,51 @@
+{
+ "rail_guide": {
+  "id": "D:rail_guide",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 229.623,
+   "mass_kg": 0.2319,
+   "bbox_mm": [
+    [
+     -56.0,
+     -106.0,
+     0.0
+    ],
+    [
+     62.0,
+     112.0,
+     44.0
+    ]
+   ],
+   "com_mm": [
+    3.844,
+    6.016,
+    36.731
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000911248,
+     -6.273e-06,
+     -1.578e-06
+    ],
+    [
+     -6.273e-06,
+     0.000275827,
+     -1.438e-06
+    ],
+    [
+     -1.578e-06,
+     -1.438e-06,
+     0.001158183
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 938.5
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

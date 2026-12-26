@@ -1,0 +1,53 @@
+{
+ "six_hooks": {
+  "id": "D:six_hooks",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 51.371,
+   "mass_kg": 0.0519,
+   "bbox_mm": [
+    [
+     -100.0,
+     0.0,
+     0.0
+    ],
+    [
+     100.0,
+     123.75,
+     109.0
+    ]
+   ],
+   "com_mm": [
+    -11.802,
+    39.877,
+    34.64
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000109117,
+     3.7706e-05,
+     3.838e-06
+    ],
+    [
+     3.7706e-05,
+     0.000294038,
+     -2.3584e-05
+    ],
+    [
+     3.838e-06,
+     -2.3584e-05,
+     0.000328958
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 225.5,
+   "grip_force_limit_N_per_jaw": 42.0,
+   "reach_below_carriage_mm": 109.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

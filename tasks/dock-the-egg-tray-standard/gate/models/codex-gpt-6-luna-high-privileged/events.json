@@ -1,0 +1,34 @@
+[
+ {
+  "t": 12.64167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 8.9
+ },
+ {
+  "t": 32.375,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 4.13
+ },
+ {
+  "t": 74.325,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 6.87
+ },
+ {
+  "t": 133.44167,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.977,
+  "limit": "out of reach"
+ }
+]
