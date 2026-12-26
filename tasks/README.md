@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 89 tasks
+## 90 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -56,6 +56,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [prepare-the-digestion-run](prepare-the-digestion-run-standard/README.md) | Digestion run: stir bar, sample tube and sealed lid | lab | ×5 | each screw's thread hand (right or left); label spot on the lid (centre, east or west; not reported, but visible); depth of the holder ring (22-30 mm below the lid's seat; not reported, but visible once the lid is off); screw friction torque (0.35-0.60 N m); cap friction torque (0.40-0.60 N m) | Yunbei Zhang |
 | [prepare-the-injection-tray](prepare-the-injection-tray-standard/README.md) | Injection tray: drawer, vial, crimp cap and swab jar | hospital | ×5 | how hard the drawer sticks (12-28 N); the pull that the crimp lets go of (30-45 N); the squeeze or push that breaks a vial (68-92 N); how the swab roll lies in the closed jar (standard mode) | Yunbei Zhang |
 | [press-bearing-into-covered-housing](press-bearing-into-covered-housing-standard/README.md) | Bearing housing service: cover off, bearing in, cover on | industrial | ×4 | each screw's thread hand (right or left); label spot on the cover (centre, east or west); press-in force (spring-shoe preload 48-64 N each); shoulder depth (14.0-15.2 mm below the housing top face); screw friction torque (0.35-0.60 N m) | Yunbei Zhang |
+| [program-five-index-dials](program-five-index-dials-standard/README.md) | Program five index dials | lab | ×1 | damping_per_s | Han0726-coder |
 | [pull-bushing-with-two-arms](pull-bushing-with-two-arms-standard/README.md) | Pull the bushing with two arms | industrial | ×1 | how hard the press fit holds the bushing (pull-out force 30-45 N; the hub weighs 4.4 N) | Yunbei Zhang |
 | [punch-pin-with-two-arms](punch-pin-with-two-arms-standard/README.md) | Punch the pin with two arms | industrial | ×1 | how far down the hole the pin sits (4-7 mm); how hard the press fit holds the pin (push-out force 12-20 N; the block weighs 4.7 N) | Yunbei Zhang |
 | [ram-stick-out-of-slot](ram-stick-out-of-slot-standard/README.md) | Take the memory module out of its slot | electronics | ×1 | how far both latch levers must open (12-20 deg); the levers' spring stiffness | Yunbei Zhang |
@@ -108,5 +109,5 @@ Tasks authored, counting each author of a task with several.
 |---|---|
 | Yunbei Zhang | 78 |
 | Yuan Liu | 6 |
-| Han0726-coder | 4 |
+| Han0726-coder | 5 |
 | Cheng Wan | 1 |
