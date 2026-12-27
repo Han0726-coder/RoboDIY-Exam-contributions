@@ -1,0 +1,95 @@
+{
+ "success": false,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "load_limits": {
+   "ok": true,
+   "sensitive_peak_N": 0.0,
+   "ordinary_mean_peak_N": 0.0
+  },
+  "supported_extraction": {
+   "ok": false,
+   "peak_tilt_deg": 0.0,
+   "simultaneous_mm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "min_load_shares": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "edge_transfer": {
+   "ok": false,
+   "coverage": 0.0
+  },
+  "stored": {
+   "ok": false,
+   "bearing": false,
+   "last_bad_s": 9.7
+  },
+  "still_released": {
+   "ok": false,
+   "last_bad_s": 9.7,
+   "peak_speed_mm_s": 0.00016765482891368044,
+   "peak_spin_rad_s": 5.677983057160799e-07
+  }
+ },
+ "tolerances": {
+  "tilt_deg": 3.0,
+  "min_supported": 0.7,
+  "zone_share": 0.1,
+  "minimum_load_fraction": 0.65,
+  "normal_limit_N": 0.6,
+  "carry_fraction": 0.7,
+  "reset_mm": 1.0,
+  "registration_mm": 2.5,
+  "normal_window_s": 0.1,
+  "edge_span": [
+   0.2,
+   0.8
+  ],
+  "load_bands_mm": [
+   2.0,
+   7.0,
+   13.0,
+   20.0,
+   26.0
+  ],
+  "max_carry_support": 0.35,
+  "wall_allowance_mm": 0.3,
+  "seat_mm": 1.5,
+  "hold_s": 1.0,
+  "speed_mm_s": 5.0,
+  "spin_rad_s": 0.08,
+  "frame_gap_s": 0.04
+ },
+ "stages": [
+  {
+   "name": "distributed lift",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "plugs clear",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "edge transfer",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ]
+}

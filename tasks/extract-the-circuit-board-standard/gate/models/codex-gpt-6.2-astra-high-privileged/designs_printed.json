@@ -1,0 +1,51 @@
+{
+ "pad_fork": {
+  "id": "D:pad_fork",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 110.868,
+   "mass_kg": 0.112,
+   "bbox_mm": [
+    [
+     -53.0,
+     -21.0,
+     0.0
+    ],
+    [
+     53.0,
+     129.5,
+     186.0
+    ]
+   ],
+   "com_mm": [
+    -0.14,
+    21.033,
+    113.634
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000549073,
+     8.24e-07,
+     -6.76e-07
+    ],
+    [
+     8.24e-07,
+     0.000478774,
+     -9.5465e-05
+    ],
+    [
+     -6.76e-07,
+     -9.5465e-05,
+     0.000163519
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 463.5
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

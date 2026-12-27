@@ -1,0 +1,195 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pad_fork",
+  "arm": "left"
+ },
+ {
+  "t": 8.575,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1300000000000001
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 9.575,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pad_fork",
+  "name": "pad_fork",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/pad_fork/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.575,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pad_fork",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.525,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pad_fork",
+  "arm": "left"
+ },
+ {
+  "t": 35.275,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.14,
+  "stopped_by": "force",
+  "lag_mm": 0.42,
+  "held": [],
+  "remaining_mm": 76.0
+ },
+ {
+  "t": 41.94167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pad_fork",
+  "to_tool": "D_hook_fork",
+  "arm": "left"
+ },
+ {
+  "t": 50.54167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1300000000000001
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 51.54167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hook_fork",
+  "name": "hook_fork",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/hook_fork/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 51.54167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pad_fork",
+  "to_tool": "D_hook_fork",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 56.95834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hook_fork",
+  "arm": "left"
+ },
+ {
+  "t": 113.64167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.01,
+  "stopped_by": "force",
+  "lag_mm": 0.05,
+  "held": [],
+  "remaining_mm": 98.91
+ },
+ {
+  "t": 120.30834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_grip",
+  "arm": "right"
+ },
+ {
+  "t": 128.79167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1300000000000001
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 129.79167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset_grip",
+  "name": "offset_grip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/offset_grip/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 129.79167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_grip",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 134.10834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset_grip",
+  "arm": "right"
+ },
+ {
+  "t": 142.02501,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.3893,
+   -0.565,
+   1.24
+  ]
+ }
+]

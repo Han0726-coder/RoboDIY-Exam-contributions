@@ -1,0 +1,112 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pad_fork",
+  "arm": "left"
+ },
+ {
+  "t": 8.44167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1300000000000001
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 9.44167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pad_fork",
+  "name": "pad_fork",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/pad_fork/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.44167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pad_fork",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.85833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pad_fork",
+  "arm": "left"
+ },
+ {
+  "t": 42.19167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.63,
+  "stopped_by": "force",
+  "lag_mm": 0.27,
+  "held": [],
+  "remaining_mm": 77.66
+ },
+ {
+  "t": 42.54167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.23,
+  "stopped_by": "force",
+  "lag_mm": 0.46,
+  "held": [],
+  "remaining_mm": 95.54
+ },
+ {
+  "t": 43.09167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.06,
+  "stopped_by": "force",
+  "lag_mm": 1.26,
+  "held": [],
+  "remaining_mm": 113.4
+ },
+ {
+  "t": 58.60834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.83,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 16.69
+ },
+ {
+  "t": 67.525,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.52,
+  "stopped_by": "force",
+  "lag_mm": 0.15,
+  "held": [
+   "board"
+  ],
+  "remaining_mm": 0.15
+ }
+]

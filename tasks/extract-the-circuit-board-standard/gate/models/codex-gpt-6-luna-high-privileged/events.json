@@ -1,0 +1,130 @@
+[
+ {
+  "t": 13.20833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_tripod_support",
+  "arm": "right"
+ },
+ {
+  "t": 22.00833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1300000000000001
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 23.00833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_tripod_support",
+  "name": "tripod_support",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/tripod_support/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 23.00833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_tripod_support",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 28.025,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_tripod_support",
+  "arm": "right"
+ },
+ {
+  "t": 31.075,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_tripod_support",
+  "to_tool": "D_tripod_support_v2",
+  "arm": "right"
+ },
+ {
+  "t": 38.35834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1300000000000001
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 39.35834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_tripod_support_v2",
+  "name": "tripod_support_v2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/tripod_support_v2/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 39.35834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_tripod_support",
+  "to_tool": "D_tripod_support_v2",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 44.375,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_tripod_support_v2",
+  "arm": "right"
+ },
+ {
+  "t": 111.74167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 26.39,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [],
+  "remaining_mm": 32.75
+ },
+ {
+  "t": 127.44167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.52,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [],
+  "remaining_mm": 0.49
+ }
+]
