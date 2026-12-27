@@ -1,0 +1,212 @@
+[
+ {
+  "t": 3.49167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pin_fingers",
+  "arm": "right"
+ },
+ {
+  "t": 10.40833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 11.40833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pin_fingers",
+  "name": "pin_fingers",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/pin_fingers/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 11.40833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pin_fingers",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 16.05833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pin_fingers",
+  "arm": "right"
+ },
+ {
+  "t": 34.65834,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.476,
+  "limit": "the robot's own base"
+ },
+ {
+  "t": 51.475,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slide_comb",
+  "arm": "left"
+ },
+ {
+  "t": 58.375,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 59.375,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_slide_comb",
+  "name": "slide_comb",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/slide_comb/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 59.375,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slide_comb",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 64.425,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slide_comb",
+  "arm": "left"
+ },
+ {
+  "t": 84.925,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.49,
+  "stopped_by": "force",
+  "lag_mm": 7.09,
+  "held": [
+   "blue",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 8.69
+ },
+ {
+  "t": 86.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.5,
+  "stopped_by": "force",
+  "lag_mm": 4.51,
+  "held": [
+   "blue",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 5.57
+ },
+ {
+  "t": 97.80834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_slide_comb",
+  "to_tool": "D_short_ramp_comb",
+  "arm": "left"
+ },
+ {
+  "t": 106.84167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 107.84167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_short_ramp_comb",
+  "name": "short_ramp_comb",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/short_ramp_comb/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 107.84167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_slide_comb",
+  "to_tool": "D_short_ramp_comb",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 112.89167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_short_ramp_comb",
+  "arm": "left"
+ },
+ {
+  "t": 128.65834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 71.97,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [],
+  "remaining_mm": 7.4
+ }
+]

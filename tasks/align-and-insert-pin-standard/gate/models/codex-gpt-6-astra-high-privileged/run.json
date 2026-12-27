@@ -1,0 +1,22 @@
+{
+ "config": "codex-gpt-6-astra-high.yaml",
+ "platform": "0.5.0",
+ "agent": {
+  "name": "codex",
+  "version": "0.174.0",
+  "model": "openai/gpt-6-astra",
+  "kwargs": {
+   "version": "0.174.0",
+   "reasoning_effort": "high"
+  }
+ },
+ "timeout_multiplier": 1.0,
+ "agent_timeout_multiplier": null,
+ "tokens": {
+  "input": 2105653,
+  "cache": 2049646,
+  "output": 7904
+ },
+ "cost_usd": 3.0049159999999997,
+ "harbor_exception": null
+}

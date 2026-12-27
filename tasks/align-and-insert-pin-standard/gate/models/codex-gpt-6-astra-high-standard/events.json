@@ -1,0 +1,169 @@
+[
+ {
+  "t": 9.84167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pin_bridge",
+  "arm": "right"
+ },
+ {
+  "t": 16.90833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 17.90833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pin_bridge",
+  "name": "pin_bridge",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/pin_bridge/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 17.90833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pin_bridge",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 22.525,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pin_bridge",
+  "arm": "right"
+ },
+ {
+  "t": 30.725,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 6.61,
+  "stopped_by": "force",
+  "lag_mm": 0.06,
+  "held": [],
+  "remaining_mm": 97.09
+ },
+ {
+  "t": 51.225,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.067,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 51.275,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cam_comb",
+  "arm": "left"
+ },
+ {
+  "t": 51.875,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "program",
+  "reason": "the hand could not go straight up",
+  "hand": [
+   0.2601,
+   0.3665,
+   0.9268
+  ]
+ },
+ {
+  "t": 55.775,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cam_comb",
+  "arm": "left"
+ },
+ {
+  "t": 64.275,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 65.275,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cam_comb",
+  "name": "cam_comb",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/cam_comb/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 65.275,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cam_comb",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 70.325,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cam_comb",
+  "arm": "left"
+ },
+ {
+  "t": 96.22501,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.451,
+  "limit": "the robot's own base"
+ },
+ {
+  "t": 115.24167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.36,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [
+   "pin"
+  ],
+  "remaining_mm": 0.96
+ }
+]

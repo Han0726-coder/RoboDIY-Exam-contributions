@@ -1,0 +1,102 @@
+{
+ "pinfingers": {
+  "id": "D:pinfingers",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 11.844,
+   "mass_kg": 0.0143,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     125.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    2.901,
+    59.441
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     2.0345e-05,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     2.0652e-05,
+     3.33e-07
+    ],
+    [
+     -0.0,
+     3.33e-07,
+     4.66e-07
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 67.4,
+   "grip_force_limit_N_per_jaw": 37.5,
+   "reach_below_carriage_mm": 125.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ },
+ "comb": {
+  "id": "D:comb",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 582.882,
+   "mass_kg": 0.5887,
+   "bbox_mm": [
+    [
+     -68.0,
+     -92.0,
+     0.0
+    ],
+    [
+     68.0,
+     115.39,
+     227.79
+    ]
+   ],
+   "com_mm": [
+    3.204,
+    -49.055,
+    136.276
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.003976919,
+     -0.000135721,
+     -0.000257906
+    ],
+    [
+     -0.000135721,
+     0.003248474,
+     -0.000132685
+    ],
+    [
+     -0.000257906,
+     -0.000132685,
+     0.002471867
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 2351.5
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

@@ -1,0 +1,140 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pin_jaws",
+  "arm": "right"
+ },
+ {
+  "t": 8.70833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 9.70833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pin_jaws",
+  "name": "pin_jaws",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/pin_jaws/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.70833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pin_jaws",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.15833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pin_jaws",
+  "arm": "right"
+ },
+ {
+  "t": 14.15833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_tab_ramps",
+  "arm": "left"
+ },
+ {
+  "t": 20.95833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 21.95833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_tab_ramps",
+  "name": "tab_ramps",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/tab_ramps/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 21.95833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_tab_ramps",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 27.00833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_tab_ramps",
+  "arm": "left"
+ },
+ {
+  "t": 45.45834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 14.92,
+  "stopped_by": "force",
+  "lag_mm": 1.85,
+  "held": [
+   "blue",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 6.44
+ },
+ {
+  "t": 46.875,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.87,
+  "stopped_by": "force",
+  "lag_mm": 2.7,
+  "held": [
+   "blue",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 8.33
+ }
+]

@@ -1,0 +1,23 @@
+{
+ "reward": 1.0,
+ "success": 1,
+ "stage_progress": 1.0,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 347.6083,
+ "n_actions": 69,
+ "n_looks": 23,
+ "prints": 3,
+ "tool_swaps": 3,
+ "wall_s": 758.3,
+ "stages_ok": [
+  "eyes level",
+  "pin entered",
+  "pin through",
+  "done"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}

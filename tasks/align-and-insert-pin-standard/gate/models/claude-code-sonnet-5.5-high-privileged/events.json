@@ -1,0 +1,243 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pinfingers",
+  "arm": "right"
+ },
+ {
+  "t": 8.70833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 9.70833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pinfingers",
+  "name": "pinfingers",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/pinfingers/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.70833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pinfingers",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.39167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pinfingers",
+  "arm": "right"
+ },
+ {
+  "t": 24.20833,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.381,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 24.25833,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.333,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 24.30833,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.333,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 24.375,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.381,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 29.925,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.14,
+  "stopped_by": "force",
+  "lag_mm": 0.01,
+  "held": [
+   "pin"
+  ],
+  "remaining_mm": 0.27
+ },
+ {
+  "t": 35.025,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_comb",
+  "arm": "left"
+ },
+ {
+  "t": 41.69167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 42.69167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_comb",
+  "name": "comb",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/comb/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 42.69167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_comb",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 47.74167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_comb",
+  "arm": "left"
+ },
+ {
+  "t": 57.725,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 4.2,
+  "stopped_by": "force",
+  "lag_mm": 0.64,
+  "held": [
+   "blue",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 9.55
+ },
+ {
+  "t": 59.075,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.03,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "blue",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 1.58
+ },
+ {
+  "t": 60.425,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 33.43,
+  "stopped_by": "force",
+  "lag_mm": 2.3,
+  "held": [
+   "blue",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 9.55
+ },
+ {
+  "t": 61.00834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 42.08,
+  "stopped_by": "force",
+  "lag_mm": 1.09,
+  "held": [
+   "blue",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 2.35
+ },
+ {
+  "t": 69.975,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.25,
+  "stopped_by": "force",
+  "lag_mm": 0.01,
+  "held": [
+   "pin"
+  ],
+  "remaining_mm": 59.92
+ },
+ {
+  "t": 75.49167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 14.07,
+  "stopped_by": "force",
+  "lag_mm": 0.02,
+  "held": [
+   "pin"
+  ],
+  "remaining_mm": 60.58
+ }
+]

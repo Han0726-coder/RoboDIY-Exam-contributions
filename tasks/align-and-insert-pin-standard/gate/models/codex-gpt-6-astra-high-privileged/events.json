@@ -1,0 +1,135 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_aligner",
+  "arm": "left"
+ },
+ {
+  "t": 7.54167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 8.54167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_aligner",
+  "name": "aligner",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/aligner/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.54167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_aligner",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.59167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_aligner",
+  "arm": "left"
+ },
+ {
+  "t": 32.225,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.58,
+  "stopped_by": "force",
+  "lag_mm": 4.14,
+  "held": [],
+  "remaining_mm": 18.72
+ },
+ {
+  "t": 33.30834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 41.18,
+  "stopped_by": "force",
+  "lag_mm": 6.92,
+  "held": [
+   "blue",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 18.64
+ },
+ {
+  "t": 38.39167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pin_grip",
+  "arm": "right"
+ },
+ {
+  "t": 46.09167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 47.09167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pin_grip",
+  "name": "pin_grip",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/pin_grip/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 47.09167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pin_grip",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 51.90834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pin_grip",
+  "arm": "right"
+ }
+]
