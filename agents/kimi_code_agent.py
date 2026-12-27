@@ -17,6 +17,7 @@ Harbor's agent names the model through environment variables, and some things a 
    minute of an account.
 6. Bedrock takes at most three pictures in one request for Mistral Large 3, and the CLI sends every picture of the
    conversation again in each step. For that model picture_limit.py stands between the two and leaves the newest three.
+   For Qwen3-VL-235B it takes about ten (`Request exceeds the maximum allowed size`), so the newest ten stay.
 7. Now and then a reply of Mistral Large 3 breaks off inside the service: a word or two, then only empty output until the token
    limit. picture_limit.py sends the same request again (up to three times) and drops the broken reply.
 
@@ -36,7 +37,7 @@ REGION = "us-west-2"
 SERVICE, PORT = f"https://bedrock-runtime.{REGION}.amazonaws.com", 8437
 MODELS = {"moonshotai.kimi-k3.1": {"context": 1_000_000, "efforts": ["low", "high", "max"], "protocol": "openai_responses"},
           "mistral.mistral-large-3-675b-instruct": {"context": 256_000, "output": 32_000, "pictures": 3},
-          "qwen.qwen3-vl-235b-a22b": {"context": 256_000, "output": 8_192}}
+          "qwen.qwen3-vl-235b-a22b": {"context": 256_000, "output": 8_192, "pictures": 10}}
 
 
 def facts(model):

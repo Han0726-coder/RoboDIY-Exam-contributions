@@ -1,7 +1,8 @@
 """Inside the agent's container, between Kimi Code and a service that takes only a few pictures in one request (Amazon
-Bedrock: three for Mistral Large 3). Kimi Code sends every picture of the conversation again in each step, so without this
-a run ends with the fourth picture. The newest pictures stay in the request; a line of text takes the place of the older
-ones and says how to see them again.
+Bedrock: three for Mistral Large 3, about ten for Qwen3-VL-235B). Kimi Code sends every picture of the conversation again in
+each step, so without this a run ends with the first picture too many. The newest pictures stay in the request; a line of text
+takes the place of the older ones and says how to see them again. If the service still finds the request too large, it goes out
+again with half the pictures.
 
 It also asks again when a reply breaks off inside the service: now and then a reply of Mistral Large 3 on Bedrock stops after
 a word or two, and only empty output follows until the token limit (4 of 223 repeats of one request). Kimi Code would end the
@@ -123,6 +124,9 @@ class Forward(http.server.BaseHTTPRequestHandler):
         except ValueError:
             pass
         head = {k: v for k, v in self.headers.items() if k.lower() in ("authorization", "content-type", "accept", "user-agent")}
+        self.send(data, chat, body, head, KEEP)
+
+    def send(self, data, chat, body, head, keep):
         try:
             for k in range(TRIES):
                 with urllib.request.urlopen(urllib.request.Request(TO + self.path, data, head), timeout=1200) as r:
@@ -135,7 +139,12 @@ class Forward(http.server.BaseHTTPRequestHandler):
         except urllib.error.HTTPError as e:
             if getattr(self, "begun", False):                          # an error for a repeated request: Kimi Code has a 200 already, so it must see a cut
                 return self.cut(e)
-            self.answer(e.code, e.headers, iter([e.read()]))
+            said = e.read()
+            if chat and keep > 1 and (e.code == 413 or e.code == 400 and b"exceeds the maximum allowed size" in said):
+                body, out = trim(body, keep // 2)
+                print(f"{self.path}: too large with {keep} pictures at most: {out} more taken out, sent again", flush=True)
+                return self.send(json.dumps(body).encode(), chat, body, head, keep // 2)
+            self.answer(e.code, e.headers, iter([said]))
         except (OSError, http.client.HTTPException) as e:
             if getattr(self, "begun", False):                          # the service broke off, or Kimi Code has hung up
                 return self.cut(e)
