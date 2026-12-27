@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 90 tasks
+## 91 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -14,6 +14,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [beaker-onto-the-hot-plate](beaker-onto-the-hot-plate-standard/README.md) | Beaker onto the hot plate | lab | ×1 | how full, so how heavy, the beaker is (1.6-2.2 kg) | Yunbei Zhang |
 | [bearing-press-hidden-stub](bearing-press-hidden-stub-standard/README.md) | Bearing press, hidden stub | industrial | ×1 | how far the stub stands above the seated bearing (2-14 mm); how hard the bearing goes in (press force 40-60 N) | Yunbei Zhang |
 | [blue-book-from-packed-shelf](blue-book-from-packed-shelf-standard/README.md) | Blue book from the packed shelf | home | ×1 | the headroom between the blue book and the shelf's top board (15-21 mm) | Yunbei Zhang |
+| [bridge-the-instrument-cart](bridge-the-instrument-cart-standard/README.md) | Bridge the instrument cart | lab | ×1 | skid_friction | Han0726-coder |
 | [brush-out-the-burette](brush-out-the-burette-standard/README.md) | Brush out the burette | lab | ×1 | how wide the bore is (12-14 mm); where along the burette the residue band lies (15-80 mm below the rim) | Yunbei Zhang |
 | [cat-toy-behind-the-fridge](cat-toy-behind-the-fridge-standard/README.md) | Cat toy behind the fridge | home | ×1 | how deep the toy lies behind the fridge (90-140 mm) and so where the water line is: neither is reported | Yunbei Zhang |
 | [change-the-bike-cassette](change-the-bike-cassette-standard/README.md) | Bicycle hub: lock ring, worn sprockets and spacer | home | ×5 | how hard the axle cap pulls off and goes on; how hard the lock ring turns; how hard each worn sprocket sits and each new one goes on; how hard the grease holds the spacer | Yunbei Zhang |
@@ -108,6 +109,6 @@ Tasks authored, counting each author of a task with several.
 | Contributor | Tasks |
 |---|---|
 | Yunbei Zhang | 78 |
+| Han0726-coder | 6 |
 | Yuan Liu | 6 |
-| Han0726-coder | 5 |
 | Cheng Wan | 1 |
