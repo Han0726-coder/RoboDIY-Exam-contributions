@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 72 tasks
+## 73 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -22,6 +22,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [coverslip-off-the-slide](coverslip-off-the-slide-standard/README.md) | Lift the coverslip off the slide | lab | ×1 | how hard the water film holds the coverslip (lift-off force 0.4-1.2 N) | Yunbei Zhang |
 | [cuvette-into-the-holder](cuvette-into-the-holder-standard/README.md) | Seat the cuvette in the spectrometer | lab | ×1 | how deep the holder is (the seated cuvette's top 4-10 mm below the face) | Yunbei Zhang |
 | [dock-the-egg-tray](dock-the-egg-tray-standard/README.md) | Dock the egg tray | kitchen | ×3 | egg_friction | Han0726-coder |
+| [extract-the-circuit-board](extract-the-circuit-board-standard/README.md) | Extract the circuit board | electronics | ×1 | spring_N_m | Han0726-coder |
 | [fix-the-leaking-tap](fix-the-leaking-tap-standard/README.md) | Leaking tap: handle, headgear and washer | home | ×6 | headgear thread hand (right or left); headgear nut torque (0.8-1.6 N m); handle screw torque (0.08-0.18 N m); force that pulls the handle off (25-50 N) and presses it on (25-45 N); cap snap forces (6-12 N out, 8-16 N in); how hard the worn washer sticks (2-4 N) | Yunbei Zhang |
 | [fixture-changeover-with-clamp-bolt](fixture-changeover-with-clamp-bolt-standard/README.md) | Fixture changeover with a clamp bolt | industrial | ×4 | clamp bolt thread hand (right or left); counterbore depth (20-26 mm); slot width (2.9-3.2 mm); spring forces of the slot pad and the bore shoe; clamp bolt friction torque (1.6-3.0 N m) | Yunbei Zhang |
 | [get-the-ring-from-storage](get-the-ring-from-storage-standard/README.md) | The ring in the cash box: pot, key, lock and lid | home | ×5 | which herb pot the key is under; which way the key turns to unlock; the lock's friction torque (0.08-0.16 N m); the lid's magnetic catch (8-14 N); how hard the velvet holds the ring (0.5-1.5 N) | Yunbei Zhang |
@@ -91,5 +92,5 @@ Tasks authored, counting each author of a task with several.
 |---|---|
 | Yunbei Zhang | 61 |
 | Yuan Liu | 6 |
-| Han0726-coder | 4 |
+| Han0726-coder | 5 |
 | Cheng Wan | 1 |
