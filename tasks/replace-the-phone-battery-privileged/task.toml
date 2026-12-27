@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/replace-the-phone-battery-privileged"
-description = "Change the worn battery of a rugged phone in a repair cradle: two small slotted screws, a flush clipped back cover reached through narrow pry windows, a tiny press-stud connector between fragile parts, a glued battery in a tight pocket, and everything back again; nothing of it has an edge the stock fingers could grip (hidden: thread hands, clips, glue, connector forces, label side)."
+description = "Change the worn battery of a rugged phone in a repair cradle: two small slotted screws, a clipped back cover with a short fingerprint ribbon and a close foam rest, two perpendicular press-stud connectors between fragile parts, two stretch-release strips under a battery in a tight pocket, and everything back again; nothing of it has an edge the stock fingers could grip (hidden: thread hands, clips, strip travel and drag, connector forces, label side)."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -17,13 +17,13 @@ setting = "electronics"
 mode = "privileged"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
-diy = 5                                   # tools the reference solution prints
-tool_changes = 8                          # tool changes in the reference solution
-stages = ["screws loosened", "cover off", "old connector off", "old battery in the bin", "new battery in the pocket", "new connector clicked", "cover clipped on", "screws tight", "done"]
-hidden_property = ["each screw's thread hand and friction torque (0.30-0.50 N m)", "the cover's snap clips: 3 or 4 pairs, where, how strong (24-32 N each to open, 5-9 N to close)", "which end of each battery its label covers", "the glue's force (6-10 N)", "the connector's snap: 4-10 N to lift off, 8-14 N to press on"]
+diy = 6                                   # tools the reference solution prints
+tool_changes = 9                          # tool changes in the reference solution
+stages = ["screws loosened", "cover off", "cable unplugged", "old connector off", "strips out", "old battery in the bin", "new battery in the pocket", "new connector clicked", "cable plugged in", "cover clipped on", "screws tight", "done"]
+hidden_property = ["each screw's thread hand and friction torque (0.30-0.50 N m)", "the cover's snap clips: 3 or 4 pairs, where, how strong (24-32 N each to open, 5-9 N to close)", "which end of each battery its label covers", "each strip's resistance (5-9 N) and release travel (45-70 mm)", "each connector's independent snap: 4-10 N to lift off, 8-14 N to press on"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 1600                       # simulated seconds per episode
-max_prints = 5                            # prints per episode: the reference prints five tools
+sim_budget_s = 1300                       # simulated seconds per episode
+max_prints = 6                            # prints per episode: the reference prints six tools
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
 workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.80], z = [0.775, 1.53] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]

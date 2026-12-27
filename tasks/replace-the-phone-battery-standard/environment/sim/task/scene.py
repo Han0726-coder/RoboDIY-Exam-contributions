@@ -4,7 +4,7 @@ A rugged outdoor phone (165 x 82 x 16 mm) lies face down in a repair cradle on a
 cover lies flush in the phone's side wall, held by two small captive slotted screws in two opposite corners and by snap
 clips along both long sides, reached through narrow pry windows. Under it: the battery (90 x 54 x 7 mm) glued into a
 tight pocket, and its connector, a low press-stud plug on a short flex, between fragile parts. On the bench: the new battery
-in its tray, a red bin, a marked rest area for the cover.
+in its tray, a red bin, a grey foam rest beside the phone and a taped area beyond the cover ribbon’s reach.
 
 The mechanisms are those of phone-back-cover-off (clips, pry windows), service-the-control-panel (screws, clamp, label that
 does not seal), repair-the-failed-server-node (spring of a contact pushed home, latch made at the end) and
@@ -24,8 +24,9 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   * FlexOld, FlexNew: each battery's flex tail, a D6 joint battery -> plug (soft springs, +-1.5 mm sideways, 6 mm up,
     1.5 mm down; the old one 2.5 mm down: more than the 1.8 mm at which it tears);
   * PlugHold: the old plug's snap on its socket, a breakable D6 joint that resists only pull-off (hidden force);
-  * Glue0, Glue1: the two glue strips, stiff vertical springs world -> old battery (they measure the pull), let go together
-    at the hidden force;
+  * CableGuide, CableHold*, CableStud0/1, CableFlex_*: the rotated cover plug, its studs and its free tail attached to the cover;
+  * Strip_tab_a/b: outward sliding adhesive ends, with hidden steady resistance, velocity drag and hidden release travel.
+  * Glue0, Glue1: vertical load-sensing springs holding the battery until both strips have been extracted;
   * StudSpring0, 1: the socket's two press studs push the new plug up over its last 1 mm (hidden force); with both ends of
     the plug home at once for 0.1 s it clicks: PlugHoldNew*, a breakable joint like PlugHold.
 """
@@ -38,8 +39,8 @@ from robodiy_sim import author as S          # USD authoring helpers, the tool s
 
 TASK_ID = "replace-the-phone-battery"
 TITLE = "Phone battery change: back cover, connector and battery"
-GOAL = ("Replace the phone's worn battery: undo the two screws, take the back cover off, unplug and remove the old battery and put "
-        "it into the red bin, lay the new one in and plug it in, then press the cover on again and tighten the screws.")
+GOAL = ("Replace the phone's worn battery: undo the two screws, open the cover onto the foam rest, unplug its ribbon, then unplug, draw out both strips and remove the old battery and put "
+        "it into the red bin, lay the new one in and reconnect both plugs, then press the cover on again and tighten the screws.")
 LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
@@ -47,16 +48,21 @@ M = ROOT + "/Mech"
 SEED_BASE = 187000
 FOOTER = ("Tool change and 3D print = assumed black-box service · screws, cover clips, flex tails, connector snap and glue = declared "
           "joints (hidden places, thread hands and forces)")
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: thread hands, clips, glue, connector forces, label side."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 6 prints). Hidden: thread hands, clips, strip resistance and travel, connector forces, label side."
 BT = 0.78                                     # worktop (ESD mat) top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((1.20, -0.72, 1.36), (0.42, 0.01, 0.80), 33.0)
 PIP_OFF = (0.09, -0.13, 0.11)
 PIP_FOCAL = 48.0
 PARTS = {"cover": ROOT + "/Cover", "old_battery": ROOT + "/OldBattery", "old_plug": ROOT + "/OldPlug",
-         "new_battery": ROOT + "/NewBattery", "new_plug": ROOT + "/NewPlug"}
-SEALABLE = {"cover": True, "old_battery": True, "new_battery": True, "old_plug": False, "new_plug": False}
+         "new_battery": ROOT + "/NewBattery", "new_plug": ROOT + "/NewPlug", "cable_plug": ROOT + "/CablePlug"}
+SEALABLE = {"cover": True, "old_battery": True, "new_battery": True, "old_plug": False, "new_plug": False, "cable_plug": False}
+TABS = ("tab_a", "tab_b")
+for key in TABS:
+    PARTS[key] = ROOT + "/" + key
+    SEALABLE[key] = False
 DECLARED_JOINTS = [M + "/"]
+FRICTION_ANCHORS = True
 HDRI = S.TEX + "/polyhaven/empty_warehouse_01_2k.hdr"
 FAST_CONTACTS = True
 IK_SMOOTH = True
@@ -93,6 +99,11 @@ POCKET_X0 = -0.065                            # the pocket's end at -x; its wall
 BX = POCKET_X0 + (BATT[0] + PLAY) / 2         # the seated battery's centre
 LABEL = (0.026, BATT[1] - 0.002)              # the warning label across its face (paper: not sealable)
 GLUE_X, GLUE_K = 0.030, 1.0e4
+TAB_X, TAB_Y = -.066, (-.011, .011)
+TAB_SIZE = (.0009, .0064, .0068)
+TAB_Z = ZI + .00035 + TAB_SIZE[2] / 2
+STRIP_DRAG = 180.0                 # N per m/s of outward travel
+STRIP_LIMIT, ANGLE_LIMIT, GRIP_LIMIT, CELL_LIMIT = 18., 25., 48., 16.
 # ---- connector: press-stud plug (its frame: the middle of its shell's underside; long side along y) and socket
 PX = 0.037                                    # its place along the phone
 PLUG, CAV, ROOF = (0.0060, 0.0120, 0.0030), (0.0040, 0.0090), 0.0012
@@ -111,6 +122,13 @@ FRAGILE = {"CoilA": (-0.004, 0.009, 0.0082, 0.0132, 0.004), "CoilB": (-0.004, 0.
 BIN = {"inner": (0.130, 0.100), "wall_h": 0.030, "wall_t": 0.003, "floor_t": 0.003}
 TRAY = {"inner": (0.126, 0.126), "wall_h": 0.008, "wall_t": 0.003, "floor_t": 0.003}
 REST = (0.185, 0.100)
+FOAM = {"inner": (0.172, 0.087), "wall_h": 0.002, "wall_t": 0.002, "floor_t": 0.003}
+CABLE_X, CABLE_Y = 0.057, 0.0205
+CABLE_BOARD = ZP + 0.00035
+CABLE_SEAT = CABLE_BOARD + 0.0002
+CABLE_REACH = 0.084
+CABLE_YAW = -90.0
+RIBBON = ROOT + "/CoverRibbon"
 
 
 def _rot(yaw_deg, x, y):
@@ -133,7 +151,8 @@ def make_spec(seed, variant=None):
     us = [round(-span / 2 + span * k / (m - 1) + j(.007), 4) for k in range(m)]
     clips = [{"u": x, "side": s, "break_N": round(u(24., 32.), 2), "press_N": round(u(5., 9.), 2)} for x in us for s in (-1, 1)]
     label = [float(rng.choice([-1, 1])) * u(.010, .013) for _ in range(2)]
-    plug_pull, plug_press, glue = u(4., 10.), u(8., 14.), u(6., 10.)
+    plug_pull, plug_press = u(4., 10.), u(8., 14.)
+    rng.random()                              # retain the original tray and connector draws
     turned = float(rng.choice([90., -90., 180.]))
     bin_xy, tray_xy, rest_xy = r5([0.44 + j(.015), -0.24 + j(.015)]), r5([0.33 + j(.012), 0.26 + j(.012)]), r5([0.55, 0.25])
     nyaw = yaw + turned + j(4.0)
@@ -144,14 +163,18 @@ def make_spec(seed, variant=None):
         "screws": {"xy": [W(*p) for p in SCREW_LOCAL], "head_top_z": round(ZT - HEAD_BELOW_TOP, 5), "slot_yaw_deg": [round(s, 3) for s in slots],
                    "friction_torque_Nm": round(torque, 4), "thread_hand": hands},
         "clips": clips,
-        "battery": {"seat_xy": W(BX, 0.0), "seat_z": round(ZI, 5), "label_x": {"old": round(label[0], 5), "new": round(label[1], 5)}, "glue_N": round(glue, 3)},
+        "battery": {"seat_xy": W(BX, 0.0), "seat_z": round(ZI, 5), "label_x": {"old": round(label[0], 5), "new": round(label[1], 5)}},
         "connector": {"offset_y": round(oy, 5), "xy": W(PX, oy), "seat_z": round(PLUG_Z, 5), "pull_N": round(plug_pull, 3), "press_N": round(plug_press, 3)},
         "bin": {"center_xy": bin_xy, "inner": list(BIN["inner"]), "floor_z": round(BT + BIN["floor_t"], 5), "rim_z": round(BT + BIN["floor_t"] + BIN["wall_h"], 5)},
         "tray": {"center_xy": tray_xy, "yaw_deg": round((nyaw + 45.0) % 90.0 - 45.0, 3), "inner": list(TRAY["inner"]), "floor_z": round(BT + TRAY["floor_t"], 5)},
         "new_battery": {"yaw_deg": round((nyaw + 180.0) % 360.0 - 180.0, 3), "turned_deg": turned},
-        "rest_xy": rest_xy,
+        "rest_xy": rest_xy, "foam_xy": W(0, 0.100),
+        "cable": {"xy": W(CABLE_X, CABLE_Y), "seat_z": CABLE_SEAT, "yaw_deg": round(yaw + CABLE_YAW, 3),
+                  "pull_N": round(u(4., 10.), 3), "press_N": round(u(8., 14.), 3)},
+        "strips": [{"xy": W(TAB_X, y + j(.0007)), "resistance_N": round(u(5., 9.), 3),
+                    "travel_m": round(u(.045, .070), 4)} for y in TAB_Y],
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["screws.thread_hand", "screws.friction_torque_Nm", "clips", "battery.label_x", "battery.glue_N", "connector.pull_N", "connector.press_N"],
+        "hidden": ["screws.thread_hand", "screws.friction_torque_Nm", "clips", "battery.label_x", "strips.resistance_N", "strips.travel_m", "connector.pull_N", "connector.press_N", "cable.pull_N", "cable.press_N"],
     }
 
 
@@ -250,7 +273,7 @@ def build_scene(A, spec, backdrop=True):
     info["bench"] = add_bench(A, spec)
     info["station"] = S.add_station(A, spec)
     UsdGeom.Scope.Define(A.stage, M)
-    for f in (add_phone, add_board, add_screws, add_cover, add_batteries, add_bench_items):
+    for f in (add_phone, add_board, add_screws, add_cover, add_batteries, add_cover_cable, add_strips, add_bench_items):
         info[f.__name__[4:]] = f(A, spec)
     return info
 
@@ -336,12 +359,21 @@ def _w(spec, lx, ly, z):
 
 
 # ------------------------------------------------------------------------------------------------- the phone (static)
+def end_rails(side, low, high):
+    """Leave a narrow lane through the short frame end in front of each pull tab."""
+    if side > 0:
+        return [(low, high)]
+    return [(a, b) for a, b in ((low, -.0195), (-.0025, .0025), (.0195, high)) if b > a]
+
+
 def frame_walls():
     """Convex pieces of the side wall round the cover (inner outline: the cover + the seam), from the slot's floor to the top,
     with the pry windows in both long sides (phone-back-cover-off); its corners are filled with 45 deg wedges."""
     hx, hy, w = HL + SEAM, HW + SEAM, WALL_W; out = []
     for s in (-1, 1):
-        x0, x1 = sorted((s * hx, s * (hx + w))); out.append(_box((x0, -hy - w, ZSLOT), (x1, hy + w, ZT)))
+        x0, x1 = sorted((s * hx, s * (hx + w)))
+        for lo, hi in end_rails(s, -hy-w, hy+w):
+            out.append(_box((x0, lo, ZSLOT), (x1, hi, ZT)))
         y0, y1 = sorted((s * hy, s * (hy + w))); x = -hx
         for u in WIN_U:
             a, b = u - WIN_W / 2, u + WIN_W / 2
@@ -371,13 +403,17 @@ def add_phone(A, spec):
     ix, iy = HL - RIM_IN - RIM_W, HW - RIM_IN - RIM_W                      # the interior, inside the rim
     for s in (-1, 1):                                                       # the slot's floor, all round
         q = "p" if s > 0 else "n"
-        _solid(A, P + f"/BaseX{q}", (s * (ix + hx) / 2, 0, (ZI + ZSLOT) / 2), (hx - ix, 2 * hy, ZSLOT - ZI), black, pm, .0003)
+        for k, (lo, hi) in enumerate(end_rails(s, -hy, hy)):
+            _solid(A, P + f"/BaseX{q}{k}", (s*(ix+hx)/2, (lo+hi)/2, (ZI+ZSLOT)/2),
+                   (hx-ix, hi-lo, ZSLOT-ZI), black, pm, .0003)
         _solid(A, P + f"/BaseY{q}", (0, s * (iy + hy) / 2, (ZI + ZSLOT) / 2), (2 * ix, hy - iy, ZSLOT - ZI), black, pm, .0003)
         # the rim that carries the cover: it leaves the two screw corners free
         a, b = sorted((s * (HL - NOTCH - 0.001), -s * (HL - RIM_IN)))
         _solid(A, P + f"/RimY{q}", ((a + b) / 2, s * (iy + RIM_W / 2), (ZSLOT + ZS) / 2), (b - a, RIM_W, ZS - ZSLOT), inner, pm, .0002)
         a, b = sorted((s * (HW - NOTCH - 0.001), -s * iy))
-        _solid(A, P + f"/RimX{q}", (s * (ix + RIM_W / 2), (a + b) / 2, (ZSLOT + ZS) / 2), (RIM_W, b - a, ZS - ZSLOT), inner, pm, .0002)
+        for k, (lo, hi) in enumerate(end_rails(s, a, b)):
+            _solid(A, P + f"/RimX{q}{k}", (s*(ix+RIM_W/2), (lo+hi)/2, (ZSLOT+ZS)/2),
+                   (RIM_W, hi-lo, ZS-ZSLOT), inner, pm, .0002)
         x, y = SCREW_LOCAL[(1 - s) // 2]; zb = ZT - HEAD_BELOW_TOP - HEAD_H - 0.001
         _solid(A, P + f"/Boss{q}", (x, y, (ZI + zb) / 2), (0.011, 0.011, zb - ZI), inner, pm, .0003)
     for k, pts in enumerate(frame_walls()):
@@ -386,7 +422,9 @@ def add_phone(A, spec):
     x0, x1, h = POCKET_X0, POCKET_X0 + BATT[0] + PLAY, (BATT[1] + PLAY) / 2
     for s in (-1, 1):
         lo, hi = sorted((s * h, s * iy)); A.make_collider(A.chamfered_bar(P + f"/PocketY{'p' if s > 0 else 'n'}", (x0, lo, ZI), (x1, hi, ZI + 0.005), 1, -s, .0012, True, inner), pm, .0003)
-    A.make_collider(A.chamfered_bar(P + "/PocketXn", (-ix, -iy + 0.0072, ZI), (x0, iy, ZI + 0.003), 0, 1, .0012, True, inner), pm, .0003)
+    for k, (lo, hi) in enumerate(end_rails(-1, -iy+.0072, iy)):
+        A.make_collider(A.chamfered_bar(P + f"/PocketXn{k}", (-ix, lo, ZI), (x0, hi, ZI+.003),
+                                        0, 1, .0012, True, inner), pm, .0003)
     A.make_collider(A.chamfered_bar(P + "/PocketXp", (x1, -iy, ZI), (x1 + 0.002, iy, ZI + 0.0024), 0, -1, .0009, True, inner), pm, .0003)
     for s in (-1, 1):
         A.box(P + f"/Grip{'p' if s > 0 else 'n'}", (0, s * hy, PHONE_Z0 + 0.0035), (0.060, 0.0008, 0.003), accent, .0003)
@@ -407,7 +445,16 @@ def add_board(A, spec):
     a, b, h, w = -0.0050, 0.0175, 0.0142, 0.0006
     for n, cc, sz in (("Yp", ((a + b) / 2, h), (b - a, w)), ("Yn", ((a + b) / 2, -h), (b - a, w)), ("Xp", (b, 0), (w, 2 * h))):
         A.box(P + "/Outline" + n, (PX + cc[0], oy + cc[1], ZP + 0.0001), (*sz, 0.0002), red, .00005)
-    for k in range(3):                                                      # chips further along the board (visual)
+    # The sideways socket sits on a raised board pad. Its lug faces the phone centre.
+    C = P + "/CableBoard"
+    A.xform(C, (CABLE_X, CABLE_Y, CABLE_BOARD), CABLE_YAW)
+    _solid(A, C + "/Pad", (0, 0, (ZP - CABLE_BOARD) / 2), (.022, .017, CABLE_BOARD - ZP), green, pm, .0001)
+    _hull(A, C + "/Socket", _frustum(STUD[0]/2, STUD[1]/2, 0, STUD[2], STUD_CH), gold, pm, .0002)
+    for name, center, size, material in [
+        ("Coil", (.001, .0105), (.012, .004), brown), ("Row", (.014, .001), (.005, .009), tan)]:
+        _solid(A, C + "/Fragile" + name, (*center, .002), (*size, .004), material, pm, .0003, .0003)
+        A.box(C + "/Outline" + name, (*center, .00005), (size[0]+.001, size[1]+.001, .0001), red, .00005)
+    for k in range(2):                                                      # chips further along the board (visual)
         A.box(P + f"/Chip{k}", (0.0620, -0.021 + 0.018 * k, ZP + 0.0006), (0.008, 0.012, 0.0012), black, .0002)
     return P
 
@@ -493,6 +540,14 @@ def _battery(A, key, xyz, yaw, label_x, colour, tag):
     A.box(B + "/State", (X / 2 - 0.004, -Y / 2 + 0.008, Z + 0.00004), (0.005, 0.010, 0.00008), A.mat("State" + key, tag["mark"], .5), .00002)
     amber = A.mat("FlexAmber", (.75, .45, .08), .5); dx, dz = PX - BX, PLUG_Z - ZI + tag["up"]
     r = _rot(yaw, dx, oy); _part(A, Q, (xyz[0] + r[0], xyz[1] + r[1], xyz[2] + dz), yaw, PLUG_MASS, 0.10); _inertia(A.stage.GetPrimAtPath(Q), PLUG_I)
+    _plug_shell(A, Q, amber)
+    j = _joint(A.stage, M + "/Flex" + key.capitalize(), Q, (dx, oy, PLUG_Z - ZI), body0=B, limits={"transX": (-FLEX_SIDE, FLEX_SIDE), "transY": (-FLEX_SIDE, FLEX_SIDE),
+               "transZ": (-FLEX_DOWN[key], .006), "rotX": (-8, 8), "rotY": (1, -1), "rotZ": (1, -1)})
+    _spring(j, "transX", 250, 4); _spring(j, "transY", 250, 4); _spring(j, "transZ", 400, 5, FLEX_UP); _spring(j, "rotX", 1e-3, 1e-5)
+    UsdPhysics.FilteredPairsAPI.Apply(A.stage.GetPrimAtPath(Q)).CreateFilteredPairsRel().SetTargets([Sdf.Path(B)])
+
+
+def _plug_shell(A, Q, amber):
     blk = A.mat("PlugBlack", (.04, .04, .045), .5); pq = A.pmat("plug_lcp", .35, .30); X, Y, Z = PLUG; cx, cy = CAV
     for n, lo, hi in (("Roof", (-X / 2, -Y / 2, Z - ROOF), (X / 2, Y / 2, Z)), ("Lug", (X / 2 - .0002, -LUG[1] / 2, LUG[2]), (X / 2 + LUG[0], LUG[1] / 2, LUG[3]))):
         _hull(A, Q + "/" + n, _box(lo, hi), blk, pq, .0003)
@@ -501,10 +556,58 @@ def _battery(A, key, xyz, yaw, label_x, colour, tag):
         _solid(A, Q + f"/SideY{q}", (0, s * (Y + cy) / 4, (Z - ROOF) / 2), (cx, (Y - cy) / 2, Z - ROOF), blk, pq, .0001, .0002)
     _hull(A, Q + "/Chip", _box((-CHIP[0] / 2, -CHIP[1] / 2, Z), (CHIP[0] / 2, CHIP[1] / 2, Z + CHIP[2])), A.mat("ChipRed", (.75, .08, .05), .45), pq, .0003)
     A.box(Q + "/Flex", (-(X / 2 + 0.0032), 0, Z - 0.0006), (0.0068, 0.0070, 0.0002), amber, .00005)
-    j = _joint(A.stage, M + "/Flex" + key.capitalize(), Q, (dx, oy, PLUG_Z - ZI), body0=B, limits={"transX": (-FLEX_SIDE, FLEX_SIDE), "transY": (-FLEX_SIDE, FLEX_SIDE),
-               "transZ": (-FLEX_DOWN[key], .006), "rotX": (-8, 8), "rotY": (1, -1), "rotZ": (1, -1)})
-    _spring(j, "transX", 250, 4); _spring(j, "transY", 250, 4); _spring(j, "transZ", 400, 5, FLEX_UP); _spring(j, "rotX", 1e-3, 1e-5)
-    UsdPhysics.FilteredPairsAPI.Apply(A.stage.GetPrimAtPath(Q)).CreateFilteredPairsRel().SetTargets([Sdf.Path(B)])
+
+
+def add_cover_cable(A, spec):
+    c = spec["cable"]
+    Q = PARTS["cable_plug"]
+    _part(A, Q, (*c["xy"], CABLE_SEAT), c["yaw_deg"], PLUG_MASS, .10)
+    _inertia(A.stage.GetPrimAtPath(Q), PLUG_I)
+    amber = A.mat("FlexAmber", (.75, .45, .08), .5)
+    _plug_shell(A, Q, amber)
+    yaw = spec["phone"]["yaw_deg"]
+    cover_rotation = _R([math.cos(math.radians(yaw)/2), 0, 0, math.sin(math.radians(yaw)/2)])
+    pts = _ribbon_points(spec, (*spec["phone"]["center_xy"], ZS), cover_rotation, (*c["xy"], CABLE_SEAT), True)
+    A.mesh(RIBBON, pts, [[0, 1, 2, 3], [3, 2, 4, 5]], amber, double=True)
+    return Q
+
+
+def _ribbon_points(sp, cover, rotation, plug, attached):
+    end = np.asarray(cover) + rotation @ np.array([.008, .010, -.00015])
+    tip = np.asarray(plug) + np.array([0, 0, .0025])
+    # The fold crosses the corner of the battery until the tail is unplugged.
+    fold = np.array(_w(sp, .017, .020, ZI + BATT[2] + .0004)) if attached else (tip + end) / 2
+    width = np.array([*_rot(sp["phone"]["yaw_deg"], .0018, .0014), 0])
+    return [tip-width, tip+width, fold+width, fold-width, end+width, end-width]
+
+
+def add_strips(A, spec):
+    rubber = A.pmat("release_tab", 1.4, 1.2, "max")
+    film = A.mat("StretchFilm", (.15, .50, .54), .76)
+    for i, key in enumerate(TABS):
+        d = spec["strips"][i]
+        p = PARTS[key]
+        # The embedded peel front slides axially; the exposed fold can flex vertically.
+        slider = M + "/Peel_" + key
+        carriage = _part(A, slider, (*d["xy"], TAB_Z), spec["phone"]["yaw_deg"], .012, .10)
+        _inertia(carriage, 1e-6)
+        body = _part(A, p, (*d["xy"], TAB_Z), spec["phone"]["yaw_deg"], .012, .10)
+        _inertia(body, 1.0e-6)
+        _solid(A, p + "/FoldedEnd", (0, 0, 0), TAB_SIZE, film, rubber, .00012, .0001)
+        # Only the folded end is rigid. The exposed film is redrawn as it peels.
+        xyz = (*d["xy"], TAB_Z)
+        verts = strip_points(spec, i, xyz)
+        A.mesh(ROOT + "/Film_" + key, verts, [[0, 1, 2, 3]], film, double=True)
+    return list(TABS)
+
+
+def strip_points(sp, i, pos):
+    yaw = sp["phone"]["yaw_deg"]
+    width = np.array([*_rot(yaw, 0, TAB_SIZE[1]*.45), 0])
+    start = np.array([*sp["strips"][i]["xy"], ZI+.00030])
+    end = start + np.array([*_rot(yaw, .004, 0), 0])
+    fold = np.asarray(pos) - [0, 0, TAB_SIZE[2]/2]
+    return [end-width, end+width, fold+width, fold-width]
 
 
 def add_batteries(A, spec):
@@ -527,6 +630,8 @@ def add_bench_items(A, spec):
     """The red bin, the new battery's tray, the taped rest area for the cover."""
     _open_box(A, ROOT + "/RedBin", spec["bin"]["center_xy"], 0.0, BIN, A.mat("BinRed", (.62, .06, .04), .55, .05), A.pmat("bin_pp", .5, .45))
     _open_box(A, ROOT + "/BatteryTray", spec["tray"]["center_xy"], spec["tray"]["yaw_deg"], TRAY, A.mat("TrayBlue", (.10, .24, .46), .6), A.pmat("tray_ps", .5, .45))
+    _open_box(A, ROOT + "/FoamRest", spec["foam_xy"], spec["phone"]["yaw_deg"], FOAM,
+              A.mat("RestFoam", (.35, .36, .36), .94), A.pmat("foam", .8, .7))
     tape = A.mat("RestTape", (.90, .70, .05), .6); rx, ry = spec["rest_xy"]; hx, hy = REST[0] / 2, REST[1] / 2
     for n, c, sz in (("N", (rx, ry + hy), (2 * hx, .006)), ("S", (rx, ry - hy), (2 * hx, .006)), ("E", (rx + hx, ry), (.006, 2 * hy)), ("W", (rx - hx, ry), (.006, 2 * hy))):
         A.box(ROOT + f"/RestArea/Tape{n}", (*c, BT + 0.0001), (*sz, 0.0002), tape, .00005)
@@ -542,7 +647,8 @@ def _clip(stage, path, spec, k, h=0.0, enabled=True):
 
 
 def _plug_hold(stage, path, spec, key, up=0.0, enabled=True):
-    c = spec["connector"]; j = _joint(stage, path, PARTS[key], (*c["xy"], PLUG_Z + up), spec["phone"]["yaw_deg"], limits={"transZ": (-0.02, 0.0)}, enabled=enabled)
+    c = spec["cable" if key == "cable_plug" else "connector"]
+    j = _joint(stage, path, PARTS[key], (*c["xy"], c["seat_z"] + up), c.get("yaw_deg", spec["phone"]["yaw_deg"]), limits={"transZ": (-0.02, 0.0)}, enabled=enabled)
     j.CreateBreakForceAttr(float(c["pull_N"])); j.CreateBreakTorqueAttr(1.0e7)
 
 
@@ -560,6 +666,40 @@ def post_build(H, spec):
         _spring(_joint(stage, M + f"/Glue{k}", PARTS["old_battery"], _w(spec, BX + s * GLUE_X, 0.0, ZI), yaw, (s * GLUE_X, 0.0, 0.0)), "transZ", GLUE_K, 40.0)
         _spring(_joint(stage, M + f"/StudSpring{k}", PARTS["new_plug"], _w(spec, PX, c["offset_y"] + s * STUD_Y, PLUG_Z), yaw, (0.0, s * STUD_Y, 0.0), enabled=False),
                 "transZ", c["press_N"] / 2 / STUD_UP, 40.0, STUD_UP)
+    for i, key in enumerate(TABS):
+        d = spec["strips"][i]
+        j = UsdPhysics.PrismaticJoint.Define(stage, M + "/Strip_" + key)
+        carriage = M + "/Peel_" + key
+        j.CreateBody1Rel().SetTargets([Sdf.Path(carriage)])
+        _frames(j, (*d["xy"], TAB_Z), _quat_z(yaw))
+        j.CreateAxisAttr("X")
+        j.CreateLowerLimitAttr(0.)  # the connected flexes retain the tabs
+        j.CreateUpperLimitAttr(0.)
+        j.CreateJointEnabledAttr(True)
+        PhysxSchema.PhysxJointAPI.Apply(j.GetPrim())
+        drive = UsdPhysics.DriveAPI.Apply(j.GetPrim(), "linear")
+        drive.CreateTypeAttr("force")
+        drive.CreateStiffnessAttr(0.)
+        drive.CreateDampingAttr(STRIP_DRAG)
+        drive.CreateTargetVelocityAttr(d["resistance_N"] / STRIP_DRAG)
+        drive.CreateMaxForceAttr(45.)
+        lock = (1., -1.)
+        bend = _joint(stage, M + "/Fold_" + key, PARTS[key], (0,0,0), body0=carriage,
+                      limits={"transX": lock, "transY": lock, "transZ": (-.006, .006),
+                              "rotX": lock, "rotY": lock, "rotZ": lock})
+        _spring(bend, "transZ", 750., 1.5)
+    cable = spec["cable"]
+    plug = PARTS["cable_plug"]
+    guide = _joint(stage, M + "/CableGuide", plug, (*cable["xy"], CABLE_SEAT), cable["yaw_deg"],
+                   limits={"transX": (-.0003, .0003), "transY": (-.0003, .0003), "rotX": (-8, 8), "rotY": (1, -1), "rotZ": (1, -1)})
+    _spring(guide, "transZ", 400, 5, FLEX_UP)
+    _plug_hold(stage, M + "/CableHold", spec, "cable_plug")
+    _plug_hold(stage, M + "/CableHold_1", spec, "cable_plug", PLUG_CLICK, enabled=False)
+    for k, sign in enumerate((-1, 1)):
+        off = _rot(cable["yaw_deg"], 0, sign * STUD_Y)
+        anchor = (cable["xy"][0] + off[0], cable["xy"][1] + off[1], CABLE_SEAT)
+        j = _joint(stage, M + f"/CableStud{k}", plug, anchor, cable["yaw_deg"], (0, sign * STUD_Y, 0), enabled=False)
+        _spring(j, "transZ", cable["press_N"] / 2 / STUD_UP, 40, STUD_UP)
     return {"mechanisms": M}
 
 
@@ -572,8 +712,8 @@ def add_lights(A, spec):
 
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
-NAMES = (("/Mech/Screw0", "screw0"), ("/Mech/Screw1", "screw1"), ("/Phone/Fragile", "fragile"), ("/Phone/", "phone"), ("/Cradle", "cradle"),
-         ("/RedBin", "red_bin"), ("/BatteryTray", "battery_tray"), ("/Bench/", "bench_mat"))
+NAMES = (("/Mech/Screw0", "screw0"), ("/Mech/Screw1", "screw1"), ("/CableBoard/Fragile", "fragile"), ("/Phone/Fragile", "fragile"), ("/Phone/", "phone"), ("/Cradle", "cradle"),
+         ("/RedBin", "red_bin"), ("/BatteryTray", "battery_tray"), ("/FoamRest/", "foam_rest"), ("/Bench/", "bench_mat"))
 
 
 def name_of(p):
@@ -622,7 +762,10 @@ def _st(env):
         n = len(env.spec["clips"])
         st = env._pb = {"heads": heads, "prev": [_yaw(h.get_world_pose()[1]) for h in heads], "acc": [0.0, 0.0], "clamp": M + "/CoverClamp", "clamped": True, "opened": False,
                         "closed": [True] * n, "spring": [False] * n, "clip_h": [0.0] * n, "n_clip": [0] * n, "clip_home": [0] * n, "n_plug": 0, "home": 0, "count": 0, "off": False, "plug_on": True, "torn": False, "glued": True, "pull": 0.0,
-                        "stud": False, "clicked": False, "click_h": 0.0, "pose": {}, "chip": np.zeros(3), "changes": []}
+                        "stud": False, "clicked": False, "click_h": 0.0, "strips": [{"out": False, "torn": False, "history": [], "last_draw": None} for _ in TABS],
+                        "strip_net": {}, "tabs_open": False, "cell_bent": False, "cell_loads": [],
+                        "jaws": {}, "chip": {}, "cable_on": True, "cable_off": False, "cable_torn": False,
+                        "cable_n": 0, "cable_home": 0, "cable_studs": False, "old_lifted": False, "changes": []}
     return st
 
 
@@ -639,22 +782,51 @@ def hand_sign(spec, k):
     return -1.0 if spec["screws"]["thread_hand"][k] == "left" else 1.0
 
 
+SENSITIVE = {"old_plug", "new_plug", "cable_plug", "fragile", *TABS}
+
+
 def on_contact_wants(n0, n1):
-    return any(n in ("old_plug", "new_plug") for n in (n0, n1)) and any(n.startswith("tool:") or n.startswith("robot:") for n in (n0, n1))
+    return (n0 in SENSITIVE or n1 in SENSITIVE) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
 
 
 def on_contact(env, n0, n1, pts, friction=None):
-    """The robot's push on a plug's fuse chip: the vector sum of the impulses at the contact points above the plug's top, over the
-    chip; extra_state averages it over the 1/30 s, like the N of a contact row."""
-    st = _st(env); pose = st["pose"].get(n0 if n0 in PARTS else n1)
-    if pose is None:
+    """Resolve actual chip colliders and individual jaw links. Both jaws share a public tool name."""
+    from pxr import PhysicsSchemaTools
+    st = _st(env)
+    tick = env.world.current_time_step_index
+    if st.get("contact_tick") == tick:
         return
-    p, R = pose; J = np.zeros(3)
-    for pos, imp in pts:
-        v = R.T @ (np.asarray(pos, float) - p)
-        if v[2] >= PLUG[2] + 0.0003 and abs(v[0]) <= CHIP[0] / 2 + 0.001 and abs(v[1]) <= CHIP[1] / 2 + 0.0005:
-            J += R.T @ np.array([float(i) for i in imp])
-    st["chip"] += J if J[2] <= 0 else -J                                    # as a push on the plug, whichever body it was reported for
+    st["contact_tick"] = tick
+    headers, data, anchors = env.sim_if.get_full_contact_report()
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        paths = [str(PhysicsSchemaTools.intToSdfPath(v)) for v in (h.collider0, h.collider1)]
+        names = [env.name_of(p) for p in paths]
+        if not on_contact_wants(*names):
+            continue
+        i = 0 if names[0] in SENSITIVE else 1
+        jaw = next((link for link in ("panda_leftfinger", "panda_rightfinger") if link in paths[1-i]), None)
+        chip = names[i].endswith("_plug") and paths[i].endswith("/Chip")
+        if not jaw and not chip and names[i] not in TABS:
+            continue
+        net = np.zeros(3)
+        for j in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+            v = data[j].impulse
+            net += (v[0], v[1], v[2])
+        if names[i] in TABS:
+            for j in range(h.friction_anchors_offset, h.friction_anchors_offset + h.num_friction_anchors_data):
+                v = anchors[j].impulse
+                net += (v[0], v[1], v[2])
+        if i == 1:
+            net = -net
+        if names[i] in TABS:
+            st["strip_net"][names[i]] = st["strip_net"].get(names[i], np.zeros(3)) + net
+        key = ("|".join(sorted(names)), jaw or names[1-i])
+        if jaw:
+            st["jaws"][key] = st["jaws"].get(key, np.zeros(3)) + net
+        if chip:
+            st["chip"][key] = st["chip"].get(key, np.zeros(3)) + net
 
 
 def _update_cover(env, st, sp):
@@ -696,9 +868,13 @@ def _update_battery(env, st, sp):
     """The old plug's snap, the glue, the new plug's press studs."""
     s = seats(sp); B = {k: env.part_state(k) for k in ("old_battery", "old_plug", "new_battery", "new_plug")}
     g = {k: geom(sp, v, s[k.split("_")[1]]) for k, v in B.items()}
-    st["pose"] = {k: (np.asarray(B[k]["pos"], float), _R(B[k]["quat_wxyz"])) for k in ("old_plug", "new_plug")}
     # tilted, the battery pries a weak snap open before its flex is taut: a plug that comes off while the battery is lifted counts as torn off
     lift = max(1000 * point_up(B["old_battery"], i * BATT[0] / 2, k * BATT[1] / 2, ZI) for i in (-1, 1) for k in (-1, 1)); off = g["old_plug"]["up_mm"] > 0.8
+    if not st["old_lifted"] and lift > FLEX_TEAR:
+        st["old_lifted"] = True
+        if st["cable_on"]:
+            st["torn"] = True
+            env.event("flex_torn", lift_mm=round(lift, 2), label="battery lifted under the connected cover ribbon")
     if st["plug_on"] and not st["torn"] and (lift > FLEX_TEAR or off and lift > LIFTED):
         st["torn"] = True; env.event("flex_torn", lift_mm=round(lift, 2), label="the battery was pulled with its connector on: the flex is torn")
     if st["plug_on"] and off:
@@ -706,11 +882,10 @@ def _update_battery(env, st, sp):
     pull = 0.0
     if st["glued"]:
         pull = max(0.0, GLUE_K * sum(point_up(B["old_battery"], e * GLUE_X, 0.0, ZI) for e in (-1, 1))); st["pull"] = max(st["pull"], pull)
-        if pull >= sp["battery"]["glue_N"]:
-            st["glued"] = False
-            for k in range(2):
-                _enable(env, st, M + f"/Glue{k}", False, "pulled off at the hidden force")
-            env.event("glue_off", pull_N=round(pull, 1), label="the glue strips let go")
+        st["cell_loads"] = (st["cell_loads"] + [pull])[-3:]
+        if len(st["cell_loads"]) == 3 and sorted(st["cell_loads"])[1] > CELL_LIMIT and not st["cell_bent"]:
+            st["cell_bent"] = True
+            env.event("cell_bent", pull_N=round(pull, 2), label="battery bent against installed adhesive")
     n = g["new_plug"]; hs = [point_up(B["new_plug"], 0.0, e * STUD_Y, PLUG_Z) for e in (-1, 1)]
     near = math.hypot(n["along_mm"], n["across_mm"]) <= 0.9 and abs(n["yaw_off_deg"]) <= 3.0
     if st["clicked"]:
@@ -733,6 +908,118 @@ def _update_battery(env, st, sp):
     return pull, g
 
 
+def _update_cable(env, st, sp):
+    c, p = env.part_state("cover"), env.part_state("cable_plug")
+    cp, R = np.asarray(c["pos"]), _R(c["quat_wxyz"])
+    seat = np.array([*sp["cable"]["xy"], CABLE_SEAT])
+    pp = np.asarray(p["pos"])
+    g = geom(sp, p, seat)
+    yaw = sp["cable"]["yaw_deg"]
+    g["yaw_off_deg"] = _wrap(_yaw(p["quat_wxyz"]) - yaw)
+    anchor = _w(sp, 0, HW, ZS)
+    distance = float(np.linalg.norm(cp + R[:, 2] * COVER_T / 2 - anchor))
+    if st["cable_on"] and distance > CABLE_REACH and not st["cable_torn"]:
+        st["cable_torn"] = True
+        env.event("cable_torn", distance_mm=round(distance * 1000, 2), label="cover pulled past the end of its ribbon")
+    if st["cable_on"] and g["up_mm"] > .8:
+        st["cable_on"], st["cable_off"] = False, True
+        _enable(env, st, M + "/CableGuide", False, "plug lifted out of its socket")
+        # Pin the floating tail to the cover at its current offset from the socket.
+        # Preserve the mating frame at release, including any tilt of the cover.
+        off = R.T @ (seat - cp)
+        path = M + f"/CableFlex_{st['cable_n']}"
+        j = _joint(env.stage, path, PARTS["cable_plug"], off, body0=PARTS["cover"],
+                   limits={"transX": (-FLEX_SIDE, FLEX_SIDE), "transY": (-FLEX_SIDE, FLEX_SIDE),
+                           "transZ": (-.0015, .006), "rotX": (-8, 8), "rotY": (1, -1), "rotZ": (1, -1)})
+        qc = Gf.Quatf(*map(float, c["quat_wxyz"]))
+        j.GetLocalRot0Attr().Set(qc.GetInverse() * _quat_z(yaw))
+        _spring(j, "transX", 250, 4)
+        _spring(j, "transY", 250, 4)
+        _spring(j, "transZ", 400, 5, FLEX_UP)
+        _spring(j, "rotX", .001, .00001)
+        _change(env, st, path, "made (loose ribbon end carried by cover)")
+        env.event("cable_unplugged", label="the cover ribbon is unplugged")
+    if not st["cable_on"]:
+        under = R.T @ (seat - cp)
+        clear = abs(under[0]) > HL or abs(under[1]) > HW
+        near = clear and np.linalg.norm(pp[:2] - seat[:2]) <= .0009 and abs(g["yaw_off_deg"]) <= 3
+        hs = [point_up(p, 0, sign * STUD_Y, CABLE_SEAT) for sign in (-1, 1)]
+        st["cable_home"] = st["cable_home"] + 1 if near and max(hs) <= PLUG_CLICK else 0
+        click = st["cable_home"] >= CLICK_ROWS
+        studs = near and not click and min(hs) <= STUD_UP + (.0002 if st["cable_studs"] else 0)
+        if studs != st["cable_studs"]:
+            for k in range(2):
+                _enable(env, st, M + f"/CableStud{k}", studs, "plug on or off spring")
+            st["cable_studs"] = studs
+        if click:
+            _enable(env, st, M + f"/CableFlex_{st['cable_n']}", False, "plug home")
+            _enable(env, st, M + "/CableGuide", True, "socket guides the seated shell")
+            st["cable_n"] += 1
+            path = M + f"/CableHold_{st['cable_n']}"
+            if st["cable_n"] == 1:
+                _enable(env, st, path, True, "both ends home")
+            else:
+                _plug_hold(env.stage, path, sp, "cable_plug", PLUG_CLICK)
+                _change(env, st, path, "made (both ends home)")
+            st["cable_on"], st["cable_home"] = True, 0
+            env.event("cable_plugged", label="the cover ribbon clicks home")
+    pts = _ribbon_points(sp, cp, R, pp, st["cable_on"])
+    if st["cable_torn"]:
+        pts[-2:] = [pts[2], pts[3]]
+    if "ribbon_pts" not in st or np.max(np.abs(st["ribbon_pts"] - pts)) > .00012:
+        st["ribbon_pts"] = np.array(pts)
+        # Mesh authoring duplicates vertices at the fold for the two faces.
+        mesh = UsdGeom.Mesh.Get(env.stage, RIBBON)
+        mesh.GetPointsAttr().Set([Gf.Vec3f(*map(float, pts[i])) for i in (0, 1, 2, 3, 3, 2, 4, 5)])
+    return g, distance
+
+
+def _update_strips(env, st, sp, jaw_load, dt):
+    if not st["tabs_open"] and not st["plug_on"] and not st["cable_on"]:
+        st["tabs_open"] = True
+        for key in TABS:
+            j = UsdPhysics.PrismaticJoint.Get(env.stage, M + "/Strip_" + key)
+            j.GetLowerLimitAttr().Set(-.075)
+            _change(env, st, M + "/Strip_" + key, "flex retainers clear, tab can slide")
+    rows = []
+    for i, key in enumerate(TABS):
+        tab, d = st["strips"][i], sp["strips"][i]
+        pos = np.asarray(env.part_state(key)["pos"])
+        along = -_rot(-sp["phone"]["yaw_deg"], *(pos[:2] - d["xy"]))[0]
+        force = st["strip_net"].get(key, np.zeros(3)) / dt
+        pull = float(np.linalg.norm(force))
+        angle = math.degrees(math.atan2(abs(force[2]), math.hypot(*force[:2])))
+        grip = sum(v for pair, v in jaw_load.items() if key in pair.split("|"))
+        if not tab["out"] and not tab["torn"]:
+            steep = angle if pull > d["resistance_N"]/2 else 0.
+            tab["history"] = (tab["history"] + [(pull, steep, grip)])[-3:]
+            if len(tab["history"]) == 3:
+                p, a, g = (sorted(v)[1] for v in zip(*tab["history"]))
+                if p > STRIP_LIMIT or a > ANGLE_LIMIT or g > GRIP_LIMIT:
+                    tab["torn"] = True
+                    _enable(env, st, M + "/Fold_" + key, False, "torn end separates, adhesive remains")
+                    env.event("strip_torn", tab=key, pull_N=round(p,2), angle_deg=round(a,2),
+                              grip_N=round(g,2), label="the adhesive tore under load")
+            if not tab["torn"] and st["tabs_open"] and along >= d["travel_m"]:
+                tab["out"] = True
+                _enable(env, st, M + "/Fold_" + key, False, "adhesive fully withdrawn")
+                env.event("strip_out", tab=key, travel_mm=round(along*1000,1), label="adhesive released")
+            mesh = UsdGeom.Mesh.Get(env.stage, ROOT + "/Film_" + key)
+            if tab["out"] or tab["torn"]:
+                mesh.MakeInvisible()
+            elif tab["last_draw"] is None or abs(tab["last_draw"]-along) > .00025:
+                mesh.GetPointsAttr().Set([Gf.Vec3f(*map(float, v)) for v in strip_points(sp, i, pos)])
+                tab["last_draw"] = along
+        rows.append({"out": tab["out"], "torn": tab["torn"], "travel_mm": round(along*1000,2),
+                     "pull_N": round(pull,2), "angle_deg": round(angle,2), "vertical_N": round(float(force[2]),2), "grip_N": round(grip,2)})
+    st["strip_net"].clear()
+    if st["glued"] and all(t["out"] for t in st["strips"]):
+        st["glued"] = False
+        for i in range(2):
+            _enable(env, st, M + f"/Glue{i}", False, "both adhesive strips out")
+    return rows
+
+
 def extra_state(env):
     """30 Hz: the mechanisms' switches (above) and what verify.py reads. screw_deg, clamp, cover_unscrewed, cover_was_off,
     clips_closed, cover / old_battery / old_plug / new_battery / new_plug (each against its seat: [mm along, mm across, mm up, tilt, yaw off]),
@@ -740,11 +1027,19 @@ def extra_state(env):
     st = _st(env); sp = env.spec
     from robodiy_sim.env import DT, LOG_EVERY
     a, c = _update_cover(env, st, sp); pull, g = _update_battery(env, st, sp); g["cover"] = c
-    chip = float(np.linalg.norm(st["chip"])) / (LOG_EVERY * DT); st["chip"] = np.zeros(3)
+    g["cable_plug"], reach = _update_cable(env, st, sp)
+    chip = sum(float(np.linalg.norm(v)) for v in st["chip"].values()) / (LOG_EVERY * DT)
+    jaw_load = {}
+    for (pair, jaw), impulse in st["jaws"].items():
+        jaw_load[pair] = jaw_load.get(pair, 0.0) + float(np.linalg.norm(impulse)) / (LOG_EVERY * DT)
+    strips = _update_strips(env, st, sp, jaw_load, LOG_EVERY*DT)
+    st["jaws"].clear()
+    st["chip"].clear()
     return {"screw_deg": [round(v, 2) for v in a], "clamp": bool(st["clamped"]), "cover_unscrewed": bool(st["opened"]), "cover_was_off": bool(st["off"]),
             "clips_closed": [bool(v) for v in st["closed"]], "seat": {k: [round(v, 3) for v in d.values()] for k, d in g.items()},
             "old_plug_on": bool(st["plug_on"]), "new_plug_clicked": bool(st["clicked"]), "flex_torn": bool(st["torn"]), "glued": bool(st["glued"]),
-            "glue_pull_N": round(pull, 2), "chip_N": round(chip, 2)}
+            "cable_on": st["cable_on"], "cable_was_off": st["cable_off"], "cable_torn": st["cable_torn"], "cable_reach_mm": round(reach * 1000, 2),
+            "strips": strips, "cell_bent": st["cell_bent"], "glue_pull_N": round(pull, 2), "chip_N": round(chip, 2), "jaw_N": jaw_load}
 
 
 def audit_extra(env):
@@ -777,6 +1072,10 @@ def privileged_observation(env):
         o[k + "_plug"].update(size_m=list(PLUG), note="pos = the middle of the shell's underside; long side along local y; on its +x side a lug (2.5 mm out, 8 mm wide), its underside 2.1 mm above the shell's and its top 0.2 mm below the plug's; "
                               "on the middle of its top a fuse chip (4.4 x 6 mm, 0.8 mm tall)")
     o["old_plug"]["on_its_socket"] = bool(st["plug_on"]); o["new_plug"]["on_its_socket"] = bool(st["clicked"])
+    o["cable_plug"].update(size_m=list(PLUG), on_its_socket=st["cable_on"], note=o["old_plug"]["note"])
+    for i, key in enumerate(TABS):
+        o[key].update(size_m=list(TAB_SIZE), released=st["strips"][i]["out"],
+                      note="centre of the standing tab, withdrawal towards local -x")
     heads = []
     for k, h in enumerate(st["heads"]):
         q, qq = h.get_world_pose()
@@ -787,7 +1086,8 @@ def privileged_observation(env):
                     "pry_windows": {"u_m": list(WIN_U), "width_m": WIN_W, "sill_z": round(ZSLOT + WIN_SILL, 5), "top_z": round(ZS + WIN_TOP, 5), "note": "openings in the side wall on both long sides, centred at these local x"},
                     "note": "fixed in the cradle, local x along its length; snap clips along both long sides hold the cover: how many, where and how strong is not reported"},
           "screws": heads, "screws_note": "the slot runs along slot_yaw_deg + 90 deg; turned_deg = head rotation since the start, counter-clockwise seen from above positive; the thread hands are not reported",
-          "cover_screws_hold": bool(st["clamped"]), "cover_rest_area_xy": sp["rest_xy"],
+          "cover_screws_hold": bool(st["clamped"]), "cover_rest_area_xy": sp["foam_xy"], "foam_top_z": BT + FOAM["floor_t"], "tape_xy": sp["rest_xy"],
+          "cable_connector": {"plug_seat_xyz": [*sp["cable"]["xy"], CABLE_SEAT], "yaw_deg": sp["cable"]["yaw_deg"], "board_top_z": CABLE_BOARD},
           "battery_seat": {"xyz": r(seats(sp)["battery"]), "yaw_deg": p["yaw_deg"], "play_m": PLAY},
           "connector": {"plug_seat_xyz": r(seats(sp)["plug"]), "yaw_deg": p["yaw_deg"], "board_top_z": p["board_top_z"], "free_width_between_fragile_parts_m": round(2 * FRAGILE["CoilA"][2], 5),
                         "fragile_row_from_plug_centre_m": row[0], "fragile_top_z": round(ZP + row[4], 5), "note": "fragile parts at both ends of the plug (local +-y) and past its lug (local +x)"},
@@ -805,7 +1105,7 @@ def public_inventory(open_set=True):
          "stroke_mm": [0, 80], "pad_material": "hard polymer pads", "friction_mu": 0.5, "mass_kg": 0.0, "grip_force_limit_N": 70, "payload_kg": 3.0,
          "notes": "default end effector at episode start; the jaw drive pushes with up to its force limit in either direction (closing or opening)"},
         {"id": "printer", "form": "3D printer at the tool station: request_tool('D:<name>') prints your design designs/<name>/ "
-                                  "(once per design, 60 s charged to the episode clock, at most 5 prints per episode) and mounts it",
+                                  "(once per design, 60 s charged to the episode clock, at most 6 prints per episode) and mounts it",
          "spec": "see printer.md (mounts finger_pair / flange_tool, materials PA12 / TPU95A, vacuum cup option, checks, frames)"},
     ]
 

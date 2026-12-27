@@ -4,8 +4,8 @@
 |---|---|
 | Setting / robot | Electronics repair bench (ESD mat) in a warehouse bay; Franka Panda, one arm, fixed base |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
-| DIY | ×5 (driver bit, cover opener, vacuum cup, connector hook, press foot); 8 tool changes, with change-backs; `max_prints = 5` |
-| Hidden property | each screw's thread hand and friction torque (0.30–0.50 N·m); the cover's snap clips: 3 or 4 pairs, where, how strong (24–32 N each to open, 5–9 N to close); the end each battery's label is nearer to (visible, not reported); the glue's force (6–10 N); the connector's snap (4–10 N off, 8–14 N on) |
+| DIY | ×6 (driver bit, cover opener, vacuum cup, connector hook, pincers, press foot); 9 tool changes, with change-backs; `max_prints = 6` |
+| Hidden property | each screw's thread hand and friction torque (0.30–0.50 N·m); the cover's snap clips: 3 or 4 pairs, where, how strong (24–32 N each to open, 5–9 N to close); the end each battery's label is nearer to (visible, not reported); each strip’s resistance (5–9 N) and travel (45–70 mm); independent connector snaps (4–10 N off, 8–14 N on) |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -21,7 +21,10 @@ below the top). The cover's middle (64 mm) is smooth; on both ends lie ribbed ru
   stand 8.2 mm from its centre at both ends (16.4 mm between them) and 6 mm past the lug.
 
 On the bench: the new battery in a blue tray, turned by 90° either way or 180° (± 4°), a red bin (inside 130 × 100 mm, 30 mm deep),
-a taped rest area for the cover. The tool station is the assumed tool-change and print service.
+a grey foam rest (172 × 87 mm inside, floor 3 mm, rim 2 mm) 100 mm toward the tray in phone-local +y, and the original yellow tape farther away.
+The separate cover plug is turned −90° on a 0.35 mm raised pad. Its ribbon crosses the battery corner.
+The centre-to-edge reach is 84 mm in 3D, measured from the midpoint of the seated cover’s +y edge at underside height.
+A cover lying centred on the foam uses about 64 mm, leaving about 20 mm to spare. The amber mesh follows the cover and the plug and has no collider. The tool station is the assumed tool-change and print service.
 
 **Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`):
 - `Screw0`, `Screw1`: links of fixed-base articulations; a revolute joint with a Coulomb friction torque and a one-sided stop at the
@@ -33,9 +36,19 @@ a taped rest area for the cover. The tool station is the assumed tool-change and
   held within 0.25 mm there for 0.1 s it clicks (`Clip<k>_<n>`, the same kind of joint).
 - `FlexOld`, `FlexNew`: the flex tails, D6 joints battery → plug with soft springs (± 1.5 mm sideways, 6 mm up, 1.5 mm down, the old
   one 2.5 mm down: more than the 1.8 mm at which it tears; ± 8° about the battery's long axis, the other rotations locked). A free plug floats about 3 mm above its seat.
+- `CableGuide` locates the connected shell in its socket. `CableHold` and `CableHold_<n>` are breakable pull-off joints.
+  When the plug rises 0.8 mm, `CableFlex_<n>` ties its free end to the cover at the release offset, with the same play and springs
+  as the new battery flex. `CableStud0/1` resist the last millimetre of pressing. Both ends within 0.3 mm for three rows, centre
+  within 0.9 mm and yaw within 3° with the cover aside, engage the snap and release the carry joint. The cover can be moved and returned.
 - `PlugHold`: the old plug's snap, a breakable D6 joint that resists only pull-off.
-- `Glue0`, `Glue1`: the glue strips, two stiff vertical springs (10 N/mm each) world → old battery; their force is the recorded pull; both let go
-  when it reaches the hidden value.
+- `Strip_tab_a` and `Strip_tab_b` are prismatic joints from the world to each sliding peel front, along the phone length. Each 0.9 × 6.4 × 6.8 mm
+  upright tab travels through a short-end channel. The battery and end rails deny the stock fingers working clearance.
+  The slide opens once both plugs are off. A soft vertical D6 joint (`Fold_tab_a/b`, 750 N/m, ±6 mm) joins the folded end to the sliding peel front (`Peel_tab_a/b`). An inward velocity drive supplies 5–9 N at rest and another 0.18 N per mm/s
+  of outward speed. The free tab retracts after a slip. At its individual 45–70 mm release travel the fold joint disconnects and the peel front retracts.
+  The visible film is redrawn during extraction. Its folded end is a real dynamic collider before and after release.
+- `Glue0` and `Glue1` hold the cell vertically until both strips are out. Each spring measures 10 N/mm.
+  A sustained pull above 16 N bends the cell. A torn strip leaves the battery held. Force and loaded-angle checks use
+  the median of the last three 30 Hz rows. Tab traction includes the normal and friction impulses.
 - `StudSpring0/1`: the two press studs, springs that push the new plug's ends up over the last 1 mm; with both ends within 0.3 mm of
   home at once for 0.1 s it clicks (`PlugHoldNew_<n>`, like `PlugHold`).
 
@@ -43,8 +56,8 @@ All switches are made by the runtime hook from measured states and logged as eve
 whose name contains `Label`: the platform's seal check fails on them. The plugs' mass (30 g) and inertia are raised for solver stability.
 
 ## 2. Goal sentence
-"Replace the phone's worn battery: undo the two screws, take the back cover off, unplug and remove the old battery and put it into the
-red bin, lay the new one in and plug it in, then press the cover on again and tighten the screws."
+"Replace the phone's worn battery: undo the two screws, open the cover on the foam, unplug its ribbon, then unplug and remove the old battery and put it into the
+red bin, lay the new one in and reconnect both plugs, then press the cover on again and tighten the screws."
 
 ## 3. Design intent
 A dependent chain at small scale: the screws and the clips hold the cover, the cover blocks the connector, the connector must be off before the
@@ -73,13 +86,17 @@ neither studs of 8 N nor of 14 N; the hook's foot clicks those of 8 N (9 N on th
 cover onto its clips.
 
 ## 5. Tool structure
-Open set: stock fingers T00 plus at most 5 printed designs per episode (`max_prints = 5`, 60 s each). Reference sequence: T00 → driver → opener →
-cup → hook → cup → foot → cup → driver: eight tool changes. Recovery is possible at every step: a clip that did not let go, an unsealed spot, a
+Open set: stock fingers T00 plus at most 6 printed designs per episode (`max_prints = 6`, 60 s each). Reference sequence: T00 → driver → opener →
+cup → hook → pincers → cup → foot → cup → driver: nine tool changes. Recovery is possible at every step: a clip that did not let go, an unsealed spot, a
 battery off its pocket, a plug or a clip that did not click can each be tried again. A torn flex and a crushed part cannot be undone.
 
 ## 6. Reference solution
-Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository. It uses about 770 s
-of the 1600 s of simulated time, 300 s of them for the five prints (measured).
+The 3 × 2 mm TPU blades enter beside the 0.9 mm fold, square on its two ends. The 18 mm stock tips foul the battery and the channel walls. The previous direct-lift control now loads the cell while both strips remain captive.
+
+The foot has a 9 mm relief over the 6 mm chip to accommodate sideways compliance. The same hook and grooved foot work in both connector frames. The cover-away control carries the connected cover toward the tape and exceeds its reach.
+
+Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository. It uses about 840 s
+of the 1300 s episode budget on seed 11, including 360 s charged for six prints.
 
 ## 7. Success predicates
 | predicate | condition |
@@ -87,11 +104,15 @@ of the 1600 s of simulated time, 300 s of them for the five prints (measured).
 | `old_battery_in_bin` | centre inside the bin's inner footprint, below its rim, lowest corner ≤ 15 mm above its floor |
 | `new_battery_in_pocket` | centre ≤ 1.5 mm from the pocket's, height ≤ 0.5 mm, tilt < 1°, yaw ≤ 3° (full turn: the right way round) |
 | `new_connector_in` | clicked, height ≤ 0.5 mm, ≤ 1.0 mm sideways |
+| `cover_cable_intact` | reach never exceeded 84 mm with the cover plug connected |
+| `cover_cable_in` | cover plug was released, clicked back in while uncovered and meets the same final pose tolerances as the battery plug |
 | `cover_closed` | all corners ≤ 0.5 mm from their height, centre ≤ 1.3 mm, yaw ≤ 2°, every clip clicked |
 | `screws_tight` | both ≤ 30° from their seat, holding the cover again after having been loosened |
 | `cover_was_off` | the cover was ≥ 15 mm above or ≥ 10 mm beside its seat at some time |
-| `flex_not_torn` | no corner of the old battery ever > 1.8 mm up while its connector was on, and the connector not pulled off by lifting the battery (battery > 0.2 mm up when it came off) |
-| `battery_not_yanked` | pull on the glue never > 30 N |
+| `flex_not_torn` | no corner of the old battery ever > 1.8 mm up while its connector was on, and the connector not pulled off by lifting the battery (battery > 0.2 mm up when it came off); first lifting the battery over 1.8 mm with the cover plug still seated tears the battery flex too |
+| `strips_on_mat` | both tabs released, lowest corners within 1.5 mm of the mat |
+| `strips_intact` | no installed strip exceeded 18 N resultant, 25° off-plane under more than half its static resistance, or 48 N summed jaw load |
+| `battery_not_yanked` | median pull on installed adhesive ≤ 16 N and cell intact |
 | `fragile_parts_unharmed` | push of the robot and its tool on the fragile parts ≤ 5 N (`N` of the contact rows: the vector sum averaged over 1/30 s; the median over every 0.1 s window; like the next two) |
 | `fuse_chip_unharmed` | push of the robot and its tool on a plug's fuse chip ≤ 5 N |
 | `plugs_not_crushed` | push of the robot and its tool on the plugs ≤ 40 N |
@@ -102,8 +123,8 @@ of the 1600 s of simulated time, 300 s of them for the five prints (measured).
 | `physics_integrity` | parts dynamic with gravity; every joint referencing a part is declared; no suction joint left on |
 
 ## 8. Stages
-1. `screws loosened` (the clamp released). 2. `cover off`. 3. `old connector off`. 4. `old battery in the bin`. 5. `new battery in the pocket`.
-6. `new connector clicked`. 7. `cover clipped on`. 8. `screws tight`. 9. `done`: every predicate holds.
+Screws loosened → cover off → cable unplugged → old connector off → strips out → old battery in the bin → new battery in the pocket →
+new connector clicked → cable plugged in → cover clipped on → screws tight → done.
 
 ## 9. What varies between seeds
 `make_spec` (numpy `default_rng(187000 + seed)`): the phone's place (± 15 mm) and yaw (± 8°), the connector's place across the phone (± 7 mm), the
@@ -121,8 +142,7 @@ Own geometry (phone, cradle, batteries, bin, tray, bench, bay) authored in `scen
 - The screws have no axial travel.
 - Everything is small (seam 0.6 mm, slot 4 mm, plug 6 mm) against the arm's compliance: it yields sideways by a millimetre under 20 N or more, and
   every new move first lets go of the load of the one before. One smooth guarded push works better than many small steps.
-- The cup holds a smooth pull of more than 20 N, but the simulated seal also gave way at 9–10 N when the arm pulled in many 0.2 mm steps, each of which jerks
-  it: one slow, smooth pull is the way (the glue lets go at 6–10 N; a lost seal can be made again).
+- The tabs have real jaw contacts. The model reduces distributed adhesive stretch to a driven slide, a visible changing film length and a free folded end after release.
 - The plug's contact recovery speed is set to 0.1 m/s. At 0.05 m/s (an earlier version) a level foot sank into the plug against stiff studs and tipped it, so that
   a correct press often did not click; 0.08 to 0.2 m/s behaved alike.
 - The plug's contacts are thin parts in a rigid-body solver: single 1/240 s steps read up to about twice the pressing force, hence the push

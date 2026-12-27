@@ -3,7 +3,7 @@
  "mode": "standard",
  "public_seed": 11,
  "sim_budget_s": 1800.0,
- "max_prints": 6,
+ "max_prints": 5,
  "stages": [
   "lid on mat",
   "hopper on mat",
@@ -11,7 +11,8 @@
   "pebble in bin",
   "worn burr in scrap",
   "new burr on pin",
-  "ring seated",
+  "burrs touched",
+  "ring set",
   "hopper locked",
   "lid on",
   "done"

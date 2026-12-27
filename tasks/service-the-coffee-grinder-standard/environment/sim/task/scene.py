@@ -19,17 +19,19 @@ HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 FAST_CONTACTS = True
 IK_SMOOTH = True
 COUNTER_X0, COUNTER_X1, COUNTER_Y0, COUNTER_Y1 = -.34,1.08,-.45,.78
-PARTS = {k: ROOT + "/" + k.capitalize() for k in ("lid","hopper","ring","pebble","worn","new")}
+PARTS = {k: ROOT + "/" + k.capitalize() for k in ("lid","hopper","ring","pebble","worn","new","lock_pin")}
 SEALABLE = {k: k == "lid" for k in PARTS}
 MECH = ROOT + "/Mech/"
-DECLARED_JOINTS = [MECH]
-FOOTER = "Bayonet and adjusting thread use guided rotation. Coffee residue is a breakable axial hold."
+DECLARED_JOINTS = [MECH+name for name in ("hopperSeat","ringSeat","ringThread","CoffeeResidue","PinSlide","RingLock")]
+FOOTER = "The guided adjuster locks when its spring pin rises. Coffee residue resists extraction of the worn burr."
 INTRO_LINE = "Service the burr and clear the stone from the throat."
 HOPPER, RING, BURR, STONE = BT+.145, BT+.110, BT+.096, BT+.038
 LID = HOPPER + .070
+PIN_BASE, PIN_RADIUS, PIN_TRAVEL, PIN_RELEASE = BT+.152, .064, .007, .0025
 TRAVEL = {"hopper":40., "ring":540.}
 
-DIMENSIONS_M = {"lid":{"diameter":.095,"thickness":.0035,"sticker_diameter":.028},
+DIMENSIONS_M = {"lock_pin":{"cap_diameter":.012,"cap_thickness":.002},
+    "lid":{"diameter":.095,"thickness":.0035,"sticker_diameter":.028},
     "hopper":{"diameter":.110,"inner_diameter":.100,"height":.075,
               "dog_spacing_x":.024,"dog_spacing_y":.088,"dog_height_z":.048},
     "ring":{"diameter":.070,"thickness":.010,"pin_hole_diameter":.009,
@@ -52,7 +54,10 @@ def make_spec(seed, variant=None):
         "hand":{k:int(rng.choice([-1,1])) for k in TRAVEL},
         "pull_N":round(float(rng.uniform(32.,36.)),3),
         "station":{"center_xy":[-.02,-.60],"top_z":BT+.32,"opening":[.25,.15],"depth":.27},
-        "hidden":["hand.hopper","hand.ring","pull_N"]}
+        "touch_deg":round(float(rng.uniform(20.,140.)),3),
+        "pin_bearing_deg":round(float(rng.uniform(-180.,180.)),3),
+        "pin_release_N":round(float(rng.uniform(5.,9.)),3),
+        "hidden":["hand.hopper","hand.ring","pull_N","touch_deg","pin_release_N"]}
 
 def workspace(spec):
     return {"x": [-0.45, 1.05], "y": [-0.80, 0.80], "z": [BT - 0.005, BT + 0.75]}
@@ -173,7 +178,7 @@ def public_inventory(open_set=True):
          "payload_kg": 3.0,
          "notes": "default end effector at episode start; the jaw drive pushes with up to its force limit in either direction (closing or opening)"},
         {"id": "printer", "form": "3D printer at the tool station: request_tool('D:<name>') prints your design designs/<name>/ "
-                                  "(once per design, 60 s charged to the episode clock, at most 6 prints per episode) and mounts it",
+                                  "(once per design, 60 s charged to the episode clock, at most 5 prints per episode) and mounts it",
          "spec": "see printer.md (mounts finger_pair / flange_tool, materials PA12 / TPU95A, checks, frames, vacuum_cup)"},
     ]
 
@@ -248,8 +253,8 @@ def add_feet(A,p,r,n,pm):
 
 def add_burr(A,sp,key,z,xy,pm):
     p=body(A,sp,key,z,.112,.000035,xy)
-    color=(.36,.29,.22) if key=="worn" else (.71,.73,.74)
-    mat=A.mat(key+"Steel",color,.31,.80)
+    color=(.36,.29,.22) if key=="worn" else (.93,.92,.88)
+    mat=A.mat("WornSteel",color,.31,.80) if key=="worn" else A.mat("WhiteCeramic",color,.42,.02)
     annulus(A,p+"/Land",.017,.024,.0,.008,mat,pm)
     annulus(A,p+"/Rim",.0238,.030,.0,.008,mat,pm,skip=lambda a:min(a,360-a)<15)
     for k in range(26):
@@ -257,7 +262,7 @@ def add_burr(A,sp,key,z,xy,pm):
         pts=[[r*math.cos(t),r*math.sin(t),.00808] for r,t in
              ((.0175,a),(.027,a+.12),(.028,a+.17),(.018,a+.05))]
         if abs(math.degrees(a)-360)>16 and math.degrees(a)>16:
-            A.mesh(p+f"/GroundFace{k}",pts,[[0,1,2,3]],A.mat(key+"Flute",tuple(c*.65 for c in color),.4,.7))
+            A.mesh(p+f"/GroundFace{k}",pts,[[0,1,2,3]],A.mat(key+"Flute",tuple(c*.78 for c in color),.4,.7 if key=="worn" else .02))
     return p
 
 
@@ -323,6 +328,25 @@ def add_places(A,sp,pm):
                 box(A,p+("/Left" if s<0 else "/Right"),(s*.023,0,.007),(.008,.035,.006),mat,pm)
 
 
+def lock_pin_xy(sp):
+    a=math.radians(sp["pin_bearing_deg"])
+    return np.array(sp["axis"])+PIN_RADIUS*np.array([math.cos(a),math.sin(a)])
+
+
+def add_lock_pin(A,sp,steel):
+    xy=lock_pin_xy(sp)
+    root=ROOT+"/Grinder/PinGuide"
+    # A boss on the outside of the casting supports the stem. Its bore is
+    # represented by the prismatic joint; only the moving head meets the tool.
+    local_ang=math.radians(sp["pin_bearing_deg"]-sp["home_yaw"]["worn"])
+    A.prism(root,(PIN_RADIUS*math.cos(local_ang),PIN_RADIUS*math.sin(local_ang),.1395),
+            .007,.008,steel,32)
+    p=body(A,sp,"lock_pin",PIN_BASE,.025,5e-7,xy)
+    A.prism(p+"/Stem",(0.,0.,-.006),.0028,.012,steel,24)
+    brass=A.mat("ReleaseBrass",(.82,.55,.17),.32,.63)
+    disc(A,p+"/Head",(0.,0.),.006,0.,.002,brass,A.pmat("polished_button",.05,.035,"min"))
+
+
 def add_task(A,sp):
     steel=A.mat("MachinedNickel",(.68,.68,.63),.39,.53)
     pm=A.pmat("service_metal",.54,.45)
@@ -336,6 +360,7 @@ def add_task(A,sp):
     peb=A.mat("RiverStone",(.31,.29,.24),.78)
     h=A.hull(p+"/Stone",_prism(_poly(.0059,7),.000,.008)+[[.001,0.,.010]],peb)
     A.make_collider(h,pm,.00025)
+    add_lock_pin(A,sp,steel)
     add_ring(A,sp,steel,pm)
     add_hopper(A,sp,steel,pm)
     return dict(PARTS)
@@ -379,6 +404,32 @@ def post_build(H,spec):
     for key in TRAVEL:
         thread_joint(stage,spec,key,True)
     thread_joint(stage,spec,"ring",False)
+    pin=UsdPhysics.PrismaticJoint.Define(stage,MECH+"PinSlide")
+    pin.CreateBody1Rel().SetTargets([Sdf.Path(PARTS["lock_pin"])])
+    pin.CreateAxisAttr("Z")
+    pin.CreateLocalPos0Attr(Gf.Vec3f(*lock_pin_xy(spec),PIN_BASE))
+    pin.CreateLocalPos1Attr(Gf.Vec3f(0.,0.,0.))
+    pin.CreateLowerLimitAttr(-PIN_TRAVEL)
+    pin.CreateUpperLimitAttr(0.)
+    spring=UsdPhysics.DriveAPI.Apply(pin.GetPrim(),"linear")
+    spring.CreateTypeAttr("force")
+    spring.CreateStiffnessAttr(750.)
+    spring.CreateDampingAttr(8.)
+    # At release the external downward force offsets the spring less pin weight.
+    spring.CreateTargetPositionAttr((spec["pin_release_N"]+.025*9.81)/750.-PIN_RELEASE)
+    spring.CreateMaxForceAttr(30.)
+    PhysxSchema.PhysxJointAPI.Apply(pin.GetPrim())
+
+    lock=UsdPhysics.Joint.Define(stage,MECH+"RingLock")
+    lock.CreateBody1Rel().SetTargets([Sdf.Path(PARTS["ring"])])
+    lock.CreateLocalPos0Attr(Gf.Vec3f(*spec["axis"],RING))
+    q=Gf.Quatf(math.sqrt(.5),0.,-math.sqrt(.5),0.)
+    lock.CreateLocalRot0Attr(_quat_z(spec["home_yaw"]["ring"])*q)
+    lock.CreateLocalRot1Attr(q)
+    twist=UsdPhysics.LimitAPI.Apply(lock.GetPrim(),"rotX")
+    twist.CreateLowAttr(1.); twist.CreateHighAttr(-1.)
+    lock.CreateJointEnabledAttr(True)
+    lock.CreateCollisionEnabledAttr(True)
     j=UsdPhysics.Joint.Define(stage,MECH+"CoffeeResidue")
     j.CreateBody1Rel().SetTargets([Sdf.Path(PARTS["worn"])])
     j.CreateLocalPos0Attr(Gf.Vec3f(*spec["axis"],BURR))
@@ -418,12 +469,24 @@ def place_guide(env,key,st):
         st["at"]=at
 
 
+def fit_touch_stop(env,st):
+    """A fitted replacement brings the burr faces together earlier on the same thread."""
+    sp=env.spec
+    part=env.part_state("new")
+    p=part["pos"]
+    installed=np.linalg.norm(np.array(p[:2])-sp["axis"])<.002 and abs(p[2]-BURR)<.001
+    st["stop"]=sp["touch_deg"] if installed else 0.
+    seat=UsdPhysics.Joint(env.stage.GetPrimAtPath(MECH+"ringSeat"))
+    origin=sp["home_yaw"]["ring"]+sp["hand"]["ring"]*st["stop"]
+    seat.GetLocalRot0Attr().Set(_quat_z(origin)*Gf.Quatf(math.sqrt(.5),0.,-math.sqrt(.5),0.))
+
+
 def steady(env,st,on):
     """The guide pulls the ring out of a tool that still holds it: a brake keeps that from spinning it."""
     if on!=st["braked"]:
         for kind in ("Seat","Thread"):
             drag=UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(MECH+"ring"+kind),"rotX")
-            drag.GetMaxForceAttr().Set(1. if on else .035)
+            drag.GetMaxForceAttr().Set(1. if on else (.40 if st["stop"] else .035))
         st["braked"]=on
 
 
@@ -439,7 +502,7 @@ def update_retainer(env,key):
     sp=env.spec
     if not hasattr(env,"_retainers"):
         env._retainers={}
-    st=env._retainers.setdefault(key,dict(yaw=sp["home_yaw"][key],turned=0.,mode="Seat",away=False,
+    st=env._retainers.setdefault(key,dict(yaw=sp["home_yaw"][key],stop=0.,turned=0.,mode="Seat",away=False,
         low=0.,back=0.,settle=0,lift=0.,braked=False,entry=TRAVEL[key],gap=np.zeros(3),at=np.zeros(3)))
     part=env.part_state(key)
     yaw,tilt=angles(part)
@@ -469,9 +532,9 @@ def update_retainer(env,key):
             switch("")
             st.update(away=False,back=0.)
         elif key=="ring":
-            if st["mode"]=="Seat" and st["turned"]>75.:
+            if st["mode"]=="Seat" and st["turned"]>st["stop"]+75.:
                 switch("Thread")
-            elif st["mode"]=="Thread" and st["turned"]<45.:
+            elif st["mode"]=="Thread" and st["turned"]<st["stop"]+45.:
                 switch("Seat")
             target=.003*float(np.clip(st["turned"]/travel,0.,1.))
             lead_to(env,st,st["mode"],target)
@@ -492,6 +555,7 @@ def update_retainer(env,key):
                       gap=np.array([*(np.asarray(part["pos"][:2])-sp["axis"]),min(0.,dz-height)]))
             place_guide(env,key,st)
             if key=="ring":
+                fit_touch_stop(env,st)
                 lead_to(env,st,"Thread",height)
                 steady(env,st,True)
             switch("Seat" if key=="hopper" else "Thread")
@@ -499,13 +563,48 @@ def update_retainer(env,key):
     return st
 
 
+def update_ring_lock(env,st):
+    depth=PIN_BASE-env.part_state("lock_pin")["pos"][2]
+    locked=bool(st["mode"]) and depth<PIN_RELEASE
+    if locked!=st.get("locked",True):
+        lock=UsdPhysics.Joint(env.stage.GetPrimAtPath(MECH+"RingLock"))
+        if locked:
+            q=Gf.Quatf(math.sqrt(.5),0.,-math.sqrt(.5),0.)
+            lock.GetLocalRot0Attr().Set(_quat_z(st["yaw"])*q)
+        lock.GetJointEnabledAttr().Set(locked)
+        env.event("ring_lock",locked=locked,depth_mm=round(1000*depth,3))
+    st["locked"]=locked
+    return depth,locked
+
+
 def extra_state(env):
+    # Preserve the physical jaw identity when the recorder groups collider impulses by
+    # body name. Otherwise both stock fingers (or both printed jaws) share one name.
+    if not hasattr(env,"_retainers"):
+        base_name=env.name_of
+        def jaw_name(path):
+            name=base_name(path)
+            if "/Franka/panda_leftfinger" in path:
+                return name+":left"
+            if "/Franka/panda_rightfinger" in path:
+                return name+":right"
+            return name
+        env.name_of=jaw_name
     out={}
     for key in TRAVEL:
         st=update_retainer(env,key)
         out[key+"_engaged"]=bool(st["mode"])
         out[key+"_turn"]=round(st["turned"],3)
-    out["wrist_N"]=round(float(np.linalg.norm(env.wrist_wrench()[0])),3)
+    depth,locked=update_ring_lock(env,env._retainers["ring"])
+    out.update(pin_depth_mm=round(1000*depth,4),ring_locked=locked)
+    f,m=env.wrist_wrench()
+    out["wrist_N"]=round(float(np.linalg.norm(f)),3)
+    # Translate the measured moment from the flange to the fixed thread axis.
+    p=env.hand_pose()[0]
+    axis=env.spec["axis"]
+    mz=m[2]+(p[0]-axis[0])*f[1]-(p[1]-axis[1])*f[0]
+    out["closing_Nm"]=round(float(mz*env.spec["hand"]["ring"]),5)
+    out["ceramic_stop"]=bool(env._retainers["ring"]["stop"])
     return out
 
 

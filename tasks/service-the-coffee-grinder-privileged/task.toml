@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/service-the-coffee-grinder-privileged"
-description = "Service a grinder through its flush hopper lid, bayonet, recessed adjuster and keyed burr pocket, remove a stone and reassemble it."
+description = "Service a grinder through its flush hopper lid, bayonet, spring-locked adjuster and keyed burr pocket, remove a stone and reassemble it."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -17,13 +17,13 @@ setting = "kitchen"
 mode = "privileged"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
-diy = 6
+diy = 5
 tool_changes = 10
-stages = ["lid on mat", "hopper on mat", "ring in tray", "pebble in bin", "worn burr in scrap", "new burr on pin", "ring seated", "hopper locked", "lid on", "done"]
-hidden_property = ["unlocking direction of the bayonet", "thread hand of the adjuster", "pull-out force of the dirty burr"]
+stages = ["lid on mat", "hopper on mat", "ring in tray", "pebble in bin", "worn burr in scrap", "new burr on pin", "burrs touched", "ring set", "hopper locked", "lid on", "done"]
+hidden_property = ["unlocking direction of the bayonet", "thread hand of the adjuster", "pull-out force of the dirty burr", "burr contact angle on the replacement", "release pin spring force"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 1800
-max_prints = 6
+max_prints = 5
 workspace_bounds = { x = [-0.45, 1.05], y = [-0.80, 0.80], z = [0.795, 1.55] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"

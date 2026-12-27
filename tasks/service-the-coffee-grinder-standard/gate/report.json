@@ -4,8 +4,8 @@
  "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-25T20:10:59",
- "finished": "2026-12-25T20:57:48",
+ "started": "2026-12-26T22:27:18",
+ "finished": "2026-12-26T22:52:41",
  "machine": {
   "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
@@ -26,6 +26,12 @@
   "stages of verify.py = [metadata] stages": {
    "ok": true
   },
+  "control close_only.py (privileged): fails": {
+   "ok": true
+  },
+  "control no_collar.py (privileged): fails": {
+   "ok": true
+  },
   "control stock_only.py (privileged): fails": {
    "ok": true
   },
@@ -40,36 +46,50 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 15.7
+   "trial_minutes": 6.7
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 15.1
+   "trial_minutes": 6.7
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 2.5
+   "trial_minutes": 0.7
+  },
+  {
+   "label": "close_only",
+   "check": "control close_only.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.636,
+   "trial_minutes": 6.7
+  },
+  {
+   "label": "no_collar",
+   "check": "control no_collar.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.182,
+   "trial_minutes": 1.9
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 2.7
+   "trial_minutes": 1.0
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 3.6
+   "trial_minutes": 1.2
   }
  ],
- "private_digest": "76ec2da436d8d5e398f5dc029f6c326c6ca0e3b816212df0b299163debf7efd0"
+ "private_digest": "52fff513211d096bed18c4a55791ae55ecc0532abeb25f936d041178d40d4af5"
 }
