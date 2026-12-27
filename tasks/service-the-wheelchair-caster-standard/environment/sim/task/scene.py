@@ -32,6 +32,9 @@ DECLARED_JOINTS = [CAP_ART,THREAD_J,ROOT+"/Mech/Shoe",ROOT+"/Mech/Grease",ROOT+"
 HDRI = S.SKIES + "/Indoor/old_bus_depot_4k.hdr"
 FAST_CONTACTS = IK_SMOOTH = FRICTION_ANCHORS = True
 PHYS_DT = 1/240
+WAVE_T = .00045
+WAVE_RISE = .00020
+SNAP_K = 14500.0
 
 
 B_OD, B_ID, B_W = 0.040, 0.017, 0.012
@@ -77,13 +80,14 @@ def make_spec(seed, variant=None):
     spec["cap_rest"]={"center_xy":[.36,.105],"edge_z":BENCH_Z+.010}
     h=spec["housing"]
     h["washer_z"]=zs+.00125
-    h["collar_z"]=h["washer_z"]+.0021
+    h["collar_z"]=h["washer_z"]+WAVE_T+WAVE_RISE+.0001
     h["cap_z"]=h["collar_z"]+.039
     spec["nut"]={"rest_deg":float(rng.uniform(0,60)), "loosen_sign":1 if rng.random()<.5 else -1,
                  "friction_torque_Nm":float(rng.uniform(.15,.35))}
     spec["snap_N"]=float(rng.uniform(40,54))
     spec["grease_N"]=float(rng.uniform(1,3))
-    spec["hidden"] += ["nut.loosen_sign","nut.friction_torque_Nm","snap_N","grease_N"]
+    spec["nut"]["breakaway_Nm"] = float(br.uniform(.8, 1.6))
+    spec["hidden"] += ["nut.breakaway_Nm", "nut.loosen_sign","nut.friction_torque_Nm","snap_N","grease_N"]
     return spec
 
 
@@ -346,7 +350,7 @@ def add_lights(A, spec):
 def on_contact_wants(n0, n1):
     # The worn bearing used as a drift loads both rings of the new one, so its contact counts like a tool's.
     if "new_bearing" in (n0,n1) and "worn_bearing" in (n0,n1): return True
-    return any(k in (n0,n1) for k in ("dust_cap","new_bearing")) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
+    return any(k in (n0,n1) for k in ("dust_cap","new_bearing","washer","nut")) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
 
 
 def _flush(env):
@@ -361,22 +365,89 @@ def _off_axis(p, c, q):
     return math.sqrt(max(0.0, sum(v * v for v in d) - sum(u * v for u, v in zip(a, d)) ** 2))
 
 
+def measure_hardware_contacts(env):
+    """The public log combines both fingers under one tool name. Keep each jaw's
+    vector impulse separately and measure the signed moment on the nut itself."""
+    from pxr import PhysicsSchemaTools
+    step = env.world.current_time_step_index
+    if getattr(env, "_hardware_step", None) == step:
+        return
+    env._hardware_step = step
+    if not hasattr(env, "_washer_jaws"):
+        env._washer_jaws, env._nut_impulse = {}, 0.
+    if not hasattr(env, "_body_names"):
+        env._body_names = {}
+    def body(collider):
+        if collider not in env._body_names:
+            path = str(PhysicsSchemaTools.intToSdfPath(collider))
+            name = env.name_of(path)
+            link = path.split("/Franka/")[-1].split("/")[0]
+            env._body_names[collider] = (name, link)
+        return env._body_names[collider]
+    headers, data, anchors = env.sim_if.get_full_contact_report()
+    nut_pose = None
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        a, b = body(h.collider0), body(h.collider1)
+        if b[0] in ("nut", "washer", "dust_cap"):
+            a, b, sign = b, a, -1.
+        else:
+            sign = 1.
+        if a[0] not in ("washer", "nut", "dust_cap") or not b[0].startswith(("robot:", "tool:")):
+            continue
+        if a[0] == "washer":
+            bucket = env._washer_jaws.setdefault(b, np.zeros(3))
+            for i in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+                imp = data[i].impulse
+                bucket += sign * np.array([imp[0],imp[1],imp[2]])
+        elif a[0] == "dust_cap":
+            top = getattr(env,"_crown_top",None)
+            if top is None or not getattr(env,"_caster",{}).get("cap_removed"):
+                continue
+            bucket = env._crown_jaws.setdefault(b, np.zeros(3))
+            for i in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+                d=data[i]
+                if d.position[2]>=top and sign*d.impulse[2]<0.:
+                    bucket += sign*np.array([d.impulse[k] for k in range(3)])
+        else:
+            if nut_pose is None:
+                centre, rot, _ = link_pose(env, "nut")
+                nut_pose = centre, rot[:,2]
+            centre, axis = nut_pose
+            for seq, start, count in ((data, h.contact_data_offset, h.num_contact_data),
+                                      (anchors, h.friction_anchors_offset, h.num_friction_anchors_data)):
+                for i in range(start, start + count):
+                    d = seq[i]
+                    p, f = d.position, d.impulse
+                    x,y,z = p[0]-centre[0], p[1]-centre[1], p[2]-centre[2]
+                    env._nut_impulse += sign * ((y*f[2]-z*f[1])*axis[0] +
+                        (z*f[0]-x*f[2])*axis[1] + (x*f[1]-y*f[0])*axis[2])
+
+
 def on_contact(env, n0, n1, points, friction=()):
     """Inner-ring axial load of the new bearing: |z| of the normal and of the friction impulses of the robot, its tools and the
     worn bearing at r < INNER_R from its axis, summed over all contact pairs of one physics step."""
     if not on_contact_wants(n0, n1):
         return
+    if "washer" in (n0,n1) or "nut" in (n0,n1):
+        measure_hardware_contacts(env)
+        return
     if "dust_cap" in (n0,n1):
         # A closing snap needs a downward load on the crown in this trace interval.
         # Pairs arrive sorted by name. Absolute axial impulse at the upper face
         # measures compression from either collider ordering.
-        if not getattr(env,"_caster",{}).get("cap_away"): return
+        state = getattr(env,"_caster",{})
+        if not state.get("cap_removed") and state.get("snap_path"): return
         step = env.world.current_time_step_index
         if getattr(env,"_crown_step",None)!=step:
             env._crown_step,env._crown_sum=step,0.
             # Pressed near its edge the crown tips by up to 2 deg (0.8 mm) on the lip's pads.
             env._crown_top=env.parts["dust_cap"].get_world_pose()[0][2]+.0045
-        env._crown_sum+=abs(sum(i[2] for p,i in points if p[2]>=env._crown_top))/PHYS_DT
+        impulse = abs(sum(i[2] for p,i in points if p[2]>=env._crown_top))
+        env._crown_sum += impulse / PHYS_DT
+        if state.get("cap_removed"):
+            measure_hardware_contacts(env)
         env._crown_force=max(getattr(env,"_crown_force",0.),env._crown_sum)
         return
     k = env.world.current_time_step_index; st = getattr(env, "_brin", None)
@@ -474,7 +545,7 @@ def add_hardware(A,spec):
     n=spec["nut"]
     zinc=A.mat("NutZinc",(.83,.73,.39),.29,.85)
     alu=A.mat("CollarAlu",(.32,.37,.4),.33,.8)
-    silver=A.mat("CapSilver",(.70,.74,.78),.25,.88)
+    silver=A.mat("CapPlastic",(.58,.66,.72),.52,.04)
     pm=A.pmat("machined_alu",.40,.35)
     smooth=A.pmat("dust_cap_oiled",.13,.10,"min")
     def tube(path,key,ri,ro,lo,hi,look,material,n=16):
@@ -502,9 +573,18 @@ def add_hardware(A,spec):
     tube(C,"Lip",.012,.0198,.0348,.0421,alu,pm)
     lands(C+"/LipPads",.016,.0421,.0009,alu,pm)
     W=PARTS["washer"]
-    S._rigid(A,W,(sx,sy,h["washer_z"]),0.,.022)
+    S._rigid(A,W,(sx,sy,h["washer_z"]),0.,.0047)
     pw=A.pmat("washer",.32,.26)
-    tube(W,"Thrust",.0046,.0209,0,.002,zinc,pw,16)
+    spring = A.mat("SpringSteel", (.65,.69,.74), .29, .86)
+    for i in range(36):
+        pts = []
+        for j in (i,i+1):
+            angle = 2*math.pi*j/36
+            low = WAVE_RISE*(1-math.cos(3*angle))/2
+            pts.extend([[r*math.cos(angle),r*math.sin(angle),z]
+                        for r in (.0046,.0209) for z in (low,low+WAVE_T)])
+        face = _fine_hull(A,W+f"/Wave{i}",pts,spring)
+        A.make_collider(face,pw,.00008)
     K=PARTS["dust_cap"]
     S._rigid(A,K,(sx,sy,h["cap_z"]),0.,.035)
     tube(K,"Skirt",.0206,.0247,0,.004,silver,smooth)
@@ -516,11 +596,13 @@ def add_hardware(A,spec):
         A.box(K+f"/Rib{i}",(0,dy,.0063),(2*half,.0015,.0006),silver,.0002)
     N = PARTS["nut"]; np_ = S._rigid(A, N, (sx, sy, z0 + NUT_Z), n["rest_deg"], 0.012)
     UsdPhysics.MassAPI(np_).CreateDiagonalInertiaAttr(Gf.Vec3f(2e-6, 2e-6, 2e-6))
-    pn = A.pmat("nut_zinc", .35, .3)
+    pn = A.pmat("greased_flats", .012, .01, "min")
     for k in range(6):
         a, b = math.radians(60 * k), math.radians(60 * (k + 1))
         pts = [[r * math.cos(t), r * math.sin(t), z] for t in (a, b) for r in (NUT_HOLE / math.cos(math.pi / 6), NUT_R) for z in (0.0, NUT_H)]
         _hull(A, N + f"/Col{k}", pts, pm=pn); _hull(A, N + f"/Vis{k}", pts, zinc)
+    A.box(N+"/Witness",(NUT_R-.0013,0,NUT_H+.00004),(.0018,.0012,.00008),
+          A.mat("WitnessRed",(.8,.03,.015),.6),0.)
     jt = UsdPhysics.RevoluteJoint.Define(st, NUT_J)
     jt.CreateBody0Rel().SetTargets([Sdf.Path(C)]); jt.CreateBody1Rel().SetTargets([Sdf.Path(N)])
     jt.CreateAxisAttr("Z"); jt.CreateCollisionEnabledAttr(False)
@@ -530,8 +612,7 @@ def add_hardware(A,spec):
     dr.CreateTypeAttr("force"); dr.CreateStiffnessAttr(0.0); dr.CreateDampingAttr(0.02); dr.CreateTargetVelocityAttr(0.0)
     dr.CreateMaxForceAttr(float(n["friction_torque_Nm"]))
     PhysxSchema.PhysxJointAPI.Apply(jt.GetPrim()).CreateMaxJointVelocityAttr(720.0)
-    lo, hi = (-0.5, LIMIT_DEG) if n["loosen_sign"] > 0 else (-LIMIT_DEG, 0.5)
-    jt.CreateLowerLimitAttr(lo); jt.CreateUpperLimitAttr(hi)
+    jt.CreateLowerLimitAttr(-.02); jt.CreateUpperLimitAttr(.02)
 
 
 def privileged_observation(env):
@@ -545,10 +626,12 @@ def privileged_observation(env):
     st=mechanism_state(env)
     for obj in objs.values(): obj["yaw_deg"]=_yaw(_R(obj["quat_wxyz"]))
     objs["dust_cap"].update(diameter_m=.0494,height_m=.0066,origin="underside of rolled rim")
-    objs["washer"].update(outer_diameter_m=.0418,bore_m=.0092,thickness_m=.002,origin="underside")
+    objs["washer"].update(outer_diameter_m=.0418,bore_m=.0092,thickness_m=WAVE_T,wave_height_m=WAVE_RISE,origin="underside")
     objs["collar"].update(height_m=.043,well_floor_m=.0098,well_diameter_m=.024,outer_diameter_m=.048)
     objs["nut"].update(h_m=NUT_H,across_flats_m=NUT_AF,turned_deg=round(st["angle"],2))
-    return {"objects":objs,"fixtures":{"housing":sp["housing"],"scrap_bin":sp["bin"],"dish":sp["dish"],"bench_top_z":BENCH_Z,"cap_rest":sp["cap_rest"]}}
+    # The in-process API also gets the wrist sensor used by the live service.
+    force, moment = env.wrist_wrench()
+    return {"wrist_wrench":{"force_N":force.tolist(),"torque_Nm":moment.tolist()},"objects":objs,"fixtures":{"housing":sp["housing"],"scrap_bin":sp["bin"],"dish":sp["dish"],"bench_top_z":BENCH_Z,"cap_rest":sp["cap_rest"]}}
 
 
 def hold(stage,path,part,p,q,force=None,art=False):
@@ -566,18 +649,36 @@ def axial_seat(stage,path,part,p,q,force):
     j.CreateCollisionEnabledAttr(True)
     return j
 
+def cap_snap(stage,path,position,quat):
+    # The snap flexes axially and rocks on the physical collar pads.
+    # Its retaining lip clears when the spring reaches its breakaway extension.
+    snap = _world_joint(stage,UsdPhysics.Joint,path,"dust_cap",position,quat)
+    for axis in ("transX","transY"):
+        play = UsdPhysics.LimitAPI.Apply(snap.GetPrim(),axis)
+        play.CreateLowAttr(-.00085)
+        play.CreateHighAttr(.00085)
+    for axis in ("transZ","rotX","rotY"):
+        drive = UsdPhysics.DriveAPI.Apply(snap.GetPrim(),axis)
+        drive.CreateTypeAttr("force")
+        drive.CreateStiffnessAttr(SNAP_K if axis=="transZ" else .003)
+        drive.CreateDampingAttr(12. if axis=="transZ" else .00035)
+        drive.CreateTargetPositionAttr(0.)
+    snap.CreateCollisionEnabledAttr(True)
+
 def post_build(H,spec):
     stage=H["stage"]
     h=spec["housing"]; xy=h["center_xy"]
     hold(stage,THREAD_J,"collar",(*xy,h["collar_z"]),_q(0),art=True)
     axial_seat(stage,ROOT+"/Mech/Grease","washer",(*xy,h["washer_z"]),_q(0),spec["grease_N"])
-    axial_seat(stage,ROOT+"/Mech/Snap","dust_cap",(*xy,h["cap_z"]),_q(0),spec["snap_N"])
+    cap_snap(stage,ROOT+"/Mech/Snap",(*xy,h["cap_z"]),_q(0))
     return {"retention":[THREAD_J,ROOT+"/Mech/Grease",ROOT+"/Mech/Snap"]}
 
 def mechanism_state(env):
     if not hasattr(env,"_caster"):
         env._caster={"prev":env.spec["nut"]["rest_deg"],"angle":0.,"thread":"engaged",
                      "nut_yaw":env.spec["nut"]["rest_deg"],"tightest":0.,"catch":0.,
+                     "snap_path":ROOT+"/Mech/Snap", "snap_origin":np.array([*env.spec["housing"]["center_xy"],env.spec["housing"]["cap_z"]]),
+                     "snap_axis":np.array([0.,0.,1.]),"cap_peak_deg":0., "cracked":False,"factory_nut":True,
                      "snap":True,"cap_away":False,"serial":0,"thread_path":THREAD_J}
     return env._caster
 
@@ -609,6 +710,13 @@ def update_thread(env, state, h, collar):
     state["angle"] += (angle-state["prev"]+180) % 360 - 180
     state["prev"] = angle
     sign = env.spec["nut"]["loosen_sign"]
+    if state["factory_nut"] and state["torque"]*sign >= env.spec["nut"]["breakaway_Nm"]:
+        j = UsdPhysics.RevoluteJoint.Get(env.stage, NUT_J)
+        lo, hi = (-.5, LIMIT_DEG) if sign>0 else (-LIMIT_DEG, .5)
+        j.GetLowerLimitAttr().Set(lo)
+        j.GetUpperLimitAttr().Set(hi)
+        state["factory_nut"] = False
+        env.event("nut_broke_loose", torque_Nm=round(state["torque"]*sign,3))
     loose_deg = state["angle"] * sign
     yaw = _yaw(nut)
     tightened = -sign * ((yaw-state["nut_yaw"]+180) % 360 - 180)
@@ -640,6 +748,19 @@ def update_thread(env, state, h, collar):
 def update_snap(env, state, h, collar):
     cap = link_pose(env,"dust_cap")
     position, rotation, quat = cap
+    if state["snap_path"]:
+        tilt = math.degrees(math.acos(float(np.clip(np.dot(rotation[:,2],collar[1][:,2]),-1.,1.))))
+        state["cap_peak_deg"] = max(state["cap_peak_deg"],tilt)
+        if tilt > 4. and not state["cracked"]:
+            state["cracked"] = True
+            env.event("cap_cracked", tilt_deg=round(tilt,3))
+        if np.dot(position-state["snap_origin"],state["snap_axis"])*SNAP_K < env.spec["snap_N"] and not state["cracked"]:
+            return
+        _set_enabled(env,state["snap_path"],False)
+        state.update(snap_path=None,snap=False)
+        env.event("snap_released", tilt_deg=round(tilt,3))
+    if math.hypot(*(position[:2]-h["center_xy"])) >= .035:
+        state["cap_removed"] = True
     # Off the lip: from now on a press can snap it on (again). On the lip it lies up to 3.1 mm off the
     # stem: 1.9 mm of the collar on the stem and 1.2 mm of the cap on the collar.
     if not on_seat(cap,h["center_xy"],h["cap_z"],.004,.002,5.0):
@@ -655,8 +776,8 @@ def update_snap(env, state, h, collar):
             and np.dot(frame[:,2],rotation[:,2]) > math.cos(math.radians(2.4))):
         state["serial"] += 1
         path = ROOT + f"/Mech/Snap{state['serial']}"
-        axial_seat(env.stage,path,"dust_cap",position,Gf.Quatf(*map(float,quat)),env.spec["snap_N"])
-        state["snap"] = True
+        cap_snap(env.stage,path,position,Gf.Quatf(*map(float,quat)))
+        state.update(snap=True,snap_path=path,snap_origin=position.copy(),snap_axis=rotation[:,2].copy())
         state["cap_away"] = False
         env.event("cap_snapped",force_N=round(pressed,1))
 
@@ -665,9 +786,17 @@ def update_hardware(env):
     state = mechanism_state(env)
     h = env.spec["housing"]
     collar = link_pose(env,"collar")
+    state["torque"] = getattr(env,"_nut_impulse",0.) * 30.
+    env._nut_impulse = 0.
+    washer = 30.*sum(np.linalg.norm(v) for v in getattr(env,"_washer_jaws",{}).values())
+    env._washer_jaws = {}
     angle = update_thread(env,state,h,collar)
     update_snap(env,state,h,collar)
-    return {"nut_loosened_deg":angle,"thread":state["thread"],"snap":state["snap"]}
+    press = 30.*sum(np.linalg.norm(v) for v in getattr(env,"_crown_jaws",{}).values())
+    env._crown_jaws = {}
+    return {"cap_press_N":round(press,4),"cap_held_tilt_deg":round(state["cap_peak_deg"],4),"cap_cracked":state["cracked"],
+            "washer_load_N":round(washer,4),"nut_tightening_Nm":round(-env.spec["nut"]["loosen_sign"]*state["torque"],5),
+            "nut_loosened_deg":angle,"thread":state["thread"],"snap":state["snap"]}
 
 
 def extra_state(env):

@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/service-the-wheelchair-caster-privileged"
-description = "Service a recessed caster bearing and reinstall the retaining hardware in its original order."
+description = "Service a recessed caster bearing with a brittle cap and a wave washer, then torque the captive nut and refit the cap."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -19,8 +19,8 @@ simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
 diy = 5
 tool_changes = 10
-stages = ["dust cap off", "nut in dish", "washer out", "worn bearing in bin", "new bearing seated", "washer seated", "nut tight", "cap snapped", "done"]
-hidden_property = ["Thread hand and torque", "Snap and adhesion forces", "Bearing fit and shoulder depth"]
+stages = ["dust cap off", "nut in dish", "washer out", "worn bearing in bin", "new bearing seated", "washer seated", "nut tight", "nut at its torque", "cap snapped", "done"]
+hidden_property = ["Thread hand, static breakaway and running torque", "Snap and adhesion forces", "Bearing fit and shoulder depth"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 1900
 max_prints = 5
