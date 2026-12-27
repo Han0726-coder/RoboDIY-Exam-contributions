@@ -1,0 +1,200 @@
+[
+ {
+  "t": 8.74167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.12,
+  "stopped_by": "force",
+  "lag_mm": 1.02,
+  "held": [],
+  "remaining_mm": 53.41
+ },
+ {
+  "t": 13.475,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_fork",
+  "arm": "right"
+ },
+ {
+  "t": 20.925,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 21.925,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_fork",
+  "name": "fork",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/fork/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 21.925,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_fork",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 26.975,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_fork",
+  "arm": "right"
+ },
+ {
+  "t": 26.975,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.728,
+  "limit": "joint 7 reaches its limit"
+ },
+ {
+  "t": 27.025,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.719,
+  "limit": "joint 7 reaches its limit"
+ },
+ {
+  "t": 36.30834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 40.03,
+  "stopped_by": "force",
+  "lag_mm": 0.9,
+  "held": [],
+  "remaining_mm": 42.7
+ },
+ {
+  "t": 36.69167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 4.35,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 72.02
+ },
+ {
+  "t": 41.99167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.74,
+  "stopped_by": "force",
+  "lag_mm": 0.28,
+  "held": [],
+  "remaining_mm": 1.31
+ },
+ {
+  "t": 42.60834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.01,
+  "stopped_by": "force",
+  "lag_mm": 0.31,
+  "held": [],
+  "remaining_mm": 7.87
+ },
+ {
+  "t": 49.29167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_fork",
+  "to_tool": "D_fork2",
+  "arm": "right"
+ },
+ {
+  "t": 58.89167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 59.89167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_fork2",
+  "name": "fork2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/fork2/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 59.89167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_fork",
+  "to_tool": "D_fork2",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 64.94167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_fork2",
+  "arm": "right"
+ },
+ {
+  "t": 96.14167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 2.07
+ },
+ {
+  "t": 113.82501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.84,
+  "stopped_by": "force",
+  "lag_mm": 0.4,
+  "held": [
+   "cart"
+  ],
+  "remaining_mm": 36.43
+ }
+]

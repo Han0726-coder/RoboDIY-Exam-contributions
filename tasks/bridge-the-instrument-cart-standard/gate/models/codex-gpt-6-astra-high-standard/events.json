@@ -1,0 +1,229 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_bridge",
+  "arm": "right"
+ },
+ {
+  "t": 7.10833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 8.10833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_bridge",
+  "name": "bridge",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/bridge/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.10833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_bridge",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.15833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_bridge",
+  "arm": "right"
+ },
+ {
+  "t": 39.19167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.2
+ },
+ {
+  "t": 61.44167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pusher",
+  "arm": "left"
+ },
+ {
+  "t": 68.79167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 69.79167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pusher",
+  "name": "pusher",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/pusher/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 69.79167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pusher",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 75.20834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pusher",
+  "arm": "left"
+ },
+ {
+  "t": 94.675,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.4,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 34.79
+ },
+ {
+  "t": 101.27501,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.6,
+  "limit": "out of reach"
+ },
+ {
+  "t": 132.54167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pusher",
+  "to_tool": "D_guide",
+  "arm": "left"
+ },
+ {
+  "t": 141.99167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 142.99167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_guide",
+  "name": "guide",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/guide/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 142.99167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pusher",
+  "to_tool": "D_guide",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 148.40834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_guide",
+  "arm": "left"
+ },
+ {
+  "t": 148.40834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "turned the other way round",
+  "seconds": 8.73
+ },
+ {
+  "t": 165.74168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.91,
+  "stopped_by": "force",
+  "lag_mm": 0.26,
+  "held": [],
+  "remaining_mm": 18.4
+ },
+ {
+  "t": 172.12501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.16,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 14.52
+ },
+ {
+  "t": 172.50834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 6.75,
+  "stopped_by": "force",
+  "lag_mm": 0.44,
+  "held": [],
+  "remaining_mm": 4.39
+ }
+]

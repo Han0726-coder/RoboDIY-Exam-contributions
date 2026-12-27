@@ -1,0 +1,291 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_twin_bridge",
+  "arm": "left"
+ },
+ {
+  "t": 7.74167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 8.74167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_twin_bridge",
+  "name": "twin_bridge",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/twin_bridge/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.74167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_twin_bridge",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.15833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_twin_bridge",
+  "arm": "left"
+ },
+ {
+  "t": 34.44167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_low_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 41.20834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 42.20834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_low_pusher",
+  "name": "low_pusher",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/low_pusher/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 42.20834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_low_pusher",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 46.75834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_low_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 51.64167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.3965,
+   -0.5533,
+   1.2
+  ]
+ },
+ {
+  "t": 75.14167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_low_pusher",
+  "to_tool": "D_guide_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 84.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 85.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_guide_pusher",
+  "name": "guide_pusher",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/guide_pusher/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 85.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_low_pusher",
+  "to_tool": "D_guide_pusher",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 90.14167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_guide_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 93.89167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.3819,
+   -0.5765,
+   1.2
+  ]
+ },
+ {
+  "t": 116.44167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.32,
+  "stopped_by": "force",
+  "lag_mm": 0.24,
+  "held": [
+   "cart"
+  ],
+  "remaining_mm": 5.62
+ },
+ {
+  "t": 134.82501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.09,
+  "stopped_by": "force",
+  "lag_mm": 0.06,
+  "held": [
+   "cart"
+  ],
+  "remaining_mm": 15.23
+ },
+ {
+  "t": 141.47501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 13.45,
+  "stopped_by": "force",
+  "lag_mm": 0.82,
+  "held": [
+   "cart"
+  ],
+  "remaining_mm": 16.3
+ },
+ {
+  "t": 146.72501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.62,
+  "stopped_by": "force",
+  "lag_mm": 22.27,
+  "held": [
+   "cart"
+  ],
+  "remaining_mm": 26.18
+ },
+ {
+  "t": 146.72501,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.07
+ },
+ {
+  "t": 150.69167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.03
+ },
+ {
+  "t": 152.34167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.09,
+  "stopped_by": "force",
+  "lag_mm": 10.69,
+  "held": [],
+  "remaining_mm": 16.66
+ },
+ {
+  "t": 154.45834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.09,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 86.09
+ },
+ {
+  "t": 159.45834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 8.17
+ },
+ {
+  "t": 167.69168,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 9.77
+ }
+]

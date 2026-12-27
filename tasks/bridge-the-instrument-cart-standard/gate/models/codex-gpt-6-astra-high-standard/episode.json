@@ -1,0 +1,22 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.75,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 390.175,
+ "n_actions": 77,
+ "n_looks": 24,
+ "prints": 3,
+ "tool_swaps": 3,
+ "wall_s": 743.3,
+ "stages_ok": [
+  "on the bridge",
+  "across the gap",
+  "on green rails"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}
