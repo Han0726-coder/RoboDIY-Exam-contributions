@@ -2,10 +2,15 @@
  "task": "robodiy-exam/beaker-onto-the-hot-plate-privileged",
  "mode": "privileged",
  "public_seed": 11,
- "sim_budget_s": 300.0,
+ "sim_budget_s": 900.0,
+ "max_prints": 5,
  "stages": [
-  "beaker lifted",
-  "beaker on the hot plate",
+  "cover off",
+  "stir bar in the beaker",
+  "beaker in the ring",
+  "lid on",
+  "probe in",
+  "heat set",
   "done"
  ],
  "workspace_bounds": {

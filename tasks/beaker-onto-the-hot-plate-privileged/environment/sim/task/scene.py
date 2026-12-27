@@ -1,19 +1,7 @@
-"""Scene module of the RoboDIY Exam task beaker-onto-the-hot-plate.
-
-Move the beaker of buffer solution from the bench onto the hot plate, keeping it upright.
-
-A lab bench (the lab of the crucible task). On the bench, to the robot's right, stands a two-litre stainless-steel
-beaker, part full of a buffer solution (132 mm across, 185 mm tall; with the solution 1.6-2.2 kg: how full, so how
-heavy, is hidden). Beyond it, to the left, a stirring hot plate (its ceramic top 180 x 180 mm, 110 mm above the bench).
-The beaker is far wider than the stock fingers open (80 mm), smooth and without a handle; tipped more than 10 deg it
-spills.
-
-Coordinates: metres, Z up; bench top z = 0.80, robot base on a riser plate at z = 0.812. Everything the beaker and the
-tools can touch is a real PhysX collider (the bench top; the hot plate's body and top, static; the beaker: one convex
-piece, solid up to its rim, a rigid body); the lab around and the solution are visual only.
-No declared mechanism.
-"""
+"""Heated-stir setup on a chemistry bench. Task parts are dynamic compound colliders."""
 import math
+from collections import deque
+from statistics import median
 
 import numpy as np
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema
@@ -22,22 +10,23 @@ from robodiy_sim import author as S          # USD authoring helpers, the tool s
 
 TASK_ID = "beaker-onto-the-hot-plate"
 TITLE = "Beaker onto the hot plate"
-GOAL = "Move the beaker of buffer solution from the bench onto the hot plate, keeping it upright."
-LEVEL = "medium"
+GOAL = "Set up a heated stir and switch on the plate."
+LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 115000
 FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · the solution is visual; tipped over 10° the beaker counts as spilled"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Hidden: how full (how heavy) the beaker is."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: fill mass, retention, storage depth, selector spring and turning direction."
 BENCH_Z = 0.80
 BT = BENCH_Z
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((1.10, -0.95, 1.45), (0.46, -0.02, 0.95), 28.0)
 PIP_OFF = (0.12, -0.16, 0.12)
 PIP_FOCAL = 35.0
-PARTS = {"beaker": ROOT + "/Beaker"}
-SEALABLE = {"beaker": False}
-DECLARED_JOINTS = []                          # no declared mechanism
+PARTS = {n: ROOT + "/" + n.capitalize() for n in ("beaker", "cover", "bar", "lid", "probe", "knob")}
+SEALABLE = {n: n in ("lid", "cover") for n in PARTS}
+MECH = ROOT + "/Mech/"
+DECLARED_JOINTS = [MECH + n for n in ("Film", "Magnet", "ProbeClip", "Selector")]
 HDRI = S.SKIES + "/Indoor/surgery_4k.hdr"
 FAST_CONTACTS = True
 
@@ -47,7 +36,6 @@ MASS = (1.6, 2.2)                             # hidden: with the solution
 BK_MU = 0.45
 HP = (0.180, 0.180, 0.110)                    # the hot plate: its top's x, y, its top above the bench
 SPILL = 10.0
-ON_TOL = {"r_mm": 30.0, "z_mm": 2.0, "tilt_deg": 3.0}
 
 
 def _rot(yaw_deg, x, y):
@@ -71,6 +59,14 @@ def make_spec(seed, variant=None):
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["beaker.mass_kg (how full, so how heavy, the beaker is)"],
     }
+    spec.update(mat=[.18+j(.008), .25+j(.008)], store=[.28+j(.01), -.31+j(.01)],
+                lid_park=[.635+j(.008), -.065+j(.008)], stand=[hx-.205, hy+.125],
+                beaker_yaw=149+j(7)+float(rng.choice([-1, 1]))*float(rng.uniform(26,48)),
+                lid_yaw=149+j(35), depth=float(rng.uniform(.08,.095)),
+                magnet=float(rng.uniform(3,6)), film=float(rng.uniform(8,14)), clip=float(rng.uniform(3,6)),
+                spring=float(rng.uniform(6,10)), hand=int(rng.choice([-1,1])),
+                angle=float(rng.uniform(90,200)), start=j(25), bar_yaw=j(75))
+    spec["hidden"] += ["depth", "magnet", "film", "clip", "spring", "hand"]
     return spec
 
 
@@ -163,62 +159,215 @@ def _hull(A, path, pts, look=None, pm=None, offset=0.0003):
     return A.hull(path, np.asarray(pts, float), look)
 
 
-def _shell(A, path, prof, n, pm=None, look=None, offset=0.0003, cx=0.0, cy=0.0):
-    """A ring of sectors of a shell of revolution about (cx, cy): prof = [(r_in, r_out, z), ...] from bottom to top; one
-    convex piece per sector and profile step. Collider pieces have their inner chords pushed out to clear r_in."""
-    c = 1.0 / math.cos(math.pi / n)
-    for k in range(n):
-        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
-        for m in range(len(prof) - 1):
-            pts = []
-            for (ri, ro, z) in (prof[m], prof[m + 1]):
-                for a in (a0, a1):
-                    for r in ((ri * c if pm is not None else ri), ro):
-                        pts.append([cx + r * math.cos(a), cy + r * math.sin(a), z])
-            _hull(A, path + f"{k:02d}_{m}", pts, look=look, pm=pm, offset=offset)
-
-
 def _box(lo, hi):
     return [[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
 
 
 def add_task(A, spec):
-    """The hot plate (static: its body and its ceramic top), the beaker (a rigid body: one convex piece, its look a
-    steel shell with the solution in it, filled to match its hidden mass)."""
+    """Build the housing, ceramic top and filled hollow beaker."""
     h = spec["hot_plate"]; hx, hy = h["center_xy"]; PH = ROOT + "/HotPlate"
     body = A.mat("HotPlateBody", (.88, .89, .90), .4); ceramic = A.mat("CeramicTop", (.92, .92, .90), .2)
-    knob = A.mat("KnobBlack", (.05, .05, .06), .5); led = A.mat("HotLed", (.8, .2, .1), .3, 0, emissive=(3.0, 0.5, 0.2))
     X, Y, Z = HP
     lo, hi = (hx - X / 2 - 0.045, hy - Y / 2 - 0.01, BT), (hx + X / 2 + 0.01, hy + Y / 2 + 0.01, BT + Z - 0.006)
     _hull(A, PH + "/BodyCol", _box(lo, hi), pm=A.pmat("hot_plate", .5, .45)); _hull(A, PH + "/Body", _box(lo, hi), body)
     tlo, thi = (hx - X / 2, hy - Y / 2, BT + Z - 0.006), (hx + X / 2, hy + Y / 2, BT + Z)
     _hull(A, PH + "/TopCol", _box(tlo, thi), pm=A.pmat("ceramic", .45, .4)); _hull(A, PH + "/Top", _box(tlo, thi), ceramic)
-    for k, dy in enumerate((-0.05, 0.05)):
-        A.box(PH + f"/Knob{k}", (hx - X / 2 - 0.051, hy + dy, BT + 0.045), (0.012, 0.026, 0.026), knob, .006)
-    A.box(PH + "/Led", (hx - X / 2 - 0.0455, hy, BT + 0.08), (0.002, 0.008, 0.004), led, .0005)
     # the beaker: a rigid body, its frame at its bottom's middle
     b = spec["beaker"]; PB = PARTS["beaker"]; m = float(b["mass_kg"])
     fill = 0.006 + (m - BK_STEEL) / 12.67
-    bp = S._rigid(A, PB, tuple(float(v) for v in b["pos"]), 0.0, m)
+    bp = S._rigid(A, PB, tuple(float(v) for v in b["pos"]), spec["beaker_yaw"], m)
     UsdPhysics.MassAPI(bp).CreateCenterOfMassAttr(Gf.Vec3f(0.0, 0.0, fill * 0.5))
     Ixx = m * (3 * BK_R ** 2 + fill ** 2) / 12; Izz = m * BK_R ** 2 / 2
     UsdPhysics.MassAPI(bp).CreateDiagonalInertiaAttr(Gf.Vec3f(Ixx, Ixx, Izz))
-    _hull(A, PB + "/Col", _prism(_poly(BK_R, 32), 0.0, BK_H), pm=A.pmat("beaker_steel", BK_MU, BK_MU - 0.05), offset=0.0004)
+    bpm = A.pmat("beaker_steel", BK_MU, BK_MU - .05)
+    _hull(A, PB + "/BaseCol", _prism(_poly(BK_R, 48), 0, .003), pm=bpm)
     steel = A.mat("BeakerSteel", (.76, .77, .79), .22, .9); sol = A.mat("BufferSolution", (.62, .80, .86), .05)
     mark = A.mat("Graduation", (.30, .31, .33), .5, .6)
-    _shell(A, PB + "/Wall", [(BK_R - 0.0015, BK_R, 0.003), (BK_R - 0.0015, BK_R, BK_H)], 48, look=steel)
-    _hull(A, PB + "/Bottom", _prism(_poly(BK_R, 48), 0.0, 0.003), steel)
-    _shell(A, PB + "/Lip", [(BK_R - 0.0015, BK_R + BK_LIP, BK_H - 0.004), (BK_R - 0.0015, BK_R + BK_LIP, BK_H)], 48, look=steel)
+    # Split the rim at the notch. The shell below it is continuous.
+    ring(A, PB + "/Wall", (0,0), BK_R-.002, BK_R, .003, BK_H-.006, steel, bpm, 48)
+    ring(A, PB + "/Rim", (0,0), BK_R-.002, BK_R+BK_LIP, BK_H-.006, BK_H, steel, bpm, 48, skip=0)
+    A.box(PB+"/NotchIndex",(BK_R,0,BK_H-.012),(.0005,.004,.009),A.mat("IndexBlue",(.08,.2,.65)),.0001)
+    _hull(A, PB + "/Bottom", _prism(_poly(BK_R, 48), 0, .003), steel)
     A.prism(PB + "/Solution", (0.0, 0.0, (fill + 0.003) / 2), BK_R - 0.002, fill - 0.003, sol, 48)
     for k in range(5):                                     # pressed graduation marks (visual)
         z = 0.04 + 0.03 * k
         A.box(PB + f"/Mark{k}", (0.0, -(BK_R + 0.0002), z), (0.018 if k % 2 else 0.010, 0.0005, 0.0012), mark, .0001)
     PhysxSchema.PhysxRigidBodyAPI(A.stage.GetPrimAtPath(PB)).CreateAngularDampingAttr(1.0)
-    return {"hot_plate": PH, "beaker": PB}
+    add_stir_parts(A, spec)
+    return dict(PARTS)
 
 
-def post_build(H, spec):
-    return {}
+def solid(A, path, pts, look, material):
+    mesh = A.hull(path, pts, look)
+    A.make_collider(mesh, material, .00015)
+
+
+def disk(A, path, xy, radius, bottom, top, look, material):
+    solid(A, path, _prism(_poly(radius, 48), bottom, top, *xy), look, material)
+
+
+def ring(A, path, xy, inner, outer, bottom, top, look, material, n=32, skip=None):
+    """The apothem of the inner polygon is the usable radius."""
+    cx, cy = xy
+    for i in range(n):
+        if i == skip:
+            continue
+        pts = []
+        for a in ((2*i-1)*math.pi/n, (2*i+1)*math.pi/n):
+            for r in (inner/math.cos(math.pi/n), outer):
+                pts += [[cx+r*math.cos(a), cy+r*math.sin(a), z] for z in (bottom, top)]
+        solid(A, path + f"/S{i}", pts, look, material)
+
+
+def selector_pos(sp):
+    x,y = sp["hot_plate"]["center_xy"]
+    return [x-.114,y-.035,BT+HP[2]+.012]
+
+
+def origin(sp, name):
+    x,y = sp["hot_plate"]["center_xy"]
+    return {"cover": [x,y,BT+HP[2]+.004], "bar": [*sp["store"],BT+.100-sp["depth"]],
+            "probe": [*sp["stand"],BT+.011], "knob": selector_pos(sp)}[name]
+
+
+def add_stir_parts(A, sp):
+    steel = A.mat("BrushedMetal", (.59,.65,.68), .3,.8)
+    blue = A.mat("BlueEnamel", (.08,.25,.39), .45)
+    red = A.mat("HeatMark", (.93,.06,.025), .4)
+    white = A.mat("PTFE", (.93,.94,.86), .4)
+    glass = A.mat("Borosilicate", (.54,.8,.84), .18, opacity=.68)
+    black = A.mat("SelectorBlack", (.055,.06,.065), .45)
+    dark = A.mat("DarkMat", (.11,.25,.20), .8)
+    pm = A.pmat("parts_metal", .52,.48)
+    gp = A.pmat("glass", .48,.4)
+    def box(path, lo, hi, look, mat=pm):
+        solid(A,path,_box(lo,hi),look,mat)
+    x,y,z = origin(sp,"cover")
+    ring(A, ROOT+"/CenterRing", (x,y), BK_R+.0015,.072,z-.004,z,steel,pm,48)
+    # Cover and stationary rim surround the centring ring.
+    C = PARTS["cover"]
+    S._rigid(A,C,(x,y,z),0,.13)
+    disk(A,C+"/Sheet",(0,0),.082,0,.002,steel,pm)
+    box(C+"/PaperLabel",(-.021,-.017,.002),(.021,.017,.0023),white)
+    ring(A,ROOT+"/CoverRim",(x,y),.083,.088,z-.004,z+.002,blue,pm,48)
+    mx,my=sp["mat"]
+    box(ROOT+"/ParkingMat",(mx-.092,my-.092,BT),(mx+.092,my+.092,BT+.002),dark)
+    x,y,bottom=origin(sp,"bar")
+    disk(A,ROOT+"/Store/Base",(x,y),.020,BT,bottom,blue,pm)
+    ring(A,ROOT+"/Store/Wall",(x,y),.014,.018,bottom,BT+.100,blue,pm)
+    B=PARTS["bar"]
+    S._rigid(A,B,(x,y,bottom),sp["bar_yaw"],.008)
+    pts=[]
+    for u,r in ((-.01325,.0022),(-.0105,.004),(.0105,.004),(.01325,.0022)):
+        pts += [[u,v,.004+w] for v,w in _poly(r,16)]
+    solid(A,B+"/Rod",pts,white,A.pmat("ptfe",.65,.55))
+    # A radially meshed disk around an eccentric through-hole. Local +x marks the tongue.
+    L=PARTS["lid"]
+    lx,ly=sp["lid_park"]
+    disk(A,ROOT+"/LidRest",(lx,ly),.057,BT,BT+.009,blue,pm)
+    S._rigid(A,L,(lx,ly,BT+.009),sp["lid_yaw"],.09)
+    for i in range(48):
+        pts=[]
+        for a in (2*i*math.pi/48,2*(i+1)*math.pi/48):
+            c,s=math.cos(a),math.sin(a)
+            extent=-.031*c+math.sqrt(.068**2-(.031*s)**2)
+            for r in (.0035/math.cos(math.pi/48),extent):
+                pts += [[.031+r*c,r*s,zz] for zz in (0,.003)]
+        solid(A,L+f"/Glass{i}",pts,glass,gp)
+    # A low annular pilot registers the lid inside the beaker mouth.
+    ring(A,L+"/Pilot",(0,0),.0615,.06335,-.0028,0,glass,gp,32)
+    box(L+"/Tongue",(.063,-.001,-.004),(.068,.001,.001),blue,gp)
+    x,y,z=origin(sp,"probe")
+    disk(A,ROOT+"/ProbeStand/Base",(x,y),.021,BT,z,blue,pm)
+    ring(A,ROOT+"/ProbeStand/Tube",(x,y),.0035,.0075,z,z+.094,steel,pm)
+    P=PARTS["probe"]
+    S._rigid(A,P,(x,y,z),0,.018)
+    disk(A,P+"/Glass",(0,0),.002,0,.140,glass,gp)
+    # Ground glass lead-in centres the shaft as the shoulder comes to rest.
+    lead=[[u,v,h] for r,h in ((.002,.1175),(.00335,.120)) for u,v in _poly(r,32)]
+    solid(A,P+"/CollarBevel",lead,glass,gp)
+    disk(A,P+"/Collar",(0,0),.006,.120,.123,white,gp)
+    disk(A,P+"/Head",(0,0),.0055,.136,.140,blue,gp)
+    # A two-sided slot through the upper layer of the low knob.
+    K=PARTS["knob"]
+    x,y,z=selector_pos(sp)
+    S._rigid(A,K,(x,y,z),sp["start"],.040)
+    disk(A,K+"/Rotor",(0,0),.011,-.008,-.003,black,pm)
+    for sign in (-1,1):
+        y0,y1=(.0014,.0105) if sign>0 else (-.0105,-.0014)
+        pts=[(u,v,zz) for u,v in _poly(.011,64) if y0<=v<=y1 for zz in (-.003,0)]
+        pts += [(u,sign*.0014,zz) for u in (-.0108,.0108) for zz in (-.003,0)]
+        solid(A,K+("/North" if sign>0 else "/South"),pts,black,pm)
+    A.box(K+"/Index",(.008,0,-.0028),(.003,.0018,.0003),white,.00005)
+    ring(A,ROOT+"/Dial/Bezel",(x,y),.0118,.021,z-.017,z+.0004,steel,pm)
+    dx,dy=_rot(sp["start"]+sp["hand"]*sp["angle"],.016,0)
+    A.prism(ROOT+"/Dial/Target",(x+dx,y+dy,z+.0007),.0018,.0006,red,16)
+    A.prism(ROOT+"/Dial/LampOff",(x-.018,y+.029,z-.009),.005,.003,black,20)
+    A.prism(ROOT+"/Dial/LampOn",(x-.018,y+.029,z-.007),.005,.002,
+                 A.mat("LitAmber",(.9,.45,.03),.3,0,emissive=(4.,1.6,.1)),20)
+    UsdGeom.Imageable(A.stage.GetPrimAtPath(ROOT+"/Dial/LampOn")).MakeInvisible()
+    # These visible fracture marks are authored without collision.
+    crack=A.mat("CrackedEdge",(.17,.045,.015),.65)
+    for path,xyz,size in (
+        (ROOT+"/HotPlate/Crack",(sp["hot_plate"]["center_xy"][0]+.079,sp["hot_plate"]["center_xy"][1],BT+HP[2]+.0003),(.002,.082,.0005)),
+        (L+"/Crack",(0,0,.0032),(.080,.0015,.0004)),
+        (P+"/Crack",(0,0,.1402),(.009,.001,.0004)),
+        (K+"/Crack",(0,.005,.0002),(.013,.0015,.0004))):
+        A.box(path,xyz,size,crack,.00005)
+        UsdGeom.Imageable(A.stage.GetPrimAtPath(path)).MakeInvisible()
+
+
+def post_build(H, sp):
+    stage=H["stage"]
+    UsdGeom.Scope.Define(stage, ROOT+"/Mech")
+    for name, joint, force in (("cover","Film","film"),("bar","Magnet","magnet"),("probe","ProbeClip","clip")):
+        j=UsdPhysics.PrismaticJoint.Define(stage,MECH+joint)
+        j.GetBody1Rel().SetTargets([Sdf.Path(PARTS[name])])
+        j.CreateAxisAttr("Z")
+        j.CreateLocalPos0Attr(Gf.Vec3f(*origin(sp,name)))
+        if name=="bar":
+            a=math.radians(sp["bar_yaw"])/2
+            j.CreateLocalRot0Attr(Gf.Quatf(math.cos(a),0.,0.,math.sin(a)))
+        j.CreateLowerLimitAttr(0.)
+        j.CreateUpperLimitAttr(.02)
+        j.CreateJointEnabledAttr(True)
+        j.CreateExcludeFromArticulationAttr(True)
+        # A capped downward traction models the film or retainer. Pressure into
+        # the seat cannot break a tensile bond. Clear the guide after initial lift.
+        d=UsdPhysics.DriveAPI.Apply(j.GetPrim(),"linear")
+        d.CreateTypeAttr("force")
+        d.CreateStiffnessAttr(0.)
+        d.CreateDampingAttr(10000.)
+        d.CreateTargetVelocityAttr(-.05)
+        d.CreateMaxForceAttr(float(sp[force]))
+    # Offset the twist frame to keep the complete 210 degree arc inside +/-180.
+    j=UsdPhysics.Joint.Define(stage,MECH+"Selector")
+    j.GetBody1Rel().SetTargets([Sdf.Path(PARTS["knob"])])
+    j.CreateLocalPos0Attr(Gf.Vec3f(*selector_pos(sp)))
+    direction=sp["hand"]
+    qaxis=Gf.Quatf(math.cos(math.pi/4),0.,-math.sin(math.pi/4),0.)
+    az=math.radians(sp["start"]+direction*105)/2
+    j.CreateLocalRot0Attr(Gf.Quatf(math.cos(az),0.,0.,math.sin(az))*qaxis)
+    j.CreateLocalRot1Attr(qaxis)
+    prim=j.GetPrim()
+    for axis,lo,hi in (("transY",1,-1),("transZ",1,-1),("rotY",1,-1),("rotZ",1,-1),
+                       ("transX",-.003,0),("rotX",-105,105)):
+        lim=UsdPhysics.LimitAPI.Apply(prim,axis)
+        lim.CreateLowAttr(lo)
+        lim.CreateHighAttr(hi)
+        if axis=="rotX":
+            stop=(sp["angle"]-105)*direction
+            (lim.GetHighAttr() if direction>0 else lim.GetLowAttr()).Set(float(stop))
+    for axis,k,damp,force in (("transX",(sp["spring"]+.040*9.81)/.008,16.,100.),
+                              ("rotX",0.,10000.,1000.)):
+        drive=UsdPhysics.DriveAPI.Apply(prim,axis)
+        drive.CreateTypeAttr("force")
+        drive.CreateStiffnessAttr(k)
+        drive.CreateDampingAttr(damp)
+        drive.CreateTargetPositionAttr(.006 if axis=="transX" else 0.)
+        drive.CreateTargetVelocityAttr(0.)
+        drive.CreateMaxForceAttr(force)
+    return {"mechanisms":DECLARED_JOINTS}
 
 
 def add_lights(A, spec):
@@ -229,6 +378,7 @@ def add_lights(A, spec):
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
 def name_of(p):
+    if "/HotPlate/Top" in p or "/CenterRing" in p: return "ceramic"
     if "/HotPlate" in p: return "hot plate"
     if "/Bench/" in p: return "bench"
     return None
@@ -244,45 +394,185 @@ def _R(q):
 
 
 def bk_geom(spec, st):
-    """The beaker: its bottom's middle, its tilt (deg), its bottom's distance from the hot plate's centre (m), its
-    bottom above the hot plate's top (m), its lowest point (z)."""
-    c = np.asarray(st["pos"], float); R = _R(st["quat_wxyz"])
-    tilt = math.degrees(math.acos(max(-1.0, min(1.0, float(R[2, 2])))))
+    c = np.asarray(st["pos"], float)
+    axis = _R(st["quat_wxyz"])[:, 2]
+    tilt = math.degrees(math.acos(float(np.clip(axis[2], -1., 1.))))
     h = spec["hot_plate"]
-    rim = [c + R @ np.array([BK_R * math.cos(a), BK_R * math.sin(a), 0.0]) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
-    return {"c": c, "tilt": tilt, "plate_r": float(math.hypot(c[0] - h["center_xy"][0], c[1] - h["center_xy"][1])),
-            "above_plate": float(c[2] - h["top_z"]), "low": float(min(p[2] for p in rim)), "lifted": float(c[2] - spec["beaker"]["pos"][2])}
+    return {"tilt": tilt, "plate_r": float(np.linalg.norm(c[:2] - h["center_xy"])),
+            "above_plate": float(c[2] - h["top_z"])}
+
+
+def angle(q):
+    R=_R(q)
+    return math.degrees(math.atan2(R[1,0],R[0,0]))
+
+
+def wrap(a):
+    return (a+180.)%360.-180.
+
+
+def on_contact_wants(a,b):
+    return any(n in PARTS for n in (a,b)) and any(n.startswith(("tool:","robot:")) for n in (a,b))
+
+
+def on_contact(env,a,b,points,friction=()):
+    # The platform groups a pair of fingertips under one tool name. Keep the
+    # two sides separate before adding their loads so that a pinch cannot cancel.
+    if env.tool!="T00" and env.printed.get(env.tool,{}).get("mount")!="finger_pair":
+        return
+    key=(a,b)
+    if not hasattr(env,"_jaw_impulses"):
+        env._jaw_impulses={}
+    sums=env._jaw_impulses.setdefault(key,np.zeros((2,3)))
+    if env.trace:
+        last=env.trace[-1]
+        axis=_R(last["hand_quat"])[:,1]
+        center=np.asarray(last["hand_pos"])
+    else:
+        center,q=env.hand_pose()
+        axis=_R(q)[:,1]
+    loc=np.mean([p for p,_ in points],axis=0)
+    side=int((loc-center)@axis>0)
+    impulse=np.sum([v for _,v in points],axis=0)
+    # Contact reports can list the workpiece as either collider. Within
+    # a jaw orient subsequent vectors consistently before accumulating.
+    if impulse@sums[side]<0:
+        impulse=-impulse
+    sums[side]+=impulse
+
+
+def measured_loads(env):
+    touches={}
+    direct_lid=0.
+    direct_knob=0.
+    direct_side=0.
+    direct_down=0.
+    result=dict(ceramic=0.,lid=0.,probe_side=0.,probe_down=0.,knob=0.)
+    jaws=getattr(env,"_jaw_impulses",{})
+    for key,pair in env.contact_tick.items():
+        a,b=key.split("|")
+        f=np.asarray(pair["net"],float)/8.  # vector on the alphabetically first body
+        split=jaws.get((a,b))
+        forces=np.array([f]) if split is None or not np.all(np.linalg.norm(split,axis=1)>0) else split*(240./8.)
+        # on_contact supplies impulse on collider 0, regardless of its sorted
+        # name. Magnitudes above are sign-independent; use recorded signed f for axial load.
+        norm=sum(np.linalg.norm(v) for v in forces)
+        if "ceramic" in (a,b):
+            result["ceramic"]+=max(0.,(-1 if a=="ceramic" else 1)*f[2])
+        direct=any(n.startswith(("tool:","robot:")) for n in (a,b))
+        if direct:
+            target=b if a.startswith(("tool:","robot:")) else a
+            if target in PARTS:
+                touches[target]=touches.get(target,0.)+norm
+        if "lid" in (a,b):
+            result["lid"]=max(result["lid"],norm)
+            if direct: direct_lid+=norm
+        if "knob" in (a,b):
+            result["knob"]=max(result["knob"],norm)
+            if direct: direct_knob+=norm
+        if "probe" in (a,b):
+            side=sum(np.linalg.norm(v[:2]) for v in forces)
+            down=max(0.,(-1 if a=="probe" else 1)*f[2])
+            result["probe_side"]=max(result["probe_side"],side)
+            result["probe_down"]=max(result["probe_down"],down)
+            if direct:
+                direct_side+=side
+                direct_down+=down
+    for k,v in (("lid",direct_lid),("knob",direct_knob),("probe_side",direct_side),("probe_down",direct_down)):
+        result[k]=max(result[k],v)
+    env._jaw_impulses={}
+    return result,touches
+
+
+STAGES=("cover off","stir bar in the beaker","beaker in the ring","lid on","probe in","heat set")
 
 
 def extra_state(env):
-    """30 Hz: bk_lifted (latched: it rose 10 mm), bk_tilt_deg, bk_tilt_max_deg, spilled (latched: tipped beyond 10 deg),
-    bk_plate_r_mm (its bottom's middle from the hot plate's centre), bk_above_plate_mm, bk_low_z. Events: beaker_lifted,
-    beaker_spilled, beaker_on_plate."""
-    st = getattr(env, "_bk", None)
-    if st is None:
-        st = env._bk = {"lifted": False, "tmax": 0.0, "spilled": False, "on": False}
-    g = bk_geom(env.spec, env.part_state("beaker"))
-    st["tmax"] = max(st["tmax"], g["tilt"])
-    if not st["lifted"] and g["lifted"] > 0.010:
-        st["lifted"] = True
-        env.event("beaker_lifted", label="the beaker is off the bench")
-    if not st["spilled"] and g["tilt"] > SPILL:
-        st["spilled"] = True
-        env.event("beaker_spilled", tilt_deg=round(g["tilt"], 1), label="the beaker tipped: the solution spills")
-    on = g["plate_r"] * 1000 <= ON_TOL["r_mm"] and abs(g["above_plate"]) * 1000 <= ON_TOL["z_mm"] and g["tilt"] <= ON_TOL["tilt_deg"]
-    if not st["on"] and on:
-        st["on"] = True
-        env.event("beaker_on_plate", label="the beaker stands on the hot plate")
-    return {"bk_lifted": bool(st["lifted"]), "bk_tilt_deg": round(g["tilt"], 2), "bk_tilt_max_deg": round(st["tmax"], 2),
-            "spilled": bool(st["spilled"]), "bk_plate_r_mm": round(1000 * g["plate_r"], 2), "bk_above_plate_mm": round(1000 * g["above_plate"], 2),
-            "bk_low_z": round(g["low"], 5)}
+    sp=env.spec
+    if not hasattr(env,"_stir"):
+        env._stir=dict(window=deque(maxlen=3),peaks={},broken=set(),stages=0,pressed=False,
+                       released=set(),previous=[False]*6,tracking=False,high=0.,lamp=False,tilt_max=0.)
+    st=env._stir
+    parts={n:env.part_state(n) for n in PARTS}
+    p={n:np.array(v["pos"]) for n,v in parts.items()}
+    R={n:_R(v["quat_wxyz"]) for n,v in parts.items()}
+    for name,joint in (("cover","Film"),("bar","Magnet"),("probe","ProbeClip")):
+        if name not in st["released"] and p[name][2]>origin(sp,name)[2]+.0008:
+            UsdPhysics.Joint(env.stage.GetPrimAtPath(MECH+joint)).GetJointEnabledAttr().Set(False)
+            st["released"].add(name)
+            env.event("retainer_released",part=name)
+    byaw=angle(parts["beaker"]["quat_wxyz"])
+    lyaw=angle(parts["lid"]["quat_wxyz"])
+    kyaw=angle(parts["knob"]["quat_wxyz"])
+    g=bk_geom(sp,parts["beaker"])
+    st["tilt_max"]=max(st["tilt_max"],g["tilt"])
+    load,touches=measured_loads(env)
+    st["window"].append(load)
+    limits=dict(ceramic=sp["beaker"]["mass_kg"]*9.81+30,lid=15.,probe_side=6.,probe_down=12.,knob=35.)
+    if len(st["window"])==3:
+        for n,limit in limits.items():
+            value=median(x[n] for x in st["window"])
+            st["peaks"][n]=max(st["peaks"].get(n,0.),value)
+            if value>limit and n not in st["broken"]:
+                st["broken"].add(n)
+                parent=ROOT+"/HotPlate" if n=="ceramic" else PARTS["probe" if n.startswith("probe_") else n]
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(parent+"/Crack")).MakeVisible()
+                env.event("overload",part=n,load_N=round(value,2))
+    # The bar's two endpoints must both be below the rim and inside the wall.
+    ends=[R["beaker"].T@(p["bar"]+R["bar"]@[u,0,.004]-p["beaker"]) for u in (-.01325,.01325)]
+    bar_in=all(np.linalg.norm(e[:2])<=BK_R-.002 and .001<=e[2]<=BK_H-.004 for e in ends)
+    dx,dy=np.array(sp["stand"])-sp["hot_plate"]["center_xy"]
+    target=math.degrees(math.atan2(dy,dx))
+    notch=abs(wrap(byaw-target))
+    cover=p["cover"]
+    parked=(np.linalg.norm(cover[:2]-sp["mat"])<=.009 and abs(cover[2]-(BT+.002))<=.002
+            and R["cover"][2,2]>=math.cos(math.radians(3)))
+    seat=(g["plate_r"]<=.0015 and abs(g["above_plate"])<=.002 and g["tilt"]<=3. and notch<=6.)
+    lid_local=R["beaker"].T@(p["lid"]-p["beaker"])
+    tongue=abs(wrap(lyaw-byaw))
+    lid_fit=(np.linalg.norm(lid_local[:2])<=.002 and abs(lid_local[2]-BK_H)<=.0015 and
+             R["lid"][:,2]@R["beaker"][:,2]>=math.cos(math.radians(2)) and tongue<=3.)
+    collar=p["probe"]+R["probe"]@[0,0,.120]
+    collar_offset=R["lid"].T@(collar-p["lid"])-[.031,0,.003]
+    probe_fit=(np.linalg.norm(collar_offset[:2])<=.0015 and abs(collar_offset[2])<=.001 and
+               R["probe"][:,2]@R["lid"][:,2]>=math.cos(math.radians(3.)))
+    depth=selector_pos(sp)[2]-p["knob"][2]
+    turn=(sp["hand"]*(kyaw-sp["start"])+5)%360-5
+    prim=env.stage.GetPrimAtPath(MECH+"Selector")
+    pressed=depth>=.0020
+    if pressed!=st["pressed"]:
+        UsdPhysics.DriveAPI(prim,"rotX").GetMaxForceAttr().Set(.012 if pressed else 1000.)
+    # The pawl retains progress. The end stop is the visible red index.
+    if pressed and turn>st["high"]+1.:
+        st["high"]=min(turn,sp["angle"])
+        limit=UsdPhysics.LimitAPI(prim,"rotX")
+        trailing=(st["high"]-1.-105)*sp["hand"]
+        (limit.GetLowAttr() if sp["hand"]>0 else limit.GetHighAttr()).Set(float(trailing))
+    ready=[parked,bar_in,seat,lid_fit,probe_fit]
+    if pressed and all(ready) and st["stages"]>=5:
+        st["tracking"]=True
+    aligned=abs(wrap(kyaw-sp["start"]-sp["hand"]*sp["angle"]))<=6
+    healthy=not st["broken"] and st["tilt_max"]<=SPILL
+    lamp=bool(st["tracking"] and all(ready) and aligned and depth<.0005 and healthy)
+    if lamp!=st["lamp"]:
+        vis=UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT+"/Dial/LampOn"))
+        (vis.MakeVisible if lamp else vis.MakeInvisible)()
+    st["lamp"],st["pressed"]=lamp,pressed
+    states=[bool(v) for v in [*ready,lamp]]
+    if st["stages"]<6 and all(states[:st["stages"]+1]) and not st["previous"][st["stages"]]:
+        env.event("setup_stage",label=STAGES[st["stages"]])
+        st["stages"]+=1
+    st["previous"]=states
+    return dict(robot_touch_N=touches,setup=states,stage_count=st["stages"],lamp=lamp,damage=sorted(st["broken"]),
+                loads_N={k:round(v,3) for k,v in load.items()},max_median_N={k:round(v,3) for k,v in st["peaks"].items()},
+                bk_tilt_deg=g["tilt"],bk_tilt_max_deg=st["tilt_max"],spilled=st["tilt_max"]>SPILL,
+                bk_plate_r_mm=g["plate_r"]*1000,bk_above_plate_mm=g["above_plate"]*1000,
+                notch_error_deg=notch,tongue_error_deg=tongue,collar_offset_mm=(1000*collar_offset).tolist(),
+                knob_down_mm=depth*1000,knob_turn_deg=turn)
 
 
 def audit_extra(env):
-    st = getattr(env, "_bk", None) or {}
-    return {"beaker_tilt_max_deg": round(st.get("tmax", 0.0), 2),
-            "note": "no declared mechanism: the beaker (steel and solution, its mass hidden) is a free rigid body; the solution "
-                    "is visual, and a tilt over 10 deg counts as spilled. The hot plate is static. No pose writes to parts."}
+    return {"mechanisms":DECLARED_JOINTS}
 
 
 def hud(env):
@@ -304,6 +594,16 @@ def privileged_observation(env):
     fx = {"hot_plate": {"center_xy": h["center_xy"], "top_z": h["top_z"], "top_size_m": list(HP[:2])},
           "worktop_z": BT, "robot_base_xyz": sp["robot_base"],
           "tool_station_center_xy": sp["station"]["center_xy"], "tool_station_top_z": sp["station"]["top_z"]}
+    for n in ("cover","lid","probe","knob","bar"):
+        part=env.part_state(n)
+        if n=="bar" and part["pos"][2]<BT+.100 and np.linalg.norm(np.array(part["pos"][:2])-sp["store"])<.019:
+            objs[n]={"in_store":True,"axis_yaw_deg":angle(part["quat_wxyz"])}
+        else:
+            objs[n]={k:np.asarray(part[k]).tolist() for k in ("pos","quat_wxyz")}
+    fx.update(mat=[*sp["mat"],BT+.002],store_top=[*sp["store"],BT+.100],
+              stand_xy=sp["stand"],selector_rest=selector_pos(sp),
+              red_mark_deg=(sp["start"]+sp["hand"]*sp["angle"])%360,
+              probe_collar_m=.120,probe_head_m=.136,lid_thickness_m=.003,lid_hole_x_m=.031)
     return {"objects": objs, "fixtures": fx}
 
 
@@ -317,7 +617,7 @@ def public_inventory(open_set=True):
          "payload_kg": 3.0,
          "notes": "default end effector at episode start; the jaw drive pushes with up to its force limit in either direction (closing or opening)"},
         {"id": "printer", "form": "3D printer at the tool station: request_tool('D:<name>') prints your design designs/<name>/ "
-                                  "(once per design, 60 s charged to the episode clock, at most 3 prints per episode) and mounts it",
+                                  "(once per design, 60 s charged to the episode clock, at most 5 prints per episode) and mounts it",
          "spec": "see printer.md (mounts finger_pair / flange_tool, materials PA12 / TPU95A, checks, frames)"},
     ]
 
@@ -333,6 +633,8 @@ def CAMERAS(spec):
     added by the platform."""
     return {
         "overview": MAIN_CAM,
+        "storage": ((.280,-.309,BT+.44),(.280,-.310,BT+.035),45.0),
+        "assembly": ((.52,.179,BT+.70),(.52,.18,BT+.14),48.0),
         "beaker": ((0.72, -0.52, BT + 0.30), (0.44, -0.20, BT + 0.10), 30.0),
         "hot_plate": ((0.78, -0.08, BT + 0.45), (0.52, 0.18, BT + 0.15), 30.0),
     }

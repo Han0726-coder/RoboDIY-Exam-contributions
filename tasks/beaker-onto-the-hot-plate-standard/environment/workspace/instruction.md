@@ -6,34 +6,20 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Move the beaker of buffer solution from the bench onto the hot plate, keeping it upright.
+Set up a heated stir and switch on the plate. Complete the following steps in order. Each new step must take place with the preceding setup still in place. If something was fitted early, remove and refit it when its turn comes.
 
-The robot stands on a riser plate at an epoxy lab bench (Isaac Sim 5.1, PhysX: real contacts, gravity on).
+1. **Uncover the plate.** A thin metal cover sits flush inside the outer rim. Its central paper label is porous. The hidden film holds with 8–14 N of upward pull until the cover rises 0.8 mm. Watch for the first lift and the release. Park the cover flat on the green mat, its centre within 9 mm of the mat centre, its underside within 2 mm of the surface and its tilt at most 3°.
+2. **Put the stir bar in the beaker.** The narrow storage cylinder holds a white PTFE bar lying across its bottom. Its long axis is visible from above. The bore depth is hidden, 80–95 mm. Find the floor with depth sensing or guarded contact. The base magnet resists upward motion with a hidden 3–6 N until the bar rises 0.8 mm. Watch the bar clear the mouth. Place it inside the beaker before moving the beaker onto the plate. Both ends of the bar's centreline must be inside the bore (at least 2 mm inside the outer wall), at least 1 mm above the underside and at least 4 mm below the rim.
+3. **Seat and orient the beaker.** The smooth steel beaker has a rolled, notched rim, colliding walls and a solid bottom. The visible buffer has no collision surface. The hidden filled mass is 1.6–2.2 kg. The fill level and any creep during a short lift give clues to the load. Keep its axis within 10° of vertical throughout the episode or the buffer permanently counts as spilled. Lower it inside the ceramic top's centring ring (1.5 mm radial play, 4 mm high). Its bottom centre must be within 1.5 mm of the ring centre and within 2 mm vertically of the top. Tilt at most 3°. Turn the notch toward the probe stand, within 6°. The ceramic permanently cracks if the total downward contact load exceeds the filled beaker's weight plus 30 N.
+4. **Fit the glass lid.** A shallow lip fits inside the mouth. Its tongue fits the beaker notch within 3°. Lower it with the centres within 2 mm, the underside within 1.5 mm of the rim height and the two axes within 2°. The hole is off-centre. A squeeze or push over 15 N permanently breaks the glass.
+5. **Insert the glass probe.** It stands in a tube with a hidden 3–6 N upward pull-out resistance. Feel the load and watch for release after 0.8 mm of lift. Lower the probe straight through the hole until its collar rests on top of the lid. The collar centre must be within 1.5 mm radially of the hole centre and its underside within 1 mm of the lid surface. The probe axis must be within 3° of the lid axis. More than 6 N lateral or 12 N downward contact load permanently breaks the probe.
+6. **Set the heat.** Use the slot on the low selector on the housing. Push down through at least 2 mm of its 3 mm travel against a hidden spring (6–10 N to unlock). While depressed, turn in the permitted direction to the red mark, 90–200° along the dial from its start. The direction is hidden. A blocked direction loads the wrist in torsion while the index stays still. The pawl holds progress to within 1° and the red mark is the end stop. You can withdraw and re-engage the slot. More than 35 N on the selector permanently breaks it. Make the final press with the rest of the setup complete, align the index within 6° of the mark and release to less than 0.5 mm depression. The amber lamp lights with the complete, intact setup in place.
 
-- To the robot's right a two-litre stainless-steel beaker stands on the bench: a cylinder, its rim rolled slightly
-  outward, smooth all over and without a handle. In the simulation it is solid: nothing goes into it over the rim,
-  nothing catches under the rim, and a suction cup does not seal on it. It is part full of a buffer solution. How
-  full it is, and so how heavy, is not reported; beaker and solution together weigh between 1.6 and 2.2 kg. Tipped
-  more than 10° (its axis from vertical) it spills.
-- Beyond it, to the robot's left, a stirring hot plate stands on the bench; it does not move. Its ceramic top is
-  a square slab on a slightly larger housing; its control knobs face the robot.
-- A tool station (a cabinet with brush seals, striped in orange) stands beside the bench. The robot starts with its
-  stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
-  designs printed and mounted (`request_tool D:<name>`). A tool must pass through the station's opening (250 x 150
-  mm).
+The damage limits use the median over a sliding 0.1 s interval. Each contact pair contributes its net push. The pushes from both jaws count together for a squeeze. Forces from the robot's contacting surfaces add together. The ceramic counts downward loads from all contacts. Check forces with the wrist sensor, and check seating, orientation and release with the cameras. Missed engagements can be retried. A dark crack appears on an overloaded part. A spill or fracture lasts for the episode.
 
-Success is judged on the episode:
+For the last full second all six conditions must hold and the lamp must stay on. Release all objects and withdraw the hand. No suction attachment or robot/tool contact of 0.5 N or greater is allowed. Each part's reference point must stay within 1 mm of its place at the start of that second. All parts must remain dynamic under gravity. The film, magnetic hold, probe clip, selector and measured vacuum seal are the declared mechanisms.
 
-- **On the hot plate:** at the end the beaker stands on the hot plate: the middle of its bottom within 30 mm of the
-  top's centre, its bottom within 2 mm of the top, tilted at most 3°.
-- **Never spilled:** the beaker never tilts more than 10°.
-- **Released and still:** for at least the last 1 s of the episode nothing of the robot or its tool touches the
-  beaker (a touch counts from 0.5 N), and it stays put (it moves at most 1 mm).
-
-The first condition does not hold at the start.
-
-What differs from scene to scene: where the beaker and the hot plate stand, and how full (how heavy) the beaker is
-(hidden: it is not reported in either mode).
+The places of the beaker, plate, mat, storage cylinder, lid and stand vary across scenes, as do the initial orientations and the position of the red mark. The robot starts with the stock fingers. The orange-striped station mounts tools through its 250 × 150 mm opening.
 
 Conventions:
 
@@ -79,10 +65,10 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 3 prints per episode; each costs 60 s of the episode's simulated time. The episode has 300 s of
+- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 900 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 
 ## Time limit
 
-90 minutes of wall-clock time from the start of your session.
+120 minutes of wall-clock time from the start of your session.

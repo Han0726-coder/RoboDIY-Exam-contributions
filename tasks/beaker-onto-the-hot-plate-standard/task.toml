@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/beaker-onto-the-hot-plate-standard"
-description = "Move a two-litre steel beaker of buffer solution, 132 mm across, from the bench onto the hot plate, keeping it upright: it is far wider than the stock fingers open (80 mm), smooth and without a handle, and tipped more than 10 deg it spills. How full, so how heavy, it is is hidden."
+description = "Set up a heated stir. Uncover the plate, retrieve the stir bar, orient the filled beaker, fit the glass lid and probe, then press and turn the heat selector."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -17,12 +17,13 @@ setting = "lab"
 mode = "standard"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
-diy = 1                                   # tools the reference solution prints
-tool_changes = 1                          # tool changes in the reference solution
-stages = ["beaker lifted", "beaker on the hot plate", "done"]
-hidden_property = ["how full, so how heavy, the beaker is (1.6-2.2 kg)"]
+max_prints = 5
+diy = 5                                   # tools the reference solution prints
+tool_changes = 6                          # tool changes in the reference solution
+stages = ["cover off", "stir bar in the beaker", "beaker in the ring", "lid on", "probe in", "heat set", "done"]
+hidden_property = ["fill mass", "film adhesion", "bore depth and magnetic hold", "probe parking retention", "selector spring and turning direction"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 300                        # simulated seconds per episode
+sim_budget_s = 900                        # simulated seconds per episode
 workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.80], z = [0.795, 1.55] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"
@@ -30,7 +31,7 @@ expert_time_estimate_hours = 0.5
 protocol = "robodiy/0.2"
 
 [agent]
-timeout_sec = 5400.0                      # the agent's time budget (wall clock; prints at the station count)
+timeout_sec = 7200.0                      # the agent's time budget (wall clock; prints at the station count)
 network_mode = "allowlist"
 allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com"]
 

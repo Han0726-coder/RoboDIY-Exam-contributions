@@ -11,7 +11,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
 | [adjust-the-telescopic-crutch](adjust-the-telescopic-crutch-standard/README.md) | Adjust the telescopic crutch | hospital | ×1 | Axial spring preload on the end plate | Yuan Liu |
-| [beaker-onto-the-hot-plate](beaker-onto-the-hot-plate-standard/README.md) | Beaker onto the hot plate | lab | ×1 | how full, so how heavy, the beaker is (1.6-2.2 kg) | Yunbei Zhang |
+| [beaker-onto-the-hot-plate](beaker-onto-the-hot-plate-standard/README.md) | Beaker onto the hot plate | lab | ×5 | fill mass; film adhesion; bore depth and magnetic hold; probe parking retention; selector spring and turning direction | Yunbei Zhang |
 | [blue-book-from-packed-shelf](blue-book-from-packed-shelf-standard/README.md) | Blue book from the packed shelf | home | ×1 | the headroom between the blue book and the shelf's top board (15-21 mm) | Yunbei Zhang |
 | [bridge-the-instrument-cart](bridge-the-instrument-cart-standard/README.md) | Bridge the instrument cart | lab | ×1 | skid_friction | Han0726-coder |
 | [change-the-bike-cassette](change-the-bike-cassette-standard/README.md) | Bicycle hub: lock ring, worn sprockets and spacer | home | ×5 | how hard the axle cap pulls off and goes on; how hard the lock ring turns; how hard each worn sprocket sits and each new one goes on; how hard the grease holds the spacer | Yunbei Zhang |
