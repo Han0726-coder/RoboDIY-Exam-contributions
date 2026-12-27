@@ -1,0 +1,250 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_twin_bridge",
+  "arm": "right"
+ },
+ {
+  "t": 7.775,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 8.775,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_twin_bridge",
+  "name": "twin_bridge",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/twin_bridge/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.775,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_twin_bridge",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.59167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_twin_bridge",
+  "arm": "right"
+ },
+ {
+  "t": 30.30833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cart_pusher",
+  "arm": "left"
+ },
+ {
+  "t": 37.075,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 38.075,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cart_pusher",
+  "name": "cart_pusher",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/cart_pusher/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 38.075,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cart_pusher",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 43.25834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cart_pusher",
+  "arm": "left"
+ },
+ {
+  "t": 47.90834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.4454,
+   0.52,
+   1.173
+  ]
+ },
+ {
+  "t": 47.90834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 4.43
+ },
+ {
+  "t": 72.99167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.39,
+  "stopped_by": "force",
+  "lag_mm": 0.35,
+  "held": [
+   "cart"
+  ],
+  "remaining_mm": 41.09
+ },
+ {
+  "t": 84.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.46,
+  "stopped_by": "force",
+  "lag_mm": 0.74,
+  "held": [],
+  "remaining_mm": 120.78
+ },
+ {
+  "t": 92.525,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_cart_pusher",
+  "to_tool": "D_offset_pusher",
+  "arm": "left"
+ },
+ {
+  "t": 100.50834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 101.50834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset_pusher",
+  "name": "offset_pusher",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/offset_pusher/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 101.50834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_cart_pusher",
+  "to_tool": "D_offset_pusher",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 106.92501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset_pusher",
+  "arm": "left"
+ },
+ {
+  "t": 111.04167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.4128,
+   0.5639,
+   1.173
+  ]
+ },
+ {
+  "t": 125.69167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.33,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [],
+  "remaining_mm": 84.61
+ },
+ {
+  "t": 126.37501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.96,
+  "stopped_by": "force",
+  "lag_mm": 0.27,
+  "held": [],
+  "remaining_mm": 8.17
+ },
+ {
+  "t": 126.79167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.05,
+  "stopped_by": "force",
+  "lag_mm": 0.16,
+  "held": [],
+  "remaining_mm": 24.56
+ }
+]

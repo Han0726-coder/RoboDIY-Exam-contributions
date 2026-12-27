@@ -1,0 +1,128 @@
+[
+ {
+  "t": 3.05833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_bridge1",
+  "arm": "right"
+ },
+ {
+  "t": 10.225,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 11.225,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_bridge1",
+  "name": "bridge1",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/bridge1/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 11.225,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_bridge1",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 16.275,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_bridge1",
+  "arm": "right"
+ },
+ {
+  "t": 16.275,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_paddle1",
+  "arm": "left"
+ },
+ {
+  "t": 23.00833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 24.00833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_paddle1",
+  "name": "paddle1",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/paddle1/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 24.00833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_paddle1",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 29.425,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_paddle1",
+  "arm": "left"
+ },
+ {
+  "t": 31.475,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 4.27
+ },
+ {
+  "t": 54.925,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.4634,
+   0.3687,
+   1.4
+  ]
+ }
+]

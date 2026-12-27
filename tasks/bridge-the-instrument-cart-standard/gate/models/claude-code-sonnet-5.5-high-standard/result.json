@@ -1,0 +1,78 @@
+{
+ "success": false,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "on_track": {
+   "ok": false,
+   "first_off_s": 90.0,
+   "lateral_mm": 40.573067042269756,
+   "min_mm": -6.115669031189347,
+   "max_mm": 11.432709998273383
+  },
+  "supported": {
+   "ok": false,
+   "first_break_s": 112.83334,
+   "longest_s": 6.599999999999994,
+   "longest_mm": 14.043211936950684
+  },
+  "stationary_bridge": {
+   "ok": true,
+   "bands": {
+    "near_left": 0,
+    "near_right": 7,
+    "far_left": 0,
+    "far_right": 7
+   },
+   "movement_mm": 2.6539031837828824
+  },
+  "on_green": {
+   "ok": false,
+   "contact_sides": [],
+   "outside_s": 118.30001
+  },
+  "released_and_still": {
+   "ok": false,
+   "last_bad_s": 119.30001,
+   "peak_mm_s": 0.022462758004252265,
+   "peak_rad_s": 0.00026227693359636014
+  }
+ },
+ "tolerances": {
+  "frame_gap_s": 0.04,
+  "support_break_s": 0.1,
+  "free_mm": 16.0,
+  "patch_drift_mm": 8.0,
+  "sole_surface_mm": 1.5,
+  "sole_plan_mm": 1.0,
+  "below_mm": 6.0,
+  "above_mm": 12.0,
+  "parked_height_mm": 3.0,
+  "hold_s": 1.0,
+  "still_mm_s": 5.0,
+  "still_rad_s": 0.1
+ },
+ "stages": [
+  {
+   "name": "on the bridge",
+   "ok": true,
+   "t": 87.73334
+  },
+  {
+   "name": "across the gap",
+   "ok": true,
+   "t": 112.93334
+  },
+  {
+   "name": "on green rails",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ]
+}

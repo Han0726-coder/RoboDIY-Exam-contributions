@@ -1,0 +1,100 @@
+{
+ "fork": {
+  "id": "D:fork",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 141.795,
+   "mass_kg": 0.1432,
+   "bbox_mm": [
+    [
+     -60.0,
+     -73.0,
+     0.0
+    ],
+    [
+     15.0,
+     73.0,
+     148.39
+    ]
+   ],
+   "com_mm": [
+    -18.479,
+    -3.441,
+    36.549
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000429309,
+     -5.524e-06,
+     -5.1666e-05
+    ],
+    [
+     -5.524e-06,
+     0.000356668,
+     8.605e-06
+    ],
+    [
+     -5.1666e-05,
+     8.605e-06,
+     0.000179705
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 587.2
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "fork2": {
+  "id": "D:fork2",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 142.38,
+   "mass_kg": 0.1438,
+   "bbox_mm": [
+    [
+     -60.0,
+     -81.0,
+     0.0
+    ],
+    [
+     15.0,
+     74.0,
+     148.39
+    ]
+   ],
+   "com_mm": [
+    -18.454,
+    -4.312,
+    36.883
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000436994,
+     -3.002e-06,
+     -5.2049e-05
+    ],
+    [
+     -3.002e-06,
+     0.00036132,
+     2.1632e-05
+    ],
+    [
+     -5.2049e-05,
+     2.1632e-05,
+     0.00018269
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 589.5
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

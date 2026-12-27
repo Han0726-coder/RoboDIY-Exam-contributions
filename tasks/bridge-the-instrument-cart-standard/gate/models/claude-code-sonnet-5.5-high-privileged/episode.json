@@ -1,0 +1,20 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.25,
+ "privileged": 1,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 239.775,
+ "n_actions": 84,
+ "n_looks": 7,
+ "prints": 2,
+ "tool_swaps": 2,
+ "wall_s": 765.3,
+ "stages_ok": [
+  "on the bridge"
+ ],
+ "mode": "privileged",
+ "seed": "public",
+ "ended_by": "agent"
+}

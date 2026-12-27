@@ -1,0 +1,161 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_twin_ramp",
+  "arm": "left"
+ },
+ {
+  "t": 7.775,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 8.775,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_twin_ramp",
+  "name": "twin_ramp",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/twin_ramp/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.775,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_twin_ramp",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.35833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_twin_ramp",
+  "arm": "left"
+ },
+ {
+  "t": 29.825,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cart_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 36.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 37.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cart_pusher",
+  "name": "cart_pusher",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/cart_pusher/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 37.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cart_pusher",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 41.975,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cart_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 73.70834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_cart_pusher",
+  "to_tool": "D_offset_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 79.875,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 80.875,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset_pusher",
+  "name": "offset_pusher",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/offset_pusher/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 80.875,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_cart_pusher",
+  "to_tool": "D_offset_pusher",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 85.25834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset_pusher",
+  "arm": "right"
+ }
+]
