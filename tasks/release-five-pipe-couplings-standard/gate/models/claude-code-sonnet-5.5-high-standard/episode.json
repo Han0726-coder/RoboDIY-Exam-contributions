@@ -4,15 +4,15 @@
  "stage_progress": 0.0,
  "privileged": 0,
  "public_seed": 1,
- "ended_by_agent": 1,
- "sim_time_s": 287.525,
- "n_actions": 184,
- "n_looks": 22,
- "prints": 1,
- "tool_swaps": 1,
- "wall_s": 1771.2,
+ "ended_by_agent": 0,
+ "sim_time_s": 14.0583,
+ "n_actions": 8,
+ "n_looks": 4,
+ "prints": 0,
+ "tool_swaps": 0,
+ "wall_s": 254.5,
  "stages_ok": [],
  "mode": "standard",
  "seed": "public",
- "ended_by": "agent"
+ "ended_by": "collect_hook"
 }

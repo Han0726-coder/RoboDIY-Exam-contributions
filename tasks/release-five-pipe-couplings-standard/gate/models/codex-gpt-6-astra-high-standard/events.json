@@ -1,184 +1,90 @@
 [
  {
-  "t": 13.125,
+  "t": 4.625,
   "frame": 0,
-  "kind": "ik_fail",
+  "kind": "path_replan",
   "phase": "program",
-  "target": [
-   0.6746282067017355,
-   -0.10842221691789886,
-   0.8846433397858205
-  ],
-  "debug": {
-   "tried": [
-    [
-     false,
-     0.469
-    ],
-    [
-     false,
-     0.469
-    ],
-    [
-     false,
-     0.469
-    ],
-    [
-     false,
-     0.469
-    ]
-   ],
-   "target": [
-    0.6746,
-    -0.1084,
-    0.8846
-   ],
-   "quat": [
-    0.0612,
-    0.918,
-    0.1564,
-    -0.3593
-   ],
-   "cmd": [
-    0.481,
-    1.486,
-    -0.553,
-    -0.551,
-    0.48,
-    1.239,
-    0.617
-   ]
-  }
+  "how": "joint-space re-plan",
+  "seconds": 5.07
  },
  {
-  "t": 13.125,
+  "t": 11.49167,
   "frame": 0,
-  "kind": "joint_space_replan",
+  "kind": "line_refused",
   "phase": "program",
-  "max_joint_change_rad": 1.373,
-  "duration_s": 1.72
+  "done_of_line": 0.0,
+  "limit": "the elbow has no way on"
  },
  {
-  "t": 17.00833,
+  "t": 11.54167,
   "frame": 0,
-  "kind": "ik_fail",
+  "kind": "path_replan",
   "phase": "program",
-  "target": [
-   0.6549099361860873,
-   -0.047608937201799276,
-   0.9995658708712991
-  ],
-  "debug": {
-   "tried": [
-    [
-     false,
-     0.698
-    ],
-    [
-     false,
-     0.698
-    ],
-    [
-     false,
-     0.698
-    ],
-    [
-     false,
-     0.698
-    ]
-   ],
-   "target": [
-    0.6549,
-    -0.0476,
-    0.9996
-   ],
-   "quat": [
-    -0.0,
-    0.9114,
-    -0.0001,
-    -0.4115
-   ],
-   "cmd": [
-    0.428,
-    1.301,
-    -0.286,
-    -0.535,
-    0.527,
-    1.014,
-    1.106
-   ]
-  }
+  "how": "untwisted",
+  "seconds": 3.33
  },
  {
-  "t": 17.075,
+  "t": 14.925,
   "frame": 0,
-  "kind": "ik_fail",
+  "kind": "line_ends",
   "phase": "program",
-  "target": [
-   0.6457324283786681,
-   -0.05560319910049438,
-   0.9844627579677895
-  ],
-  "debug": {
-   "tried": [
-    [
-     false,
-     0.781
-    ],
-    [
-     false,
-     0.781
-    ],
-    [
-     false,
-     0.781
-    ],
-    [
-     false,
-     0.781
-    ]
-   ],
-   "target": [
-    0.6457,
-    -0.0556,
-    0.9845
-   ],
-   "quat": [
-    -0.0107,
-    0.8892,
-    -0.0209,
-    -0.457
-   ],
-   "cmd": [
-    0.412,
-    1.318,
-    -0.284,
-    -0.565,
-    0.58,
-    0.978,
-    1.139
-   ]
-  }
+  "done_of_line": 0.721,
+  "limit": "out of reach"
  },
  {
-  "t": 29.65833,
+  "t": 21.89167,
   "frame": 0,
-  "kind": "joint_space_replan",
+  "kind": "line_ends",
   "phase": "program",
-  "max_joint_change_rad": 1.982,
-  "duration_s": 2.48
+  "done_of_line": 0.696,
+  "limit": "out of reach"
  },
  {
-  "t": 32.275,
+  "t": 26.24167,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.96,
+  "limit": "out of reach"
+ },
+ {
+  "t": 29.925,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.375,
+  "limit": "out of reach"
+ },
+ {
+  "t": 41.65834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 4.5
+ },
+ {
+  "t": 50.09167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.33,
+  "stopped_by": "force",
+  "lag_mm": 0.44,
+  "held": [],
+  "remaining_mm": 68.31
+ },
+ {
+  "t": 56.05834,
   "frame": 0,
   "kind": "service_start",
   "phase": "tool_service",
   "from_tool": "T00",
-  "to_tool": "D_probe",
+  "to_tool": "D_lift_hooks",
   "arm": "left"
  },
  {
-  "t": 40.375,
+  "t": 63.34167,
   "frame": 0,
   "kind": "service_inside_box",
   "phase": "tool_service",
@@ -190,402 +96,129 @@
   "arm": "left"
  },
  {
-  "t": 41.375,
+  "t": 64.34167,
   "frame": 0,
   "kind": "print_job",
   "phase": "tool_service",
-  "tool": "D_probe",
-  "name": "probe",
-  "mount": "flange_tool",
+  "tool": "D_lift_hooks",
+  "name": "lift_hooks",
+  "mount": "finger_pair",
   "material": "PA12",
-  "render": "/data/printed/probe/render.png",
+  "render": "/data/printed/lift_hooks/render.png",
   "arm": "left",
   "charged_s": 60.0,
   "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
  },
  {
-  "t": 41.375,
+  "t": 64.34167,
   "frame": 0,
   "kind": "service_swap_assumed",
   "phase": "tool_service",
   "from_tool": "T00",
-  "to_tool": "D_probe",
+  "to_tool": "D_lift_hooks",
   "arm": "left",
   "label": "assumed tool service (black box)"
  },
  {
-  "t": 45.775,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   -0.08957149919293889,
-   1.0651001102310587,
-   1.3227393414147675
-  ]
- },
- {
-  "t": 47.875,
+  "t": 68.75834,
   "frame": 0,
   "kind": "service_done",
   "phase": "tool_service",
-  "tool": "D_probe",
+  "tool": "D_lift_hooks",
   "arm": "left"
  },
  {
-  "t": 50.14167,
+  "t": 69.55834,
   "frame": 0,
-  "kind": "ik_fail",
+  "kind": "path_replan",
   "phase": "program",
-  "target": [
-   0.18451125998373313,
-   1.0259340174495073,
-   1.3659496307373047
+  "how": "joint-space re-plan",
+  "seconds": 9.23
+ },
+ {
+  "t": 89.45834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.5077,
+   -0.2596,
+   1.3139
   ]
  },
  {
-  "t": 62.275,
+  "t": 92.44167,
   "frame": 0,
-  "kind": "guarded_stop",
+  "kind": "path_replan",
   "phase": "program",
-  "force_N": 60.98,
-  "stopped_by": "force",
-  "lag_mm": 1.75,
-  "held": [],
-  "remaining_mm": 27.29
+  "how": "joint-space re-plan",
+  "seconds": 8.97
  },
  {
-  "t": 64.39167,
+  "t": 102.97501,
   "frame": 0,
-  "kind": "guarded_stop",
+  "kind": "line_refused",
   "phase": "program",
-  "force_N": 58.52,
-  "stopped_by": "force",
-  "lag_mm": 0.23,
-  "held": [],
-  "remaining_mm": 16.91
+  "done_of_line": 0.773,
+  "limit": "joint 6 reaches its limit"
  },
  {
-  "t": 64.975,
+  "t": 103.02501,
   "frame": 0,
-  "kind": "guarded_stop",
+  "kind": "line_refused",
   "phase": "program",
-  "force_N": 16.72,
-  "stopped_by": "force",
-  "lag_mm": 0.36,
-  "held": [],
-  "remaining_mm": 43.05
+  "done_of_line": 0.458,
+  "limit": "the robot's own base"
  },
  {
-  "t": 71.39167,
+  "t": 105.55834,
   "frame": 0,
-  "kind": "guarded_stop",
+  "kind": "line_refused",
   "phase": "program",
-  "force_N": 6.02,
-  "stopped_by": "force",
-  "lag_mm": 0.35,
-  "held": [],
-  "remaining_mm": 63.14
+  "done_of_line": 0.057,
+  "limit": "joint 6 reaches its limit"
  },
  {
-  "t": 73.575,
-  "frame": 0,
-  "kind": "guarded_stop",
-  "phase": "program",
-  "force_N": 18.08,
-  "stopped_by": "force",
-  "lag_mm": 0.53,
-  "held": [],
-  "remaining_mm": 26.29
- },
- {
-  "t": 79.425,
-  "frame": 0,
-  "kind": "guarded_stop",
-  "phase": "program",
-  "force_N": 14.13,
-  "stopped_by": "force",
-  "lag_mm": 0.36,
-  "held": [],
-  "remaining_mm": 3.99
- },
- {
-  "t": 89.49167,
-  "frame": 0,
-  "kind": "guarded_stop",
-  "phase": "program",
-  "force_N": 17.3,
-  "stopped_by": "force",
-  "lag_mm": 0.07,
-  "held": [],
-  "remaining_mm": 23.1
- },
- {
-  "t": 90.80834,
-  "frame": 0,
-  "kind": "guarded_stop",
-  "phase": "program",
-  "force_N": 25.77,
-  "stopped_by": "force",
-  "lag_mm": 2.05,
-  "held": [],
-  "remaining_mm": 40.12
- },
- {
-  "t": 95.69167,
-  "frame": 0,
-  "kind": "guarded_stop",
-  "phase": "program",
-  "force_N": 42.32,
-  "stopped_by": "force",
-  "lag_mm": 0.8,
-  "held": [],
-  "remaining_mm": 15.79
- },
- {
-  "t": 100.59167,
-  "frame": 0,
-  "kind": "guarded_stop",
-  "phase": "program",
-  "force_N": 121.58,
-  "stopped_by": "force",
-  "lag_mm": 1.32,
-  "held": [],
-  "remaining_mm": 6.28
- },
- {
-  "t": 107.82501,
-  "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 5.264,
-  "duration_s": 6.58
- },
- {
-  "t": 114.54167,
-  "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 3.237,
-  "duration_s": 4.05
- },
- {
-  "t": 128.37501,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "program",
-  "target": [
-   0.22452868787445934,
-   0.20799618648108986,
-   1.1250372756045337
-  ],
-  "debug": {
-   "tried": [
-    [
-     true,
-     2.62
-    ],
-    [
-     true,
-     2.62
-    ],
-    [
-     true,
-     2.607
-    ],
-    [
-     true,
-     2.607
-    ]
-   ],
-   "target": [
-    0.2245,
-    0.208,
-    1.125
-   ],
-   "quat": [
-    0.0,
-    0.9979,
-    -0.0001,
-    0.0647
-   ],
-   "cmd": [
-    0.496,
-    -1.726,
-    -1.223,
-    -3.041,
-    -1.286,
-    1.495,
-    1.179
-   ]
-  }
- },
- {
-  "t": 128.77501,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "program",
-  "target": [
-   0.22396624005742705,
-   0.2068901774571174,
-   1.118997726539997
-  ],
-  "debug": {
-   "tried": [
-    [
-     true,
-     2.631
-    ],
-    [
-     true,
-     2.631
-    ],
-    [
-     true,
-     2.631
-    ],
-    [
-     true,
-     2.631
-    ]
-   ],
-   "target": [
-    0.224,
-    0.2069,
-    1.119
-   ],
-   "quat": [
-    -0.0001,
-    0.9986,
-    0.0011,
-    0.0528
-   ],
-   "cmd": [
-    0.495,
-    -1.728,
-    -1.247,
-    -3.042,
-    -1.3,
-    1.476,
-    1.177
-   ]
-  }
- },
- {
-  "t": 132.15834,
-  "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe",
-  "to_tool": "D_probe_long",
-  "arm": "left"
- },
- {
-  "t": 140.75834,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0555,
-   0.9719,
-   1.1841
-  ],
-  "arm": "left"
- },
- {
-  "t": 143.90834,
-  "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe",
-  "to_tool": "D_probe_long",
-  "arm": "left"
- },
- {
-  "t": 152.45834,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0666,
-   0.9169,
-   1.2629
-  ],
-  "arm": "left"
- },
- {
-  "t": 161.17501,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "program",
-  "target": [
-   0.312527732500945,
-   0.9295152452899216,
-   1.4474078639346872
-  ]
- },
- {
-  "t": 161.17501,
-  "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 1.493,
-  "duration_s": 1.87
- },
- {
-  "t": 163.19168,
-  "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe",
-  "to_tool": "T00",
-  "arm": "left"
- },
- {
-  "t": 164.47501,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   -0.17898819870686905,
-   0.9707590302178745,
-   1.4559892416000366
-  ]
- },
- {
-  "t": 169.30834,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0661,
-   0.915,
-   1.2717
-  ],
-  "arm": "left"
- },
- {
-  "t": 210.45834,
-  "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 2.209,
-  "duration_s": 2.76
- },
- {
-  "t": 222.74168,
+  "t": 105.60834,
   "frame": 0,
   "kind": "service_start",
   "phase": "tool_service",
   "from_tool": "T00",
-  "to_tool": "D_probe_reach",
+  "to_tool": "D_release_wedges",
   "arm": "right"
  },
  {
-  "t": 230.80835,
+  "t": 106.20834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "program",
+  "reason": "the hand could not go straight up",
+  "hand": [
+   0.1983,
+   -0.03,
+   1.1195
+  ]
+ },
+ {
+  "t": 109.09167,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.065,
+  "limit": "joint 6 reaches its limit"
+ },
+ {
+  "t": 109.14167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_release_wedges",
+  "arm": "right"
+ },
+ {
+  "t": 123.94167,
   "frame": 0,
   "kind": "service_inside_box",
   "phase": "tool_service",
@@ -597,528 +230,406 @@
   "arm": "right"
  },
  {
-  "t": 231.80835,
+  "t": 124.94167,
   "frame": 0,
   "kind": "print_job",
   "phase": "tool_service",
-  "tool": "D_probe_reach",
-  "name": "probe_reach",
+  "tool": "D_release_wedges",
+  "name": "release_wedges",
   "mount": "flange_tool",
   "material": "PA12",
-  "render": "/data/printed/probe_reach/render.png",
+  "render": "/data/printed/release_wedges/render.png",
   "arm": "right",
   "charged_s": 60.0,
   "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
  },
  {
-  "t": 231.80835,
+  "t": 124.94167,
   "frame": 0,
   "kind": "service_swap_assumed",
   "phase": "tool_service",
   "from_tool": "T00",
-  "to_tool": "D_probe_reach",
+  "to_tool": "D_release_wedges",
   "arm": "right",
   "label": "assumed tool service (black box)"
  },
  {
-  "t": 236.20835,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   -0.08974674216690509,
-   -1.0650746911318427,
-   1.3226386929155116
-  ]
- },
- {
-  "t": 238.30835,
+  "t": 129.99167,
   "frame": 0,
   "kind": "service_done",
   "phase": "tool_service",
-  "tool": "D_probe_reach",
+  "tool": "D_release_wedges",
   "arm": "right"
  },
  {
-  "t": 248.27501,
+  "t": 134.04167,
   "frame": 0,
-  "kind": "ik_fail",
-  "phase": "program",
-  "target": [
-   0.2129381339474306,
-   -1.0176245751974313,
-   1.3659420013427734
-  ]
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_release_wedges",
+  "to_tool": "D_release_wedges",
+  "arm": "right"
  },
  {
-  "t": 248.27501,
+  "t": 142.97501,
   "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 1.015,
-  "duration_s": 1.27
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
  },
  {
-  "t": 306.84168,
+  "t": 143.97501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_release_wedges",
+  "to_tool": "D_release_wedges",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 149.02501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_release_wedges",
+  "arm": "right"
+ },
+ {
+  "t": 159.05834,
   "frame": 0,
   "kind": "guarded_stop",
   "phase": "program",
-  "force_N": 0.0,
-  "stopped_by": "tracking_lag",
-  "lag_mm": 25.04,
-  "held": [],
-  "remaining_mm": 539.23
- },
- {
-  "t": 307.57502,
-  "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 2.71,
-  "duration_s": 3.39
- },
- {
-  "t": 347.70835,
-  "frame": 0,
-  "kind": "guarded_stop",
-  "phase": "program",
-  "force_N": 37.32,
+  "force_N": 32.08,
   "stopped_by": "force",
-  "lag_mm": 2.27,
+  "lag_mm": 1.28,
   "held": [],
-  "remaining_mm": 4.16
+  "remaining_mm": 196.53
  },
  {
-  "t": 348.15835,
+  "t": 166.12501,
   "frame": 0,
   "kind": "guarded_stop",
   "phase": "program",
-  "force_N": 41.1,
+  "force_N": 17.55,
   "stopped_by": "force",
-  "lag_mm": 2.03,
+  "lag_mm": 0.82,
   "held": [],
-  "remaining_mm": 4.0
+  "remaining_mm": 20.02
  },
  {
-  "t": 351.45835,
+  "t": 167.54168,
   "frame": 0,
   "kind": "guarded_stop",
   "phase": "program",
-  "force_N": 58.84,
+  "force_N": 12.33,
   "stopped_by": "force",
-  "lag_mm": 1.88,
+  "lag_mm": 0.81,
+  "held": [
+   "carrier"
+  ],
+  "remaining_mm": 78.4
+ },
+ {
+  "t": 228.45835,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.13
+ },
+ {
+  "t": 231.17501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 180.84,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "blue",
+   "cyan",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 13.53
+ },
+ {
+  "t": 258.75835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_release_wedges",
+  "to_tool": "D_release_final",
+  "arm": "right"
+ },
+ {
+  "t": 267.67501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 268.67501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_release_final",
+  "name": "release_final",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/release_final/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 268.67501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_release_wedges",
+  "to_tool": "D_release_final",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 272.39168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_release_final",
+  "arm": "right"
+ },
+ {
+  "t": 318.19168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 66.32,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
   "held": [],
-  "remaining_mm": 2.9
+  "remaining_mm": 56.91
  },
  {
-  "t": 354.80835,
+  "t": 318.94168,
   "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe_reach",
-  "to_tool": "D_release_comb",
-  "arm": "right"
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.64,
+  "stopped_by": "force",
+  "lag_mm": 1.17,
+  "held": [],
+  "remaining_mm": 199.46
  },
  {
-  "t": 364.25835,
+  "t": 344.20835,
   "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0608,
-   -0.9266,
-   1.2407
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.39,
+  "stopped_by": "force",
+  "lag_mm": 1.23,
+  "held": [],
+  "remaining_mm": 208.99
+ },
+ {
+  "t": 349.09168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.05,
+  "stopped_by": "force",
+  "lag_mm": 3.21,
+  "held": [],
+  "remaining_mm": 179.06
+ },
+ {
+  "t": 350.97502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.45,
+  "stopped_by": "force",
+  "lag_mm": 3.66,
+  "held": [],
+  "remaining_mm": 182.21
+ },
+ {
+  "t": 368.17502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.97,
+  "stopped_by": "force",
+  "lag_mm": 2.71,
+  "held": [],
+  "remaining_mm": 121.87
+ },
+ {
+  "t": 371.24169,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 4.73
+ },
+ {
+  "t": 376.02502,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.67
+ },
+ {
+  "t": 378.27502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 93.36,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "blue",
+   "lime",
+   "orange"
   ],
-  "arm": "right"
+  "remaining_mm": 11.05
  },
  {
-  "t": 374.97502,
+  "t": 378.27502,
   "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe_reach",
-  "to_tool": "D_release_comb",
-  "arm": "right"
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 1.83
  },
  {
-  "t": 376.12502,
+  "t": 380.95835,
   "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   0.14034243332793692,
-   -0.9500721295923058,
-   1.5059993267059326
-  ]
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 3.17
  },
  {
-  "t": 376.12502,
+  "t": 381.67502,
   "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "tool_service",
-  "max_joint_change_rad": 1.039,
-  "duration_s": 1.3
- },
- {
-  "t": 381.64169,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0102,
-   -0.955,
-   1.1519
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 103.59,
+  "stopped_by": "force",
+  "lag_mm": 0.76,
+  "held": [
+   "blue",
+   "carrier",
+   "lime",
+   "orange"
   ],
-  "arm": "right"
+  "remaining_mm": 52.13
  },
  {
-  "t": 391.84169,
+  "t": 381.67502,
   "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe_reach",
-  "to_tool": "D_release_comb",
-  "arm": "right"
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.47
  },
  {
-  "t": 392.80835,
+  "t": 382.09169,
   "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   0.0405139860659008,
-   -1.0510486533022156,
-   1.3611648656484376
-  ]
- },
- {
-  "t": 397.74169,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0102,
-   -0.955,
-   1.1518
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 113.17,
+  "stopped_by": "force",
+  "lag_mm": 0.84,
+  "held": [
+   "blue",
+   "carrier",
+   "lime",
+   "orange"
   ],
-  "arm": "right"
+  "remaining_mm": 15.59
  },
  {
-  "t": 402.85835,
+  "t": 457.92502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 34.98,
+  "stopped_by": "force",
+  "lag_mm": 2.68,
+  "held": [],
+  "remaining_mm": 33.75
+ },
+ {
+  "t": 480.92503,
   "frame": 0,
   "kind": "service_start",
   "phase": "tool_service",
-  "from_tool": "D_probe_reach",
-  "to_tool": "D_release_comb",
-  "arm": "right"
- },
- {
-  "t": 403.64169,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   0.047704791685847736,
-   -1.0553492680474796,
-   1.3548473417197893
-  ]
- },
- {
-  "t": 408.54169,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0102,
-   -0.955,
-   1.1518
-  ],
-  "arm": "right"
- },
- {
-  "t": 412.10835,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "program",
-  "target": [
-   -0.08890550386567601,
-   -1.0882361279893606,
-   1.322458377285978
-  ]
- },
- {
-  "t": 412.10835,
-  "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 1.39,
-  "duration_s": 1.74
- },
- {
-  "t": 413.99169,
-  "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe_reach",
-  "to_tool": "D_release_comb",
-  "arm": "right"
- },
- {
-  "t": 415.09169,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   -0.11657133181057157,
-   -1.0490726455190766,
-   1.3630672809325626
-  ]
- },
- {
-  "t": 421.49169,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0518,
-   -0.9737,
-   1.1754
-  ],
-  "arm": "right"
- },
- {
-  "t": 421.49169,
-  "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 2.806,
-  "duration_s": 3.51
- },
- {
-  "t": 425.04169,
-  "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe_reach",
-  "to_tool": "D_release_comb",
-  "arm": "right"
- },
- {
-  "t": 425.67502,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   -0.13672222049465324,
-   -1.042014802983056,
-   1.352340644583106
-  ]
- },
- {
-  "t": 430.44169,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.01,
-   -0.955,
-   1.1517
-  ],
-  "arm": "right"
- },
- {
-  "t": 435.07502,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "program",
-  "target": [
-   -0.08904227905129666,
-   -1.0873027778766324,
-   1.3506292560237485
-  ]
- },
- {
-  "t": 435.07502,
-  "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 1.137,
-  "duration_s": 1.42
- },
- {
-  "t": 440.95836,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "program",
-  "target": [
-   -0.14389857682567977,
-   -1.0388484485536633,
-   1.3559890985488892
-  ]
- },
- {
-  "t": 441.02502,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "program",
-  "target": [
-   -0.1395427242569982,
-   -1.0391831410781436,
-   1.3565812013775422
-  ]
- },
- {
-  "t": 441.02502,
-  "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 0.967,
-  "duration_s": 1.21
- },
- {
-  "t": 442.32502,
-  "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe_reach",
-  "to_tool": "D_release_comb",
-  "arm": "right"
- },
- {
-  "t": 443.09169,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   -0.09497650090037524,
-   -1.0570429898591018,
-   1.356002600669861
-  ]
- },
- {
-  "t": 447.79169,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0102,
-   -0.9549,
-   1.1518
-  ],
-  "arm": "right"
- },
- {
-  "t": 452.42502,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "program",
-  "target": [
-   -0.08917021231635128,
-   -1.0872756031422672,
-   1.3506325928714715
-  ]
- },
- {
-  "t": 452.42502,
-  "frame": 0,
-  "kind": "joint_space_replan",
-  "phase": "program",
-  "max_joint_change_rad": 1.135,
-  "duration_s": 1.42
- },
- {
-  "t": 468.94169,
-  "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe_reach",
-  "to_tool": "D_release_comb",
-  "arm": "right"
- },
- {
-  "t": 469.90836,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   -0.10810448866306713,
-   -1.047391359007813,
-   1.3602809275808243
-  ]
- },
- {
-  "t": 474.54169,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0102,
-   -0.9549,
-   1.1518
-  ],
-  "arm": "right"
- },
- {
-  "t": 506.02503,
-  "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe",
-  "to_tool": "D_release_comb",
-  "arm": "left"
- },
- {
-  "t": 506.99169,
-  "frame": 0,
-  "kind": "ik_fail",
-  "phase": "tool_service",
-  "target": [
-   -0.10806138556057504,
-   1.047398520209307,
-   1.3602812341813908
-  ]
- },
- {
-  "t": 512.27503,
-  "frame": 0,
-  "kind": "service_abort",
-  "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0162,
-   0.9367,
-   1.1384
-  ],
-  "arm": "left"
- },
- {
-  "t": 515.42503,
-  "frame": 0,
-  "kind": "service_start",
-  "phase": "tool_service",
-  "from_tool": "D_probe_reach",
+  "from_tool": "D_release_final",
   "to_tool": "T00",
   "arm": "right"
  },
  {
-  "t": 523.97503,
+  "t": 488.74169,
   "frame": 0,
-  "kind": "service_abort",
+  "kind": "service_inside_box",
   "phase": "tool_service",
-  "reason": "hand did not reach the station opening",
-  "hand": [
-   -0.0673,
-   -0.9204,
-   1.2518
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
   ],
   "arm": "right"
+ },
+ {
+  "t": 489.74169,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_release_final",
+  "to_tool": "T00",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 493.54169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00",
+  "arm": "right"
+ },
+ {
+  "t": 494.34169,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 5.97
+ },
+ {
+  "t": 539.10836,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 6.53
  }
 ]

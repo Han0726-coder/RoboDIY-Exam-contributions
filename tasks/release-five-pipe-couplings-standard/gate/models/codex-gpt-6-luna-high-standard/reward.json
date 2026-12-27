@@ -5,10 +5,10 @@
  "privileged": 0,
  "public_seed": 1,
  "ended_by_agent": 1,
- "sim_time_s": 16.6583,
- "n_actions": 10,
- "n_looks": 3,
- "prints": 0,
- "tool_swaps": 0,
- "wall_s": 139.9
+ "sim_time_s": 462.5584,
+ "n_actions": 46,
+ "n_looks": 5,
+ "prints": 2,
+ "tool_swaps": 2,
+ "wall_s": 628.5
 }

@@ -3,7 +3,7 @@ import math,json,sys
 from pathlib import Path
 
 STAGES=['all unlocked','shoulders at release height','pipes clear','done']
-TOL=dict(cross_mm=9.,hold_s=1.,contact_N=.005,settled_mm_s=5.,settled_rad_s=.08)
+TOL=dict(cross_mm=10.,hold_s=1.,contact_N=.005,settled_mm_s=5.,settled_rad_s=.08)
 NAMES=('blue','orange','lime','violet','cyan')
 def heights(b,s):
     w,x,y,z=b['quat_wxyz']
@@ -22,6 +22,25 @@ def heights(b,s):
         lowest.append(ref-zz*.118-p['radius']*math.sqrt(max(0,1-zz*zz)))
     return shoulder,lowest
 
+# The four lower socket walls extend 22.8 mm up from 42 mm below the deck.
+SOCKET_TOP = -.0192
+# Avoid classifying roundoff in pose differences as motion across a boundary.
+ROUND_MM = 1e-9
+ROUND_M = ROUND_MM / 1000
+
+def speed(a, b, dt):
+    """Difference consecutive poses, using the shorter quaternion arc."""
+    def rotation(body):
+        q = body['quat_wxyz']
+        norm = math.hypot(*q)
+        if not math.isfinite(norm) or not norm:
+            raise ValueError('invalid orientation')
+        return [x / norm for x in q]
+
+    prev, curr = rotation(a), rotation(b)
+    chord = min(math.dist(prev, curr), math.dist(prev, [-x for x in curr]))
+    return math.dist(a['pos'], b['pos']) * 1000 / dt, 4 * math.asin(chord / 2) / dt
+
 def score(s,rows,audit):
     joints=audit['joints_referencing_parts']
     exp={'/World/Cell/Slides/'+n for n in NAMES}
@@ -34,6 +53,7 @@ def score(s,rows,audit):
     if not all(math.isfinite(t) for t in times) or any(not 0<b-a<.04 for a,b in zip(times,times[1:])):
         raise ValueError('discontinuous trace')
     start=cross=clear=bad=entered=None
+    left_socket=False
     last_bad=None; pads=set(); together=False
     for i,r in enumerate(rows):
         b=r['parts']['carrier']
@@ -42,12 +62,16 @@ def score(s,rows,audit):
         if not all(math.isfinite(v) for v in lifts+edges+down):raise ValueError('bad pose')
         if i==0 and (max(map(abs,lifts))>.8 or max(map(abs,down))>.0008):raise ValueError('wrong start')
         unlocked=all(d+1e-9>=p['stroke'] for d,p in zip(down,s['ports']))
+        # A probe can be undone only before any tip has cleared its own socket.
+        left_socket |= max(edges)>SOCKET_TOP + ROUND_M
+        if not left_socket and max(lifts)<TOL['cross_mm'] - ROUND_MM:
+            entered=bad=cross=None
         if cross is None:
             if unlocked and start is None:start=r['t']
-            if max(lifts)>=TOL['cross_mm'] and entered is None:entered=r['t']
+            if max(lifts)>=TOL['cross_mm'] - ROUND_MM and entered is None:entered=r['t']
             if entered is not None:
                 if not unlocked and bad is None:bad=r['t']
-                if min(lifts)>=TOL['cross_mm'] and bad is None:cross=r['t']
+                if min(lifts)>=TOL['cross_mm'] - ROUND_MM and bad is None:cross=r['t']
         if cross is not None and clear is None and min(edges)>max(p['height'] for p in s['ports']):
             clear=r['t']
         if times[-1]-r['t']<=TOL['hold_s']+1e-5:
@@ -60,8 +84,9 @@ def score(s,rows,audit):
                 touch.update(set(pair)&{'west_pad','east_pad'})
             pads.update(touch)
             together |= len(touch)==2
-            if not (free and math.hypot(*b['linvel'])*1000<=TOL['settled_mm_s'] and
-                    math.hypot(*b['angvel'])<=TOL['settled_rad_s'] and min(edges)>s['worktop_z']-s['deck']):
+            v,w = speed(rows[i-1]['parts']['carrier'],b,times[i]-times[i-1]) if i else (0.,0.)
+            if not (free and v<=TOL['settled_mm_s'] + 1e-9 and
+                    w<=TOL['settled_rad_s'] + 1e-11 and min(edges)>s['worktop_z']-s['deck']):
                 last_bad=r['t']
     parked=(clear is not None and times[-1]-clear>=TOL['hold_s'] and last_bad is None and together)
     preds={'physics_integrity':dict(ok=ok),'simultaneous':dict(ok=cross is not None,first_violation_s=bad),

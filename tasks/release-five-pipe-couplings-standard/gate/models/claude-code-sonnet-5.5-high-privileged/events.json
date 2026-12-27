@@ -1,1 +1,119 @@
-[]
+[
+ {
+  "t": 2.625,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_comb",
+  "arm": "left"
+ },
+ {
+  "t": 9.99167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 10.99167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_comb",
+  "name": "comb",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/comb/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 10.99167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_comb",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 16.04167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_comb",
+  "arm": "left"
+ },
+ {
+  "t": 16.04167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cup",
+  "arm": "right"
+ },
+ {
+  "t": 22.94167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 23.94167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cup",
+  "name": "cup",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/cup/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 23.94167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_cup",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 28.025,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cup",
+  "arm": "right"
+ },
+ {
+  "t": 37.89167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.71,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [],
+  "remaining_mm": 66.0
+ }
+]

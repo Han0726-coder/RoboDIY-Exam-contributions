@@ -22,7 +22,7 @@
   }
  },
  "tolerances": {
-  "cross_mm": 9.0,
+  "cross_mm": 10.0,
   "hold_s": 1.0,
   "contact_N": 0.005,
   "settled_mm_s": 5.0,
@@ -31,22 +31,22 @@
  "stages": [
   {
    "name": "all unlocked",
-   "t": 90.43334,
+   "t": 56.36667,
    "ok": true
   },
   {
    "name": "shoulders at release height",
-   "t": 106.66667,
+   "t": 344.70002,
    "ok": true
   },
   {
    "name": "pipes clear",
-   "t": 109.76667,
+   "t": 357.53335,
    "ok": true
   },
   {
    "name": "done",
-   "t": 156.53334,
+   "t": 385.60002,
    "ok": true
   }
  ]

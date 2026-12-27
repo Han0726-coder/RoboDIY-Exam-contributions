@@ -1,14 +1,14 @@
 {
  "task": "robodiy-exam/release-five-pipe-couplings-standard",
  "ok": true,
- "platform": "0.4.0",
+ "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-24T22:26:13",
- "finished": "2026-12-24T22:33:21",
+ "started": "2026-12-26T16:01:08",
+ "finished": "2026-12-26T16:07:15",
  "machine": {
   "gpu": "NVIDIA GeForce RTX 4090, 575.51.03",
-  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
   "cpus": "23",
   "os": "Linux-6.8.0-59-generic-x86_64-with-glibc2.35",
   "harbor": "0.28.0"
@@ -40,14 +40,14 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 1.4
+   "trial_minutes": 1.1
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 1.4
+   "trial_minutes": 1.1
   },
   {
    "label": "nop",
@@ -61,7 +61,7 @@
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 2.0
+   "trial_minutes": 1.5
   },
   {
    "label": "wrong_tool",
@@ -71,5 +71,5 @@
    "trial_minutes": 1.1
   }
  ],
- "private_digest": "566bee642e6e502a947ddfa430a9517e8732cfac9733da8e1365b5e44347c64a"
+ "private_digest": "9dd80aef8c19c72186d2d55a7c9aab40bd2522c5b807ac0eea861830c78daa09"
 }

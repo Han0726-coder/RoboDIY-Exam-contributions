@@ -54,15 +54,22 @@ def make_spec(seed,variant=None):
                           window_x=int(slots[i])*(r+.004),window_width=.012,
                           guard_y=.032, guard_thickness=.004, guard_height=.054,
                           hood_clearance=.0094, hood_extent=.051,
-                          sill_y=.112, sill_thickness=.004, sill_rise=.026))
-    return dict(task=TASK_ID,seed=int(seed),units="m",worktop_z=BT,robot_base=[0.,-.32,BT+.012],
+                          sill_y=.145, sill_thickness=.004, sill_rise=.026))
+    spec=dict(task=TASK_ID,seed=int(seed),units="m",worktop_z=BT,robot_base=[0.,-.32,BT+.012],
       arms={a:dict(base=[0.,y,BT+.012],station_key=t) for a,y,t in
             [("right",-.32,"station"),("left",.32,"station_left")]},
       station=dict(center_xy=[-.05,-.92],top_z=BT+.30,opening=[.25,.25],depth=.27),
       station_left=dict(center_xy=[-.05,.92],top_z=BT+.30,opening=[.25,.25],depth=.27),
-      clear_top_z=BT+.22,deck=DECK,origin=[cx,cy,DECK],carrier=[cx,cy,DECK+.076],
+      clear_top_z=BT+.301,deck=DECK,origin=[cx,cy,DECK],carrier=[cx,cy,DECK+.076],
       stand=[cx+sample(-.02,.02),cy-sample(.20,.26),DECK+.068],
       ports=ports,spring_N_m=[sample(340.,620.) for _ in KEYS],hidden=["spring_N_m"])
+    lift_x=sample(-.003,.003)
+    half=sample(.019,.032)
+    spec["lift_ports"]=[
+        dict(side=side,center_x=round(lift_x+hand*half,6),width=.013,inner_y=.006,
+             mouth_y=.024,outer_y=.035,floor_z=.008,lip_z=.025,top_z=.032)
+        for side in (-1,1) for hand in (-1,1)]
+    return spec
 
 def workspace(spec):
     return {"x": [-0.40, 0.95], "y": [-1.10, 1.10], "z": [BT - 0.005, BT + 0.75]}
@@ -182,8 +189,41 @@ def add_task(A,spec):
     # The five stems and crossbar form one free body. There is no release callback.
     beam=PARTS['carrier']
     S.rigid(A,beam,spec['carrier'],0.,.20)
-    box(beam+"/Crossbar",(0,0,0),(.256,.064,.016),white,pad)
-    box(beam+"/Handle",(0,0,.029),(.050,.024,.042),body,pad)
+    box(beam+"/Crossbar",(0,0,0),(.256,.094,.016),white,pad)
+    # One flush insulated cover integral with the carrier. Four open recesses
+    # run under its two outer ledges. All pieces are simple convex solids.
+    cap=A.mat("Cap",(.22,.30,.38),.41,.35)
+    def slab(tag,x0,x1,y0,y1,z0,z1,paint):
+        box(beam+"/"+tag,((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),
+            (x1-x0,y1-y0,z1-z0),paint,pad)
+    first=spec['lift_ports'][0]
+    slab("Spine",-.128,.128,-first['inner_y'],first['inner_y'],first['floor_z'],first['top_z'],white)
+    for side,label in [(-1,"Front"),(1,"Back")]:
+        row=[q for q in spec['lift_ports'] if q['side']==side]
+        q=row[0]
+        floor,lip,top=q['floor_z'],q['lip_z'],q['top_z']
+        def band(name,x0,x1,lo,hi,z0,z1,paint):
+            a,b=sorted((side*lo,side*hi))
+            slab(label+name,x0,x1,a,b,z0,z1,paint)
+        start=-.128
+        for j,port in enumerate(row):
+            lo=port['center_x']-port['width']/2
+            hi=port['center_x']+port['width']/2
+            band("Web%d"%j,start,lo,q['inner_y'],q['outer_y'],floor,top,cap)
+            band("Lip%d"%j,lo,hi,q['mouth_y'],q['outer_y'],lip,top,white)
+            start=hi
+        band("End",start,.128,q['inner_y'],q['outer_y'],floor,top,cap)
+        band("Rim",-.128,.128,q['outer_y'],.047,floor,top,white)
+    # Non-colliding section paint shows the actual void below the outer edge
+    # of each opening. The two rows have the same section at both ends.
+    ink=A.mat("Section",(.98,.43,.04),.36,.11)
+    for end,x in [("West",-.12806),("East",.12806)]:
+        for q,label in [(spec["lift_ports"][0],"Front"),(spec["lift_ports"][2],"Back")]:
+            for band_name,lo,hi,z in [("Entry",q["inner_y"],q["mouth_y"],q["top_z"]),
+                                      ("Under",q["mouth_y"],q["outer_y"],q["lip_z"])]:
+                floor=q["floor_z"]
+                A.box(beam+"/Print"+end+label+band_name,(x,q["side"]*(lo+hi)/2,(floor+z)/2),
+                      (.0001,hi-lo,z-floor),ink,0.)
     box(ROOT+"/Manifold/Base",(cx,cy,d-.0511),(.230,.112,.0178),body)
     for side,sign in [('West',-1),('East',1)]:
         hh=stand[2]-BT
@@ -284,7 +324,8 @@ def privileged_observation(env):
     for name in PARTS:
         v=env.part_state(name)
         items[name]=dict(pos=list(v['pos']),quat_wxyz=list(v['quat_wxyz']))
-    items['carrier'].update(size=[.256,.064,.016],handle_size=[.050,.024,.042],handle_offset=[0.,0.,.029],tip_depth=.118)
+    items['carrier'].update(size=[.256,.094,.040],size_offset=[0.,0.,.012],
+                            beam_size=[.256,.094,.016],lift_ports=s['lift_ports'],tip_depth=.118)
     for p in s['ports']:
         a=p['radius']+.001
         items[p['name']].update(size=[2*p['half_width'],2*a+p['max_down']/math.sqrt(3)+.008,.004],
@@ -297,8 +338,9 @@ def public_inventory(open_set=True):
 
 def CAMERAS(spec):
     return dict(overview=MAIN_CAM,
-                slot_front=((.40,-.42,.901),(.40,0.,.883),22.),
-                slot_rear=((.40,.42,.901),(.40,0.,.883),22.),
+                cap=((.40,-.012,1.49),(.40,0.,.954),32.),
+                slot_front=((.40,-.42,1.40),(.40,0.,.883),36.),
+                slot_rear=((.40,.42,1.40),(.40,0.,.883),36.),
                 front=((.40,-.49,.99),(.40,0.,.895),33.),
                 end=((.84,.025,.95),(.40,0.,.89),31.),
                 rear=((.39,.43,1.02),(.40,0.,.881),30.))

@@ -1,51 +1,155 @@
 {
- "bar": {
-  "id": "D:bar",
+ "lifter": {
+  "id": "D:lifter",
   "printable": true,
   "failed_checks": [],
   "properties": {
-   "volume_cm3": 78.723,
-   "mass_kg": 0.0795,
+   "volume_cm3": 10.866,
+   "mass_kg": 0.011,
    "bbox_mm": [
     [
-     -15.0,
-     -21.0,
+     -30.0,
+     0.0,
      0.0
     ],
     [
-     233.5,
-     21.0,
-     190.07
+     30.0,
+     16.0,
+     60.0
     ]
    ],
    "com_mm": [
-    25.026,
-    -0.126,
-    96.559
+    -0.0,
+    4.271,
+    22.66
    ],
    "inertia_kg_m2_about_com": [
     [
-     0.000337897,
-     5.97e-07,
-     -0.000175749
+     4.821e-06,
+     -0.0,
+     -0.0
     ],
     [
-     5.97e-07,
-     0.000650705,
-     7.01e-07
+     -0.0,
+     9.793e-06,
+     -5.5e-08
     ],
     [
-     -0.000175749,
-     7.01e-07,
-     0.00032188
+     -0.0,
+     -5.5e-08,
+     5.207e-06
     ]
    ],
    "material": "PA12",
    "mu_static": 0.4,
    "mu_dynamic": 0.35,
-   "est_print_time_min": 334.9
+   "est_print_time_min": 63.5,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 60.0
   },
-  "mount": "flange_tool",
+  "mount": "finger_pair",
+  "material": "PA12"
+ },
+ "pusher": {
+  "id": "D:pusher",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 40.427,
+   "mass_kg": 0.0408,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     120.6,
+     74.5,
+     239.04
+    ]
+   ],
+   "com_mm": [
+    38.694,
+    57.181,
+    87.85
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000270175,
+     -1.502e-05,
+     -0.000119269
+    ],
+    [
+     -1.502e-05,
+     0.00031306,
+     -2.855e-05
+    ],
+    [
+     -0.000119269,
+     -2.855e-05,
+     7.9037e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 181.7,
+   "grip_force_limit_N_per_jaw": 19.2,
+   "reach_below_carriage_mm": 239.04
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ },
+ "pusher2": {
+  "id": "D:pusher2",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 40.805,
+   "mass_kg": 0.0412,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     120.6,
+     77.0,
+     239.04
+    ]
+   ],
+   "com_mm": [
+    37.366,
+    59.233,
+    85.443
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.00026578,
+     -1.6163e-05,
+     -0.000116582
+    ],
+    [
+     -1.6163e-05,
+     0.000306279,
+     -3.1274e-05
+    ],
+    [
+     -0.000116582,
+     -3.1274e-05,
+     7.9375e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 183.2,
+   "grip_force_limit_N_per_jaw": 19.2,
+   "reach_below_carriage_mm": 239.04
+  },
+  "mount": "finger_pair",
   "material": "PA12"
  }
 }
