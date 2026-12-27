@@ -1,0 +1,28 @@
+{
+ "task": "robodiy-exam/extract-the-circuit-board-privileged",
+ "mode": "privileged",
+ "public_seed": 11,
+ "sim_budget_s": 900.0,
+ "stages": [
+  "distributed lift",
+  "plugs clear",
+  "edge transfer",
+  "done"
+ ],
+ "arms": 2,
+ "workspace_bounds": {
+  "x": [
+   -0.4,
+   0.95
+  ],
+  "y": [
+   -1.1,
+   1.1
+  ],
+  "z": [
+   0.795,
+   1.55
+  ]
+ },
+ "platform": "0.5.0"
+}

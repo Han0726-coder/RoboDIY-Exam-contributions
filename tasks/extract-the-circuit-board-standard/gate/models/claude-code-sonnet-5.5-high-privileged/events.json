@@ -1,0 +1,294 @@
+[
+ {
+  "t": 8.775,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lifter",
+  "arm": "left"
+ },
+ {
+  "t": 19.025,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1300000000000001
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 20.025,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lifter",
+  "name": "lifter",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/lifter/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 20.025,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lifter",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 25.44167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lifter",
+  "arm": "left"
+ },
+ {
+  "t": 30.125,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.4772,
+   0.4618,
+   1.3809
+  ]
+ },
+ {
+  "t": 30.125,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.7,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 30.175,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.573,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 39.84167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.81,
+  "stopped_by": "force",
+  "lag_mm": 0.51,
+  "held": [],
+  "remaining_mm": 120.62
+ },
+ {
+  "t": 46.275,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 29.52,
+  "stopped_by": "force",
+  "lag_mm": 0.66,
+  "held": [],
+  "remaining_mm": 102.18
+ },
+ {
+  "t": 50.89167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_lifter",
+  "to_tool": "D_lifter2",
+  "arm": "left"
+ },
+ {
+  "t": 63.10834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1300000000000001
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 64.10834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lifter2",
+  "name": "lifter2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/lifter2/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 64.10834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_lifter",
+  "to_tool": "D_lifter2",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 68.09167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lifter2",
+  "arm": "left"
+ },
+ {
+  "t": 78.875,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 0.0,
+  "stopped_by": "tracking_lag",
+  "lag_mm": 25.81,
+  "held": [],
+  "remaining_mm": 35.94
+ },
+ {
+  "t": 78.875,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 0.8
+ },
+ {
+  "t": 94.14167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.03
+ },
+ {
+  "t": 96.22501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 48.14,
+  "stopped_by": "force",
+  "lag_mm": 0.85,
+  "held": [
+   "board"
+  ],
+  "remaining_mm": 34.52
+ },
+ {
+  "t": 96.64167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.98,
+  "stopped_by": "force",
+  "lag_mm": 0.38,
+  "held": [],
+  "remaining_mm": 94.76
+ },
+ {
+  "t": 115.34167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_lifter2",
+  "to_tool": "D_lifter3",
+  "arm": "left"
+ },
+ {
+  "t": 122.89167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1300000000000001
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 123.89167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lifter3",
+  "name": "lifter3",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/lifter3/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 123.89167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_lifter2",
+  "to_tool": "D_lifter3",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 128.00834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lifter3",
+  "arm": "left"
+ },
+ {
+  "t": 164.35834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.0
+ },
+ {
+  "t": 165.82501,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.17
+ },
+ {
+  "t": 167.40834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 5.23
+ },
+ {
+  "t": 182.70834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 3.2
+ }
+]

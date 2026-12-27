@@ -1,0 +1,22 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.75,
+ "privileged": 1,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 398.475,
+ "n_actions": 83,
+ "n_looks": 7,
+ "prints": 3,
+ "tool_swaps": 3,
+ "wall_s": 941.5,
+ "stages_ok": [
+  "distributed lift",
+  "plugs clear",
+  "edge transfer"
+ ],
+ "mode": "privileged",
+ "seed": "public",
+ "ended_by": "agent"
+}
