@@ -1,0 +1,74 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_socket"
+ },
+ {
+  "t": 7.875,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 8.875,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset_socket",
+  "name": "offset_socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/offset_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.875,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.09167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset_socket"
+ },
+ {
+  "t": 24.80833,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.966,
+  "limit": "joint 7 reaches its limit"
+ },
+ {
+  "t": 24.875,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "the arm changed its configuration",
+  "seconds": 10.0
+ },
+ {
+  "t": 34.94167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 9.23
+ }
+]

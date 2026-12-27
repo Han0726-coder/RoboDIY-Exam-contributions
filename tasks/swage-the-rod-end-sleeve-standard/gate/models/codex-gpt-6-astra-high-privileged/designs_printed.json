@@ -1,0 +1,51 @@
+{
+ "hex_die": {
+  "id": "D:hex_die",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 118.905,
+   "mass_kg": 0.1439,
+   "bbox_mm": [
+    [
+     -24.0,
+     -24.0,
+     0.0
+    ],
+    [
+     24.0,
+     24.0,
+     90.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    -0.0,
+    40.956
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000119021,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.000118609,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     5.0687e-05
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 495.6
+  },
+  "mount": "flange_tool",
+  "material": "TPU95A"
+ }
+}

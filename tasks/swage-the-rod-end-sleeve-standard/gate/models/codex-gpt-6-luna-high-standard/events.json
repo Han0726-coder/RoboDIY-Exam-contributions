@@ -1,0 +1,268 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hex_swage"
+ },
+ {
+  "t": 11.64167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 12.64167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hex_swage",
+  "name": "hex_swage",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/hex_swage/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 12.64167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hex_swage",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 16.39167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hex_swage"
+ },
+ {
+  "t": 42.425,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.86,
+  "stopped_by": "force",
+  "lag_mm": 0.44,
+  "held": [],
+  "remaining_mm": 28.44
+ },
+ {
+  "t": 43.10834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 34.92,
+  "stopped_by": "force",
+  "lag_mm": 2.27,
+  "held": [],
+  "remaining_mm": 18.49
+ },
+ {
+  "t": 46.59167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hex_swage",
+  "to_tool": "D_hex_swage_rev"
+ },
+ {
+  "t": 56.675,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 57.675,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hex_swage_rev",
+  "name": "hex_swage_rev",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/hex_swage_rev/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 57.675,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_hex_swage",
+  "to_tool": "D_hex_swage_rev",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 61.425,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hex_swage_rev"
+ },
+ {
+  "t": 88.325,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.85,
+  "stopped_by": "force",
+  "lag_mm": 1.14,
+  "held": [],
+  "remaining_mm": 20.45
+ },
+ {
+  "t": 91.20834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hex_swage_rev",
+  "to_tool": "T00"
+ },
+ {
+  "t": 101.92501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 102.92501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_hex_swage_rev",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 106.67501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 133.72501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hex_swage_short"
+ },
+ {
+  "t": 144.32501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 145.32501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hex_swage_short",
+  "name": "hex_swage_short",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/hex_swage_short/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 145.32501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hex_swage_short",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 149.07501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hex_swage_short"
+ },
+ {
+  "t": 176.00834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.79,
+  "stopped_by": "force",
+  "lag_mm": 2.21,
+  "held": [],
+  "remaining_mm": 21.18
+ },
+ {
+  "t": 178.95834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hex_swage_short",
+  "to_tool": "T00"
+ },
+ {
+  "t": 189.70834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 190.70834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_hex_swage_short",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 194.45834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 219.16668,
+  "frame": 0,
+  "kind": "lifted",
+  "phase": "program",
+  "ring_lift_mm": 60.5,
+  "label": "the proof weight is up"
+ }
+]

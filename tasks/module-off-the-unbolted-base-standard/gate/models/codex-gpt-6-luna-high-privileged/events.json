@@ -1,0 +1,157 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lock_grip"
+ },
+ {
+  "t": 7.70833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 8.70833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lock_grip",
+  "name": "lock_grip",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/lock_grip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.70833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lock_grip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 12.55833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lock_grip"
+ },
+ {
+  "t": 33.25834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.99,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [],
+  "remaining_mm": 75.54
+ },
+ {
+  "t": 45.975,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_lock_grip",
+  "to_tool": "T00"
+ },
+ {
+  "t": 52.775,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 53.775,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_lock_grip",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 57.525,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 83.45834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.53,
+  "stopped_by": "force",
+  "lag_mm": 0.02,
+  "held": [
+   "module"
+  ],
+  "remaining_mm": 31.03
+ },
+ {
+  "t": 91.40834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_latch_cup"
+ },
+ {
+  "t": 97.94167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 98.94167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_latch_cup",
+  "name": "latch_cup",
+  "mount": "flange_tool",
+  "material": "TPU95A",
+  "render": "/data/printed/latch_cup/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 98.94167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_latch_cup",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 103.99167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_latch_cup"
+ }
+]

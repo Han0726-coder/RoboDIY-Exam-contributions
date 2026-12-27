@@ -1,0 +1,77 @@
+[
+ {
+  "t": 7.95833,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.4,
+  "limit": "the elbow has no way on"
+ },
+ {
+  "t": 8.00833,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.4,
+  "limit": "the elbow has no way on"
+ },
+ {
+  "t": 82.525,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hook1"
+ },
+ {
+  "t": 90.925,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 91.925,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hook1",
+  "name": "hook1",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/hook1/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 91.925,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hook1",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 96.97501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hook1"
+ },
+ {
+  "t": 110.59167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 10.26,
+  "stopped_by": "force",
+  "lag_mm": 0.07,
+  "held": [],
+  "remaining_mm": 45.31
+ }
+]

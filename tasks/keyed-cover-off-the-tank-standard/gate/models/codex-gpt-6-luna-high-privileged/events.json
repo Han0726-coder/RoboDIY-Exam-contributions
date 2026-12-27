@@ -1,0 +1,222 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pocket_lifter"
+ },
+ {
+  "t": 8.875,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 9.875,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pocket_lifter",
+  "name": "pocket_lifter",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/pocket_lifter/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.875,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pocket_lifter",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.025,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pocket_lifter"
+ },
+ {
+  "t": 33.39167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 29.85,
+  "stopped_by": "force",
+  "lag_mm": 0.36,
+  "held": [],
+  "remaining_mm": 12.82
+ },
+ {
+  "t": 33.39167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pocket_lifter",
+  "to_tool": "D_pocket_lifter_v2"
+ },
+ {
+  "t": 41.99167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 42.99167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pocket_lifter_v2",
+  "name": "pocket_lifter_v2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/pocket_lifter_v2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 42.99167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pocket_lifter",
+  "to_tool": "D_pocket_lifter_v2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 47.14167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pocket_lifter_v2"
+ },
+ {
+  "t": 73.35834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pocket_lifter_v2",
+  "to_tool": "D_pocket_lifter_v3"
+ },
+ {
+  "t": 81.99167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 82.99167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pocket_lifter_v3",
+  "name": "pocket_lifter_v3",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/pocket_lifter_v3/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 82.99167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pocket_lifter_v2",
+  "to_tool": "D_pocket_lifter_v3",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 87.14167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pocket_lifter_v3"
+ },
+ {
+  "t": 106.47501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.73,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [],
+  "remaining_mm": 13.79
+ },
+ {
+  "t": 123.89167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.53,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 13.75
+ },
+ {
+  "t": 123.89167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pocket_lifter_v3",
+  "to_tool": "T00"
+ },
+ {
+  "t": 133.69167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.61,
+   1.08
+  ]
+ },
+ {
+  "t": 134.69167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pocket_lifter_v3",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 138.44167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 139.24167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "turned the other way round",
+  "seconds": 14.63
+ }
+]

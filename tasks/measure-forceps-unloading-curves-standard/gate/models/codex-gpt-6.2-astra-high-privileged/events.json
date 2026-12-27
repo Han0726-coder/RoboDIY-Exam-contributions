@@ -1,0 +1,265 @@
+[
+ {
+  "t": 13.14167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_ring_guide"
+ },
+ {
+  "t": 21.05833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 22.05833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_ring_guide",
+  "name": "ring_guide",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/ring_guide/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 22.05833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_ring_guide",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 25.925,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_ring_guide"
+ },
+ {
+  "t": 59.39167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_ring_guide",
+  "to_tool": "D_rack_lifter"
+ },
+ {
+  "t": 67.475,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 68.475,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_rack_lifter",
+  "name": "rack_lifter",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/rack_lifter/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 68.475,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_ring_guide",
+  "to_tool": "D_rack_lifter",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 72.34167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_rack_lifter"
+ },
+ {
+  "t": 104.50834,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 1.984,
+  "duration_s": 2.48
+ },
+ {
+  "t": 108.24167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 98.77,
+  "stopped_by": "force",
+  "lag_mm": 0.58,
+  "held": [],
+  "remaining_mm": 3.05
+ },
+ {
+  "t": 110.29167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.38,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 0.6
+ },
+ {
+  "t": 112.10834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 43.83,
+  "stopped_by": "force",
+  "lag_mm": 0.51,
+  "held": [],
+  "remaining_mm": 2.99
+ },
+ {
+  "t": 113.89167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 135.34,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [],
+  "remaining_mm": 3.06
+ },
+ {
+  "t": 122.67501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_rack_lifter",
+  "to_tool": "D_strip_guides"
+ },
+ {
+  "t": 130.80834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 131.80834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_strip_guides",
+  "name": "strip_guides",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/strip_guides/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 131.80834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_rack_lifter",
+  "to_tool": "D_strip_guides",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 135.67501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_strip_guides"
+ },
+ {
+  "t": 262.95835,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.503,
+  "duration_s": 4.38
+ },
+ {
+  "t": 274.07501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_strip_guides",
+  "to_tool": "D_rack_lifter"
+ },
+ {
+  "t": 282.14168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.192
+  ]
+ },
+ {
+  "t": 283.14168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_strip_guides",
+  "to_tool": "D_rack_lifter",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 287.00835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_rack_lifter"
+ },
+ {
+  "t": 338.69168,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.807,
+  "duration_s": 1.01
+ },
+ {
+  "t": 346.97502,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.591,
+  "duration_s": 0.74
+ },
+ {
+  "t": 455.14169,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.733,
+  "duration_s": 0.92
+ }
+]

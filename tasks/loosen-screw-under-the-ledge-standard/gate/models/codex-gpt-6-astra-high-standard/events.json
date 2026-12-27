@@ -1,0 +1,451 @@
+[
+ {
+  "t": 1.80833,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.862,
+  "limit": "out of reach"
+ },
+ {
+  "t": 5.89167,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.333,
+  "limit": "out of reach"
+ },
+ {
+  "t": 25.05833,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.53,
+  "limit": "out of reach"
+ },
+ {
+  "t": 25.775,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.198,
+  "limit": "out of reach"
+ },
+ {
+  "t": 38.75834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.92,
+  "stopped_by": "force",
+  "lag_mm": 0.56,
+  "held": [],
+  "remaining_mm": 43.47
+ },
+ {
+  "t": 43.44167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.3,
+  "stopped_by": "force",
+  "lag_mm": 0.38,
+  "held": [],
+  "remaining_mm": 24.19
+ },
+ {
+  "t": 49.725,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.957,
+  "limit": "out of reach"
+ },
+ {
+  "t": 57.40834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.86,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 38.54
+ },
+ {
+  "t": 60.75834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_socket"
+ },
+ {
+  "t": 68.44167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 69.44167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset_socket",
+  "name": "offset_socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/offset_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 69.44167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 73.25834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset_socket"
+ },
+ {
+  "t": 73.25834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "turned the other way round",
+  "seconds": 8.37
+ },
+ {
+  "t": 96.19167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.65,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [
+   "screw"
+  ],
+  "remaining_mm": 13.49
+ },
+ {
+  "t": 96.60834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 43.13,
+  "stopped_by": "force",
+  "lag_mm": 0.08,
+  "held": [
+   "screw"
+  ],
+  "remaining_mm": 76.05
+ },
+ {
+  "t": 98.34167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.63
+ },
+ {
+  "t": 98.75834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 13.78,
+  "stopped_by": "force",
+  "lag_mm": 0.09,
+  "held": [
+   "screw"
+  ],
+  "remaining_mm": 76.04
+ },
+ {
+  "t": 98.75834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.2
+ },
+ {
+  "t": 112.39167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.57,
+  "stopped_by": "force",
+  "lag_mm": 0.14,
+  "held": [],
+  "remaining_mm": 2.6
+ },
+ {
+  "t": 113.79167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 14.33,
+  "stopped_by": "force",
+  "lag_mm": 0.32,
+  "held": [],
+  "remaining_mm": 2.56
+ },
+ {
+  "t": 115.22501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.27,
+  "stopped_by": "force",
+  "lag_mm": 0.42,
+  "held": [
+   "screw"
+  ],
+  "remaining_mm": 3.01
+ },
+ {
+  "t": 117.79167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.58,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 2.84
+ },
+ {
+  "t": 118.54167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.34,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [],
+  "remaining_mm": 0.57
+ },
+ {
+  "t": 119.32501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.15,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "screw"
+  ],
+  "remaining_mm": 0.62
+ },
+ {
+  "t": 145.07501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.83,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [],
+  "remaining_mm": 0.89
+ },
+ {
+  "t": 173.04168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_offset_socket",
+  "to_tool": "D_raised_socket"
+ },
+ {
+  "t": 181.99168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 182.99168,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_raised_socket",
+  "name": "raised_socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/raised_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 182.99168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_offset_socket",
+  "to_tool": "D_raised_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 186.94168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_raised_socket"
+ },
+ {
+  "t": 204.17501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 21.06,
+  "stopped_by": "force",
+  "lag_mm": 0.38,
+  "held": [],
+  "remaining_mm": 2.96
+ },
+ {
+  "t": 204.52501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 40.1,
+  "stopped_by": "force",
+  "lag_mm": 0.55,
+  "held": [],
+  "remaining_mm": 2.97
+ },
+ {
+  "t": 204.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 53.39,
+  "stopped_by": "force",
+  "lag_mm": 1.02,
+  "held": [],
+  "remaining_mm": 2.98
+ },
+ {
+  "t": 211.47501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.83,
+  "stopped_by": "force",
+  "lag_mm": 0.57,
+  "held": [],
+  "remaining_mm": 3.74
+ },
+ {
+  "t": 214.10834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 38.77,
+  "stopped_by": "force",
+  "lag_mm": 0.55,
+  "held": [],
+  "remaining_mm": 3.74
+ },
+ {
+  "t": 218.70834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.44,
+  "stopped_by": "force",
+  "lag_mm": 0.33,
+  "held": [],
+  "remaining_mm": 3.54
+ },
+ {
+  "t": 221.37501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.18,
+  "stopped_by": "force",
+  "lag_mm": 0.52,
+  "held": [],
+  "remaining_mm": 3.24
+ },
+ {
+  "t": 224.04168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.63,
+  "stopped_by": "force",
+  "lag_mm": 0.41,
+  "held": [],
+  "remaining_mm": 3.11
+ },
+ {
+  "t": 232.54168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_raised_socket",
+  "to_tool": "D_hex_socket"
+ },
+ {
+  "t": 241.34168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 242.34168,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hex_socket",
+  "name": "hex_socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/hex_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 242.34168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_raised_socket",
+  "to_tool": "D_hex_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 246.29168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hex_socket"
+ }
+]
