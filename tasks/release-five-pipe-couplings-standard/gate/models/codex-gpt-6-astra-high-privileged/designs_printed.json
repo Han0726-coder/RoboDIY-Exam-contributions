@@ -1,0 +1,151 @@
+{
+ "lifter": {
+  "id": "D:lifter",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 13.162,
+   "mass_kg": 0.0133,
+   "bbox_mm": [
+    [
+     -31.02,
+     0.0,
+     0.0
+    ],
+    [
+     29.17,
+     17.0,
+     80.0
+    ]
+   ],
+   "com_mm": [
+    -0.84,
+    5.174,
+    23.453
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     8.823e-06,
+     -5e-09,
+     2.5e-08
+    ],
+    [
+     -5e-09,
+     1.3888e-05,
+     3.83e-07
+    ],
+    [
+     2.5e-08,
+     3.83e-07,
+     5.498e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 72.6,
+   "grip_force_limit_N_per_jaw": 52.5,
+   "reach_below_carriage_mm": 80.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ },
+ "comb": {
+  "id": "D:comb",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 78.54,
+   "mass_kg": 0.0793,
+   "bbox_mm": [
+    [
+     -106.0,
+     -21.0,
+     0.0
+    ],
+    [
+     86.0,
+     119.68,
+     192.77
+    ]
+   ],
+   "com_mm": [
+    -2.804,
+    5.928,
+    96.863
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000284493,
+     -2.564e-06,
+     1.1773e-05
+    ],
+    [
+     -2.564e-06,
+     0.000367224,
+     -3.8259e-05
+    ],
+    [
+     1.1773e-05,
+     -3.8259e-05,
+     0.000150981
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 334.2
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "offset_comb": {
+  "id": "D:offset_comb",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 66.167,
+   "mass_kg": 0.0668,
+   "bbox_mm": [
+    [
+     -105.17,
+     -21.0,
+     0.0
+    ],
+    [
+     67.88,
+     119.68,
+     247.21
+    ]
+   ],
+   "com_mm": [
+    -4.151,
+    6.006,
+    109.568
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000342684,
+     8.858e-06,
+     -3.8549e-05
+    ],
+    [
+     8.858e-06,
+     0.0003728,
+     -3.8312e-05
+    ],
+    [
+     -3.8549e-05,
+     -3.8312e-05,
+     9.8309e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 284.7
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

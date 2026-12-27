@@ -1,0 +1,193 @@
+[
+ {
+  "t": 7.775,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 2.0
+ },
+ {
+  "t": 9.825,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lifter",
+  "arm": "left"
+ },
+ {
+  "t": 17.25833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 18.25833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lifter",
+  "name": "lifter",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/lifter/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 18.25833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lifter",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 22.10833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lifter",
+  "arm": "left"
+ },
+ {
+  "t": 22.10833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 28.60833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 29.60833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pusher",
+  "name": "pusher",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/pusher/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 29.60833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pusher",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 34.65834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 57.775,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.4587,
+   -0.4743,
+   1.4056
+  ]
+ },
+ {
+  "t": 83.025,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pusher",
+  "to_tool": "D_pusher2",
+  "arm": "right"
+ },
+ {
+  "t": 94.825,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 95.825,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pusher2",
+  "name": "pusher2",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/pusher2/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 95.825,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pusher",
+  "to_tool": "D_pusher2",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 100.87501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pusher2",
+  "arm": "right"
+ },
+ {
+  "t": 106.29167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.4617,
+   -0.4643,
+   1.4056
+  ]
+ }
+]

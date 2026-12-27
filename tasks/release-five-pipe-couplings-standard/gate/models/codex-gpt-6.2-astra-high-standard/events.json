@@ -1,0 +1,321 @@
+[
+ {
+  "t": 3.525,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 2.6
+ },
+ {
+  "t": 13.675,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 2.5
+ },
+ {
+  "t": 16.225,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lip_hooks",
+  "arm": "right"
+ },
+ {
+  "t": 24.04167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 25.04167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lip_hooks",
+  "name": "lip_hooks",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/lip_hooks/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 25.04167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lip_hooks",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 28.925,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lip_hooks",
+  "arm": "right"
+ },
+ {
+  "t": 28.925,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_gauge",
+  "arm": "left"
+ },
+ {
+  "t": 36.275,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 37.275,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_gauge",
+  "name": "gauge",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/gauge/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 37.275,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_gauge",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 41.89167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_gauge",
+  "arm": "left"
+ },
+ {
+  "t": 62.10834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 38.77,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "cyan"
+  ],
+  "remaining_mm": 1.82
+ },
+ {
+  "t": 69.49167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 46.61,
+  "stopped_by": "force",
+  "lag_mm": 0.7,
+  "held": [],
+  "remaining_mm": 76.97
+ },
+ {
+  "t": 78.925,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.79,
+  "stopped_by": "force",
+  "lag_mm": 1.05,
+  "held": [],
+  "remaining_mm": 13.88
+ },
+ {
+  "t": 94.575,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.59,
+  "stopped_by": "force",
+  "lag_mm": 0.83,
+  "held": [],
+  "remaining_mm": 13.11
+ },
+ {
+  "t": 103.07917,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.75,
+  "stopped_by": "force",
+  "lag_mm": 0.6,
+  "held": [],
+  "remaining_mm": 22.05
+ },
+ {
+  "t": 110.74584,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.4,
+  "stopped_by": "force",
+  "lag_mm": 1.38,
+  "held": [],
+  "remaining_mm": 13.43
+ },
+ {
+  "t": 128.02917,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.28,
+  "stopped_by": "force",
+  "lag_mm": 0.61,
+  "held": [],
+  "remaining_mm": 13.76
+ },
+ {
+  "t": 137.13751,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_gauge",
+  "to_tool": "D_five_tooth_press",
+  "arm": "left"
+ },
+ {
+  "t": 145.32084,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 146.32084,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_five_tooth_press",
+  "name": "five_tooth_press",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/five_tooth_press/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 146.32084,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_gauge",
+  "to_tool": "D_five_tooth_press",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 150.43751,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_five_tooth_press",
+  "arm": "left"
+ },
+ {
+  "t": 167.35418,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.32,
+  "stopped_by": "force",
+  "lag_mm": 0.54,
+  "held": [],
+  "remaining_mm": 44.61
+ },
+ {
+  "t": 216.53751,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 31.74,
+  "stopped_by": "force",
+  "lag_mm": 0.51,
+  "held": [],
+  "remaining_mm": 1.83
+ },
+ {
+  "t": 316.57085,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 240.62,
+  "stopped_by": "force",
+  "lag_mm": 2.73,
+  "held": [],
+  "remaining_mm": 47.04
+ },
+ {
+  "t": 330.15418,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.421,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 428.32086,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 0.6
+ },
+ {
+  "t": 444.63752,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.57
+ },
+ {
+  "t": 548.6542,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.6
+ }
+]

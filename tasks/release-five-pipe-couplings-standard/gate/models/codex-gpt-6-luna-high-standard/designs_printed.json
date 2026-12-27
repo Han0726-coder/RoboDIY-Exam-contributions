@@ -1,0 +1,51 @@
+{
+ "twin_reach": {
+  "id": "D:twin_reach",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 45.12,
+   "mass_kg": 0.0456,
+   "bbox_mm": [
+    [
+     -40.0,
+     -20.0,
+     0.0
+    ],
+    [
+     40.0,
+     20.0,
+     160.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    48.428
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000126216,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.00015432,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     3.2185e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 200.5
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

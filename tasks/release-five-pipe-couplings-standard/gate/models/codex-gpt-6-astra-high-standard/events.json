@@ -1,0 +1,635 @@
+[
+ {
+  "t": 4.625,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 5.07
+ },
+ {
+  "t": 11.49167,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.0,
+  "limit": "the elbow has no way on"
+ },
+ {
+  "t": 11.54167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 3.33
+ },
+ {
+  "t": 14.925,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.721,
+  "limit": "out of reach"
+ },
+ {
+  "t": 21.89167,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.696,
+  "limit": "out of reach"
+ },
+ {
+  "t": 26.24167,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.96,
+  "limit": "out of reach"
+ },
+ {
+  "t": 29.925,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.375,
+  "limit": "out of reach"
+ },
+ {
+  "t": 41.65834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 4.5
+ },
+ {
+  "t": 50.09167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 24.33,
+  "stopped_by": "force",
+  "lag_mm": 0.44,
+  "held": [],
+  "remaining_mm": 68.31
+ },
+ {
+  "t": 56.05834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lift_hooks",
+  "arm": "left"
+ },
+ {
+  "t": 63.34167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 64.34167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lift_hooks",
+  "name": "lift_hooks",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/lift_hooks/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 64.34167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lift_hooks",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 68.75834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lift_hooks",
+  "arm": "left"
+ },
+ {
+  "t": 69.55834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 9.23
+ },
+ {
+  "t": 89.45834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.5077,
+   -0.2596,
+   1.3139
+  ]
+ },
+ {
+  "t": 92.44167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 8.97
+ },
+ {
+  "t": 102.97501,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.773,
+  "limit": "joint 6 reaches its limit"
+ },
+ {
+  "t": 103.02501,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.458,
+  "limit": "the robot's own base"
+ },
+ {
+  "t": 105.55834,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.057,
+  "limit": "joint 6 reaches its limit"
+ },
+ {
+  "t": 105.60834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_release_wedges",
+  "arm": "right"
+ },
+ {
+  "t": 106.20834,
+  "frame": 0,
+  "kind": "service_abort",
+  "phase": "program",
+  "reason": "the hand could not go straight up",
+  "hand": [
+   0.1983,
+   -0.03,
+   1.1195
+  ]
+ },
+ {
+  "t": 109.09167,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.065,
+  "limit": "joint 6 reaches its limit"
+ },
+ {
+  "t": 109.14167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_release_wedges",
+  "arm": "right"
+ },
+ {
+  "t": 123.94167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 124.94167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_release_wedges",
+  "name": "release_wedges",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/release_wedges/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 124.94167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_release_wedges",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 129.99167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_release_wedges",
+  "arm": "right"
+ },
+ {
+  "t": 134.04167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_release_wedges",
+  "to_tool": "D_release_wedges",
+  "arm": "right"
+ },
+ {
+  "t": 142.97501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 143.97501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_release_wedges",
+  "to_tool": "D_release_wedges",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 149.02501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_release_wedges",
+  "arm": "right"
+ },
+ {
+  "t": 159.05834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.08,
+  "stopped_by": "force",
+  "lag_mm": 1.28,
+  "held": [],
+  "remaining_mm": 196.53
+ },
+ {
+  "t": 166.12501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.55,
+  "stopped_by": "force",
+  "lag_mm": 0.82,
+  "held": [],
+  "remaining_mm": 20.02
+ },
+ {
+  "t": 167.54168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 12.33,
+  "stopped_by": "force",
+  "lag_mm": 0.81,
+  "held": [
+   "carrier"
+  ],
+  "remaining_mm": 78.4
+ },
+ {
+  "t": 228.45835,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.13
+ },
+ {
+  "t": 231.17501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 180.84,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "blue",
+   "cyan",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 13.53
+ },
+ {
+  "t": 258.75835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_release_wedges",
+  "to_tool": "D_release_final",
+  "arm": "right"
+ },
+ {
+  "t": 267.67501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 268.67501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_release_final",
+  "name": "release_final",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/release_final/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 268.67501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_release_wedges",
+  "to_tool": "D_release_final",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 272.39168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_release_final",
+  "arm": "right"
+ },
+ {
+  "t": 318.19168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 66.32,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 56.91
+ },
+ {
+  "t": 318.94168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.64,
+  "stopped_by": "force",
+  "lag_mm": 1.17,
+  "held": [],
+  "remaining_mm": 199.46
+ },
+ {
+  "t": 344.20835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.39,
+  "stopped_by": "force",
+  "lag_mm": 1.23,
+  "held": [],
+  "remaining_mm": 208.99
+ },
+ {
+  "t": 349.09168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.05,
+  "stopped_by": "force",
+  "lag_mm": 3.21,
+  "held": [],
+  "remaining_mm": 179.06
+ },
+ {
+  "t": 350.97502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.45,
+  "stopped_by": "force",
+  "lag_mm": 3.66,
+  "held": [],
+  "remaining_mm": 182.21
+ },
+ {
+  "t": 368.17502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 32.97,
+  "stopped_by": "force",
+  "lag_mm": 2.71,
+  "held": [],
+  "remaining_mm": 121.87
+ },
+ {
+  "t": 371.24169,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 4.73
+ },
+ {
+  "t": 376.02502,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.67
+ },
+ {
+  "t": 378.27502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 93.36,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "blue",
+   "lime",
+   "orange"
+  ],
+  "remaining_mm": 11.05
+ },
+ {
+  "t": 378.27502,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 1.83
+ },
+ {
+  "t": 380.95835,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 3.17
+ },
+ {
+  "t": 381.67502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 103.59,
+  "stopped_by": "force",
+  "lag_mm": 0.76,
+  "held": [
+   "blue",
+   "carrier",
+   "lime",
+   "orange"
+  ],
+  "remaining_mm": 52.13
+ },
+ {
+  "t": 381.67502,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.47
+ },
+ {
+  "t": 382.09169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 113.17,
+  "stopped_by": "force",
+  "lag_mm": 0.84,
+  "held": [
+   "blue",
+   "carrier",
+   "lime",
+   "orange"
+  ],
+  "remaining_mm": 15.59
+ },
+ {
+  "t": 457.92502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 34.98,
+  "stopped_by": "force",
+  "lag_mm": 2.68,
+  "held": [],
+  "remaining_mm": 33.75
+ },
+ {
+  "t": 480.92503,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_release_final",
+  "to_tool": "T00",
+  "arm": "right"
+ },
+ {
+  "t": 488.74169,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 489.74169,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_release_final",
+  "to_tool": "T00",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 493.54169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00",
+  "arm": "right"
+ },
+ {
+  "t": 494.34169,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 5.97
+ },
+ {
+  "t": 539.10836,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 6.53
+ }
+]

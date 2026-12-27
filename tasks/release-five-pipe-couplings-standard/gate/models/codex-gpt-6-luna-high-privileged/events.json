@@ -1,0 +1,159 @@
+[
+ {
+  "t": 10.975,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.63
+ },
+ {
+  "t": 25.975,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.24,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 69.02
+ },
+ {
+  "t": 25.975,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_push_plus",
+  "arm": "right"
+ },
+ {
+  "t": 35.94167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 36.94167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_push_plus",
+  "name": "push_plus",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/push_plus/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 36.94167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_push_plus",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 40.69167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_push_plus",
+  "arm": "right"
+ },
+ {
+  "t": 58.14167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.73
+ },
+ {
+  "t": 76.99167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_push_plus",
+  "to_tool": "D_push_plus_mirror",
+  "arm": "right"
+ },
+ {
+  "t": 85.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 86.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_push_plus_mirror",
+  "name": "push_plus_mirror",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/push_plus_mirror/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 86.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_push_plus",
+  "to_tool": "D_push_plus_mirror",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 90.34167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_push_plus_mirror",
+  "arm": "right"
+ },
+ {
+  "t": 90.34167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 17.7
+ },
+ {
+  "t": 155.20834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 7.6
+ },
+ {
+  "t": 190.29168,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 11.4
+ }
+]

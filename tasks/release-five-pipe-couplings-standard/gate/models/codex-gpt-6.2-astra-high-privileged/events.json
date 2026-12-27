@@ -1,0 +1,205 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_collar_press",
+  "arm": "left"
+ },
+ {
+  "t": 8.44167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 9.44167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_collar_press",
+  "name": "collar_press",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/collar_press/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.44167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_collar_press",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 14.25833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_collar_press",
+  "arm": "left"
+ },
+ {
+  "t": 14.25833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_carrier_hooks",
+  "arm": "right"
+ },
+ {
+  "t": 21.69167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 22.69167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_carrier_hooks",
+  "name": "carrier_hooks",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/carrier_hooks/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 22.69167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_carrier_hooks",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 26.80833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_carrier_hooks",
+  "arm": "right"
+ },
+ {
+  "t": 49.20834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.83,
+  "stopped_by": "force",
+  "lag_mm": 0.76,
+  "held": [],
+  "remaining_mm": 185.01
+ },
+ {
+  "t": 50.025,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 6.42,
+  "stopped_by": "force",
+  "lag_mm": 0.62,
+  "held": [],
+  "remaining_mm": 245.92
+ },
+ {
+  "t": 58.44167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.05,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 8.73
+ },
+ {
+  "t": 66.70834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 9.06,
+  "stopped_by": "force",
+  "lag_mm": 0.65,
+  "held": [],
+  "remaining_mm": 13.21
+ },
+ {
+  "t": 79.69167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_collar_press",
+  "to_tool": "D_angled_press",
+  "arm": "left"
+ },
+ {
+  "t": 87.925,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 88.925,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_angled_press",
+  "name": "angled_press",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/angled_press/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 88.925,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_collar_press",
+  "to_tool": "D_angled_press",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 93.975,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_angled_press",
+  "arm": "left"
+ }
+]

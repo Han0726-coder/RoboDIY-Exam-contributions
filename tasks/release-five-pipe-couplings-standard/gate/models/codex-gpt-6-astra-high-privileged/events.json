@@ -1,0 +1,340 @@
+[
+ {
+  "t": 4.20833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lifter",
+  "arm": "right"
+ },
+ {
+  "t": 11.475,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 12.475,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lifter",
+  "name": "lifter",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/lifter/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 12.475,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_lifter",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 16.59167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lifter",
+  "arm": "right"
+ },
+ {
+  "t": 16.59167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_comb",
+  "arm": "left"
+ },
+ {
+  "t": 23.24167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 24.24167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_comb",
+  "name": "comb",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/comb/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 24.24167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_comb",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 29.29167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_comb",
+  "arm": "left"
+ },
+ {
+  "t": 29.29167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 6.67
+ },
+ {
+  "t": 39.44167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 60.42,
+  "stopped_by": "force",
+  "lag_mm": 1.57,
+  "held": [],
+  "remaining_mm": 94.1
+ },
+ {
+  "t": 69.25834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 35.91,
+  "stopped_by": "force",
+  "lag_mm": 0.95,
+  "held": [],
+  "remaining_mm": 108.02
+ },
+ {
+  "t": 86.225,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_comb",
+  "to_tool": "D_offset_comb",
+  "arm": "left"
+ },
+ {
+  "t": 95.475,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 96.47501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset_comb",
+  "name": "offset_comb",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/offset_comb/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 96.47501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_comb",
+  "to_tool": "D_offset_comb",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 101.52501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset_comb",
+  "arm": "left"
+ },
+ {
+  "t": 113.74167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.4461,
+   0.6225,
+   1.2208
+  ]
+ },
+ {
+  "t": 118.29167,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.2,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 118.35834,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.0,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 135.32501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.19,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 69.82
+ },
+ {
+  "t": 139.29167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.03,
+  "stopped_by": "force",
+  "lag_mm": 4.51,
+  "held": [],
+  "remaining_mm": 65.88
+ },
+ {
+  "t": 147.85834,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.87,
+  "limit": "joint 7 reaches its limit"
+ },
+ {
+  "t": 174.82501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 0.0,
+  "stopped_by": "tracking_lag",
+  "lag_mm": 25.22,
+  "held": [],
+  "remaining_mm": 77.12
+ },
+ {
+  "t": 192.47501,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.833,
+  "limit": "joint 6 reaches its limit"
+ },
+ {
+  "t": 212.55834,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.714,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 212.62501,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.375,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 227.54168,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.667,
+  "limit": "joint 4 reaches its limit"
+ },
+ {
+  "t": 347.25835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.99,
+  "stopped_by": "force",
+  "lag_mm": 3.23,
+  "held": [
+   "carrier"
+  ],
+  "remaining_mm": 111.43
+ },
+ {
+  "t": 347.67502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.83,
+  "stopped_by": "force",
+  "lag_mm": 0.55,
+  "held": [
+   "blue",
+   "cyan",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 7.57
+ },
+ {
+  "t": 353.39169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.78,
+  "stopped_by": "force",
+  "lag_mm": 1.72,
+  "held": [
+   "blue",
+   "carrier",
+   "cyan",
+   "lime",
+   "orange",
+   "violet"
+  ],
+  "remaining_mm": 25.39
+ }
+]

@@ -1,0 +1,23 @@
+{
+ "reward": 1.0,
+ "success": 1,
+ "stage_progress": 1.0,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 792.625,
+ "n_actions": 1872,
+ "n_looks": 53,
+ "prints": 3,
+ "tool_swaps": 5,
+ "wall_s": 3070.5,
+ "stages_ok": [
+  "all unlocked",
+  "shoulders at release height",
+  "pipes clear",
+  "done"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}
