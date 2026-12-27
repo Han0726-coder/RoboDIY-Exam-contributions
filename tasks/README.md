@@ -6,7 +6,7 @@ all of them. To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 This file is written by `robodiy index` from the tasks' `task.toml`.
 
-## 73 tasks
+## 74 tasks
 
 | Task | Title | Setting | DIY | Hidden property | Authors |
 |---|---|---|---|---|---|
@@ -49,6 +49,7 @@ This file is written by `robodiy index` from the tasks' `task.toml`.
 | [program-five-index-dials](program-five-index-dials-standard/README.md) | Program five index dials | lab | ×1 | damping_per_s | Han0726-coder |
 | [pull-bushing-with-two-arms](pull-bushing-with-two-arms-standard/README.md) | Pull the bushing with two arms | industrial | ×1 | how hard the press fit holds the bushing (pull-out force 30-45 N; the hub weighs 4.4 N) | Yunbei Zhang |
 | [ram-stick-out-of-slot](ram-stick-out-of-slot-standard/README.md) | Take the memory module out of its slot | electronics | ×1 | how far both latch levers must open (12-20 deg); the levers' spring stiffness | Yunbei Zhang |
+| [release-five-pipe-couplings](release-five-pipe-couplings-standard/README.md) | Release five pipe couplings | industrial | ×2 | spring_N_m | Han0726-coder |
 | [remote-out-then-tv-on](remote-out-then-tv-on-standard/README.md) | Movie night | home | ×2 | when the cat bats the remote back (1-5 s after it first came out) and how deep (110-125 mm); the power switch: soft (on at 3.2-4.0 N, broken at 9.5-11 N) or stiff (on at 10.5-12 N, broken at 23-26 N) | Yunbei Zhang |
 | [repair-the-failed-server-node](repair-the-failed-server-node-standard/README.md) | Server node repair: cable, cover, memory and jumper | electronics | ×5 | each cover screw's thread hand (right or left) and their friction torque (0.35-0.60 N m); the paper label's spot on the cover; how hard the jack grips the plug once its latch is pressed (12-22 N); how far both memory levers must open (12-20 deg); how hard the memory slot pushes back (12-24 N); how hard the jumper cap grips the pins (1.0-2.5 N) | Yunbei Zhang |
 | [replace-the-phone-battery](replace-the-phone-battery-standard/README.md) | Phone battery change: back cover, connector and battery | electronics | ×6 | each screw's thread hand and friction torque (0.30-0.50 N m); the cover's snap clips: 3 or 4 pairs, where, how strong (24-32 N each to open, 5-9 N to close); which end of each battery its label covers; each strip's resistance (5-9 N) and release travel (45-70 mm); each connector's independent snap: 4-10 N to lift off, 8-14 N to press on | Yunbei Zhang |
@@ -91,6 +92,6 @@ Tasks authored, counting each author of a task with several.
 | Contributor | Tasks |
 |---|---|
 | Yunbei Zhang | 61 |
+| Han0726-coder | 6 |
 | Yuan Liu | 6 |
-| Han0726-coder | 5 |
 | Cheng Wan | 1 |
