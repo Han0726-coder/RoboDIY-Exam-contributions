@@ -1,0 +1,51 @@
+{
+ "offset115": {
+  "id": "D:offset115",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 33.08,
+   "mass_kg": 0.0334,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     123.5,
+     51.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    24.527,
+    29.978
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.8046e-05,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     1.1568e-05,
+     -1.3214e-05
+    ],
+    [
+     -0.0,
+     -1.3214e-05,
+     4.8618e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 152.3
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

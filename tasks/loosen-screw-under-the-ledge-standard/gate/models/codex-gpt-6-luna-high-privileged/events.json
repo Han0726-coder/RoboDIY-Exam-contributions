@@ -1,0 +1,224 @@
+[
+ {
+  "t": 21.775,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 13.08,
+  "stopped_by": "force",
+  "lag_mm": 0.28,
+  "held": [],
+  "remaining_mm": 12.73
+ },
+ {
+  "t": 25.325,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_hex_driver"
+ },
+ {
+  "t": 33.30834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 34.30834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset_hex_driver",
+  "name": "offset_hex_driver",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/offset_hex_driver/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 34.30834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_hex_driver",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 38.05834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset_hex_driver"
+ },
+ {
+  "t": 72.74167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 10.17
+ },
+ {
+  "t": 82.95834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "turned the other way round",
+  "seconds": 4.27
+ },
+ {
+  "t": 106.30834,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.25,
+  "limit": "out of reach"
+ },
+ {
+  "t": 169.20834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_offset_hex_driver",
+  "to_tool": "T00"
+ },
+ {
+  "t": 176.67501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 177.67501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_offset_hex_driver",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 181.42501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 181.42501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_hex_driver_120"
+ },
+ {
+  "t": 185.07501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 186.07501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset_hex_driver_120",
+  "name": "offset_hex_driver_120",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/offset_hex_driver_120/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 186.07501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset_hex_driver_120",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 189.82501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset_hex_driver_120"
+ },
+ {
+  "t": 264.44168,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_offset_hex_driver_120",
+  "to_tool": "D_cross_axis_hex_driver"
+ },
+ {
+  "t": 272.00835,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 273.00835,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_cross_axis_hex_driver",
+  "name": "cross_axis_hex_driver",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/cross_axis_hex_driver/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 273.00835,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_offset_hex_driver_120",
+  "to_tool": "D_cross_axis_hex_driver",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 276.75835,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_cross_axis_hex_driver"
+ },
+ {
+  "t": 276.75835,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 17.7
+ }
+]

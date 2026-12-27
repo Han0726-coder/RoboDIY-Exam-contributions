@@ -1,0 +1,218 @@
+[
+ {
+  "t": 3.10833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_bridge",
+  "arm": "right"
+ },
+ {
+  "t": 12.05833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 13.05833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_bridge",
+  "name": "bridge",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/bridge/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 13.05833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_bridge",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 17.84167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_bridge",
+  "arm": "right"
+ },
+ {
+  "t": 17.84167,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.655,
+  "limit": "joint 7 reaches its limit"
+ },
+ {
+  "t": 17.89167,
+  "frame": 0,
+  "kind": "line_refused",
+  "phase": "program",
+  "done_of_line": 0.633,
+  "limit": "joint 7 reaches its limit"
+ },
+ {
+  "t": 17.94167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "turned the other way round",
+  "seconds": 4.0
+ },
+ {
+  "t": 27.04167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 22.92,
+  "stopped_by": "force",
+  "lag_mm": 1.03,
+  "held": [],
+  "remaining_mm": 111.66
+ },
+ {
+  "t": 30.40833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 4.06,
+  "stopped_by": "force",
+  "lag_mm": 0.18,
+  "held": [],
+  "remaining_mm": 111.8
+ },
+ {
+  "t": 34.10834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 6.16,
+  "stopped_by": "force",
+  "lag_mm": 0.2,
+  "held": [],
+  "remaining_mm": 111.79
+ },
+ {
+  "t": 38.175,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 30.1,
+  "stopped_by": "force",
+  "lag_mm": 0.96,
+  "held": [],
+  "remaining_mm": 65.99
+ },
+ {
+  "t": 51.275,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 11.35,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [],
+  "remaining_mm": 168.14
+ },
+ {
+  "t": 55.325,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 4.07
+ },
+ {
+  "t": 60.025,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.07,
+  "stopped_by": "force",
+  "lag_mm": 0.11,
+  "held": [],
+  "remaining_mm": 163.6
+ },
+ {
+  "t": 85.45834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pusher",
+  "arm": "left"
+ },
+ {
+  "t": 93.45834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 94.45834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pusher",
+  "name": "pusher",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/pusher/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 94.45834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pusher",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 98.60834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pusher",
+  "arm": "left"
+ },
+ {
+  "t": 103.95834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "round the robot's base",
+  "via": [
+   0.3774,
+   0.583,
+   1.35
+  ]
+ }
+]

@@ -1,0 +1,264 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_swage_socket"
+ },
+ {
+  "t": 11.64167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 12.64167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_swage_socket",
+  "name": "swage_socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/swage_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 12.64167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_swage_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 16.525,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_swage_socket"
+ },
+ {
+  "t": 40.825,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_swage_socket",
+  "to_tool": "D_swage_socket2"
+ },
+ {
+  "t": 51.39167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 52.39167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_swage_socket2",
+  "name": "swage_socket2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/swage_socket2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 52.39167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_swage_socket",
+  "to_tool": "D_swage_socket2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 56.275,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_swage_socket2"
+ },
+ {
+  "t": 71.90834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 13.76,
+  "stopped_by": "force",
+  "lag_mm": 0.98,
+  "held": [],
+  "remaining_mm": 5.44
+ },
+ {
+  "t": 76.85834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_swage_socket2",
+  "to_tool": "D_swage_socket3"
+ },
+ {
+  "t": 87.34167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 88.34167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_swage_socket3",
+  "name": "swage_socket3",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/swage_socket3/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 88.34167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_swage_socket2",
+  "to_tool": "D_swage_socket3",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 92.225,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_swage_socket3"
+ },
+ {
+  "t": 114.30001,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 0,
+  "pressed_mm": 2.097,
+  "joint": "/World/Cell/Mech/Seg0/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6929 N/m",
+  "bears_N": 4.8,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 114.30001,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 1,
+  "pressed_mm": 2.117,
+  "joint": "/World/Cell/Mech/Seg1/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6186 N/m",
+  "bears_N": 4.3,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 114.30001,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 2,
+  "pressed_mm": 2.121,
+  "joint": "/World/Cell/Mech/Seg2/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6729 N/m",
+  "bears_N": 4.7,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 114.30001,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 3,
+  "pressed_mm": 2.114,
+  "joint": "/World/Cell/Mech/Seg3/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6757 N/m",
+  "bears_N": 4.7,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 114.30001,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 4,
+  "pressed_mm": 2.093,
+  "joint": "/World/Cell/Mech/Seg4/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6157 N/m",
+  "bears_N": 4.3,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 114.30001,
+  "frame": 0,
+  "kind": "segment_formed",
+  "phase": "program",
+  "segment": 5,
+  "pressed_mm": 2.098,
+  "joint": "/World/Cell/Mech/Seg5/Slide",
+  "declared_change": "linear drive target 0 -> -0.0045 m (past the joint's limit, so the drive saturates) and stiffness -> 6714 N/m",
+  "bears_N": 4.7,
+  "label": "declared: a wall segment is swaged down onto the rod and now bears on it"
+ },
+ {
+  "t": 139.62501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_swage_socket3",
+  "to_tool": "T00"
+ },
+ {
+  "t": 150.22501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.62,
+   1.1
+  ]
+ },
+ {
+  "t": 151.22501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_swage_socket3",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 154.97501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ }
+]

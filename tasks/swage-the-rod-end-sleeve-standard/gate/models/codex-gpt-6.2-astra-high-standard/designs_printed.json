@@ -1,0 +1,51 @@
+{
+ "hex_draw_die": {
+  "id": "D:hex_draw_die",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 55.3,
+   "mass_kg": 0.0559,
+   "bbox_mm": [
+    [
+     -21.0,
+     -22.0,
+     0.0
+    ],
+    [
+     21.0,
+     22.0,
+     50.0
+    ]
+   ],
+   "com_mm": [
+    -0.0,
+    -0.0,
+    22.363
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     1.8997e-05,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     1.8361e-05,
+     0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     1.4558e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 241.2
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

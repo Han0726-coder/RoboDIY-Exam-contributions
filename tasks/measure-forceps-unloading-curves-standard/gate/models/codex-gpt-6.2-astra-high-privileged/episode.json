@@ -1,0 +1,24 @@
+{
+ "reward": 1.0,
+ "success": 1,
+ "stage_progress": 1.0,
+ "privileged": 1,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 784.2084,
+ "n_actions": 2082,
+ "n_looks": 5,
+ "prints": 3,
+ "tool_swaps": 4,
+ "wall_s": 5142.4,
+ "stages_ok": [
+  "third_notch",
+  "first_curve",
+  "second_curve",
+  "third_curve",
+  "done"
+ ],
+ "mode": "privileged",
+ "seed": "public",
+ "ended_by": "agent"
+}

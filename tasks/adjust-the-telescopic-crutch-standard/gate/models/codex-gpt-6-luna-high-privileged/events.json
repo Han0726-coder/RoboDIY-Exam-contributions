@@ -1,0 +1,319 @@
+[
+ {
+  "t": 24.75833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.68,
+  "stopped_by": "force",
+  "lag_mm": 0.31,
+  "held": [],
+  "remaining_mm": 15.03
+ },
+ {
+  "t": 31.69167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 29.07,
+  "stopped_by": "force",
+  "lag_mm": 0.17,
+  "held": [],
+  "remaining_mm": 5.56
+ },
+ {
+  "t": 80.175,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pusher_grip"
+ },
+ {
+  "t": 87.69167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 88.69167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pusher_grip",
+  "name": "pusher_grip",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/pusher_grip/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 88.69167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pusher_grip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 92.44167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pusher_grip"
+ },
+ {
+  "t": 148.37501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pusher_grip",
+  "to_tool": "D_pusher_grip2"
+ },
+ {
+  "t": 155.32501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 156.32501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pusher_grip2",
+  "name": "pusher_grip2",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/pusher_grip2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 156.32501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pusher_grip",
+  "to_tool": "D_pusher_grip2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 160.07501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pusher_grip2"
+ },
+ {
+  "t": 210.47501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.3,
+  "stopped_by": "force",
+  "lag_mm": 0.07,
+  "held": [],
+  "remaining_mm": 6.39
+ },
+ {
+  "t": 251.32501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pusher_grip2",
+  "to_tool": "D_pusher_grip3"
+ },
+ {
+  "t": 258.74168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 259.74168,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_pusher_grip3",
+  "name": "pusher_grip3",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/pusher_grip3/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 259.74168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pusher_grip2",
+  "to_tool": "D_pusher_grip3",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 263.49168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pusher_grip3"
+ },
+ {
+  "t": 315.15835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 2.06,
+  "stopped_by": "force",
+  "lag_mm": 0.03,
+  "held": [],
+  "remaining_mm": 0.32
+ },
+ {
+  "t": 336.92502,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pusher_grip3",
+  "to_tool": "T00"
+ },
+ {
+  "t": 344.34168,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 345.34168,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pusher_grip3",
+  "to_tool": "T00",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 349.09168,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00"
+ },
+ {
+  "t": 388.74169,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 7.43
+ },
+ {
+  "t": 417.29169,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pusher_grip3"
+ },
+ {
+  "t": 424.70836,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 425.70836,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_pusher_grip3",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 429.45836,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pusher_grip3"
+ },
+ {
+  "t": 488.09169,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_pusher_grip3",
+  "to_tool": "D_pusher_grip"
+ },
+ {
+  "t": 495.54169,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.184
+  ]
+ },
+ {
+  "t": 496.54169,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_pusher_grip3",
+  "to_tool": "D_pusher_grip",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 500.29169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_pusher_grip"
+ },
+ {
+  "t": 544.97503,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 17.2
+ },
+ {
+  "t": 590.12503,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 32.1
+ }
+]

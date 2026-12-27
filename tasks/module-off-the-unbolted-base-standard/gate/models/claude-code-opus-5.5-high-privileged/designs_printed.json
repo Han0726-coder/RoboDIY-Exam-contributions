@@ -1,0 +1,104 @@
+{
+ "liftfork": {
+  "id": "D:liftfork",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 47.134,
+   "mass_kg": 0.0476,
+   "bbox_mm": [
+    [
+     -25.0,
+     0.0,
+     0.0
+    ],
+    [
+     22.0,
+     32.0,
+     181.0
+    ]
+   ],
+   "com_mm": [
+    -2.622,
+    24.016,
+    105.23
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000149105,
+     1.63e-07,
+     3.122e-06
+    ],
+    [
+     1.63e-07,
+     0.000152057,
+     -3.056e-06
+    ],
+    [
+     3.122e-06,
+     -3.056e-06,
+     5.761e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 208.5,
+   "grip_force_limit_N_per_jaw": 26.1,
+   "reach_below_carriage_mm": 181.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ },
+ "liftclamp": {
+  "id": "D:liftclamp",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 59.372,
+   "mass_kg": 0.06,
+   "bbox_mm": [
+    [
+     -43.0,
+     0.0,
+     0.0
+    ],
+    [
+     22.0,
+     38.0,
+     185.0
+    ]
+   ],
+   "com_mm": [
+    -4.721,
+    28.988,
+    94.166
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000210665,
+     -3.83e-07,
+     -3.177e-06
+    ],
+    [
+     -3.83e-07,
+     0.000213177,
+     -1.1033e-05
+    ],
+    [
+     -3.177e-06,
+     -1.1033e-05,
+     1.09e-05
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 257.5,
+   "grip_force_limit_N_per_jaw": 25.5,
+   "reach_below_carriage_mm": 185.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

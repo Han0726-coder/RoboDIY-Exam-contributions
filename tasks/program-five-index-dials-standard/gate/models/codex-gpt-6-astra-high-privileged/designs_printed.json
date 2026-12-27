@@ -1,0 +1,51 @@
+{
+ "five_cam_v1": {
+  "id": "D:five_cam_v1",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 396.988,
+   "mass_kg": 0.401,
+   "bbox_mm": [
+    [
+     -54.0,
+     -101.0,
+     0.0
+    ],
+    [
+     55.0,
+     101.0,
+     150.0
+    ]
+   ],
+   "com_mm": [
+    0.266,
+    0.711,
+    95.743
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.001959323,
+     -3.174e-06,
+     -7.08e-07
+    ],
+    [
+     -3.174e-06,
+     0.000889983,
+     -9.218e-06
+    ],
+    [
+     -7.08e-07,
+     -9.218e-06,
+     0.001680837
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 1608.0
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "hook1": {
+  "id": "D:hook1",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 170.361,
+   "mass_kg": 0.2061,
+   "bbox_mm": [
+    [
+     -28.0,
+     0.0,
+     0.0
+    ],
+    [
+     28.0,
+     40.0,
+     188.0
+    ]
+   ],
+   "com_mm": [
+    2.674,
+    28.038,
+    85.562
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.00064472,
+     8.89e-06,
+     4.024e-05
+    ],
+    [
+     8.89e-06,
+     0.000673686,
+     -3.0531e-05
+    ],
+    [
+     4.024e-05,
+     -3.0531e-05,
+     7.4745e-05
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 701.4,
+   "grip_force_limit_N_per_jaw": 25.0,
+   "reach_below_carriage_mm": 188.0
+  },
+  "mount": "finger_pair",
+  "material": "TPU95A"
+ }
+}

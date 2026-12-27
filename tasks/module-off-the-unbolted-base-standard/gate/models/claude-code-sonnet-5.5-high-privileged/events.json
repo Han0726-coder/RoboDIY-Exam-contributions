@@ -1,0 +1,146 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_wedge"
+ },
+ {
+  "t": 7.44167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 8.44167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_wedge",
+  "name": "wedge",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/wedge/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.44167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_wedge",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.49167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_wedge"
+ },
+ {
+  "t": 37.09167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_wedge",
+  "to_tool": "D_wedge2"
+ },
+ {
+  "t": 45.325,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 46.325,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_wedge2",
+  "name": "wedge2",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/wedge2/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 46.325,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_wedge",
+  "to_tool": "D_wedge2",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 51.375,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_wedge2"
+ },
+ {
+  "t": 73.65834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_wedge2",
+  "to_tool": "D_wedge3"
+ },
+ {
+  "t": 81.95834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 82.95834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_wedge3",
+  "name": "wedge3",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/wedge3/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 82.95834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_wedge2",
+  "to_tool": "D_wedge3",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 88.00834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_wedge3"
+ }
+]

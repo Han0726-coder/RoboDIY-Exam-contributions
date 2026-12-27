@@ -1,0 +1,123 @@
+[
+ {
+  "t": 11.99167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.81,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 24.36
+ },
+ {
+  "t": 20.49167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 16.89,
+  "stopped_by": "force",
+  "lag_mm": 0.5,
+  "held": [],
+  "remaining_mm": 43.73
+ },
+ {
+  "t": 24.19167,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.474,
+  "limit": "out of reach"
+ },
+ {
+  "t": 25.575,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.032,
+  "limit": "out of reach"
+ },
+ {
+  "t": 48.54167,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.417,
+  "limit": "out of reach"
+ },
+ {
+  "t": 49.45834,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.053,
+  "limit": "out of reach"
+ },
+ {
+  "t": 51.525,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.928,
+  "limit": "out of reach"
+ },
+ {
+  "t": 58.875,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 27.6,
+  "stopped_by": "force",
+  "lag_mm": 0.24,
+  "held": [],
+  "remaining_mm": 42.39
+ },
+ {
+  "t": 61.80834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset115"
+ },
+ {
+  "t": 69.525,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   0.6,
+   1.0
+  ]
+ },
+ {
+  "t": 70.525,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_offset115",
+  "name": "offset115",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/offset115/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 70.525,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_offset115",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 74.375,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_offset115"
+ }
+]

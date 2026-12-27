@@ -1,0 +1,18 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.0,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 385.8083,
+ "n_actions": 33,
+ "n_looks": 2,
+ "prints": 3,
+ "tool_swaps": 3,
+ "wall_s": 606.1,
+ "stages_ok": [],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}

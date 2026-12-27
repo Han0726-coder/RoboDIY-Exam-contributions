@@ -1,0 +1,51 @@
+{
+ "dialrack": {
+  "id": "D:dialrack",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 82.059,
+   "mass_kg": 0.0829,
+   "bbox_mm": [
+    [
+     -21.1,
+     -101.5,
+     0.0
+    ],
+    [
+     21.1,
+     101.5,
+     73.5
+    ]
+   ],
+   "com_mm": [
+    0.787,
+    -5.056,
+    9.344
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000334135,
+     -1.34e-06,
+     -1.604e-06
+    ],
+    [
+     -1.34e-06,
+     2.8333e-05,
+     1.3817e-05
+    ],
+    [
+     -1.604e-06,
+     1.3817e-05,
+     0.000329251
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 348.2
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

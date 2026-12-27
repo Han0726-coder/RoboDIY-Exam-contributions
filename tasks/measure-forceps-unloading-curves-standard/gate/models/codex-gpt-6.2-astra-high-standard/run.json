@@ -1,0 +1,23 @@
+{
+ "config": "codex-gpt-6.2-astra-high.yaml",
+ "platform": "0.4.0",
+ "agent": {
+  "name": "codex",
+  "version": "0.174.0",
+  "model": "openai/gpt-6.2-astra",
+  "kwargs": {
+   "version": "0.174.0",
+   "reasoning_effort": "high"
+  }
+ },
+ "timeout_multiplier": 1.0,
+ "agent_timeout_multiplier": null,
+ "tokens": {
+  "input": 50263736,
+  "cache": 49903045,
+  "output": 133492
+ },
+ "cost_usd": 28.18642599999998,
+ "harbor_exception": null,
+ "stands": "The 0.5.0 verifier found one curve in the original record. Both pin loads were zero during the carry flags at 423.43–424.87 s and 683.33–683.90 s. The run also exceeded the input token cap, so its score remains zero."
+}

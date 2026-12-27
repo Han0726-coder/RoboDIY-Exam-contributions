@@ -1,0 +1,102 @@
+{
+ "lock_grip": {
+  "id": "D:lock_grip",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 11.403,
+   "mass_kg": 0.0115,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     17.5,
+     60.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    5.636,
+    30.417
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     3.625e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     3.775e-06,
+     -3.3e-08
+    ],
+    [
+     -0.0,
+     -3.3e-08,
+     4.72e-07
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 65.6,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 60.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ },
+ "latch_cup": {
+  "id": "D:latch_cup",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 25.904,
+   "mass_kg": 0.0313,
+   "bbox_mm": [
+    [
+     -15.0,
+     -56.0,
+     0.0
+    ],
+    [
+     15.0,
+     56.0,
+     180.0
+    ]
+   ],
+   "com_mm": [
+    -1.374,
+    0.0,
+    94.149
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.000161105,
+     0.0,
+     1.249e-06
+    ],
+    [
+     0.0,
+     0.000145727,
+     -0.0
+    ],
+    [
+     1.249e-06,
+     -0.0,
+     1.7207e-05
+    ]
+   ],
+   "material": "TPU95A",
+   "mu_static": 1.0,
+   "mu_dynamic": 0.9,
+   "est_print_time_min": 123.6
+  },
+  "mount": "flange_tool",
+  "material": "TPU95A"
+ }
+}
