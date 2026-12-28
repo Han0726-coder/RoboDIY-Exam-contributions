@@ -6,7 +6,7 @@ screw_loose_deg, clamp_holds, clamp_was_off, snap_holds, cap_was_out, headgear_ 
 places on the tap), cap_ up_mm, off_mm, tilt_deg (against its place in the handle's recess) and wrist_N (the net force at the wrist).
 
 Success = at the end the worn washer lies in the scrap bin, the new one flat and centred on the valve seat, the headgear on
-its landing with its nut back at its seat, the handle home with its screw back at its seat, the cap snapped in AND the seat
+its landing with an intact O-ring and its nut back at its seat, the handle home with its screw back at its seat, the cap snapped in with its chrome intact AND the seat
 was never pressed with more than 60 N, the tap's body never with more than 150 N (in each row the smaller of the contact force and
 the net force at the wrist; medians over 0.1 s) AND no part touched the floor AND, for the last >= 1 s, all of this holds, nothing
 of the robot touches a part and every part is still AND physics integrity.
@@ -85,12 +85,11 @@ def robot_on(row):
 def robot_force(row, target):
     """The robot's push on a static part of the tap: by its own contact, or through a washer that it touches."""
     c = row.get("contacts", {}); held = {n for k in robot_on(row) for n in k.split("|") if n.endswith("washer")}
-    return max([float(v["F"]) for k, v in c.items() if target in k.split("|") and (is_robot(k) or held & set(k.split("|")))] or [0.0])
+    return max([float(v["N"]) for k, v in c.items() if target in k.split("|") and (is_robot(k) or held & set(k.split("|")))] or [0.0])
 
 
 def peak(trace, target):
-    """The largest median over 0.1 s (three rows) of the robot's push on `target`: in each row the smaller of the contact force (the
-    sizes at all contact points added up, the worst physics step) and the net force at the wrist (the row's mean)."""
+    """The largest median over 0.1 s (three rows) of the robot's push on `target`: in each row the smaller of the contact force (the pair net push) and the net force at the wrist (the row's mean)."""
     c = [robot_force(r, target) for r in trace]; w = [float(r["wrist_N"]) for r in trace]; f = [min(a, b) for a, b in zip(c, w)]
     med = lambda v: [sorted(v[i:i + 3])[1] for i in range(len(v) - 2)]   # noqa: E731
     m = med(f); i = int(np.argmax(m)); k = i + int(np.argsort(f[i:i + 3])[1])       # k: the row that gives the median
@@ -115,6 +114,11 @@ def verify(ep_dir):
     preds = final_state(last, sp)
     for name, target, lim in (("seat_undamaged", "seat", "seat_force_N"), ("body_undamaged", "tap_body", "body_force_N")):
         pk = peak(trace, target); preds[name] = {"ok": bool(pk["peak_N"] <= TOL[lim]), **pk}
+    for name, field, limit in (("oring_intact", "seal_straight_push_N", 20), ("chrome_hard_intact", "cap_hard_N", 15),
+                               ("chrome_tpu_intact", "cap_soft_N", 60)):
+        loads = [r[field] for r in trace]
+        worst, i = max((sorted(loads[i:i + 3])[1], i) for i in range(len(loads) - 2))
+        preds[name] = {"ok": worst <= limit, "peak_N": round(worst, 3), "limit_N": limit, "at_t": trace[i + 1]["t"]}
     win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-4]; span = win[-1]["t"] - win[0]["t"]
     hold, bad = span >= TOL["hold_s"] - 0.04, None
     for r0, r1 in zip(win[:-1], win[1:]):
@@ -142,7 +146,8 @@ def verify(ep_dir):
     for name, cond in zip(STAGES[:-1], conds):
         t = next((r["t"] for r in trace if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None
         stages.append({"name": name, "ok": t is not None, "t": t}); t_prev = t
-    stages.append({"name": "done", "ok": bool(success and t_prev is not None), "t": tf if success and t_prev is not None else None})
+    success = success and t_prev is not None
+    stages.append({"name": "done", "ok": success, "t": tf if success else None})
     return {"success": success, "predicates": preds, "stages": stages, "tolerances": TOL, "final_time_s": tf}
 
 

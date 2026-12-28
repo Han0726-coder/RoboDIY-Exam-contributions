@@ -23,11 +23,12 @@ import numpy as np
 # every threshold, the same numbers as instruction.md
 TOL = {"guard_up_mm": 0.8, "guard_off_mm": 2.0, "guard_tilt_deg": 1.5, "engaged_mm": 5.0, "axis_mm": 1.5, "roller_tilt_deg": 2.0,
        "wheel_up_mm": 0.8, "wheel_off_mm": 3.0, "wheel_tilt_deg": 2.0, "bin_up_mm": 30.0, "latch_N": 60.0, "bristle_N": 15.0, "window_s": 0.1,
+       "hook_tilt_deg": 2.5, "wheel_press_N": 10., "socket_axial_N": 12.,
        "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "floor_contact_N": 0.5}
 STAGES = ["guard off", "roller out", "hair ring in the bin", "wheel out", "pebble in the bin", "wheel back in", "roller back in", "guard back on", "done"]
 NEEDS = {"roller out": "guard off", "hair ring in the bin": "roller out", "pebble in the bin": "wheel out", "wheel back in": "pebble in the bin",
          "roller back in": "hair ring in the bin", "guard back on": "roller back in"}      # the wheel does not lie under the guard: its jobs may come first
-PARTS = ("guard", "latch_a", "latch_b", "roller", "hair", "wheel", "pebble")
+PARTS = ("guard", "latch_a", "latch_b", "roller", "hair", "wheel", "pebble", "spindle")
 OUT_M = 0.050                                 # a part this far from its place, up or sideways, is out
 
 
@@ -122,11 +123,23 @@ def verify(ep_dir):
     load = np.array([30.0 * float(r.get("bristle_Ns", 0.0)) for r in trace])
     load = np.median([load[k:len(load) - n + 1 + k] for k in range(n)], axis=0); i = int(np.argmax(load))
     preds["bristles_not_squeezed"] = {"ok": bool(load[i] <= TOL["bristle_N"]), "max_N": round(float(load[i]), 2), "at_t": trace[i + n - 1]["t"]}
+    for name, flag, fields, limit in (
+        ("wheel_hooks_intact", "hooks_intact", ("pull_tilt_deg", "press_tilt_deg"), TOL["hook_tilt_deg"]),
+        ("drive_socket_intact", "socket_intact", ("socket_misaligned_N",), TOL["socket_axial_N"]),
+    ):
+        if any(flag not in r or any(f not in r for f in fields) for r in trace):
+            preds[name] = {"ok": False, "reason": "missing integrity record"}
+            continue
+        bad = next((r for r in trace if not r[flag] or max(r[f] for f in fields) > limit), None)
+        preds[name] = {"ok": bad is None, "first_damage_s": bad["t"] if bad else None,
+                       **{"max_" + field: max(r[field] for r in trace) for field in fields}}
     win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-4]; span = win[-1]["t"] - win[0]["t"]
     hold, bad = span >= TOL["hold_s"] - 0.04, None
     for r0, r1 in zip(win[:-1], win[1:]):
         dt = max(r1["t"] - r0["t"], 1e-6); lin = ang = 0.0
         for k in PARTS:                                       # speeds by finite differences of the logged poses
+            if k == "spindle" and k not in r0["parts"] and k not in r1["parts"]:
+                continue  # legacy records lack the spindle and fail the integrity check
             a, b = r0["parts"][k], r1["parts"][k]
             lin = max(lin, float(np.linalg.norm(np.array(b["pos"]) - np.array(a["pos"]))) / dt)
             ang = max(ang, 2 * math.acos(min(1.0, abs(float(np.dot(a["quat_wxyz"], b["quat_wxyz"]))))) / dt)
@@ -138,7 +151,7 @@ def verify(ep_dir):
                     if "floor" in k.split("|") and any(q in PARTS for q in k.split("|")) and float(v.get("F", 0.0)) > TOL["floor_contact_N"]})
     preds["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
-    preds["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())
+    preds["physics_integrity"] = {"ok": all(k in parts for k in PARTS) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())
                                   and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),
                                   "parts": parts, "joints": joints}
     success = bool(all(p["ok"] for p in preds.values()))

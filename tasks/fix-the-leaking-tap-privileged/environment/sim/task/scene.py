@@ -21,14 +21,15 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
     since the handle is on the splines, is back at its seat;
   * limescale / spline fit of the handle: a D6 joint world -> handle, all axes free, with a velocity-0 drive along the spindle
     capped at the hidden force (and small ones against rocking) and locked against turning, while the handle is within 10 mm of home;
-  * cap snap: a breakable D6 joint world -> cap that resists only lifting (hidden force); made again when the cap lies flush in
+  * cartridge O-ring: an annular contact on the ORingGuide prismatic joint; barrel rotation rolls its spring support down the bore;
+  * cap snap: a D6 joint handle -> cap with a force-limited axial drive and a tilt lock; made again when the cap lies flush in
     its recess and has been pressed down from above with more than the hidden snap force;
-  * the worn washer sticks to the seat: a breakable D6 joint that resists only lifting (hidden force).
+  * the worn washer sticks to the seat: a D6 axial stop released by the hidden upward tool force.
 """
 import math
 
 import numpy as np
-from pxr import Gf, PhysxSchema, Sdf, UsdGeom, UsdPhysics
+from pxr import PhysicsSchemaTools, Gf, PhysxSchema, Sdf, UsdGeom, UsdPhysics
 
 from robodiy_sim import author as S          # USD authoring helpers, the tool station, materials (S.TEX, S.SKIES, ...)
 
@@ -40,7 +41,7 @@ LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 127000
-FOOTER = ("Tool change and 3D print = assumed black-box service · headgear thread, handle screw, spline fit, cap snap, stuck washer = "
+FOOTER = ("Tool change and 3D print = assumed black-box service · headgear thread, cartridge O-ring, handle screw, spline fit, cap snap, stuck washer = "
           "declared joints (forces and thread hand hidden)")
 INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 6 prints). Hidden: the headgear's thread hand and torque, every holding force."
 BT = 0.80                                     # counter top
@@ -52,8 +53,9 @@ HG_ART, HD_ART = ROOT + "/Mech/HeadgearArt", ROOT + "/Mech/HandleArt"
 PARTS = {"cap": ROOT + "/Cap", "handle": HD_ART + "/Handle", "screw": HD_ART + "/Screw", "headgear": HG_ART + "/Barrel",
          "nut": HG_ART + "/Nut", "old_washer": ROOT + "/OldWasher", "new_washer": ROOT + "/NewWasher"}
 SEALABLE = {k: False for k in PARTS}
-DECLARED_JOINTS = [ROOT + "/Mech/"]
 M = ROOT + "/Mech/"
+DECLARED_JOINTS = [M + name for name in ("HeadgearArt/NutTurn", "HandleArt/ScrewTurn", "Thread_", "HandleClamp_",
+                                           "SplineFit_", "CapSnap_", "WasherStick", "ORingGuide")]
 HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 FAST_CONTACTS = True
 IK_SMOOTH = True
@@ -112,8 +114,10 @@ def make_spec(seed, variant=None):
     pull, press = float(rng.uniform(25.0, 50.0)), float(rng.uniform(25.0, 45.0))
     snap_out, snap_in = float(rng.uniform(6.0, 12.0)), float(rng.uniform(8.0, 16.0))
     stick = float(rng.uniform(2.0, 4.0))
+    seal = {"travel_m": float(rng.uniform(.006, .010)), "sliding_N": float(rng.uniform(6, 10)),
+            "straight_N": float(rng.uniform(25, 35))}
     return {
-        "seed": int(seed), "task": TASK_ID, "units": "m", "worktop_z": BT, "robot_base": [0.0, 0.0, BT + 0.012],
+        "seal": seal, "seed": int(seed), "task": TASK_ID, "units": "m", "worktop_z": BT, "robot_base": [0.0, 0.0, BT + 0.012],
         "clear_top_z": round(HOME_Z + HANDLE_H + 0.04, 5),
         "tap": {"axis_xy": tap, "rim_z": RIM_Z, "landing_z": LAND_Z, "seat_z": SEAT_Z, "bore_r": BORE_R, "recess_r": RECESS_R,
                 "seat_r": [SEAT_RI, SEAT_RO]},
@@ -129,7 +133,7 @@ def make_spec(seed, variant=None):
         "bin": {"center_xy": scrap, "inner": list(BIN_IN), "floor_z": round(BT + BIN_FLOOR, 5), "rim_z": round(BT + BIN_FLOOR + BIN_H, 5)},
         "holder": {"center_xy": holder, "top_z": round(BT + HOLDER_H, 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["headgear.loosen_sign", "headgear.friction_torque_Nm", "handle.pull_off_N", "handle.press_on_N",
+        "hidden": ["seal.travel_m", "seal.sliding_N", "seal.straight_N", "headgear.loosen_sign", "headgear.friction_torque_Nm", "handle.pull_off_N", "handle.press_on_N",
                    "screw.friction_torque_Nm", "cap.snap_out_N", "cap.snap_in_N", "old_washer.stick_N"],
     }
 
@@ -149,6 +153,7 @@ def build_scene(A, spec, backdrop=True):
     info["station"] = S.add_station(A, spec, floor_z=0.0, base_color=(.78, .80, .82), stripe=(.15, .45, .70), cabinet=True)
     UsdGeom.Scope.Define(A.stage, ROOT + "/Mech")
     add_body(A, spec)
+    add_seal(A, spec)
     add_headgear(A, spec)
     add_handle(A, spec)
     add_cap(A, spec)
@@ -314,6 +319,38 @@ def _nut_hex(af, z0, z1, k, hole):
     return [[q * math.cos(t), q * math.sin(t), z] for t in (a, b) for q in (hole / math.cos(math.pi / 6), r) for z in (z0, z1)]
 
 
+SEAL = M + "ORing"
+SEAL_JOINT = M + "ORingGuide"
+SEAL_K = 18000.0
+SEAL_PARK = -.003
+
+
+def add_seal(A, spec):
+    """Equivalent axial contact for the hidden rubber lip, under the cartridge collar.
+    The annular follower slides in a groove in the fixed landing. Only the
+    portion of the bore wall swept by this internal element is filtered."""
+    x, y = spec["tap"]["axis_xy"]
+    body = S._rigid(A, SEAL, (x, y, LAND_Z + SEAL_PARK), 0, .05)
+    _inertia(body, 1e-5, 2e-5, -.0004)
+    _ring(A, SEAL + "/Contact", .0159, .0172, -.0008, 0, A.pmat("rolling_lip", .02, .01, "min"), n=12, offset=.0001)
+    wall = A.stage.GetPrimAtPath(ROOT + "/Tap")
+    groove = [prim.GetPath() for prim in wall.GetChildren() if prim.GetName().startswith(("MouthCol", "BoreCol"))]
+    UsdPhysics.FilteredPairsAPI.Apply(body).CreateFilteredPairsRel().SetTargets(groove)
+    guide = UsdPhysics.PrismaticJoint.Define(A.stage, SEAL_JOINT)
+    guide.CreateAxisAttr("Z")
+    guide.CreateBody1Rel().SetTargets([Sdf.Path(SEAL)])
+    guide.CreateLocalPos0Attr(Gf.Vec3f(x, y, LAND_Z))
+    guide.CreateLocalPos1Attr(Gf.Vec3f(0))
+    guide.CreateLowerLimitAttr(SEAL_PARK - .0005)
+    guide.CreateUpperLimitAttr(.012)
+    drive = UsdPhysics.DriveAPI.Apply(guide.GetPrim(), "linear")
+    drive.CreateTypeAttr("force")
+    drive.CreateStiffnessAttr(SEAL_K)
+    drive.CreateDampingAttr(18.0)
+    drive.CreateMaxForceAttr(spec["seal"]["straight_N"] + .05 * 9.81)
+    drive.CreateTargetPositionAttr(SEAL_PARK)
+
+
 def add_headgear(A, spec):
     """The headgear: the barrel (root link: barrel, collar, spindle) and its captive 24 mm nut on the collar."""
     tx, ty = spec["tap"]["axis_xy"]; h = spec["headgear"]
@@ -324,6 +361,7 @@ def add_headgear(A, spec):
     _inertia(S._rigid(A, B, (tx, ty, LAND_Z + 0.0001), 0.0, HG_MASS), 7e-5, 3e-5, -0.004)
     barrel = _cyl(BARREL_R - 0.003, -BARREL_L, -BARREL_L + 0.0001, 32) + _cyl(BARREL_R, -BARREL_L + 0.006, 0.0005, 32)
     _hull(A, B + "/BarrelCol", barrel, pm=pm); _hull(A, B + "/BarrelVis", barrel, brass)
+    _tube(A, B + "/ORing", BARREL_R + .00015, BARREL_R - .0004, -.009, -.0075, A.mat("SealRubber", (.07, .06, .06), .8), 48)
     _hull(A, B + "/CollarCol", _cyl(COLLAR_R, 0.0, COLLAR_T, 32, 0.0008), pm=pm); _hull(A, B + "/CollarVis", _cyl(COLLAR_R, 0.0, COLLAR_T, 48, 0.0008), brass)
     sp = _cyl(SPINDLE_R, COLLAR_T, SPINDLE_TOP, 20, 0, 0.0012)
     _hull(A, B + "/SpindleCol", sp, pm=pg); _hull(A, B + "/SpindleVis", sp, steel)
@@ -381,7 +419,7 @@ def add_handle(A, spec):
 def add_cap(A, spec):
     """The coloured cap: a 2 mm disc on three feet (a 2.5 mm gap under it), one notch at its rim."""
     tx, ty = spec["tap"]["axis_xy"]; c = spec["cap"]; P = PARTS["cap"]
-    blue = A.mat("CapBlue", (.06, .22, .62), .3); white = A.mat("CapWhite", (.93, .93, .93), .5)
+    blue = A.mat("CapBlueChrome", (.10, .30, .72), .19, .85); white = A.mat("CapWhite", (.93, .93, .93), .5)
     pm = A.pmat("cap_plastic", .35, .30)
     _inertia(S._rigid(A, P, (tx, ty, c["home_z"] + 0.0003), c["notch_yaw_deg"], CAP_MASS), 1.0e-6, 1.6e-6, 0.003)
     z0, z1 = CAP_FEET, CAP_FEET + CAP_T; w = NOTCH_W / 2
@@ -395,6 +433,8 @@ def add_cap(A, spec):
         x, y = 0.0088 * math.cos(math.radians(a)), 0.0088 * math.sin(math.radians(a))
         pts = _box_pts((x - 0.0012, y - 0.0012, 0.0), (x + 0.0012, y + 0.0012, z0 + 0.0002))
         _hull(A, P + f"/ColFoot{k}", pts, pm=pm, offset=0.0002); _hull(A, P + f"/Foot{k}", pts, blue)
+    A.box(P + "/Scratch", (0, -.0048, z1 + .00004), (.007, .00035, .00008), A.mat("ExposedNickel", (.73, .71, .64), .48, .65), .00002)
+    UsdGeom.Imageable(A.stage.GetPrimAtPath(P + "/Scratch")).MakeInvisible()
     A.box(P + "/MarkA", (-0.0030, 0.0, z1), (0.0012, 0.0075, 0.0002), white, .00005)      # a white H: neither hot nor cold is told
     A.box(P + "/MarkB", (-0.0012, 0.0, z1), (0.0030, 0.0012, 0.0002), white, .00005)
 
@@ -438,13 +478,36 @@ def _world_joint(stage, kind, path, part, pos, quat, brk=None, brk_t=None):
     return k
 
 
-def _hold_down(stage, path, part, pos, quat, force_N, lock_tilt):
-    """A hold that resists only lifting and lets go for good above force_N (a snap, a stuck washer)."""
-    k = _world_joint(stage, UsdPhysics.Joint, path, part, pos, quat, force_N, 1.0e6); kp = k.GetPrim()
-    la = UsdPhysics.LimitAPI.Apply(kp, "transZ"); la.CreateLowAttr(-0.010); la.CreateHighAttr(0.0002)
-    if lock_tilt:
-        for ax in ("rotX", "rotY"):                                    # low > high: the axis is locked
-            la = UsdPhysics.LimitAPI.Apply(kp, ax); la.CreateLowAttr(1.0); la.CreateHighAttr(-1.0)
+def _washer_stick(stage, xy):
+    # The seat takes compression. The stop permits free lateral motion and tilt.
+    k = _world_joint(stage, UsdPhysics.Joint, M + "WasherStick", "old_washer", (*xy, SEAT_Z), _q(0))
+    limit = UsdPhysics.LimitAPI.Apply(k.GetPrim(), "transZ")
+    limit.CreateLowAttr(-.010); limit.CreateHighAttr(.0002)
+
+
+SNAP_TRAVEL = .0002  # axial play of the snap lip
+
+
+def _cap_snap(stage, path, force_N):
+    """Hold the disc square in the handle with axial compliance and a travel stop."""
+    joint = UsdPhysics.Joint.Define(stage, path)
+    joint.CreateBody0Rel().SetTargets([Sdf.Path(PARTS["handle"])])
+    joint.CreateBody1Rel().SetTargets([Sdf.Path(PARTS["cap"])])
+    joint.CreateLocalPos0Attr(Gf.Vec3f(0, 0, CAP_Z))
+    joint.CreateLocalPos1Attr(Gf.Vec3f(0))
+    joint.CreateExcludeFromArticulationAttr(True)
+    joint.CreateCollisionEnabledAttr(True)
+    for axis in ("rotX", "rotY"):
+        limit = UsdPhysics.LimitAPI.Apply(joint.GetPrim(), axis)
+        limit.CreateLowAttr(1.0); limit.CreateHighAttr(-1.0)
+    stop = UsdPhysics.LimitAPI.Apply(joint.GetPrim(), "transZ")
+    stop.CreateLowAttr(-.010); stop.CreateHighAttr(SNAP_TRAVEL)
+    drive = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), "transZ")
+    drive.CreateTypeAttr("force")
+    drive.CreateStiffnessAttr(2 * force_N / SNAP_TRAVEL)
+    drive.CreateDampingAttr(12.0)
+    drive.CreateTargetPositionAttr(0.0)
+    drive.CreateMaxForceAttr(force_N)
 
 
 def _spline_fit(stage, path, pos, quat, force_N):
@@ -464,9 +527,9 @@ def post_build(H, spec):
     _world_joint(st, UsdPhysics.FixedJoint, M + "Thread_0", "headgear", (tx, ty, LAND_Z + 0.0001), _q(0.0), 1e6, 1e6)
     _world_joint(st, UsdPhysics.FixedJoint, M + "HandleClamp_0", "handle", (tx, ty, HOME_Z + 0.0002), _q(h["yaw_deg"]), 1e6, 1e6)
     _spline_fit(st, M + "SplineFit_0", (tx, ty, HOME_Z + 0.0002), _q(h["yaw_deg"]), h["pull_off_N"])
-    _hold_down(st, M + "CapSnap_0", "cap", (tx, ty, spec["cap"]["home_z"]), _q(spec["cap"]["notch_yaw_deg"]), spec["cap"]["snap_out_N"], True)
-    _hold_down(st, M + "WasherStick", "old_washer", (*w["center_xy"], SEAT_Z), _q(0.0), w["stick_N"], False)
-    return {"joints": [M + n for n in ("Thread_0", "HandleClamp_0", "SplineFit_0", "CapSnap_0", "WasherStick")]}
+    _cap_snap(st, M + "CapSnap_0", spec["cap"]["snap_out_N"])
+    _washer_stick(st, w["center_xy"])
+    return {"joints": [M + n for n in ("Thread_0", "HandleClamp_0", "SplineFit_0", "CapSnap_0", "WasherStick", "ORingGuide")]}
 
 
 def add_lights(A, spec):
@@ -477,6 +540,7 @@ def add_lights(A, spec):
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
 def name_of(p):
+    if p.startswith(SEAL + "/"): return "o_ring"
     if ROOT + "/Tap/SeatCol" in p: return "seat"
     for key, nm in (("/Tap/", "tap_body"), ("/Dish/", "dish"), ("/Bin/", "scrap_bin"), ("/Holder/", "washer_holder"), ("/Bench/", "counter")):
         if ROOT + key in p: return nm
@@ -494,8 +558,73 @@ def _yaw(R):
     return math.degrees(math.atan2(R[1, 0], R[0, 0]))
 
 
+# The stock and printed left/right fingers share a display name in the trace. Use
+# the collider paths from the same PhysX report to preserve their separate net pushes.
+def _sample_tool_loads(env):
+    tick = env.world.current_time_step_index
+    st = _state(env)
+    if st.get("contact_tick") == tick:
+        return
+    last_tick = st.get("contact_tick")
+    st["contact_tick"] = tick
+    headers, data, friction = env.sim_if.get_full_contact_report()
+    cache = st.setdefault("colliders", {})
+    cap_impulses = st.setdefault("cap_impulses", {})
+    axial = {"cap": 0.0, "old_washer": 0.0}
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        pair = []
+        for collider in (h.collider0, h.collider1):
+            if collider not in cache:
+                path = str(PhysicsSchemaTools.intToSdfPath(collider))
+                jaw = next((j for j in ("leftfinger", "rightfinger") if "/panda_" + j + "/" in path), "")
+                cache[collider] = (env.name_of(path), jaw)
+            pair.append(cache[collider])
+        (a, _), (b, _) = pair
+        start = h.contact_data_offset
+        contacts = range(start, start + h.num_contact_data)
+        if a in axial:
+            part, (name, jaw), sign = a, pair[1], 1
+        elif b in axial:
+            part, (name, jaw), sign = b, pair[0], -1
+        else:
+            continue
+        if not name.startswith(("tool:", "robot:")):
+            continue
+        normal = np.zeros(3)
+        for i in contacts:
+            v = data[i].impulse
+            normal += (v[0], v[1], v[2])
+        normal *= sign
+        axial[part] += normal[2]
+        # PhysX reports friction separately from the normal impulse. Some
+        # shape pairs have no reported friction anchors.
+        first = h.friction_anchors_offset
+        end = first + h.num_friction_anchors_data
+        if end <= len(friction):
+            axial[part] += sign * sum(friction[i].impulse[2] for i in range(first, end))
+        if part == "cap":
+            material = env.printed.get(name.removeprefix("tool:"), {}).get("material", "hard")
+            net = cap_impulses.setdefault((material == "TPU95A", name, jaw), np.zeros(3))
+            net += normal
+    # World Z is the tap axis. Neither the support reaction nor transverse
+    # loads contribute to the tool's upward pull.
+    # The pull must overcome the disc's weight. Average two physics steps
+    # to suppress a single solver spike when the tool unloads.
+    pull = axial["cap"] / PHYS_DT
+    prior = st.get("cap_pull", 0.) if last_tick == tick - 1 else 0.
+    st["cap_pull"] = pull
+    resistance = env.spec["cap"]["snap_out_N"] + 9.81 * CAP_MASS
+    if st["snap"] and pull > resistance and (prior + pull) * .5 > resistance:
+        _switch(env, "snap", None, "the cap has snapped out")
+    if st["stick"] and axial["old_washer"] > PHYS_DT * env.spec["old_washer"]["stick_N"]:
+        _switch(env, "stick", None, "the worn washer has lifted free")
+
+
 def on_contact_wants(n0, n1):
-    return "cap" in (n0, n1) and any(n.startswith(("tool:", "robot:")) for n in (n0, n1))
+    return (n0 in ("cap", "old_washer") or n1 in ("cap", "old_washer")) and any(
+        n.startswith(("tool:", "robot:")) for n in (n0, n1))
 
 
 def _cap_iterations(env, n):
@@ -505,8 +634,12 @@ def _cap_iterations(env, n):
 
 def on_contact(env, n0, n1, points, friction=()):
     """The push of the robot down on the cap's top face (normal impulses there), summed between two trace rows."""
+    _sample_tool_loads(env)
+    if "cap" not in (n0, n1):
+        return
     env._cap_touched = 0; _cap_iterations(env, CAP_ITERS_PRESSED)
-    s = env.part_state("cap"); top = float(s["pos"][2]) + CAP_FEET + CAP_T
+    s = env.part_state("cap")
+    top = float(s["pos"][2]) + CAP_FEET + CAP_T
     env._cap_push = getattr(env, "_cap_push", 0.0) + sum(abs(float(i[2])) for p, i in points if float(p[2]) > top - 0.0010)   # its rim, if the handle leans
 
 
@@ -528,7 +661,7 @@ def _state(env):
     if st is None:
         st = env._tap = {"turn": {"nut": 0.0, "screw": 0.0}, "prev": {}, "n": 1, "changes": [], "thread": M + "Thread_0", "hg_lifted": False, "caught_at": None, "hu": 0.0, "rest_rows": 0, "hg_yaw": 0.0, "hg_back": 0.0,
                          "clamp": M + "HandleClamp_0", "clamp_off": False, "screw_in": False, "fit": M + "SplineFit_0", "snap": M + "CapSnap_0",
-                         "cap_out": False, "push_rows": 0, "events_seen": 0}
+                         "stick": M + "WasherStick", "cap_out": False, "push_rows": 0}
     return st
 
 
@@ -553,6 +686,56 @@ def _new_joint_at(env, part):
     return st["n"], s["pos"], Gf.Quatf(*map(float, s["quat_wxyz"]))
 
 
+def _seal(env, st, up, off, yaw):
+    """Unwrap actual barrel rotation. The lip advances under load by at most
+    1 mm per 4 degrees, losing unused rotation as it unloads. The spring can
+    compress before it rolls, so the wrist feels increasing resistance."""
+    spec = env.spec["seal"]
+    entry = spec["travel_m"]
+    previous_up, previous_yaw = st.get("seal_pose", (up, yaw))
+    st["seal_pose"] = up, yaw
+    turn = abs((yaw - previous_yaw + 180) % 360 - 180)
+    if "seal_drive" not in st:
+        joint = UsdPhysics.PrismaticJoint(env.stage.GetPrimAtPath(SEAL_JOINT))
+        st["seal_drive"] = UsdPhysics.DriveAPI(joint.GetPrim(), "linear").GetTargetPositionAttr()
+        st["seal_stop"] = joint.GetLowerLimitAttr()
+        st["seal_rest"] = SEAL_PARK
+        st["seal_history"] = [0.0, 0.0]
+    rest = st["seal_rest"]
+    # A refit starts after the barrel has actually left the bore. The original
+    # thread may still re-catch on a reversed socket stroke before extraction.
+    if not st["thread"] and (up > BARREL_L or off > BORE_R):
+        st["seal_refit"] = True
+    active = st.get("seal_refit") and not st.get("seal_cut")
+    net = env.contact_tick.get("headgear|o_ring", {}).get("net", (0., 0., 0.))
+    force = float(np.linalg.norm(net)) / ROW_STEPS
+    if active:
+        if rest == SEAL_PARK or up > entry or off > BORE_R:
+            rest = entry
+        # The central opening clears the entire washer bore. Rotation in air
+        # cannot buy travel for a later push.
+        slide = (spec["sliding_N"] + .05 * 9.81) / SEAL_K
+        if force > 0 and off < BORE_R:
+            rest = min(entry, max(rest, up))
+            rest -= min(turn / 4000, max(0., rest - up - slide))
+    load = 0.0
+    if active and rest != SEAL_PARK and turn < 4000 * max(.000001, previous_up - up):
+        load = force
+    history = st["seal_history"]
+    if not st.get("seal_cut") and sorted([*history, load])[1] > 20:
+        st["seal_cut"] = True
+        env.event("damage", label="the cartridge O-ring was cut")
+    history[:] = [history[-1], load]
+    if st.get("seal_cut") or st["thread"] or (up < .00035 and rest != SEAL_PARK and rest <= up + .0008):
+        st["seal_refit"] = False
+        rest = SEAL_PARK
+    if rest != st["seal_rest"]:
+        st["seal_drive"].Set(rest)
+        st["seal_stop"].Set(max(SEAL_PARK - .0005, rest - spec["straight_N"] / SEAL_K))
+        st["seal_rest"] = rest
+    return load, force
+
+
 def extra_state(env):
     """30 Hz: the turns, heights and holds verify.py reads; it switches the declared joints and logs an event for each."""
     st = _state(env); sp = env.spec; stage = env.stage
@@ -572,6 +755,20 @@ def extra_state(env):
             n, p, q = _new_joint_at(env, "headgear"); path = f"{M}Thread_{n}"
             _world_joint(stage, UsdPhysics.FixedJoint, path, "headgear", p, q, 1e6, 1e6); st["caught_at"] = nut
             _switch(env, "thread", path, "the headgear stands on its landing: its thread has caught")
+    seal_load, seal_force = _seal(env, st, hu, ho, yaw)
+    cap_forces = [0.0, 0.0]
+    for (soft, _, _jaw), impulse in st.get("cap_impulses", {}).items():
+        cap_forces[soft] += float(np.linalg.norm(impulse)) / (ROW_STEPS * PHYS_DT)
+    if "cap_impulses" in st:
+        st["cap_impulses"].clear()
+    for soft, limit in ((False, 15.0), (True, 60.0)):
+        history = st.setdefault(("chrome_history", soft), [0., 0.])
+        load = cap_forces[soft]
+        if not st.get("scratched") and sorted([*history, load])[1] > limit:
+            st["scratched"] = True
+            UsdGeom.Imageable(stage.GetPrimAtPath(PARTS["cap"] + "/Scratch")).MakeVisible()
+            env.event("damage", label="the cap chrome was scratched")
+        history[:] = [history[-1], load]
     # the handle: its screw's clamp and its fit on the splines
     on = -0.0010 < du <= FIT_LEN + 0.0005 and do <= 0.0030             # on the splines, however it leans in its play
     home = abs(du) < 0.0006 and do < 0.0020 and dt < 3.0
@@ -592,18 +789,17 @@ def extra_state(env):
     push = getattr(env, "_cap_push", 0.0) / (ROW_STEPS * PHYS_DT); env._cap_push = 0.0
     env._cap_touched = getattr(env, "_cap_touched", 0) + 1             # rows since the robot last touched it
     if env._cap_touched > 15: _cap_iterations(env, CAP_ITERS)
-    new = env.events[st["events_seen"]:]; st["events_seen"] = len(env.events)
-    out = cu > 0.0010 or co > 0.002; st["cap_out"] = st["cap_out"] or out
-    if st["snap"] and (out or any(e["kind"] == "joint_broke" and e.get("joint") == st["snap"] for e in new)):     # broken, even if the cap lies there again
-        _switch(env, "snap", None, "the cap has snapped out")
-    elif not st["snap"]:
+    out = cu > 0.0010 or co > 0.002
+    st["cap_out"] = st["cap_out"] or out
+    if not st["snap"]:
         flush = abs(cu) < 0.0005 and co < 0.0020 and ct < 3.0 and st["clamp"]      # down on the recess's floor
         st["push_rows"] = st["push_rows"] + 1 if flush and push >= sp["cap"]["snap_in_N"] else 0
         if st["push_rows"] >= 3:
-            n, p, q = _new_joint_at(env, "cap"); path = f"{M}CapSnap_{n}"
-            _hold_down(stage, path, "cap", p, q, sp["cap"]["snap_out_N"], True); _switch(env, "snap", path, "the cap has snapped in")
+            st["n"] += 1; path = M + "CapSnap_" + str(st["n"])
+            _cap_snap(stage, path, sp["cap"]["snap_out_N"]); _switch(env, "snap", path, "the cap has snapped in")
     r = lambda v, k=3: round(float(v), k)   # noqa: E731
-    return {"nut_loose_deg": r(nut, 2), "thread_holds": bool(st["thread"]), "screw_loose_deg": r(screw, 2), "clamp_holds": bool(st["clamp"]), "clamp_was_off": st["clamp_off"],
+    return {"seal_contact_N": seal_force, "seal_straight_push_N": seal_load, "seal_cut": bool(st.get("seal_cut")),
+            "cap_hard_N": cap_forces[0], "cap_soft_N": cap_forces[1], "nut_loose_deg": r(nut, 2), "thread_holds": bool(st["thread"]), "screw_loose_deg": r(screw, 2), "clamp_holds": bool(st["clamp"]), "clamp_was_off": st["clamp_off"],
             "fit_holds": bool(st["fit"]), "snap_holds": bool(st["snap"]), "cap_was_out": st["cap_out"], "cap_push_N": r(push, 2),
             "headgear_up_mm": r(1000 * hu), "headgear_off_mm": r(1000 * ho), "headgear_tilt_deg": r(ht), "handle_up_mm": r(1000 * du), "handle_off_mm": r(1000 * do),
             "handle_tilt_deg": r(dt), "cap_up_mm": r(1000 * cu), "cap_off_mm": r(1000 * co), "cap_tilt_deg": r(ct),

@@ -20,12 +20,14 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
                   or is pushed home again (against the same spring force as GuardPress): it clicks;
   GuardPress      D6 joint world -> guard, free, a spring up within 5 mm of the seat, while the guard is put back;
                   pushed home it clicks: a new GuardLock;
-  WheelSnap       D6 joint world -> wheel unit that stops it rising and tilting, breaks at the hidden pull. WheelPress and a new
+  WheelSnap       compliant axial and rocking springs hold the unit until its release travel. WheelPress and a new
                   WheelSnap on the way back in, like the guard;
   HairGrip        D6 joint roller -> hair ring that lets it cant by 2 deg only. The hook measures the push on the ring along the
                   shaft on either side of it: pushed on one side only the ring cants and jams; when twice the weaker side's push
                   reaches the hidden force the hook takes the joint off and turns HairSlide on (a D6 joint, free along the shaft only, dragging lightly) until the ring has
                   passed the shaft's end.
+  SpindleIndex    roller -> square spindle. The square unwinds to a new detent when the ring clears.
+  SocketDrag      capped axial drag on the roller while its clean square slides in the fixed drive.
 """
 import math
 
@@ -51,12 +53,16 @@ MAIN_CAM = ((1.22, -0.80, 1.52), (0.48, 0.00, 0.87), 30.0)
 PIP_OFF = (0.13, -0.17, 0.13)
 PIP_FOCAL = 42.0
 MECH = ROOT + "/Mech"
-PARTS = {"guard": ROOT + "/Guard", "latch_a": MECH + "/ButtonA", "latch_b": MECH + "/ButtonB", "roller": ROOT + "/Roller",
+PARTS = {"guard": ROOT + "/Guard", "latch_a": MECH + "/ButtonA", "latch_b": MECH + "/ButtonB", "roller": ROOT + "/Roller", "spindle": ROOT + "/SquareSpindle",
          "hair": ROOT + "/HairRing", "wheel": ROOT + "/WheelUnit", "pebble": ROOT + "/Pebble"}
 SEALABLE = {k: False for k in PARTS}
-DECLARED_JOINTS = [MECH + "/"]
 LOCK_J, POP_J, GPRESS_J = MECH + "/GuardLock", MECH + "/GuardSpring", MECH + "/GuardPress"
 SNAP_J, WPRESS_J, HAIR_J, SLIDE_J = MECH + "/WheelSnap", MECH + "/WheelPress", MECH + "/HairGrip", MECH + "/HairSlide"
+DRAG_J = MECH + "/SocketDrag"
+SPINDLE_J = MECH + "/SpindleIndex"
+DECLARED_JOINTS = [MECH + "/LatchA", MECH + "/LatchB", LOCK_J, POP_J, GPRESS_J, SNAP_J, WPRESS_J, HAIR_J, SLIDE_J, SPINDLE_J, DRAG_J]
+SNAP_TRAVEL = 0.0018
+HOOK_TILT, PRESS_LIMIT, SOCKET_LIMIT = 2.5, 10.0, 12.0
 HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 FAST_CONTACTS = True
 FRICTION_ANCHORS = True                       # on_contact needs the friction on the hair ring: pinched and pulled it comes off too
@@ -163,13 +169,13 @@ def make_spec(seed, variant=None):
         "wheel": {"center_xy": r5(w), "pull_N": round(snap, 3), "press_N": round(wpress, 3), "mass": WHEEL_MASS},
         "well": {"center_xy": r5(w), "size": list(WELL), "floor_z": round(ZS - WELL[2], 5)},
         "pebble": {"offset": r5(pxy), "yaw_deg": round(pyaw, 2), "mass": PEB_MASS},
-        "hair": {"grip_N": round(hair, 3), "mass": HAIR_MASS},
+        "hair": {"slip_deg": round(float(rng.choice([-1, 1])) * u(12, 45), 3), "grip_N": round(hair, 3), "mass": HAIR_MASS},
         "stand": {"center_xy": r5(sxy), "yaw_deg": round(syaw, 3), "axis_z": round(BT + AXIS_UP, 5)},
         "bin": {"center_xy": r5(_at(sxy, syaw, BIN[0] + BIN[1] / 2, 0.0)), "yaw_deg": round(syaw, 3), "inner": [BIN[1], BIN[2]],
                 "floor_z": round(BT + BIN[4], 5), "rim_z": round(BT + BIN[3], 5)},
         "mat": {"center_xy": r5(mxy), "size": list(MAT), "top_z": round(BT + MAT[2], 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["latches.release_N", "wheel.pull_N", "wheel.press_N", "guard.press_N", "hair.grip_N"],
+        "hidden": ["hair.slip_deg", "vacuum.drive_deg", "latches.release_N", "wheel.pull_N", "wheel.press_N", "guard.press_N", "hair.grip_N"],
     }
 
 
@@ -406,11 +412,14 @@ def add_roller(A, spec):
     """The brush roller with its hair ring, seated: its square end in the drive, its shaft's end in the cradle."""
     v = spec["vacuum"]; phi, yaw = v["drive_deg"], v["yaw_deg"]
     Rl = _body(A, "roller", (*v["center_xy"], v["axis_z"]), yaw, ROLLER_MASS, (2.0e-5, 3.4e-4, 3.4e-4), (ROLLER_COM, 0, 0))
-    UsdGeom.XformCommonAPI(A.stage.GetPrimAtPath(Rl)).SetRotate(Gf.Vec3f(float(phi), 0, float(yaw)))
+
     core = A.mat("RollerCore", (.86, .86, .84), .45); br = A.mat("BristleGreen", (.12, .50, .38), .9); tuft = A.mat("BristleTuft", (.80, .82, .84), .9)
     pm = A.pmat("roller_abs", .40, .35, "min"); pb = A.pmat("bristles", .30, .25, "min")
     h = SQ[2]; c = 0.001                                                      # the square end, its tip chamfered
-    _hull(A, Rl + "/Square", [[x, a * w, b * w] for x, w in ((SQ[0], h - c), (SQ[0] + c, h), (SQ[1], h)) for a in (-1, 1) for b in (-1, 1)], core, pm)
+    tip_xy = _at(v["center_xy"], yaw, SQ[1], 0.0)
+    tip = _body(A, "spindle", (*tip_xy, v["axis_z"]), yaw, .016, (5e-7, 7e-7, 7e-7), (-.005, 0, 0))
+    UsdGeom.XformCommonAPI(A.stage.GetPrimAtPath(tip)).SetRotate(Gf.Vec3f(float(phi), 0, float(yaw)))
+    _hull(A, tip + "/Square", [[x - SQ[1], a * w, b * w] for x, w in ((SQ[0], h - c), (SQ[0] + c, h), (SQ[1], h)) for a in (-1, 1) for b in (-1, 1)], core, pm)
     for nm, (x0, x1, r) in (("Flange", FLANGE), ("Neck", NECK), ("CollarA", COL_A), ("CollarB", COL_B)):
         _hull(A, Rl + "/" + nm, _cyl_x(r, x0, x1), core)
         c = UsdGeom.Cylinder.Define(A.stage, Rl + f"/{nm}_col"); c.CreateAxisAttr("X"); c.CreateRadiusAttr(r); c.CreateHeightAttr(x1 - x0)   # truly
@@ -425,7 +434,7 @@ def add_roller(A, spec):
     A.box(Rl + "/Mark", (-0.0735, 0, FLANGE[2]), (0.0028, 0.002, 0.0003), A.mat("PaintBlack", (.05, .05, .05), .6), .0001)
     p = _at(v["center_xy"], yaw, HAIR_X, 0.0)
     Hr = _body(A, "hair", (*p, v["axis_z"]), yaw, HAIR_MASS, (2e-6, 2e-6, 2e-6))
-    UsdGeom.XformCommonAPI(A.stage.GetPrimAtPath(Hr)).SetRotate(Gf.Vec3f(float(phi), 0, float(yaw)))
+
     fur = A.mat("HairBrown", (.22, .13, .08), .95); ph = A.pmat("hair", .15, .12, "min"); n = 12
     for k in range(n):
         t0, t1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n; ri = HAIR_RI / math.cos(math.pi / n)
@@ -480,8 +489,10 @@ ROTS, XYZ = ("rotX", "rotY", "rotZ"), ("transX", "transY", "transZ")
 
 
 def _wheel_snap(stage, path, pos, rot, pull_N):
-    j = _joint(stage, path, PARTS["wheel"], pos, rot, locked=ROTS, limits={"transZ": (-0.010, 0.0)})
-    j.CreateBreakForceAttr(float(pull_N)); j.CreateBreakTorqueAttr(1.0e6)
+    j = _joint(stage, path, PARTS["wheel"], pos, rot, locked=("rotZ",))
+    _drive(j, "transZ", pull_N / SNAP_TRAVEL, 6.0, 0.0)
+    for axis in ("rotX", "rotY"):
+        _drive(j, axis, .0015, .0001, 0.0)
 
 
 def post_build(H, spec):
@@ -497,6 +508,19 @@ def post_build(H, spec):
         j = _joint(st, path, PARTS["hair"], (HAIR_X, 0, 0), Gf.Quatf(1, 0, 0, 0), locked=locked, limits=lim, enabled=path == HAIR_J, collide=False)
         j.CreateBody0Rel().SetTargets([Sdf.Path(PARTS["roller"])])
     _drive(j, "transX", 0.0, 1.0e3, 0.0, HAIR_DRAG)
+    spindle = UsdPhysics.RevoluteJoint.Define(st, SPINDLE_J)
+    spindle.CreateBody0Rel().SetTargets([Sdf.Path(PARTS["roller"])])
+    spindle.CreateBody1Rel().SetTargets([Sdf.Path(PARTS["spindle"])])
+    spindle.CreateLocalPos0Attr(Gf.Vec3f(SQ[1], 0, 0))
+    phase = math.radians(v["drive_deg"]) / 2
+    spindle.CreateLocalRot0Attr(Gf.Quatf(math.cos(phase), math.sin(phase), 0., 0.))
+    spindle.CreateAxisAttr("X")
+    spindle.CreateCollisionEnabledAttr(False)
+    spindle.CreateLowerLimitAttr(0.0)
+    spindle.CreateUpperLimitAttr(0.0)
+    _drive(spindle, "angular", .03, .0008, 0.0, .045)
+    drag = _joint(st, DRAG_J, PARTS["roller"], (*v["center_xy"], v["axis_z"]), q, enabled=False)
+    _drive(drag, "transX", 0., 1e4, 0., 2.3)
     return {"mechanisms": MECH}
 
 
@@ -508,6 +532,8 @@ def add_lights(A, spec):
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
 def name_of(p):
+    if ROOT + "/Vacuum/Drive/" in p:
+        return "socket"
     for key, nm in (("/Vacuum/", "vacuum"), ("/VStand/", "roller_stand"), ("/Bin/", "bin"), ("/Mat/", "mat"), ("/Table/", "table")):
         if ROOT + key in p: return nm
     return None
@@ -544,13 +570,13 @@ def seat_geom(spec, name, st):
             "yaw": abs(_wrap(math.degrees(math.atan2(R[1, 0], R[0, 0])) - v["yaw_deg"], 180.0))}
 
 
-def roller_geom(spec, st):
+def roller_geom(spec, st, spindle):
     """The roller from its place in the bed: mm out of the drive (along the axis), sideways, up, its axis's angle to the
     drive's (deg), its turn from the socket's square (deg, +-45)."""
     v = spec["vacuum"]; p, R = np.asarray(st["pos"], float), _R(st["quat_wxyz"]); a = R[:, 0]; yaw = math.radians(v["yaw_deg"]); d = np.array([math.cos(yaw), math.sin(yaw), 0.0])
     x, y = in_frame(v["center_xy"], v["yaw_deg"], p)
     return {"out": 1000 * x, "side": 1000 * y, "up": 1000 * float(p[2] - v["axis_z"]), "axis": math.degrees(math.acos(max(-1.0, min(1.0, float(a @ d))))),
-            "turn": _wrap(roll_deg(R) - v["drive_deg"], 90.0)}
+            "turn": _wrap(roll_deg(_R(spindle["quat_wxyz"])) - v["drive_deg"], 90.0)}
 
 
 def roll_deg(R):
@@ -562,7 +588,7 @@ def _st(env):
     st = getattr(env, "_vac", None)
     if st is None:
         st = env._vac = {"lock": LOCK_J, "pop": None, "popped": False, "stiff": False, "gpress": False, "opened": False, "snap": SNAP_J, "wpress": False, "wheel_out": False,
-                         "hair_on": True, "hair_loose": False, "hair_N": 0.0, "hair_side_N": [0.0, 0.0], "n": 0, "changes": []}
+                         "hooks_intact": True, "socket_intact": True, "hair_on": True, "hair_loose": False, "hair_N": 0.0, "hair_side_N": [0.0, 0.0], "n": 0, "changes": []}
     return st
 
 
@@ -619,10 +645,80 @@ def _update_guard(env, st, sp, down):
     return g
 
 
+def _median3(st, key, value):
+    samples = st.setdefault(key, [0., 0., 0.])
+    samples[:] = [samples[1], samples[2], value]
+    return sorted(samples)[1]
+
+
+def _update_drive(env, st, sp):
+    # contact_tick vectors are the signed push on the alphabetically first body,
+    # summed over the eight physics steps of this trace interval.
+    pair = env.contact_tick.get("socket|spindle")
+    force = 0.0
+    if pair:
+        dx, dy = _rot(sp["vacuum"]["yaw_deg"], 1., 0.)
+        force = max(0., -(dx * pair["net"][0] + dy * pair["net"][1]) / 8.)
+    spindle = env.part_state("spindle")
+    R = _R(spindle["quat_wxyz"])
+    v = sp["vacuum"]
+    if not st["hair_on"] and not st.get("indexed"):
+        roll = _R(env.part_state("roller")["quat_wxyz"])
+        relative = _wrap(roll_deg(roll.T @ R) - v["drive_deg"])
+        target = sp["hair"]["slip_deg"]
+        if abs(_wrap(relative - target)) < .3:
+            spindle_joint = UsdPhysics.RevoluteJoint(env.stage.GetPrimAtPath(SPINDLE_J))
+            spindle_joint.GetLowerLimitAttr().Set(target)
+            spindle_joint.GetUpperLimitAttr().Set(target)
+            st["indexed"] = True
+    # At the straight section of the socket, does the shank fit between all four flats?
+    yaw = math.radians(v["yaw_deg"])
+    phi = math.radians(v["drive_deg"])
+    transverse = np.array([[-math.sin(yaw), math.cos(yaw), 0.], [0., 0., 1.]])
+    flats = np.array([[math.cos(phi), math.sin(phi)], [-math.sin(phi), math.cos(phi)]]) @ transverse
+    centre = np.array([*v["center_xy"], v["axis_z"]])
+    tip = np.array(spindle["pos"]) + (SQ[0] + .001 - SQ[1]) * R[:, 0]
+    half = SQ[2] * np.sum(np.abs(flats @ R[:, 1:]), axis=1)
+    misaligned = np.any(np.abs(flats @ (tip - centre)) + half > DRV_H)
+    load = _median3(st, "socket_load", force if misaligned else 0.)
+    if load > SOCKET_LIMIT and st["socket_intact"]:
+        st["socket_intact"] = False
+        env.event("socket_rounded", axial_N=round(load, 2))
+    engagement = DRV_FACE - in_frame(v["center_xy"], v["yaw_deg"], tip)[0]
+    engaged = not st["hair_on"] and engagement > .001 and np.linalg.norm(flats @ (tip - centre)) < DRV_H
+    if engaged != st.get("drag", False):
+        _enable(env, st, DRAG_J, engaged, "square in socket" if engaged else "square clear")
+        st["drag"] = engaged
+    return load
+
+
 def _update_wheel(env, st, sp):
     s = env.part_state("wheel"); g = seat_geom(sp, "wheel", s)
+    snapped = bool(st["snap"])
+    # Project the net normal impulses on the wheel, with both jaws included.
+    press = 0.0
+    for key, pair in env.contact_tick.items():
+        names = key.split("|")
+        if "wheel" in names and any(n.startswith(("robot:", "tool:")) for n in names):
+            sign = 1.0 if names[0] == "wheel" else -1.0
+            press -= sign * pair["net"][2] / 8.0
+    # The returning unit is at its socket when its centre overlies the opening
+    # and its lowest edge reaches the rim (including the collider skin).
+    x, y = in_frame(sp["wheel"]["center_xy"], sp["vacuum"]["yaw_deg"], s["pos"])
+    R = _R(s["quat_wxyz"])
+    low = s["pos"][2] - abs(R[2, 0]) * WU[0] / 2 - abs(R[2, 1]) * WU[1] / 2 - max(0., R[2, 2]) * WU[2]
+    pressing = (abs(x) <= WU[0] / 2 + WGAP and abs(y) <= WU[1] / 2 + WGAP
+                and low <= ZS + .0003)
+    push = _median3(st, "wheel_load", max(0., press) if pressing else 0.)
+    at_risk = snapped or (pressing and push > PRESS_LIMIT)
+    st["pull_tilt"] = g["tilt"] if snapped else 0.0
+    st["press_tilt"] = g["tilt"] if pressing and push > PRESS_LIMIT else 0.0
+    st["wheel_push"] = push
+    if at_risk and g["tilt"] > HOOK_TILT and st["hooks_intact"]:
+        st["hooks_intact"] = False
+        env.event("wheel_hook_broken", tilt_deg=round(g["tilt"], 3), push_N=round(push, 2))
     if st["snap"]:
-        if g["up"] > 0.8:                                                  # PhysX broke the joint: off with it for good
+        if g["up"] >= 1000 * SNAP_TRAVEL:
             _enable(env, st, st["snap"], False, "pulled out of its snap"); st["snap"] = None
             env.event("wheel_unsnapped", label="the wheel's snap lets go")
     else:
@@ -646,6 +742,12 @@ def _update_hair(env, st, sp):
         st["hair_loose"] = True; why = f"pushed {push:.1f} N along the shaft, on both sides"; _enable(env, st, HAIR_J, False, why); _enable(env, st, SLIDE_J, True, why)
         env.event("hair_loose", push_N=round(push, 1), label="the hair ring comes loose on the shaft")
     if st["hair_on"] and along > SHAFT[1] + HAIR_W / 2 - 0.0005:
+        # The twisted shaft unloads when the ring clears it. The socket stays fixed.
+        spindle = UsdPhysics.RevoluteJoint(env.stage.GetPrimAtPath(SPINDLE_J))
+        target = sp["hair"]["slip_deg"]
+        spindle.GetLowerLimitAttr().Set(min(0., target))
+        spindle.GetUpperLimitAttr().Set(max(0., target))
+        UsdPhysics.DriveAPI(spindle.GetPrim(), "angular").GetTargetPositionAttr().Set(target)
         st["hair_on"] = False; _enable(env, st, SLIDE_J, False, "the hair ring past the shaft's end"); env.event("hair_off", label="the hair ring is off the shaft")
     return 1000 * (along - HAIR_X)
 
@@ -661,8 +763,11 @@ def extra_state(env):
     down = [1000 * (sp["latches"]["button_top_z"] - float(env.part_state(k)["pos"][2])) for k in ("latch_a", "latch_b")]
     g, w, h = _update_guard(env, st, sp, down), _update_wheel(env, st, sp), _update_hair(env, st, sp); rd = lambda d: {k: round(float(x), 3) for k, x in d.items()}   # noqa: E731
     br = getattr(env, "_bristle", 0.0); env._bristle = 0.0
-    return {"wrist_N": round(float(np.linalg.norm(env.wrist_wrench()[0])), 3), "latch_mm": [round(v, 3) for v in down], "guard_latched": bool(st["lock"]), "guard_opened": st["opened"], "guard_seat": rd(g), "wheel_seat": rd(w),
-            "wheel_latched": bool(st["snap"]), "wheel_out": st["wheel_out"], "roller_seat": rd(roller_geom(sp, env.part_state("roller"))),
+    return {"socket_misaligned_N": round(float(_update_drive(env, st, sp)), 4),
+            "socket_intact": st["socket_intact"], "hooks_intact": st["hooks_intact"],
+            "pull_tilt_deg": round(st["pull_tilt"], 4), "press_tilt_deg": round(st["press_tilt"], 4),
+            "wheel_push_N": round(st["wheel_push"], 4), "wrist_N": round(float(np.linalg.norm(env.wrist_wrench()[0])), 3), "latch_mm": [round(v, 3) for v in down], "guard_latched": bool(st["lock"]), "guard_opened": st["opened"], "guard_seat": rd(g), "wheel_seat": rd(w),
+            "wheel_latched": bool(st["snap"]), "wheel_out": st["wheel_out"], "roller_seat": rd(roller_geom(sp, env.part_state("roller"), env.part_state("spindle"))),
             "hair_mm": round(h, 3), "hair_push_N": round(st["hair_N"], 2), "hair_side_N": [round(v, 2) for v in st["hair_side_N"]], "hair_loose": st["hair_loose"], "hair_on": st["hair_on"], "bristle_Ns": round(br, 5)}
 
 
@@ -684,6 +789,8 @@ def pip_focus(env):
 def privileged_observation(env):
     sp, st = env.spec, _st(env); v = sp["vacuum"]; o = {}
     for k in PARTS:
+        if k == "spindle":
+            continue
         s = env.part_state(k); R = _R(s["quat_wxyz"])
         o[k] = {"pos": np.round(s["pos"], 5).tolist(), "quat_wxyz": np.round(s["quat_wxyz"], 5).tolist(), "yaw_deg": round(math.degrees(math.atan2(R[1, 0], R[0, 0])), 3), "tilt_deg": round(_tilt(R), 3)}
     o["guard"].update(size_m=[*GUARD, GUARD_T], rib_m=list(RIB), slots={"y_m": [LATCH_Y, -LATCH_Y], "size_m": list(SLOT), "top_m": BOSS[2]}, mass_kg=GUARD_MASS,
@@ -699,8 +806,8 @@ def privileged_observation(env):
     o["wheel"].update(size_m=list(WU), bridge={"size_xy_m": list(BRIDGE[:2]), "top_below_m": BRIDGE[2], "underside_below_m": BRIDGE[3]}, pockets={"x_m": BRIDGE[0], "y_from_to_m": [BRIDGE[1] / 2, POCKET_Y], "floor_below_m": WPLATE},
                       mass_kg=WHEEL_MASS, note="pos = the middle of its top; the axle bridge between its two pockets is open underneath; how hard it snaps is not reported")
     o["pebble"].update(size_m=[0.009, 0.008, 0.007], note="pos = the middle of its underside")
-    fx = {"vacuum": {**v, "diameter_m": 2 * BODY_R, "bed": {"x_m": list(BED[:2]), "y_m": list(BED[2:4]), "depth_m": BED[4]}, "drive": {"mouth_x_m": DRV_FACE, "floor_x_m": DRV_BACK, "socket_side_m": 2 * DRV_H},
-                     "cradle": {"x_m": list(CRADLE[:2]), "slot_m": 2 * CRADLE[2]}, "note": "fixed; local x along the brush; drive_deg = the socket's turn about the brush's axis (the roller fits every 90 deg)"},
+    fx = {"vacuum": {**{k: val for k, val in v.items() if k != "drive_deg"}, "diameter_m": 2 * BODY_R, "bed": {"x_m": list(BED[:2]), "y_m": list(BED[2:4]), "depth_m": BED[4]}, "drive": {"mouth_x_m": DRV_FACE, "floor_x_m": DRV_BACK, "socket_side_m": 2 * DRV_H},
+                     "cradle": {"x_m": list(CRADLE[:2]), "slot_m": 2 * CRADLE[2]}, "note": "fixed; local x along the brush; fixed square socket; sense alignment by axial load and travel"},
           "wheel_socket": {"center_xy": sp["wheel"]["center_xy"], "size_m": [WU[0] + 2 * WGAP, WU[1] + 2 * WGAP], "floor_z": round(ZS - WU[2], 5)}, "well": sp["well"],
           "roller_stand": {**sp["stand"], "v_blocks_x_m": [list(VA), list(VB)], "cheeks": {"x_m": list(CHEEK[:2]), "inner_width_m": 2 * CHEEK[2]}, "note": "local x like the roller's; axis_z = the roller's axis when it lies in the V-blocks"},
           "bin": sp["bin"], "mat": sp["mat"], "state": {"guard_latched": bool(st["lock"]), "wheel_latched": bool(st["snap"]), "hair_on_shaft": st["hair_on"]},

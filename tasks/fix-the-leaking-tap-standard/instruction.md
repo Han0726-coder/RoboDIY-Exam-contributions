@@ -13,10 +13,11 @@ The robot stands on the vanity top of a bathroom (Isaac Sim 5.1, PhysX: real con
 
 - In front of the robot a chrome pillar tap stands beside a basin, its spout over the basin. Its body is fixed; the water is
   off. Everything in it comes off upwards. From the top:
-- A round blue **cap** (22 mm across) lies flush in the top of the handle, snapped in. It is a thin disc (2 mm) on three small
+- A round blue-chrome **cap** (22 mm across) lies flush in the top of the handle, snapped in. It is a thin disc (2 mm) on three small
   feet: under it there is a gap of 2.5 mm. It has one notch at its rim, 7 mm wide and 6 mm deep, open to that gap. Pulled up
   hard enough it snaps out; laid back flush in its recess, with the handle screwed on, it snaps in again when it is pressed
-  down firmly on its top (a tool wider than the cap presses on the rim of the handle instead).
+  down on its top at its hidden snap-in force for 0.1 s. For the snap to catch, its height must be within 0.5 mm
+  of flush, its centre within 2 mm of the recess axis, and its tilt below 3° (a tool wider than the cap presses on the rim of the handle instead).
 - Under the cap a narrow well (11 mm wide, 35 mm deep) goes down the middle of the handle. At its bottom sits the handle's
   **screw** (a 9 mm head with a 2 mm slot; an ordinary right-hand thread). It is captive: it turns in the handle but stays with
   it. Turned two full turns (720°) counter-clockwise it is out of the spindle; the handle is clamped until then. It bites again
@@ -30,8 +31,15 @@ The robot stands on the vanity top of a bathroom (Isaac Sim 5.1, PhysX: real con
   torque, and starts at its seat, where it stops. Its thread may be right- or left-handed (it depends on whether this is
   the hot or the cold tap), and nothing visible tells which. Loosened by two full turns (720°) it lets the headgear go, which then
   lifts out of its bore (the nut stays on it). Set back into the bore, or turned back there by more than 45°, and standing still on
-  its landing, its thread catches again; the nut then has to be turned back to its seat. It comes free again once the nut is
+  its landing for one-third of a second (height within 0.4 mm, axis within 1 mm, tilt below 0.6°,
+  height change under 0.02 mm per 1/30 s), its thread catches again; the nut then has to be turned back to its seat. It comes free again once the nut is
   at least 720° from its seat and at least 45° looser than where the thread caught.
+- The barrel is the valve cartridge. Its O-ring engages on refitting, over the last **6–10 mm** before the collar lands.
+  Twist the cartridge as it descends, at least **4° per millimetre** in either direction. Back-and-forth turns count. Rotation and downward travel are
+  measured together in 1/30 s samples, with 0.001 mm as the minimum distance for the rate check. Turning in free air gives no travel later. The engagement depth and resistance are hidden. With the ring rolling, the axial
+  load is **6–10 N**. If turning stops, load rises toward **25–35 N**. Watch for the collar lagging the hand or a rise
+  in wrist force when pushing on an end face. The wrist misses traction transmitted by a side grip. Ease off and resume
+  turning if the cartridge binds. A straight push above **20 N** at the ring cuts it permanently.
 - Under the headgear a smooth bore (30 mm wide) goes 40 mm down to the valve seat, a thin raised brass ring (19 mm wide inside,
   22 mm outside). On it lies the **worn washer**, a flat black rubber ring (24 mm across, 2.5 mm thick, its hole narrowed by swelling to
   9 mm), slimy and lightly stuck. The seat's edge is easily damaged.
@@ -51,21 +59,33 @@ Success is judged on the episode:
   and its screw has bitten again and is within 30° of its seat.
 - **Cap in:** after having been out, the cap is snapped in again, within 1 mm of flush in its recess and tilted less than 4°
   in it.
+- **Cartridge O-ring intact and cap chrome intact:** keep the O-ring intact through insertion. At any time, a bare
+  hard contact (PA12, the stock fingers or robot metal) above **15 N** on the blue cap scratches it permanently.
+  TPU95A contact above **60 N** also marks it. The finish can be damaged while picking up the cap as well as pressing it home.
+  Approach in small increments and watch the wrist on a face press. During a squeeze check jaw motion against the commanded
+  opening, since opposing loads can cancel at the wrist. For the seal and finish, each load is the net contact push averaged
+  over 1/30 s, judged by the median over any 0.1 s. For a squeeze, add the two jaws' pushes. Damage fails the repair for good.
+  The remaining assembly steps still count.
 - **Seat undamaged:** the robot and its tool never press on the seat ring, directly or through a washer they touch, with more
   than 60 N; **tap undamaged:** nor, in the same way, on the rest of the tap's body (foot, collar, landing, bore and its floor) with
-  more than 150 N. What counts is the smaller of the contact force on the seat ring or the body and the net force that the wrist
+  more than 150 N. What counts is the smaller of the net contact push on the seat ring or the body and the net force that the wrist
   sensor reads (`wrist_wrench`), averaged over 1/30 s, as the median over any 0.1 s, at any time in the episode.
 - **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of the robot or its tool
-  touches any of these parts, and all of them are still (speed below 1 cm/s, angular speed below 0.1 rad/s; for
+  touches any of these parts above 5 mN, and all of them are still (speed below 1 cm/s, angular speed below 0.1 rad/s; for
   the worn washer only the speed counts).
-- **Nothing dropped:** no part ever touches the floor.
+- **Nothing dropped:** no part touches the floor with more than 0.5 N.
+- The stages count in this order: cap out, handle off, headgear out (in each case more than 40 mm horizontally clear of the
+  tap axis), old washer in the bin, new washer on the seat, headgear tight, handle screwed on, cap in, repair complete.
 
-Except for the headgear's, none of the conditions on the parts holds at the start.
+At the start the headgear is tight and the O-ring, chrome and seat are intact. The worn washer still has to be replaced.
 
 What differs from scene to scene: where the tap, the dish, the bin and the washer holder are; where on the seat the worn washer lies; how the handle, the cap's
 notch, the screw's slot and the nut are turned; the thread hand of the headgear and how hard its nut turns; how hard the screw
 turns; how hard the handle pulls off and presses on; how hard the cap snaps out and in; and how hard the worn washer sticks. The
-thread hand and all these torques and forces are hidden: they are not reported in either mode.
+thread hand and all these torques and forces are hidden in both modes. The nut needs 0.8–1.6 N·m and the
+screw 0.08–0.18 N·m. Watch for the fastener turning or torque rising at its stop. The handle pulls off at 25–50 N
+and presses on at 25–45 N. The cap snaps out at 6–12 N and in at 8–16 N. The worn washer lets go at 2–4 N.
+Watch for the part moving as the wrist load changes.
 
 Conventions:
 

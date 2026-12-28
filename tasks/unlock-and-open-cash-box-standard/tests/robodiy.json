@@ -2,11 +2,16 @@
  "task": "robodiy-exam/unlock-and-open-cash-box-standard",
  "mode": "standard",
  "public_seed": 11,
- "sim_budget_s": 600.0,
+ "sim_budget_s": 900.0,
+ "max_prints": 5,
  "stages": [
-  "lock open",
-  "lid lifted",
+  "key in",
   "lid open",
+  "coin tray parked",
+  "document filed",
+  "coin tray back",
+  "lid locked",
+  "key in the dish",
   "done"
  ],
  "workspace_bounds": {

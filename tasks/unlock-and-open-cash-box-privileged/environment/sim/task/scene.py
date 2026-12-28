@@ -1,29 +1,4 @@
-"""Scene module of the RoboDIY Exam task unlock-and-open-cash-box.
-
-Unlock the cash box with its key, which is already in the lock, so that its spring-loaded lid opens.
-
-A home office. On the robot's wooden desk stands a steel cash box (260 x 320 x 90 mm, 3.0 kg, on rubber feet), its
-hinged lid closed and locked. Along the box's front top edge runs a 36 mm ledge in front of the lid; the lock is in
-it: its key sits in a round recess 23 mm across and 10 mm deep, only its flat bow (2.5 x 20 mm) standing 6 mm up from
-the recess floor, in sight. The stock fingers (18 x 15 mm at the tip; closed 18 x 30 mm) cannot take hold of it: the
-pair stops on the ledge, a single upright finger on the bow's top edge. Which way the key turns to unlock, and how hard, are
-hidden. The lid is spring-loaded: unlocked, it opens by itself all the way back.
-
-Coordinates: metres, Z up; desk top z = 0.78, robot base on a riser plate at z = 0.788. Everything a part can touch is a
-real PhysX collider (desk top, box, ledge, recess, key bow, lid); the room around is visual only.
-
-Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
-  * the box is the root link of a floating-base articulation /World/Cell/Mech/BoxArt; its child is the key: a revolute
-    joint about the vertical through the recess centre with a Coulomb friction torque (saturated velocity-0 drive,
-    max torque = the scene's hidden 0.15-0.35 N.m) and limits that let it turn only the unlocking way, 92 deg (which
-    way is hidden).
-  * the hinge: a revolute joint box -> lid at the box's back top edge (0 .. 110 deg), outside the articulation, with the
-    lid's spring (a damped angular drive toward 105 deg, 0.04 N.m/deg, at most 1.2 N.m:
-    it lifts the lid's weight slowly, over about 15 s).
-  * the latch: a fixed joint box -> lid (outside the articulation). When the key has turned 85 deg the unlocking way,
-    the latch is switched off (one declared joint state change, listed in audit.json): the lid is free on its hinge.
-The box (3.0 kg, rubber feet mu 0.8; an articulation root) and the lid (0.5 kg, a free body) stand loose on the desk.
-"""
+"""Cash-box inspection with a warded plug, spring hinge, removable insert and paper sleeve."""
 import math
 
 import numpy as np
@@ -32,14 +7,14 @@ from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema
 from robodiy_sim import author as S          # USD authoring helpers, the tool station, materials (S.TEX, S.SKIES, ...)
 
 TASK_ID = "unlock-and-open-cash-box"
-TITLE = "Unlock and open the cash box"
-GOAL = "Unlock the cash box with its key, which is already in the lock, so that its spring-loaded lid opens."
+TITLE = "Inspect and relock the cash box"
+GOAL = "File the sleeve from under the cash tray, return the loaded tray, relock the box and return the key."
 LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 25000
-FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · key = declared joint (friction torque, one-way); at 85 deg the declared latch lets go"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Hidden: which way the key unlocks and how hard it turns."
+FOOTER = "Declared plug, hinge, latch and sleeve film. Prints and tool changes use the station service."
+INTRO_LINE = "One arm, stock fingers and up to five prints."
 BT = 0.78                                     # desk top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((0.40, -1.20, 1.62), (0.47, 0.02, 0.86), 22.0)
@@ -47,7 +22,10 @@ PIP_OFF = (-0.16, -0.24, 0.14)
 PIP_FOCAL = 34.0
 ART = ROOT + "/Mech/BoxArt"
 PARTS = {"box": ART + "/Box", "lid": ROOT + "/Lid"}
-SEALABLE = {"box": False, "lid": True}
+PARTS.update(strip=ROOT+"/FrontStrip", button=ROOT+"/ThumbSlide")
+PARTS["key"] = ROOT + "/LooseKey"
+PARTS.update({n: ROOT + "/" + n.capitalize() for n in ("tray","coin0","coin1","sleeve")})
+SEALABLE = {"strip":False, "button":False, "tray":False, "coin0":False, "coin1":False, "sleeve":True, "key": False, "box": False, "lid": True}
 DECLARED_JOINTS = [ROOT + "/Mech/"]
 KEY = ART + "/Key"
 KEY_J = ART + "/KeyTurn"
@@ -55,6 +33,7 @@ HINGE_J = ROOT + "/Mech/LidHinge"
 LATCH_J = ROOT + "/Mech/LidLatch"
 HDRI = S.SKIES + "/Indoor/hospital_room_4k.hdr"
 FAST_CONTACTS = True
+FRICTION_ANCHORS = True
 
 DESK_X0, DESK_X1 = -0.40, 0.85               # desk top: x and y
 DESK_Y0, DESK_Y1 = -0.45, 0.75
@@ -106,6 +85,13 @@ def make_spec(seed, variant=None):
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["lock.unlock_sign (which way the key turns to unlock)", "lock.friction_torque_Nm (how hard it turns)"],
     }
+    spec["edge_force_N"] = round(float(rng.uniform(20., 35.)), 3)
+    spec["dish"] = {"center_xy": r5([.29+j(.012), -.225+j(.014)]), "yaw_deg": round(j(30),3)}
+    spec.update(coin_mass_kg=round(float(rng.uniform(.4,.9)),4), coin_side=int(rng.choice([-1,1])),
+                film_N=round(float(rng.uniform(4.,8.)),3), mat_xy=[.39,.395], folder_xy=[.49,-.265])
+    spec["strike_offset_m"] = round(j(.025),6)
+    spec["hidden"] += ["strike_offset_m"]
+    spec["hidden"] += ["edge_force_N","coin_mass_kg","film_N"]
     return spec
 
 
@@ -162,10 +148,10 @@ def add_desk(A, spec):
     A.box(P + "/RobotPlate", (0, 0, BT + 0.004), (0.26, 0.26, 0.008), A.mat("RiserSteel", (.10, .11, .12), .4, .6), .002)
     A.box(ROOT + "/WallBehind", (x1 + 0.12, 0.0, 1.4), (0.12, 4.8, 2.8), A.mat("WallPaint", (.88, .87, .82), .85), .002, 3.0)
     M = ROOT + "/DeskThings"; blk = A.mat("MonitorBlack", (.03, .03, .035), .45)
-    A.box(M + "/MonitorFoot", (0.36, 0.52, BT + 0.006), (0.18, 0.22, 0.012), blk, .004)
-    A.box(M + "/MonitorNeck", (0.38, 0.52, BT + 0.14), (0.03, 0.05, 0.26), blk, .004)
-    A.box(M + "/Monitor", (0.36, 0.52, BT + 0.33), (0.03, 0.40, 0.30), blk, .006)
-    A.box(M + "/Screen", (0.344, 0.52, BT + 0.33), (0.001, 0.37, 0.27), A.mat("ScreenBlue", (.05, .08, .14), .3, 0, emissive=(.10, .18, .35)), .0005)
+    A.box(M + "/MonitorFoot", (0.48, 0.66, BT + 0.006), (0.18, 0.22, 0.012), blk, .004)
+    A.box(M + "/MonitorNeck", (0.50, 0.66, BT + 0.14), (0.03, 0.05, 0.26), blk, .004)
+    A.box(M + "/Monitor", (0.48, 0.66, BT + 0.33), (0.03, 0.40, 0.30), blk, .006)
+    A.box(M + "/Screen", (0.464, 0.66, BT + 0.33), (0.001, 0.37, 0.27), A.mat("ScreenBlue", (.05, .08, .14), .3, 0, emissive=(.10, .18, .35)), .0005)
     A.box(M + "/Keyboard", (0.08, 0.40, BT + 0.011), (0.14, 0.40, 0.022), A.mat("KeyboardGrey", (.20, .21, .23), .6), .004)
     A.prism(M + "/Mug", (0.20, 0.30, BT + 0.05), 0.04, 0.10, A.mat("MugTeal", (.10, .45, .50), .35), 24)
     A.prism(M + "/LampBase", (0.70, 0.55, BT + 0.012), 0.07, 0.024, blk, 24)
@@ -207,6 +193,118 @@ def _circle(cx, cy, r, n):
 
 
 # --------------------------------------------------------------------------------------------------- the task parts
+def add_insert(A, spec):
+    box = spec["box"]
+    bx, by = box["center_xy"]
+    yaw = box["yaw_deg"]
+    def point(x,y,z):
+        dx,dy = _rot(yaw,x,y)
+        return bx+dx, by+dy, BT+z
+    plastic = A.mat("TrayGraphite", (.11,.13,.15), .55)
+    rail = A.mat("HandleSteel", (.58,.61,.64), .28,.6)
+    paper = A.mat("Manila", (.84,.66,.40), .88)
+    foil = A.mat("ClearWindow", (.32,.66,.72), .12,.35)
+    gold = A.mat("CoinBrass", (.70,.49,.18), .30,.75)
+    rubber = A.pmat("tray_grip", .8,.7)
+    def block(path, pos, sz, mat, pm=rubber):
+        A.box(path,pos,sz,mat,.0004)
+        A.collider_box(path+"Col",pos,sz,pm,.00025)
+    for side in (-1,1):
+        block(PARTS["box"]+"/Shelf"+str(side+1), (.018,side*.127,.023),
+              (.198,.045,.006), plastic)
+    P = PARTS["tray"]
+    S.rigid(A, P, point(.018,0,.026), yaw,.65)
+    block(P+"/Bottom", (0,0,.002), (.193,.252,.004), plastic)
+    for side in (-1,1):
+        block(P+"/WallY"+str(side+1), (0,side*.125,.010), (.193,.002,.016), plastic)
+        block(P+"/WallX"+str(side+1), (side*.0955,0,.010), (.002,.248,.016), plastic)
+        block(P+"/Guard"+str(side+1), (side*.016,0,.020), (.004,.199,.032), plastic)
+        block(P+"/Post"+str(side+1), (0,side*.098,.017), (.026,.006,.026), plastic)
+    block(P+"/LiftBar", (0,0,.028), (.006,.194,.005), rail)
+    for i, side in enumerate((-1,1)):
+        P = PARTS["coin"+str(i)]
+        S.rigid(A,P,point(.018+side*.050,.088*spec["coin_side"],.030),yaw,spec["coin_mass_kg"]/2)
+        block(P+"/Stack", (0,0,.008), (.041,.041,.016), gold)
+        for layer in range(4):
+            A.box(P+"/Band"+str(layer),(0,0,.002+layer*.0035),(.0412,.0412,.0005),rail,.0002)
+    P = PARTS["sleeve"]
+    S.rigid(A,P,point(.018,0,FLOOR_T),yaw,.04)
+    # Every porous collider includes Label in its name for the platform's eight rim rays.
+    parts = [("Window",0.,0.,.036,.036,foil),
+             ("LabelLeft",-.0425,0.,.049,.094,paper),("LabelRight",.0425,0.,.049,.094,paper),
+             ("LabelTop",0.,.0325,.036,.029,paper),("LabelBottom",0.,-.0325,.036,.029,paper)]
+    for name,x,y,dx,dy,mat in parts:
+        block(P+"/"+name,(x,y,.0012),(dx,dy,.0024),mat)
+    film = UsdPhysics.Joint.Define(A.stage, ROOT+"/Mech/SleeveFilm")
+    film.CreateBody1Rel().SetTargets([Sdf.Path(P)])
+    film.CreateLocalPos0Attr(Gf.Vec3f(*point(.018,0,FLOOR_T)))
+    limit = UsdPhysics.LimitAPI.Apply(film.GetPrim(),"transZ")
+    limit.CreateLowAttr(-.001); limit.CreateHighAttr(.0003)
+    film.CreateBreakForceAttr(spec["film_N"])
+    film.CreateBreakTorqueAttr(1.e4)
+    mat = A.mat("ParkingMat", (.27,.45,.33), .94)
+    folder = A.mat("FolderBlue", (.075,.27,.67), .70)
+    mx,my = spec["mat_xy"]
+    block(ROOT+"/ParkingMat", (mx,my,BT+.002),(.258,.298,.004),mat)
+    fx,fy = spec["folder_xy"]
+    block(ROOT+"/Folder/Base",(fx,fy,BT+.002),(.174,.140,.004),folder)
+    for side in (-1,1):
+        block(ROOT+"/Folder/Side"+str(side+1),(fx+side*.086,fy,BT+.0055),(.002,.140,.007),folder)
+        block(ROOT+"/Folder/End"+str(side+1),(fx,fy+side*.069,BT+.0055),(.170,.002,.007),folder)
+
+def add_front_strip(A, spec, lid_center):
+    # A sprung fold rocks about the buried strike. Its origin and visible
+    # geometry stay at the centre; only the concealed joint anchor varies.
+    st = A.stage
+    yaw = spec["box"]["yaw_deg"]
+    strip = PARTS["strip"]
+    button = PARTS["button"]
+    dx,dy = _rot(yaw, -LID[0]/2+.008, 0.)
+    origin = np.array(lid_center) + [dx,dy,.012]
+    slider_origin = origin + [0.,0.,.004]
+    metal = A.mat("FrontTrim",(.55,.59,.61),.36,.8)
+    enamel = A.mat("ThumbPad",(.33,.37,.39),.48,.5)
+    low_mu = A.pmat("front_strip",.04,.03,"min")
+    folded = S.rigid(A, strip, tuple(origin), yaw,.045)
+    # Balance the bare cover and centred pad at rest. The unloaded gaps are neutral.
+    pivot = spec["strike_offset_m"]
+    UsdPhysics.MassAPI(folded).CreateCenterOfMassAttr(Gf.Vec3f(0.,pivot*(.065/.045),0.))
+    A.box(strip+"/Lip",(0,0,0),(.016,.104,.004),metal,.0006)
+    A.collider_box(strip+"/LipCol",(0,0,0),(.016,.104,.004),low_mu,.0002)
+    S.rigid(A, button, tuple(slider_origin), yaw,.020)
+    A.box(button+"/Pad",(0,0,.0015),(.015,.010,.007),enamel,.0005)
+    A.collider_box(button+"/PadCol",(0,0,.0015),(.015,.010,.007),low_mu,.0002)
+    for name in (strip,button):
+        UsdPhysics.FilteredPairsAPI.Apply(st.GetPrimAtPath(name)).CreateFilteredPairsRel().SetTargets(
+            [Sdf.Path(PARTS["lid"]), Sdf.Path(PARTS["box"])])
+    r = UsdPhysics.RevoluteJoint.Define(st,ROOT+"/Mech/FrontFold")
+    r.CreateBody0Rel().SetTargets([Sdf.Path(PARTS["lid"])])
+    r.CreateBody1Rel().SetTargets([Sdf.Path(strip)])
+    r.CreateLocalPos0Attr(Gf.Vec3f(-LID[0]/2+.008,pivot,.012))
+    r.CreateLocalPos1Attr(Gf.Vec3f(0.,pivot,0.))
+    r.CreateAxisAttr("X")
+    r.CreateLowerLimitAttr(-5.)
+    r.CreateUpperLimitAttr(5.)
+    r.CreateCollisionEnabledAttr(False)
+    d = UsdPhysics.DriveAPI.Apply(r.GetPrim(),"angular")
+    d.CreateStiffnessAttr(.020)
+    d.CreateDampingAttr(.003)
+    d.CreateTargetPositionAttr(0.)
+    slide = UsdPhysics.PrismaticJoint.Define(st,ROOT+"/Mech/ThumbSlide")
+    slide.CreateBody0Rel().SetTargets([Sdf.Path(strip)])
+    slide.CreateBody1Rel().SetTargets([Sdf.Path(button)])
+    slide.CreateLocalPos0Attr(Gf.Vec3f(0.,0.,.004))
+    slide.CreateAxisAttr("Y")
+    slide.CreateLowerLimitAttr(-.034)
+    slide.CreateUpperLimitAttr(.034)
+    slide.CreateCollisionEnabledAttr(False)
+    brake = UsdPhysics.DriveAPI.Apply(slide.GetPrim(),"linear")
+    brake.CreateStiffnessAttr(0.)
+    brake.CreateDampingAttr(2.e6)
+    brake.CreateMaxForceAttr(14.)
+    brake.CreateTargetVelocityAttr(0.)
+
+
 def add_task(A, spec):
     st = A.stage
     b = spec["box"]; bx, by = b["center_xy"]; yaw = b["yaw_deg"]; lk = spec["lock"]
@@ -218,7 +316,7 @@ def add_task(A, spec):
     pm_box = A.pmat("cashbox_rubberfeet", b["mu"], b["mu"] - .05)
     pm_steel = A.pmat("cashbox_steel", .4, .35)
     L, W, H = BOX
-    # ---- the box: root link of a floating-base articulation (it stands loose on the desk); the key its child
+    # The loose box is the root link of the articulation. The plug is its child.
     art = UsdGeom.Xform.Define(st, ART)
     UsdPhysics.ArticulationRootAPI.Apply(art.GetPrim())
     pa = PhysxSchema.PhysxArticulationAPI.Apply(art.GetPrim()); pa.CreateEnabledSelfCollisionsAttr(False)
@@ -231,9 +329,7 @@ def add_task(A, spec):
     for n, (c, sz, pm) in pieces.items():
         A.box(P + "/" + n, c, sz, steel, .0015)
         A.collider_box(P + "/" + n + "Col", c, sz, pm)
-    A.box(P + "/Tray", (0, 0, FLOOR_T + 0.012), (L - 0.03, W - 0.03, 0.024), A.mat("CashTrayBlack", (.06, .06, .07), .6), .002)
-    for k in range(4):
-        A.box(P + f"/Note{k}", (-0.04 + 0.04 * k, 0.02, FLOOR_T + 0.026), (0.03, 0.13, 0.004), A.mat("Banknote", (.55, .65, .52), .8), .0005)
+    add_insert(A, spec)
     A.box(P + "/HingeBar", (L / 2 + 0.003, 0, H - 0.004), (0.006, W - 0.04, 0.008), steel, .002)
     # the lock ledge along the front top edge (z H .. H + LEDGE_T), with the key's recess
     lx, ly = LOCK_LOCAL; q = 0.0125; z0, z1 = H, H + LEDGE_T; x0, x1 = -L / 2, -L / 2 + LEDGE_D
@@ -246,18 +342,45 @@ def add_task(A, spec):
         A.box(P + f"/Ledge{n}", c, sz, steel, .0005)
         A.collider_box(P + f"/Ledge{n}Col", c, sz, pm_steel, .0004)
     fz = z1 - RECESS_D
-    _hull_poly(A, P + "/RecessFloor", [(x, y) for x, y in _circle(lx, ly, q * 1.4, 24)], z0, fz, steel, pm_steel, .0004)
     S.ring_colliders(A, P + "/Col/Recess", (lx, ly), RECESS_R, q * 1.415, fz, z1, pm_steel, n=16, visual_mat=steel)
-    A.prism(P + "/RecessShade", (lx, ly, fz + 0.0002), RECESS_R * 0.99, 0.0004, dark, 24)
     _flat_ring(A, P + "/Rosette", (lx, ly), RECESS_R + 0.0003, RECESS_R + 0.0025, z1, z1 + 0.0006, chrome)   # open: the key is seen through it
-    # the key (articulation child): its bow stands in the recess, turned key0 from the box's y
+    # The plug and its ward rotate in the original friction joint. The removable key
+    # transmits torque through the sides of the blade alone.
     key0 = lk["bow_rest_deg"]
     kx, ky = _rot(yaw, lx, ly)
     kp = S._rigid(A, KEY, (bx + kx, by + ky, BT + fz), yaw + key0, KEY_MASS)
     UsdPhysics.MassAPI(kp).CreateDiagonalInertiaAttr(Gf.Vec3f(I_KEY, I_KEY, I_KEY))
-    A.box(KEY + "/Bow", (0, 0, BOW[2] / 2), BOW, brass, .0006)
-    A.prism(KEY + "/Shoulder", (0, 0, 0.0006), 0.004, 0.0012, brass, 16)
-    A.collider_box(KEY + "/BowCol", (0, 0, BOW[2] / 2), BOW, A.pmat("key_brass", .35, .3), .0003)
+    def block(path, center, size, material, pm):
+        A.box(path, center, size, material, .00025)
+        A.collider_box(path + "Col", center, size, pm, .00015)
+    for side in (-1, 1):
+        block(KEY + "/Cheek" + str(side+1), (side*.0065,0,-.0045), (.0078,.019,.009), steel, pm_steel)
+        block(KEY + "/End" + str(side+1), (0,side*.0081,-.0045), (.0052,.0042,.009), steel, pm_steel)
+    block(KEY + "/Ward", (.0017,.0045,-.0045), (.003,.0034,.009), chrome, pm_steel)
+    block(KEY + "/Stop", (0,0,-.010), (.019,.019,.002), steel, pm_steel)
+    dish = spec["dish"]
+    dx, dy = dish["center_xy"]
+    dp = ROOT + "/Dish"
+    Sx = UsdGeom.Xform.Define(st, dp)
+    Sx.AddTranslateOp().Set(Gf.Vec3d(dx, dy, BT))
+    Sx.AddRotateZOp().Set(dish["yaw_deg"])
+    ceramic = A.mat("DishGlaze", (.77,.63,.40), .24)
+    block(dp + "/Base", (0,0,.002), (.075,.065,.004), ceramic, pm_steel)
+    for side in (-1, 1):
+        block(dp + "/LipX" + str(side+1), (side*.036,0,.008), (.003,.065,.012), ceramic, pm_steel)
+        block(dp + "/LipY" + str(side+1), (0,side*.031,.008), (.070,.003,.012), ceramic, pm_steel)
+        block(dp + "/Rest" + str(side+1), (side*.0065,0,.0085), (.0068,.025,.009), ceramic, pm_steel)
+    pk = PARTS["key"]
+    key_body = S.rigid(A, pk, (dx,dy,BT+.013), dish["yaw_deg"], .025)
+    # A wafer-thin free blade needs the same inertia floor as the original plug
+    # to resolve the contact couple from a stiff position-controlled wrist.
+    UsdPhysics.MassAPI(key_body).CreateDiagonalInertiaAttr(Gf.Vec3f(I_KEY,I_KEY,I_KEY))
+    PhysxSchema.PhysxRigidBodyAPI(key_body).GetSolverPositionIterationCountAttr().Set(64)
+    block(pk + "/Bow", (0,0,.003), BOW, brass, A.pmat("grip_brass", .70,.60))
+    A.box(pk+"/FractureLine",(0.,0.,.0007),(.00258,.02008,.00038),dark,.00004)
+    UsdGeom.Imageable(st.GetPrimAtPath(pk+"/FractureLine")).MakeInvisible()
+    block(pk + "/BladeHeel", (0,-.00175,-.0044), (.0044,.0075,.0088), brass, pm_steel)
+    block(pk + "/GroovedFlank", (-.00135,.00375,-.0044), (.0017,.0035,.0088), brass, pm_steel)
     jt = UsdPhysics.RevoluteJoint.Define(st, KEY_J)
     jt.CreateBody0Rel().SetTargets([Sdf.Path(P)]); jt.CreateBody1Rel().SetTargets([Sdf.Path(KEY)])
     jt.CreateAxisAttr("Z"); jt.CreateCollisionEnabledAttr(False)
@@ -276,8 +399,14 @@ def add_task(A, spec):
     PL = PARTS["lid"]
     ox, oy = _rot(yaw, LID_X, 0.0)
     S.rigid(A, PL, (bx + ox, by + oy, BT + H), yaw, LID_MASS)
-    A.box(PL + "/Plate", (0, 0, LID[2] / 2), LID, steel_lid, .0015)
-    A.collider_box(PL + "/PlateCol", (0, 0, LID[2] / 2), LID, A.pmat("lid_steel", .4, .35), .0004)
+    # Leave a relief under the flexible front trim so both end gaps can be seen.
+    rim = .016
+    steel_pm = A.pmat("lid_steel", .4, .35)
+    for name,c,sz in (("Plate",(rim/2,0,LID[2]/2),(LID[0]-rim,LID[1],LID[2])),
+                      ("Front",(-LID[0]/2+rim/2,0,.003),(rim,LID[1],.006))):
+        A.box(PL+"/"+name,c,sz,steel_lid,.001)
+        A.collider_box(PL+"/"+name+"Col",c,sz,steel_pm,.0004)
+    add_front_strip(A,spec,(bx+ox,by+oy,BT+H))
     A.box(PL + "/Label", (-LID[0] / 2 + 0.03, 0, LID[2] + 0.0002), (0.03, 0.09, 0.0004), A.mat("LidLabel", (.85, .83, .76), .6), .0002)
     UsdPhysics.FilteredPairsAPI.Apply(st.GetPrimAtPath(PL)).CreateFilteredPairsRel().SetTargets([Sdf.Path(P)])
     hj = UsdPhysics.RevoluteJoint.Define(st, HINGE_J)
@@ -289,10 +418,13 @@ def add_task(A, spec):
     hd = UsdPhysics.DriveAPI.Apply(hj.GetPrim(), "angular")                  # the lid's spring (held shut by the latch)
     hd.CreateTypeAttr("force"); hd.CreateStiffnessAttr(SPRING_K); hd.CreateDampingAttr(SPRING_D); hd.CreateTargetPositionAttr(SPRING_TARGET_DEG)
     hd.CreateMaxForceAttr(SPRING_MAX_NM)
-    lj = UsdPhysics.FixedJoint.Define(st, LATCH_J)
+    lj = UsdPhysics.Joint.Define(st, LATCH_J)
     lj.CreateBody0Rel().SetTargets([Sdf.Path(P)]); lj.CreateBody1Rel().SetTargets([Sdf.Path(PL)])
-    lj.CreateLocalPos0Attr().Set(Gf.Vec3f(float(LID_X), 0.0, float(H))); lj.CreateLocalRot0Attr().Set(Gf.Quatf(1, 0, 0, 0))
-    lj.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); lj.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
+    lj.CreateLocalPos0Attr().Set(Gf.Vec3f(float(LID_X-LID[0]/2), 0.0, float(H))); lj.CreateLocalRot0Attr().Set(Gf.Quatf(1, 0, 0, 0))
+    lj.CreateLocalPos1Attr().Set(Gf.Vec3f(float(-LID[0]/2), 0., 0.)); lj.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
+    stop = UsdPhysics.LimitAPI.Apply(lj.GetPrim(),"transZ")
+    stop.CreateLowAttr(-.05)
+    stop.CreateHighAttr(0.)
     lj.CreateCollisionEnabledAttr(False); lj.CreateExcludeFromArticulationAttr(True); lj.CreateJointEnabledAttr(True)
     return {"box": P, "lid": PL, "key": KEY, "key_joint": KEY_J, "hinge": HINGE_J, "latch": LATCH_J}
 def add_lights(A, spec):
@@ -305,7 +437,10 @@ def add_lights(A, spec):
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
 def name_of(p):
-    if "/BoxArt/Key" in p: return "key"
+    if "/BoxArt/Key" in p: return "plug"
+    if "/ParkingMat" in p: return "mat"
+    if "/Folder/" in p: return "folder"
+    if "/Dish/" in p: return "dish"
     if "/Desk/" in p: return "desk"
     return None
 
@@ -340,9 +475,79 @@ def _lid_deg(env):
 def _release(env, st, key):
     """Declared: the lock is open: the latch (box -> lid) is switched off (one joint state change)."""
     UsdPhysics.Joint(env.stage.GetPrimAtPath(LATCH_J)).GetJointEnabledAttr().Set(False)
-    st["unlocked"] = True
-    st["release"] = {"t": round(float(env.world.current_time), 4), "key_deg": round(key, 2)}
+    st.update(unlocked=True, relocked=False, opened=False)
     env.event("lid_unlocked", key_deg=round(key, 1), label="declared: the key has turned 85 deg the unlocking way: the latch lets go of the lid")
+
+
+def on_contact_wants(n0, n1):
+    return bool({"key", "lid", "strip", "button"} & {n0,n1}) and any(n.startswith(("tool:", "robot:")) for n in (n0,n1))
+
+
+def on_contact(env, n0, n1, points, friction=()):
+    # Contact names merge both carriages. Recover the signed impulses on each jaw
+    # and the actual moment arms on the bow from the original contact report.
+    step = env.world.current_time_step_index
+    if getattr(env, "_cash_contact_step", None) == step:
+        return
+    env._cash_contact_step = step
+    from pxr import PhysicsSchemaTools
+    headers, data, anchors = env.sim_if.get_full_contact_report()
+    if not hasattr(env, "_lid_jaws"):
+        env._lid_jaws = np.zeros((3,2,3))
+        env._key_impulses = {}
+        env._edge_pressure = np.zeros(5)
+    for header in headers:
+        if not header.num_contact_data:
+            continue
+        paths = [str(PhysicsSchemaTools.intToSdfPath(c)) for c in (header.collider0,header.collider1)]
+        names = [env.name_of(path) for path in paths]
+        part = next((n for n in names if n in ("key","lid","strip","button")), None)
+        if part is None:
+            continue
+        index = names.index(part)
+        other = names[1-index]
+        if not other.startswith(("tool:", "robot:")):
+            continue
+        path = paths[1-index]
+        jaw = next((i for i,tag in enumerate(("panda_leftfinger/", "panda_rightfinger/")) if tag in path), None)
+        if part == "key" and not paths[index].endswith("/BowCol"):
+            continue
+        for j in range(header.contact_data_offset, header.contact_data_offset+header.num_contact_data):
+            imp = np.array(tuple(data[j].impulse)) * (1 if index == 0 else -1)
+            pos = np.array(tuple(data[j].position))
+            if part == "key":
+                wrench = env._key_impulses.setdefault((other,jaw),np.zeros(9))
+                wrench[:3] += imp
+                wrench[3:6] += np.cross(pos,imp)
+            else:
+                if jaw is not None:
+                    env._lid_jaws[("lid","strip","button").index(part),jaw] += imp
+                down = max(0., -imp[2])
+                env._edge_pressure[:3] += down*pos
+                env._edge_pressure[3] += down
+                if part != "lid":
+                    env._edge_pressure[4] += down
+        if part == "key":
+            # The tangential anchors also turn the bow. The platform's N force
+            # convention uses contact-normal impulses, so keep these separately.
+            wrench = env._key_impulses.setdefault((other,jaw),np.zeros(9))
+            for j in range(header.friction_anchors_offset, min(len(anchors), header.friction_anchors_offset+header.num_friction_anchors_data)):
+                imp = np.array(tuple(anchors[j].impulse)) * (1 if index == 0 else -1)
+                wrench[3:6] += np.cross(tuple(anchors[j].position),imp)
+                wrench[6:] += imp
+
+
+def key_load(env, key, in_plug):
+    origin = np.array(key["pos"])
+    axis = _rotm(key["quat_wxyz"])[:,2]
+    side = torque = 0.
+    for wrench in getattr(env,"_key_impulses",{}).values():
+        force = 30.*wrench[:3]
+        side += np.linalg.norm(force-axis*np.dot(axis,force))
+        torque += 30.*np.dot(axis,wrench[3:6]-np.cross(origin,wrench[:3]+wrench[6:]))
+    if hasattr(env,"_key_impulses"):
+        env._key_impulses.clear()
+    return (float(side),abs(float(torque))) if in_plug else (0.,0.)
 
 
 def extra_state(env):
@@ -350,20 +555,108 @@ def extra_state(env):
     its hinge (lid_deg)."""
     st = getattr(env, "_cb", None)
     if st is None:
-        st = env._cb = {"unlocked": False, "max_abs_key": 0.0}
+        st = env._cb = {"unlocked": False}
     k = _key_deg(env)
-    st["max_abs_key"] = max(st["max_abs_key"], abs(k))
-    if not st["unlocked"] and abs(k) >= UNLOCK_DEG:
+    angle = _lid_deg(env)
+    # A short compression spring at the front stop adds load only in the last 6 degrees.
+    fraction = np.clip(1. - max(angle, 0.) / 6., 0., 1.)
+    torque = SPRING_MAX_NM + fraction * (env.spec["edge_force_N"] * LID[0] + .54 - SPRING_MAX_NM)
+    drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(HINGE_J), "angular")
+    if abs(torque - st.get("cap", 0.)) > .015:
+        drive.GetMaxForceAttr().Set(float(torque))
+        drive.GetStiffnessAttr().Set(float(SPRING_K + .10 * fraction))
+        st["cap"] = torque
+    force = sum(env._contact_row(v).get("N", 0.) for pair, v in env.contact_tick.items()
+                if {"lid","strip","button"}.intersection(pair.split("|")) and ("tool:" in pair or "robot:" in pair))
+    jaw_extra = 0.
+    jaws = getattr(env, "_lid_jaws", None)
+    if jaws is not None:
+        jaw_extra = max(0., float(np.linalg.norm(jaws,axis=2).sum()-np.linalg.norm(jaws.sum(axis=1),axis=1).sum()))*30.
+        jaws.fill(0.)
+    force += jaw_extra
+    history = st.setdefault("force_history", [])
+    history.append(force)
+    del history[:-3]
+    if len(history) == 3 and np.median(history) > 70.:
+        st["bent"] = True
+    box = env.part_state("box")
+    loose = env.part_state("key")
+    Rb = _rotm(box["quat_wxyz"])
+    local = Rb.T @ (np.array(loose["pos"]) - box["pos"])
+    delta = local - [*LOCK_LOCAL, BOX[2]+LEDGE_T-RECESS_D]
+    axis = Rb.T @ _rotm(loose["quat_wxyz"])
+    theta = math.radians(env.spec["lock"]["bow_rest_deg"] + k)
+    seated = (np.linalg.norm(delta[:2]) <= .002 and abs(delta[2]) <= .002 and axis[2,2] >= math.cos(math.radians(8.))
+              and np.dot(axis[:2,0], [math.cos(theta), math.sin(theta)]) >= math.cos(math.radians(20.)))
+    # The blade segment intersects the actual mouth plane of the warded slot.
+    depth = delta[2] / max(1.e-9, axis[2,2])
+    entrance = delta[:2] - np.clip(depth,0.,.0088)*axis[:2,2]
+    ex,ey = _rot(-math.degrees(theta), *entrance)
+    in_plug = (axis[2,2] > 0. and delta[2] >= -.009 and depth <= .0088 and
+               abs(ex) <= .0026 and abs(ey) <= .006)
+    side, moment = key_load(env, loose, in_plug)
+    key_history = st.setdefault("key_history", [])
+    key_history.append(side)
+    del key_history[:-3]
+    if moment > .8 or (len(key_history) == 3 and np.median(key_history) > 6.):
+        if not st.get("snapped"):
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["key"]+"/FractureLine")).MakeVisible()
+            env.event("key_snapped", side_N=round(side,3), moment_Nm=round(moment,4))
+        st["snapped"] = True
+    if not st["unlocked"] and seated and abs(k) >= UNLOCK_DEG:
         _release(env, st, k)
-    return {"key_deg": round(k, 2), "unlocked": bool(st["unlocked"]), "lid_deg": round(_lid_deg(env), 2)}
+    if angle >= 95.:
+        st["opened"] = True
+    pressure = getattr(env,"_edge_pressure",None)
+    edge_N = pressure[4]*30. if pressure is not None else 0.
+    pressure_y = None
+    if edge_N > 0.:
+        pressure_y = float((Rb.T @ (pressure[:3]/pressure[3]-box["pos"]))[1])
+    # Downward load seats the thumb pad in its guide. Capture the actual slide
+    # coordinate, independent of the concealed strike. Unloading frees it again.
+    clamped = edge_N >= 1.
+    if clamped != st.get("pad_clamped",False):
+        joint = UsdPhysics.PrismaticJoint(env.stage.GetPrimAtPath(ROOT+"/Mech/ThumbSlide"))
+        low,high = -.034,.034
+        if clamped:
+            strip = env.part_state("strip")
+            button = env.part_state("button")
+            direction = _rotm(strip["quat_wxyz"])[:,1]
+            offset = np.clip(np.dot(direction,np.subtract(button["pos"],strip["pos"])),low,high)
+            low,high = float(offset)-.00003,float(offset)+.00003
+        joint.GetLowerLimitAttr().Set(low)
+        joint.GetUpperLimitAttr().Set(high)
+        st["pad_clamped"] = clamped
+    if pressure is not None:
+        pressure.fill(0.)
+    aligned = edge_N >= 1. and abs(pressure_y-env.spec["strike_offset_m"]) <= .012
+    if aligned and seated and st.get("opened") and st["unlocked"] and angle <= 1.5 and force >= 1.:
+        turn = k * env.spec["lock"]["unlock_sign"]
+        st["start_turn"] = max(st.get("start_turn", turn), turn)
+        if st["start_turn"] - turn >= 85.:
+            # The bolt limits separation at the keeper. It cannot pull the lid
+            # into the tool as it engages and takes load only on spring return.
+            lid = env.part_state("lid")
+            catch = np.array(lid["pos"]) + _rotm(lid["quat_wxyz"]) @ [-LID[0]/2,0.,0.]
+            keeper = np.array(box["pos"]) + Rb @ [LID_X-LID[0]/2,0.,BOX[2]]
+            bolt = UsdPhysics.Joint(env.stage.GetPrimAtPath(LATCH_J))
+            gap = float(np.dot(Rb[:,2],catch-keeper))
+            stop = UsdPhysics.LimitAPI(bolt.GetPrim(),"transZ")
+            stop.GetHighAttr().Set(min(gap+.0002,LID[0]*math.sin(math.radians(1.5))))
+            bolt.GetJointEnabledAttr().Set(True)
+            st.update(unlocked=False, relocked=True)
+            env.event("lid_relocked", key_deg=round(k, 2), sweep=round(st["start_turn"]-turn, 2))
+    else:
+        st.pop("start_turn", None)
+    return {"pressure_y_m": pressure_y, "edge_N": edge_N, "key_side_N": side, "key_moment_Nm": moment, "key_snapped": bool(st.get("snapped")),
+            "key_deg": round(k, 2), "unlocked": st["unlocked"], "lid_deg": round(angle, 2),
+            "jaw_extra_N": round(jaw_extra, 3), "key_seated": bool(seated), "lid_load_N": round(force, 3), "hinge_bent": bool(st.get("bent")), "relocked": bool(st.get("relocked"))}
 
 
 def audit_extra(env):
-    st = getattr(env, "_cb", None) or {}
-    return {"declared_joint_changes": [{"joint": LATCH_J, "change": "jointEnabled -> False (the lock opened)", **st["release"]}] if st.get("release") else [],
-            "note": "the box is the root link of the articulation BoxArt, the key its child (friction drive, one-way limits); "
-                    "the hinge (with the lid's spring) and the latch are joints box -> lid outside it; the latch is switched off "
-                    "when the key has turned 85 deg. No pose writes to parts."}
+    changes = [{"joint":LATCH_J, "change":e["kind"], "t":e["t"]}
+               for e in env.events if e["kind"] in ("lid_unlocked","lid_relocked")]
+    return {"declared_joint_changes":changes, "note":"Warded plug, compression spring, latch and sleeve film."}
 
 
 def hud(env):
@@ -393,12 +686,28 @@ def privileged_observation(env):
     fx = {"lock": {"recess_top_center_xyz": np.round(lock, 5).tolist(), "recess_radius_m": RECESS_R, "recess_depth_m": RECESS_D,
                    "bow_size_m": list(BOW), "bow_long_axis_xy": np.round(ky[:2] / max(1e-9, np.linalg.norm(ky[:2])), 5).tolist(),
                    "key_deg": round(_key_deg(env), 2), "unlocked": bool((getattr(env, "_cb", None) or {}).get("unlocked")),
-                   "note": "the recess is in the box's front ledge; the key's bow stands 6 mm up from its floor (4 mm below the top); the key unlocks after "
+                   "note": "With the grooved blade fully seated, the shoulder rests at the recess floor. The lock opens after "
                            "85 deg one way (which way is not reported) and turns no further than 92 deg"},
           "hinge": {"point_xyz": np.round(hinge, 5).tolist(), "axis_xyz": np.round(Rb[:, 1], 5).tolist(), "lid_deg": round(_lid_deg(env), 2),
                     "max_deg": HINGE_MAX_DEG, "note": "the lid opens by turning about this axis (its front edge goes up); once unlocked its spring opens it, it stops at 110 deg"},
           "desk_top_z": BT, "robot_base_xyz": sp["robot_base"],
           "tool_station_center_xy": sp["station"]["center_xy"], "tool_station_top_z": sp["station"]["top_z"]}
+    for name, size in (("tray",[.193,.252,.036]),("coin0",[.041,.041,.016]),("coin1",[.041,.041,.016]),("sleeve",[.134,.094,.0024])):
+        part = env.part_state(name)
+        objs[name] = {"pos":part["pos"], "quat_wxyz":part["quat_wxyz"], "size_m":size}
+    for name, size in (("strip",[.016,.104,.004]),("button",[.015,.010,.007])):
+        state = env.part_state(name)
+        objs[name] = {"pos":state["pos"], "quat_wxyz":state["quat_wxyz"], "size_m":size}
+    fx["mat"] = {"center_xy":sp["mat_xy"],"size_xy":[.258,.298],"top_z":BT+.004}
+    fx["folder"] = {"center_xy":sp["folder_xy"],"size_xy":[.170,.136],"top_z":BT+.004}
+    fx["insert"] = {"bar_local_xyz":[0,0,.028], "bar_size_m":[.006,.194,.005],
+                    "seat_local_xyz":[.018,0,.026], "window_local_xyz":[0,0,.0024],"window_width_m":.036}
+    loose = env.part_state("key")
+    objs["key"] = {"pos": loose["pos"], "quat_wxyz": loose["quat_wxyz"], "bow_size_m": list(BOW),
+                   "note": "origin at shoulder, z up the bow, grooved corner at local +x,+y"}
+    fx["lock"]["slot_long_axis_xy"] = fx["lock"]["bow_long_axis_xy"]
+    fx["lock"]["bow_long_axis_xy"] = _rotm(loose["quat_wxyz"])[:2,1].tolist()
+    fx["dish"] = dict(sp["dish"], support_z=BT+.013)
     return {"objects": objs, "fixtures": fx}
 
 
@@ -412,7 +721,7 @@ def public_inventory(open_set=True):
          "payload_kg": 3.0,
          "notes": "default end effector at episode start; the jaw drive pushes with up to its force limit in either direction (closing or opening)"},
         {"id": "printer", "form": "3D printer at the tool station: request_tool('D:<name>') prints your design designs/<name>/ "
-                                  "(once per design, 60 s charged to the episode clock, at most 3 prints per episode) and mounts it",
+                                  "(once per design, 60 s charged to the episode clock, at most 5 prints per episode) and mounts it",
          "spec": "see printer.md (mounts finger_pair / flange_tool, materials PA12 / TPU95A, checks, frames)"},
     ]
 

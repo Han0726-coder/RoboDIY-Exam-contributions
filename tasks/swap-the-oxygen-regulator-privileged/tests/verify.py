@@ -11,6 +11,7 @@ TOL = dict(open_deg=720., clear_deg=65., pin_tilt_deg=4., seal_xy_mm=.5, seal_z_
            seal_tilt_deg=2., pin_error_mm=.80, foot_z_mm=.55, foot_tilt_deg=1.5,
            bar_deg=2., tight_deg=15., bar_back_deg=10., bolt_open_deg=360., face_N=24., torque_Nm=5., guard_N=150.,
            stand_displacement_mm=3., stand_tilt_deg=3., floor_N=.5,
+           cross_deg=60., catch_tilt_deg=2.5, jam_damage_Nm=2., washer_low_Nm=1.9, washer_high_Nm=3.3, washer_hold_s=.3,
            hold_s=1., linear_mps=.01, angular_rps=.10)
 PARTS = ("yoke","old_reg","unit_a","unit_b","cap_a","cap_b","old_seal","new_seal")
 
@@ -44,7 +45,7 @@ def metrics(row, spec, chosen):
     # Both pin patterns also take their foot half a turn round; only on the first does it then still cover the seal (1 mm off centre, not 12).
     errs=min(([1000*math.hypot(h[0]-cx-pin[0],h[1]-cy-pin[1]) for pin,h in zip(valve["pins"],hs)] for hs in (holes,holes[::-1])),key=max)
     contact_pair="|".join(sorted(("unit_"+chosen,"new_seal")))
-    seal_contact=contact_pair in row["contacts"] and row["contacts"][contact_pair]["F"]>.005
+    seal_contact=contact_pair in row["contacts"] and row["contacts"][contact_pair]["N"]>.005
     covers=math.hypot(body["pos"][0]-cx,body["pos"][1]-cy)<=.004   # half the foot is 13 mm wide, the ring's radius 9 mm
     down=max(errs)<=TOL["pin_error_mm"] and abs(foot_z)<=TOL["foot_z_mm"] and covers
     fitted=down and foot_tilt<TOL["foot_tilt_deg"] and seal_contact
@@ -67,11 +68,38 @@ def verify(ep_dir):
     stages=[]; win=deque(); loads=deque(maxlen=3); peaks=[0.]*5
     limits=[TOL["face_N"],TOL["torque_Nm"],TOL["guard_N"]]
     maximum_turn=0.; floor=set(); worst_tilt=0.; spare_ok=True; spare_disp=0.
+    thread_intact=washer_intact=True
+    thread_started=False; washer_set=False; dwell=best_dwell=washer_peak=jam_peak=0.
+    floor_history=deque(maxlen=3)
     prev=None; t=None; withdrew=False; bar_back=False; seated=False
     for line in (ep/"trace.jsonl").open():
         if not line.strip(): continue
         row=json.loads(line); t=row["t"]; parts=row["parts"]
+        if prev is None:
+            missing=sorted({"thread_state","thread_intact","washer_intact","washer_set",
+                            "closing_median_Nm","washer_bearing","washer_median_Nm"}-row.keys())
+            if missing:
+                return {"success":False,"predicates":{"record":{"ok":False,"missing":missing}},
+                        "stages":[],"tolerances":TOL}
         final=metrics(row,spec,chosen)
+        state=row["thread_state"]; closing=row["closing_median_Nm"]
+        if state=="jammed": jam_peak=max(jam_peak,closing)
+        thread_intact &= row["thread_intact"]
+        washer_intact &= row["washer_intact"]
+        if state in ("loose","search","jammed","caught"):
+            thread_started=False
+        if state=="started": thread_started=True
+        if state=="seated" and row["washer_bearing"]:
+            washer=row["washer_median_Nm"]
+            washer_peak=max(washer_peak,washer)
+            washer_intact &= washer<=TOL["washer_high_Nm"]
+            dt=min(1./30,max(0.,t-prev["t"])) if prev else 0.
+            dwell=dwell+dt if final["regulator_seated"]["ok"] and TOL["washer_low_Nm"]<=washer<=TOL["washer_high_Nm"] else 0.
+            best_dwell=max(best_dwell,dwell)
+            washer_set |= dwell+1e-4>=TOL["washer_hold_s"]
+        else:
+            dwell=0.
+            if state!="seated": washer_set=False
         maximum_turn=max(maximum_turn,row["bolt_deg"])
         # The bolt must be tightened onto the bar, not the bar pushed under a tight bolt.
         yoke=final["yoke_secured"]; bar_back|=yoke["bar_back_before_tightening"]
@@ -86,12 +114,15 @@ def verify(ep_dir):
         if retired["pos"][2]>spec["valve"]["top_z"]+.016: withdrew=True
         if not withdrew: worst_tilt=max(worst_tilt,tilt(retired["quat_wxyz"]))
         spare_ok &= final["spare_in_stand"]["ok"]; spare_disp=max(spare_disp,final["spare_in_stand"]["displacement_mm"])
-        guard=0.; release=not row["attached"] and not row["vacuum"]
+        guard=0.; floor_row=set(); release=not row["attached"] and not row["vacuum"]
         for pair,c in row["contacts"].items():
             a,b=pair.split("|"); robot=a.startswith(("robot:","tool:")) or b.startswith(("robot:","tool:"))
             if robot and c["F"]>0 and (a in PARTS or b in PARTS or "bolt" in (a,b)): release=False   # 0: near, not touching
-            if robot and "guard" in (a,b): guard=max(c["F"],guard)
-            if "floor" in (a,b) and (a in PARTS or b in PARTS) and c["F"]>TOL["floor_N"]: floor.add(pair)
+            if robot and "guard" in (a,b): guard+=c["N"]
+            if "floor" in (a,b) and (a in PARTS or b in PARTS) and c["N"]>TOL["floor_N"]: floor_row.add(pair)
+        floor_history.append(floor_row)
+        if len(floor_history)==3:
+            a,b,c=floor_history; floor.update((a&b)|(a&c)|(b&c))
         wrist=row["wrist_N"]   # opposed contacts of a tight socket cancel at the wrist: the smaller number is the push
         loads.append((row["face_load_N"],row["bolt_torque_Nm"] if seated else 0.,min(guard,wrist),guard,wrist if guard else 0.))
         if len(loads)==3:
@@ -115,6 +146,10 @@ def verify(ep_dir):
     for name,peak,limit in zip(("seal_face_protected","tightening_torque","guard_load"),peaks,limits):
         final[name]={"ok":peak<=limit,"peak_median":peak,"limit":limit}
     final["guard_load"].update(peak_median_contact_N=peaks[3],peak_median_wrist_N=peaks[4])
+    final["thread_started"]={"ok":thread_started}
+    final["thread_intact"]={"ok":thread_intact,"peak_jammed_tightening_Nm":jam_peak}
+    final["washer_tightened"]={"ok":washer_set and row["washer_set"],"longest_hold_s":best_dwell}
+    final["washer_intact"]={"ok":washer_intact,"peak_seated_tightening_Nm":washer_peak}
     final["ordered_stages"]={"ok":len(stages)==len(STAGES)-1,"completed":len(stages)}
     final["released"]={"ok":all(w[1] for w in win)}
     final["still"]={"ok":all(w[2] for w in win)}

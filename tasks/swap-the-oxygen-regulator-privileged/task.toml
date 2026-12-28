@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/swap-the-oxygen-regulator-privileged"
-description = "Replace a pin-indexed regulator and recessed seal under a guarded yoke clamp."
+description = "Replace a pin-indexed regulator and recessed seal under a fine-thread yoke clamp and tighten the soft washer."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5
 tool_changes = 9
 stages = ["bolt released", "yoke clear", "regulator retired", "seal discarded", "seal seated", "cap discarded", "regulator seated", "yoke secured", "done"]
-hidden_property = ["bolt thread hand and friction torque", "protective cap snap force"]
+hidden_property = ["bolt thread hand and friction torque", "protective cap snap force", "angular position of thread start"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 1800
 max_prints = 5

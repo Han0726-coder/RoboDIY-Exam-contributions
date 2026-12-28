@@ -5,7 +5,7 @@
 | Setting / robot | Home: the vanity of a bathroom, a pillar tap beside its basin; Franka Panda, one arm, fixed base |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
 | DIY | ×6 (cap pick, long screwdriver bit, two-jaw puller, deep hollow socket, washer hook, washer placer); 12 tool changes, six of them change-backs; `max_prints = 6` |
-| Hidden property | the headgear's thread hand and its nut's friction torque (0.8–1.6 N·m); the handle screw's torque (0.08–0.18 N·m); the force that pulls the handle off (25–50 N) and presses it on (25–45 N); the cap's snap forces (6–12 N out, 8–16 N in); how hard the worn washer sticks (2–4 N) |
+| Hidden property | the headgear's thread hand and its nut's friction torque (0.8–1.6 N·m); the handle screw's torque (0.08–0.18 N·m); the force that pulls the handle off (25–50 N) and presses it on (25–45 N); the cap's snap forces (6–12 N out, 8–16 N in); how hard the worn washer sticks (2–4 N); O-ring travel (6–10 mm), rolling load (6–10 N), binding load (25–35 N) |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -28,16 +28,21 @@ Beside the tap: a teal dish (220 × 110 mm inside, 15 mm high), a grey scrap bin
   and a one-way stop at its seat (thread hand and torque hidden). The thread's hold is a fixed joint world → barrel (`Thread_<n>`):
   disabled when the nut has been loosened 720°; created again when the headgear, lifted out since, has stood still on its landing for
   0.3 s (within 0.4 mm), or has been turned back by more than 45° while standing there; after that 45° or more of further loosening (and at least 720°) frees it again. There is no axial travel.
+- Cartridge O-ring (`ORingGuide`): an annular axial contact under the headgear collar models the rubber lip inside the bore.
+  Its spring-loaded follower runs in a groove in the landing. Under pressure its spring rest position advances at most 1 mm
+  per 4° of barrel rotation. Either direction rolls the ring. Unloaded rotation gives no advance. PhysX measures the
+  headgear–ring net contact push. The guide retracts on seating or cutting and clears the washer bore.
 - Handle and screw (`HandleArt`): the same with a right-hand screw. The fixed joint world → handle (`HandleClamp_<n>`) is disabled at
   720° and created again when the handle is home (within 0.6 mm, tilt below 3°) and its screw, at least 360° out at some time since the
   handle is on the splines, is back within 30° of its seat.
 - Limescale and spline fit (`SplineFit_<n>`): a D6 joint world → handle: locked about the spindle, as splines are; along the spindle
   (the hidden force) and across it (0.3 N·m) Coulomb friction, made by saturated velocity-0 drives. It exists only while the handle
   is within 10 mm of home on a caught headgear.
-- Cap snap (`CapSnap_<n>`): a breakable D6 joint world → cap that resists only lifting; once it breaks the cap counts as out, even if it lies in its
-  recess again. It is created again when the cap lies flush in the
-  recess of the screwed-on handle and the robot's push down on its top exceeds the hidden force for 0.1 s.
-- Stuck washer (`WasherStick`): a breakable D6 joint world → worn washer that resists only lifting.
+- Cap snap (`CapSnap_<n>`): a D6 joint from the handle to the cap keeps the disc square in the recess and leaves lateral motion free.
+  The net upward tool load above the hidden pull-out force releases it. The axial drive is capped at that force, with a stop
+  at 0.2 mm of play to support the disc during unloading.
+  Pressing the cap flush on the screwed-on handle at the hidden snap-in force for 0.1 s engages the snap again.
+- Stuck washer (`WasherStick`): a D6 axial stop world → worn washer. Net upward tool load above the hidden stick force releases it.
 
 **Not simulated:** the headgear's jumper pressing the washer on its seat, and the water.
 
@@ -60,10 +65,12 @@ stands on the edge of the well, its blade more than 20 mm above the screw, which
 (8 × 6.4 mm) do not go into the worn washer's 9 mm hole, the hook leaves a ring hanging on edge, the puller's hooks and the
 socket do not go down the bore, the driver has nothing to grip with.
 
+The `hard_press.py` control lifts and replaces the cap, then presses it back in with a PA12 bit. The snap can engage despite permanent finish damage.
+
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 6 printed designs per episode (60 s each). Reference sequence: T00 → pick → driver → puller →
 socket → T00 → hook → placer → T00 → socket → puller → driver → pick. The stock fingers lift the loosened headgear by its spindle.
-Every step is checked and tried again if it failed.
+The reference twists the cartridge as it descends and uses its existing TPU95A pick on the blue-chrome cap.
 
 ## 6. Reference solution
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
@@ -76,7 +83,9 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | `headgear_tight` | collar within 0.5 mm of its landing, the thread caught, the nut within 30° of its seat |
 | `handle_on` | after having been unclamped: within 1 mm of home, tilt at most 4°, clamped again, its screw within 30° of its seat |
 | `cap_in` | after having been out: snapped in, within 1 mm of flush in the handle's recess, tilt in it at most 4° |
-| `seat_undamaged` | robot push on the seat ring (directly or through a washer it touches) at most 60 N: in each 1/30 s the smaller of the contact force and the net force at the wrist; median over any 0.1 s |
+| `oring_intact` | no binding push on the O-ring above 20 N; 0.1 s median |
+| `chrome_hard_intact`, `chrome_tpu_intact` | no hard contact above 15 N or TPU95A contact above 60 N on the cap; net push per jaw, both jaws added, 0.1 s median |
+| `seat_undamaged` | robot push on the seat ring (directly or through a washer it touches) at most 60 N: in each 1/30 s the smaller of the net contact push and the net force at the wrist; median over any 0.1 s |
 | `body_undamaged` | robot push on the rest of the tap's body (all of it) at most 150 N, measured in the same way |
 | `released_and_still_1s` | for the last ≥ 1 s all the end conditions, no robot contact (> 5 mN) with a part, every part slower than 1 cm/s and 0.1 rad/s (the worn washer: 1 cm/s only) |
 | `nothing_dropped` | no contact of a part with the floor above 0.5 N |

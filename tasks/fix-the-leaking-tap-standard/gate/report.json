@@ -4,8 +4,8 @@
  "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-25T14:29:55",
- "finished": "2026-12-25T15:36:45",
+ "started": "2026-12-27T16:29:48",
+ "finished": "2026-12-27T16:50:39",
  "machine": {
   "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
@@ -26,6 +26,9 @@
   "stages of verify.py = [metadata] stages": {
    "ok": true
   },
+  "control hard_press.py (privileged): fails": {
+   "ok": true
+  },
   "control stock_only.py (privileged): fails": {
    "ok": true
   },
@@ -40,36 +43,43 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 23.5
+   "trial_minutes": 8.1
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 23.0
+   "trial_minutes": 7.1
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 4.4
+   "trial_minutes": 0.8
+  },
+  {
+   "label": "hard_press",
+   "check": "control hard_press.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 1.3
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 6.1
+   "trial_minutes": 1.2
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.111,
-   "trial_minutes": 6.5
+   "trial_minutes": 1.6
   }
  ],
- "private_digest": "06d6cccbc72e027f79bd9f28d7bc582174f90bd2c5656c23bf2b50c8ab026db7"
+ "private_digest": "3fb6cf5ad478e34f4198008ab106292ab1d7498779759675f471311f4583c54d"
 }

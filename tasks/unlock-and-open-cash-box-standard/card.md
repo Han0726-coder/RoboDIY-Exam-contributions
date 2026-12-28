@@ -1,82 +1,34 @@
-# Unlock and open the cash box
+# Inspect and relock the cash box
 
 | Field | Value |
 |---|---|
-| Setting / robot | Home: a home office, a cash box on the desk; Franka Panda, one arm, fixed base |
-| Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
-| DIY | ×1 (PA12 key turner `keyturner`); 1 tool change |
-| Hidden property | which way the key unlocks (clockwise or counter-clockwise) and its friction torque (0.15–0.35 N m) |
+| Setting | Home office, one fixed-base Franka Panda |
+| Simulator | Isaac Sim 5.1, PhysX 5, CPU TGS at 240 Hz |
 | Author | Yunbei Zhang |
+| Reference | Five printed designs, seven tool changes |
 
-## 1. Scenario
-A home office (visual: oak floor, bookcase, window, chair, a monitor, a keyboard, a mug, a desk lamp). The robot stands
-on an 8 mm riser plate on a wooden desk (top z = 0.78). A dark steel cash box (body 260 × 320 × 75 mm, 6 mm walls, 3.0
-kg, on rubber feet μ 0.8; a cash tray and notes inside, visual) stands loose on the desk at (0.46, 0.02) ± 15 / 30 mm,
-turned ± 10°. Along its front top edge runs a 36 mm ledge (15 mm thick); behind it the lid (222 × 322 × 15 mm, 0.5 kg)
-is hinged along the box's back top edge, closed and locked. The lock is in the ledge: a round recess 23 mm across and 10
-mm deep (a chrome rosette round it), in which the key's flat brass bow (2.5 × 20 mm) stands 6 mm up from the recess
-floor, turned ± 15° from the box's y. Tool station at (−0.02, −0.60), beyond the desk's −y end.
+## Scenario
 
-**Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`): the box is the root link of a floating-base
-articulation `/World/Cell/Mech/BoxArt`; its child is the key, on a revolute joint about the vertical through the recess
-centre with a Coulomb friction torque (saturated velocity-0 drive, max torque = the hidden 0.15–0.35 N m) and limits
-that let it turn only the unlocking way, up to 92° (which way is hidden). The lid is a free body on two joints box → lid
-outside the articulation: the hinge (0…110°) with the lid's spring (a damped angular drive toward 105°, 0.04 N m/°, at
-most 1.2 N m), and the latch, a fixed joint; when the key has turned 85° the unlocking way the scene switches the latch
-off (one declared joint state change, listed in `audit.json`), and the spring opens the lid all the way back onto its
-stop.
+A 3 kg steel box stands loose on a wooden desk. Its front ledge surrounds a warded plug. The separate key rests upright in a shallow dish. Inside, a 650 g insert spans two ledges. A recessed steel bar carries the insert. Two loose, equally sized coin blocks rest on one side. A paper sleeve lies underneath. The mat and blue folder are separate contact surfaces.
 
-## 2. Goal sentence
-"Unlock the cash box with its key, which is already in the lock, so that its spring-loaded lid opens."
+## Access and sensing
 
-## 3. Design intent
-Access to a small recessed part, then a hidden direction found by touch: the tool must fit a 23 mm recess (the key in it is in sight) and engage a
-2.5 mm bow so that the wrist's yaw turns the key; a guarded test turn tells which way it unlocks (the other way it does
-not move), gently enough not to twist the loose box round on the desk.
+The stock fingers cannot close around the bow inside the 23 mm recess or get beneath the recessed bar. The insert shields the sleeve until lifted. A small test lift at either end transfers some of the weight to the wrist while the other end stays on a ledge. A seal requires all eight cup rim samples on the glossy window. A captive thumb pad slides along a sprung front strip. The difference between its two visible end gaps under a gentle press indicates the direction of the concealed strike. A broad shoe can maintain pressure on the positioned pad while a driver turns the key.
 
-## 4. Why the stock gripper is a poor tool here
-The stock fingers are 18 × 15 mm each at the tip, 18 × 30 mm closed. The pair does not fit the 23 mm recess, closed or
-across the bow: it stops on the ledge. A single upright finger just enters its mouth, fills it and stops on the bow's
-top edge, 4 mm down; pressed there and swung round the lock, it shoves the loose box along and the key hardly moves.
-The lid stays locked (`controls/stock_only.py`). This does not hold for every pose: with the exact poses known, one
-finger tilted and pressed beside the bow has turned the key all the way, in several strokes, on the public scene.
-`verify.py` accepts that, for the lock is really opened. A printed tool is the plain way, not the only one. A key
-turner with a 24 mm shank (`controls/wrong_tool.py`, `keyturner_wide`) stops on the ledge as well; its slot never
-reaches the bow.
+## Declared mechanisms
 
-## 5. Tool structure
-Open set: stock fingers T00 plus at most 3 printed designs per episode (60 s each). Reference: T00 → `keyturner` (PA12
-flange tool: a boss tapering to a 19 mm shank, 60 mm long, with a slot 3.4 mm wide and 7.5 mm deep across its tip
-along the tool's y; TCP = the tip's centre). One tool change, one print. Wrong designs: a shank wider
-than ~22 mm, a slot narrower than the bow or shallower than ~5 mm, a single blade too wide for the recess.
+All task joints are under `/World/Cell/Mech/` in `DECLARED_JOINTS`. The floating box and plug form an articulation. The plug's angular drive resists with the sampled friction torque and its limits determine the opening hand. The groove, ward, blade, lifting bar, tray and both stacks use contact geometry. The key and stacks are independent free bodies.
 
-## 6. Reference solution
-Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
+The box-to-lid hinge travels from 0 to 110°. A damped opening drive and rising force cap in the last 6° model the hinge spring and front compression spring. A tension-only catch across the front edge disengages at 85° with the correct blade seated. After opening, it re-engages only through a continuous 85° loaded return stroke with the lid within 1.5° of shut. The bolt limits separation at the current keeper position with up to 0.2 mm of running clearance, so the spring loads it as the hand withdraws. A hinged strip represents the local twist of the sheet at the buried strike. The pad has a damped prismatic guide. A 1 N downward front-edge load engages its brake at the measured slide position, and unloading releases it. The contact-weighted centre of downward pressure on the lid, including the pad and strip, must remain within 12 mm of the strike throughout the stroke. The hinge overload indicator trips at a 0.1 s median above 70 N. A breakable vertical constraint models the sleeve's adhesion. The platform models the cup seal with a breakable suction joint. Porous paper colliders reject the seal.
 
-## 7. Success predicates
-| predicate | condition |
-|---|---|
-| `unlocked` | the key turned 85° the unlocking way at some time (the lock opened) |
-| `lid_open` | the lid at ≥ 95° on its hinge |
-| `box_in_place` | the box's centre ≤ 25 mm from where it stood, tilted < 5° (turning is not judged) |
-| `released` | no robot/tool contact with the box, the lid or the key (≥ 0.5 N), the vacuum off, in the last row |
-| `still` | the box and the lid: speed < 1 cm/s, angular speed < 0.1 rad/s (finite differences of the logged poses) |
-| `hold_1s_final` | the above for the last ≥ 1 s |
-| `nothing_dropped` | no box/lid–floor contact > 0.5 N |
-| `physics_integrity` | the parts dynamic with gravity at the end; every joint on them declared |
+## Seed variation
 
-## 8. Stages
-Lock open → lid lifted (30°) → lid open (95°) → done.
+The box shifts and turns, the dish shifts and turns, and the keyway orientation varies. Hidden values are opening hand, plug friction (0.15–0.35 N·m), coin mass (0.4–0.9 kg in total), film release force (4–8 N), closed-lid spring load at the edge (20–35 N) and strike displacement along the front edge (±25 mm). Neither observation mode reports them.
 
-## 9. What varies between seeds
-`make_spec` (numpy `default_rng(25000 + seed)`): the box's place (± 15 / 30 mm) and yaw (± 10°), the key bow's rest angle
-(± 15°). Hidden: which way the key unlocks (either, half the seeds each) and its friction torque U(0.15, 0.35) N m.
+## Scoring
 
-## 10. Assets and licences
-The room, the desk, the cash box, its ledge, lid, lock and key are authored by the scene (this repository, CC-BY-4.0);
-the station is the platform's; Poly Haven indoor HDRI (CC0). The Franka Panda is the robot of the platform.
+The verifier reads ordered records of key seating, lid opening, parking, filing, reseating, the loaded reverse turn and the final key placement. It measures containment, real support and release at the placement stages. The final second requires the latch engaged, key in its dish, coins supported, sleeve filed, box in place and all workpieces still and released. A tray tilt above 8°, key fracture, hinge overload, floor contact or failed physics audit fails the episode. All numeric acceptance conditions appear in the instruction.
 
-## 11. Risks
-The key's resistance is a friction drive on an articulation joint and its one-way stop a joint limit; the latch is a
-joint switched off at 85°; the lid's spring is an angular drive on the hinge; the key's shank and the lock's bolt are
-not modelled.
+## Assumptions and assets
+
+Coin loss, hinge damage and key fracture are irreversible inspection failures. While the blade is in the plug, the fracture indicator trips above 6 N transverse load over a 0.1 s median or above 0.8 N·m axial torque in any 1/30 s sample. The contact moment is taken about the shoulder, projected onto the blade axis. Each jaw contributes its own net transverse force. A dark shoulder seam marks fracture. Damage is recorded permanently while subsequent motions and stages continue. The latch and sleeve film stand in for internal parts and adhesion. The printed tool station is the platform service. The room, desk, dish, folder, box and contents are authored geometry under CC-BY-4.0. The indoor Poly Haven HDRI is CC0. The Panda and station are platform assets.

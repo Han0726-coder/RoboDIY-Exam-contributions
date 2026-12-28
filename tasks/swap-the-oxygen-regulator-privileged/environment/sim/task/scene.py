@@ -19,10 +19,11 @@ PIP_FOCAL = 40.
 FAST_CONTACTS = IK_SMOOTH = FRICTION_ANCHORS = True
 VMECH = ROOT + "/Mech/Vent"
 HINGE = ROOT + "/Mech/YokePivot"
+CARRIER = VMECH + "/LeadSlide"
 CLAMP = ROOT + "/Mech/BoltClamp"
 PARTS = {n: ROOT + "/" + n for n in ("yoke","old_reg","unit_a","unit_b","cap_a","cap_b","old_seal","new_seal")}
 SEALABLE = dict.fromkeys(PARTS, False)
-DECLARED_JOINTS = [VMECH, HINGE, CLAMP, ROOT + "/Mech/Snap_"]
+DECLARED_JOINTS = [VMECH, CARRIER, HINGE, CLAMP, ROOT + "/Mech/Snap_"]
 VENT_AF, VENT_HEAD_H, VENT_HEAD_GAP = .013, .0055, .001
 VENT_BOSS_R, VENT_POCKET_R, VENT_DAMPING = .024, .014, 100.
 G_RO_COL = .00895
@@ -62,7 +63,8 @@ def make_spec(seed, variant=None):
         stands={"a":xy(.355,-.325),"b":xy(.565,-.325)},
         holes={"a":PATTERNS[swap],"b":PATTERNS[1-swap]},
         snaps={k:float(rng.uniform(2.4,4.0)) for k in "ab"},
-        hidden=["vent.thread_hand","vent.thread_friction_torque_Nm","snaps"])
+        thread_start_deg=float(rng.uniform(0,360)),
+        hidden=["thread_start_deg","vent.thread_hand","vent.thread_friction_torque_Nm","snaps"])
 def workspace(spec):
     return {"x":[-.35,.95],"y":[-.80,.80],"z":[BT-.005,BT+.75]}
 
@@ -238,6 +240,21 @@ def add_vent(A, spec):
     fj.CreateBody1Rel().SetTargets([PM + "/Base"])
     fj.CreateLocalPos0Attr().Set(Gf.Vec3f(float(ax), float(ay), float(zb))); fj.CreateLocalRot0Attr().Set(Gf.Quatf(1, 0, 0, 0))
     fj.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); fj.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
+    # The captive head and thread rotate on a short axial slide. The crest
+    # supports the head 0.4 mm above its engaged position during a restart.
+    carriage = PM + "/Carriage"
+    body = A.xform(carriage, (ax, ay, zb), 0.).GetPrim()
+    UsdPhysics.RigidBodyAPI.Apply(body)
+    mass = UsdPhysics.MassAPI.Apply(body)
+    mass.CreateMassAttr(.1); mass.CreateDiagonalInertiaAttr(Gf.Vec3f(1e-4,1e-4,1e-4))
+    slide = UsdPhysics.PrismaticJoint.Define(st, CARRIER)
+    slide.CreateBody0Rel().SetTargets([PM + "/Base"]); slide.CreateBody1Rel().SetTargets([carriage])
+    slide.CreateAxisAttr("Z")
+    joint_pose(slide,0,(0,0,0)); joint_pose(slide,1,(0,0,0))
+    slide.CreateLowerLimitAttr(0.); slide.CreateUpperLimitAttr(.0004)
+    lift = UsdPhysics.DriveAPI.Apply(slide.GetPrim(),"linear")
+    lift.CreateStiffnessAttr(2e6); lift.CreateDampingAttr(500.)
+    lift.CreateMaxForceAttr(500.); lift.CreateTargetPositionAttr(-.0002)
     S._rigid(A, PB, (ax, ay, vt["head_top_z"]), vt["hex_yaw_deg"], vt["mass_kg"])
     pmb = A.pmat("vent_bolt_steel", vt["mu"], vt["mu"] - .05)
     poly = _hex12(vt["af_m"])
@@ -247,7 +264,7 @@ def add_vent(A, spec):
     for i, (dx, dy) in enumerate([(-0.0022, 0.0), (0.0022, 0.0)]):
         A.box(PB + f"/Mark{i}", (dx, dy, 0.00022), (0.0012, 0.0025, 0.0001), A.mat("MarkDark", (.25, .25, .25), .6), .00003)
     j = UsdPhysics.RevoluteJoint.Define(st, PM + "/Thread")
-    j.CreateBody0Rel().SetTargets([PM + "/Base"]); j.CreateBody1Rel().SetTargets([PB])
+    j.CreateBody0Rel().SetTargets([carriage]); j.CreateBody1Rel().SetTargets([PB])
     j.CreateAxisAttr("Z")
     j.CreateLocalPos0Attr().Set(Gf.Vec3f(0.0, 0.0, float(k_ + 0.004)))
     q = Gf.Rotation(Gf.Vec3d(0, 0, 1), vt["hex_yaw_deg"]).GetQuat()
@@ -261,7 +278,7 @@ def add_vent(A, spec):
     lo, hi = (-0.3, 7200.0) if vt["thread_hand"] == "right" else (-7200.0, 0.3)
     j.CreateLowerLimitAttr(float(lo)); j.CreateUpperLimitAttr(float(hi))       # seated: no turning in the tightening direction
     return {"boss": P, "plug": PB, "thread_joint": PM + "/Thread",
-            "thread_model": f"fixed-base articulation; revolute joint (plug axis), angular drive stiffness 0, damping {VENT_DAMPING} N*m*s/deg, max torque {vt['thread_friction_torque_Nm']:.3f} N*m (Coulomb friction), seat stop; no axial travel modeled"}
+            "thread_model": f"fixed-base articulation; revolute joint (plug axis), angular drive stiffness 0, damping {VENT_DAMPING} N*m*s/deg, max torque {vt['thread_friction_torque_Nm']:.3f} N*m (Coulomb friction), seat stop; 0.4 mm lead-in slide"}
 
 
 def _yaw(q):
@@ -503,50 +520,193 @@ def on_contact(env,a,b,points,friction=()):
     if part=="bolt":
         ax,ay=env.spec["vent"]["axis_xy"]
         raw=sum((p[0]-ax)*j[1]-(p[1]-ay)*j[0] for p,j in (*points,*friction))
+        # The wrist senses the normal reaction on the flats. Resolve report
+        # orientation per convex contact pair before summing that moment.
+        mid=env.spec["vent"]["head_top_z"]-.5*VENT_HEAD_H
+        outward=sum((p[0]-ax)*j[0]+(p[1]-ay)*j[1]+(p[2]-mid)*j[2] for p,j in points)
+        side=1 if outward>=0 else -1
+        sums["axial"]=sums.get("axial",0)+side*sum(j[2] for _,j in points)*240
+        normal=sum((p[0]-ax)*j[1]-(p[1]-ay)*j[0] for p,j in points)
+        sums["flats"]=sums.get("flats",0)+side*normal*240
     elif part=="new_seal":
         if getattr(env,"_face_step",None)!=step:
             r=env.part_state("new_seal"); w,i,j,k=r["quat_wxyz"]
             env._face_pose=(np.array(r["pos"]),np.array([2*(i*k+w*j),2*(j*k-w*i),1-2*(i*i+j*j)]))
             env._face_step=step
         c,n=env._face_pose; n=n if n[2]>=0 else -n   # the upper face, whichever side of the ring that is
-        raw=sum(abs(float(np.dot(n,imp))) for pos,imp in points if np.dot(np.asarray(pos)-c,n)>.0011)
+        raw=abs(sum(float(np.dot(n,imp)) for pos,imp in points if np.dot(np.asarray(pos)-c,n)>.0011))
     else:
         raw=sum(j[1] for p,j in (*points,*friction))
     sums[part]=sums.get(part,0)+raw*240
+
+def lead_height(env, high):
+    slide = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(CARRIER), "linear")
+    slide.GetTargetPositionAttr().Set(.0006 if high else -.0002)
+
+
+def jam_stop(env, angle=None):
+    # A unilateral stop resists tightening but leaves the opening direction free.
+    right = env.spec["vent"]["thread_hand"] == "right"
+    joint = UsdPhysics.RevoluteJoint(env.stage.GetPrimAtPath(VMECH + "/Thread"))
+    bound = joint.GetLowerLimitAttr() if right else joint.GetUpperLimitAttr()
+    bound.Set((1 if right else -1) * (-.3 if angle is None else angle))
+
+
+def washer_drive(env, enabled):
+    # The final few degrees wind up the compliant seal and spindle. The
+    # clamp retains the assembly when this elastic twist unloads.
+    joint = UsdPhysics.RevoluteJoint(env.stage.GetPrimAtPath(VMECH + "/Thread"))
+    right = env.spec["vent"]["thread_hand"] == "right"
+    sign = 1 if right else -1
+    bound = joint.GetLowerLimitAttr() if right else joint.GetUpperLimitAttr()
+    drive = UsdPhysics.DriveAPI(joint.GetPrim(),"angular")
+    bound.Set(sign*(-20. if enabled else -.3))
+    drive.GetStiffnessAttr().Set(.24 if enabled else 0.)
+    drive.GetDampingAttr().Set(.018 if enabled else VENT_DAMPING)
+    drive.GetMaxForceAttr().Set(10. if enabled else env.spec["vent"]["thread_friction_torque_Nm"])
+
+
+def update_lead(env, angle, delta, bar, push, touched, closing, bearing):
+    state = env._lead
+    if state == "installed":
+        return
+    if state == "loose":
+        if abs(bar) > 10:
+            env._bar_clear = True
+        if env._bar_clear and abs(bar) <= 10:
+            env._lead = "search"
+            env._backed_into_lead = False
+            env._open_peak = angle
+        return
+    if state == "started":
+        if env._clamped and angle <= 1. and abs(bar) < 2:
+            washer_drive(env, True)
+            env._lead = "seated"
+        return
+    if state == "seated":
+        if angle > 15 or abs(bar) >= 2:
+            washer_drive(env, False)
+            env._washer_set = False
+            env._dwell = 0
+            env._lead = "started"
+        elif bearing:
+            if env._washer_torque > 3.3:
+                env._washer_intact = False
+            env._dwell = env._dwell + 1 if 1.9 <= env._washer_torque <= 3.3 else 0
+            if env._dwell >= 9 and not env._washer_set:
+                env._washer_set = True
+                env.event("washer_tightened", torque_Nm=round(env._washer_torque,3))
+        else:
+            env._dwell=0
+        return
+    if state == "jammed":
+        if closing > 2.0:
+            env._thread_intact = False
+        if angle >= env._jam_at + 12.:
+            jam_stop(env)
+            env._lead = "search"
+            env._backed_into_lead = False
+            env._open_peak = angle
+            env.event("thread_backed_off")
+        return
+    env._open_peak = max(env._open_peak, angle)
+    crossed = angle < env._open_peak - 60.
+    if state == "search":
+        # A rounded lead spans a short arc. The fitter can ease the pressure
+        # there instead of having to hit an infinitesimal angle on one tick.
+        phase = (angle - env.spec["thread_start_deg"]) % 360.
+        if phase > 10. or delta < -.25:
+            env._backed_into_lead = False
+        if delta > .05 and (phase <= 10. or phase < delta):
+            env._backed_into_lead = True
+        if env._backed_into_lead and touched and .1 <= push <= 30.:
+            env._lead = "caught"
+            env._catch_at = angle - phase
+            env._open_peak = angle
+            lead_height(env, False)
+            env.event("thread_drop", angle_deg=round(angle,2), axial_N=round(push,2))
+    if env._lead == "caught":
+        q = env.hand_pose()[1]
+        tilt = math.degrees(math.acos(np.clip(2*(q[1]**2+q[2]**2)-1.,-1.,1.)))
+        if touched and tilt > 2.5:
+            crossed = True
+        elif angle > env._catch_at + 24.:
+            env._lead = "search"
+            lead_height(env, True)
+        elif touched and delta < 0 and angle < env._open_peak - 3.:
+            env._lead = "started"
+            env.event("thread_started", tilt_deg=round(tilt,3))
+    if crossed:
+        env._jam_at = angle
+        env._lead = "jammed"
+        lead_height(env, True)
+        jam_stop(env, angle)
+        env.event("thread_crossed", angle_deg=round(angle,2))
+
 
 def extra_state(env):
     if not hasattr(env,"_bolt"):
         from isaacsim.core.prims import SingleRigidPrim
         h=SingleRigidPrim(prim_path=VMECH+"/Plug",name="guarded_bolt"); h.initialize()
         env._bolt=h; env._last_bolt=env.spec["vent"]["hex_yaw_deg"]; env._turn=0.
+        env._lead="installed"; env._backed_into_lead=False; env._thread_intact=True; env._washer_intact=True
+        env._dwell=0; env._washer_set=False; env._closing_history=[]; env._push_history=[]; env._washer_history=[]
         env._clamped=True; env._snaps={"a":True,"b":True}
     yaw=_yaw(env._bolt.get_world_pose()[1])
-    env._turn+=(yaw-env._last_bolt+180)%360-180
+    delta=(yaw-env._last_bolt+180)%360-180
+    env._turn+=delta
     env._last_bolt=yaw
     angle=env._turn*(1 if env.spec["vent"]["thread_hand"]=="right" else -1)
     yo=env.part_state("yoke"); yoke_deg=_yaw(yo["quat_wxyz"])
     if env._clamped and angle>=720:
         UsdPhysics.Joint(env.stage.GetPrimAtPath(CLAMP)).CreateJointEnabledAttr().Set(False)
         env._clamped=False; env.event("clamp_released",angle_deg=angle)
+        env._lead="loose"; env._bar_clear=False; env._washer_set=False; env._dwell=0
+        lead_height(env, True)
     elif not env._clamped and angle<=15 and abs(yoke_deg)<2.0:
         clamp_joint(env.stage,yo["pos"],yo["quat_wxyz"])
         env._clamped=True; env.event("clamp_seated",angle_deg=angle)
     loads=getattr(env,"_loads",{}); env._loads={}
+    mean=lambda k:sum(abs(s.get(k,0.)) for s in loads.values())/8
+    force, _ = env.wrist_wrench()
+    sign = 1 if env.spec["vent"]["thread_hand"]=="right" else -1
+    closing = sign * sum(s.get("flats",0.) for s in loads.values())/8
+    history = env._closing_history
+    history.append(closing)
+    if len(history)>3: history.pop(0)
+    median = sorted(history)[1] if len(history)==3 else 0.
+    axial=sum(s.get("axial",0.) for s in loads.values())/8
+    env._push_history=(env._push_history+[axial])[-3:]
+    push=sorted(env._push_history)[len(env._push_history)//2]
+    elastic=max(0.,-.24*angle) if env._lead=="seated" else 0.
+    env._washer_history=(env._washer_history+[elastic])[-3:]
+    env._washer_torque=sorted(env._washer_history)[len(env._washer_history)//2]
+    bearing=False
+    if env._lead=="seated":
+        for letter in "ab":
+            contact=env.contact_tick.get("new_seal|unit_"+letter)
+            if contact and np.linalg.norm(contact["net"])/8>.005:
+                r=env.part_state("new_seal")["pos"]; cx,cy=env.spec["valve"]["center_xy"]
+                bearing=math.hypot(r[0]-cx,r[1]-cy)<.009 and abs(r[2]-FOOT_Z)<.003
+                if bearing: break
+    update_lead(env, angle, sign*delta, yoke_deg, push, any("bolt" in s for s in loads.values()), median, bearing)
     for l in "ab":
         cap="cap_"+l
         if env._snaps[l] and max((abs(s.get(cap,0)) for s in loads.values()),default=0)>env.spec["snaps"][l]:
             UsdPhysics.Joint(env.stage.GetPrimAtPath(ROOT+"/Mech/Snap_"+l)).CreateJointEnabledAttr().Set(False)
             env._snaps[l]=False; env.event("cap_snap_released",part=cap)
-    mean=lambda k:sum(abs(s.get(k,0.)) for s in loads.values())/8
     return dict(bolt_deg=angle,clamped=env._clamped,yoke_deg=yoke_deg,snaps=dict(env._snaps),
+                thread_state=env._lead,thread_intact=env._thread_intact,washer_intact=env._washer_intact,
+                washer_set=env._washer_set,closing_median_Nm=median,axial_median_N=push,washer_median_Nm=env._washer_torque,washer_bearing=bearing,
                 face_load_N=mean("new_seal"),bolt_torque_Nm=mean("bolt"),
-                wrist_N=round(float(np.linalg.norm(env.wrist_wrench()[0])),3))
+                wrist_N=round(float(np.linalg.norm(force)),3))
 
 def privileged_observation(env):
     sp=env.spec; v=sp["vent"]; p,q=env._bolt.get_world_pose() if hasattr(env,"_bolt") else ((*v["axis_xy"],v["head_top_z"]),[math.cos(math.radians(v["hex_yaw_deg"]/2)),0,0,math.sin(math.radians(v["hex_yaw_deg"]/2))])
     objects={k:{f:r[f] for f in ("pos","quat_wxyz")} for k in PARTS for r in [env.part_state(k)]}
     for l in "ab": objects["unit_"+l]["hole_centres_local_xy"]=sp["holes"][l]
-    return {"objects":objects,"fixtures":{"outlet_xy":sp["valve"]["center_xy"],"seat_z":FOOT_Z,"pin_offsets_xy":sp["valve"]["pins"],
+    force,moment=env.wrist_wrench()
+    return {"wrist_wrench":{"force_N":force.tolist(),"torque_Nm":moment.tolist()},"objects":objects,"fixtures":{"outlet_xy":sp["valve"]["center_xy"],"seat_z":FOOT_Z,"pin_offsets_xy":sp["valve"]["pins"],
         "red_xy":sp["red_xy"],"scrap_xy":sp["scrap_xy"],"waste_xy":sp["waste_xy"],"tray_z":sp["tray_z"],
         "yoke_radius_m":BAR_LENGTH,"bolt":{"pocket_axis_xy":v["axis_xy"],"pocket_rim_z":v["rim_z"],
         "head_top_center_xyz":list(map(float,p)),"hex_yaw_deg":_yaw(q),"turned_deg":getattr(env,"_turn",0.)},

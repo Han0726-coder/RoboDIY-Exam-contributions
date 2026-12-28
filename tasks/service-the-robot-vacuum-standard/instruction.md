@@ -21,14 +21,18 @@ The robot stands on a riser plate on a table at home (Isaac Sim 5.1, PhysX: real
   must not be squeezed; the only firm places to hold it are the two bare white collars, one at each end of the bristles.
   One end of the roller is a square that sits in the square socket of the drive (the black hub at the end of the bed nearer to the robot),
   the other end is a round shaft that lies in an open cradle. The roller comes up only after it has been slid along the bed out of the
-  drive, away from the robot, and it goes in again only with its square turned to the socket's. The drive does not turn.
+  drive, away from the robot, and it goes in again only with its square turned to the socket's. The drive does not turn. Stripping the hair releases twist in the shaft, so the square shifts relative to the collars.
+  Its new angle is hidden in both modes. A mismatched square stops at the mouth. Feel the axial reaction at the wrist and
+  watch whether the roller advances. Back off before turning it and trying again. In line, it slides in with a gentle 2–5 N push.
 - **The ring of hair:** a tight brown ring wound round the bare shaft end of the roller, with a gap of 4.6 mm between it and the
   collar. It grips the shaft until it is pushed or pulled along the shaft harder than it holds, which is not reported; then it slides.
   It must be pushed on both sides of the shaft: on one side only it cants and jams.
 - **The front wheel:** a dark square unit with a pair of grey wheels, flush with the underside, in a socket with 2 mm of gap all round.
   Nothing sticks out to grip. Between the two wheels a steel axle bridge crosses the unit, with a pocket on either side of it; the
   bridge is open underneath. The unit is snapped in: it comes out only when it is pulled harder than the snap holds, which is
-  not reported, and it clicks in again when it is pressed home.
+  not reported, and it clicks in again when it is pressed home. Its old plastic hooks flex first. Pull equally at both sides of
+  the axle bridge at once. Lift slowly and watch the two edges rise together. A difference in height or a rising wrist torque
+  warns of tilt. Lower it and recenter while the hooks are intact.
 - **The pebble:** a small stone at the bottom of the narrow well under the wheel, about 40 mm below the underside.
 - **The roller stand:** a wooden stand beside the vacuum with two V-blocks for the roller. The thinner one fits the groove between the
   roller's square end and its collar and keeps the roller from sliding; two cheeks stand close beside the ring of hair. Under
@@ -56,6 +60,14 @@ And over the whole episode:
   over any 0.1 s, at any time in the episode.
 - **Bristles not squeezed:** the robot never presses on the bristles with more than 15 N (all its contacts on them
   together, so the forces of both jaws add up; median over any 0.1 s).
+- **Wheel hooks intact:** more than 2.5° of tilt from the socket while snapped in permanently breaks a hook. On return,
+  the same tilt breaks a hook when the downward push exceeds 10 N. This applies as soon as the wheel centre is over the opening
+  and its lowest edge reaches the rim (within the 0.3 mm contact skin). The push
+  is the net vertical contact force from the hand and its tool, both jaws included, measured as a median over 0.1 s.
+- **Drive socket intact:** pushing the square against the socket out of line with more than 12 N along the bed permanently
+  rounds the socket. Out of line means the square shank at the tip would overlap a flat of the straight bore. The force
+  is the net contact push along the bed from the square onto the socket during interference, as a median over 0.1 s.
+  Both force medians use three consecutive 1/30 s samples. Either kind of damage fails the run. Service stages still count.
 - **Nothing dropped:** no part touches the floor. Parts may be put down on the table.
 - **Released and still:** for at least the last 1 s of the episode all of this holds, nothing of the robot or its tool touches a
   part, and every part is still (below 10 mm/s and 0.1 rad/s).
@@ -64,7 +76,7 @@ You may do the jobs in any order the scene allows. Partial progress counts the w
 bin, the roller only once the ring of hair is in the bin, and the guard only after the roller.
 
 What differs from scene to scene: where the vacuum, the stand with the bin and the mat are and how they are turned (by a centimetre or
-so and a few degrees), the angle of the drive's square socket, and where the pebble lies in the well. Hidden, not reported in
+so and a few degrees), the fixed socket angle, the amount and direction of shaft twist released as the hair clears, and where the pebble lies in the well. Hidden, not reported in
 either mode: how hard the latches push back, how hard the hair grips the shaft, how hard the wheel's snap holds, how hard the
 wheel and the guard must be pressed until they click.
 

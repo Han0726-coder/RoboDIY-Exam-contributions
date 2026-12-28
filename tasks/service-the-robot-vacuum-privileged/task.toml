@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/service-the-robot-vacuum-privileged"
-description = "Service a robot vacuum that lies on its back: open the brush guard (two latches 100 mm apart in narrow slots), lift the brush roller out by its two collars, push the ring of hair off its shaft, pull the flush front wheel, fish a pebble out of the well under it, and put wheel, roller and guard back. The stock fingers fit none of these places; five holding forces are hidden."
+description = "Service a robot vacuum that lies on its back: open the brush guard (two latches 100 mm apart in narrow slots), lift the brush roller out by its two collars, push the ring of hair off its shaft, pull the flush front wheel, fish a pebble out of the well under it, and put wheel, roller and guard back. Keep the brittle wheel hooks level and probe the stationary soft drive socket after the roller shaft unwinds."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5                                   # tools the reference solution prints
 tool_changes = 9                          # tool changes in the reference solution
 stages = ["guard off", "roller out", "hair ring in the bin", "wheel out", "pebble in the bin", "wheel back in", "roller back in", "guard back on", "done"]
-hidden_property = ["how hard the two guard latches push back (8-16 N each)", "how hard the ring of hair grips the shaft (6-15 N)", "how hard the wheel's snap holds (12-25 N)", "how hard the wheel (10-18 N) and the guard (14-24 N) must be pressed until they click"]
+hidden_property = ["how hard the two guard latches push back (8-16 N each)", "how hard the ring of hair grips the shaft (6-15 N)", "how hard the wheel's snap holds (12-25 N)", "how hard the wheel (10-18 N) and the guard (14-24 N) must be pressed until they click", "fixed drive angle and change of square index when the hair clears"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 2000                       # simulated seconds per episode
 max_prints = 5                            # the reference prints five tools

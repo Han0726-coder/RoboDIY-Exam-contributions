@@ -7,22 +7,23 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/unlock-and-open-cash-box-privileged"
-description = "Unlock a steel cash box with the key that is in its lock (the key's bow stands in a 23 mm recess in the box's front ledge, too narrow for the stock fingers to take hold of it; which way it unlocks and how hard it turns are hidden), so that its spring-loaded lid opens all the way back."
+description = "Open the cash box, balance and park its loaded insert, file the paper sleeve, replace the insert, locate the hidden strike and hold the lid shut while relocking with the thin brass key, and return the key."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
-title = "Unlock and open the cash box"
+title = "Inspect and relock the cash box"
 setting = "home"
 # setting_other = ""                    # only with setting = "other": where it happens (a greenhouse, a ship's galley)
 mode = "privileged"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
-diy = 1                                   # tools the reference solution prints
-tool_changes = 1                          # tool changes in the reference solution
-stages = ["lock open", "lid lifted", "lid open", "done"]
-hidden_property = ["which way the key unlocks", "the key's friction torque (0.15-0.35 N m)"]
+diy = 5                                   # tools the reference solution prints
+tool_changes = 7
+stages = ["key in", "lid open", "coin tray parked", "document filed", "coin tray back", "lid locked", "key in the dish", "done"]
+hidden_property = ["unlock direction and torque (0.15–0.35 N m)", "coin load (0.4–0.9 kg)", "film release (4–8 N)", "lid edge spring load (20–35 N)", "strike position along front edge (±25 mm)"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 600                        # simulated seconds per episode
+max_prints = 5
+sim_budget_s = 900                        # simulated seconds per episode
 workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.80], z = [0.775, 1.53] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"
@@ -30,7 +31,7 @@ expert_time_estimate_hours = 2.0
 protocol = "robodiy/0.2"
 
 [agent]
-timeout_sec = 5400.0                      # the agent's time budget (wall clock; prints at the station count)
+timeout_sec = 7200.0                      # the agent's time budget (wall clock; prints at the station count)
 network_mode = "allowlist"
 allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com"]
 

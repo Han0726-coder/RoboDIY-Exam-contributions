@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/fix-the-leaking-tap-standard"
-description = "Take a dripping tap apart (snapped-in cap, recessed handle screw, stuck handle, headgear nut of hidden thread hand), change the washer at the bottom of its bore and refit everything; the stock fingers fit none of these places."
+description = "Take a dripping tap apart (snapped-in cap, recessed handle screw, stuck handle, headgear nut of hidden thread hand), change the washer, roll the cartridge O-ring into its bore and refit the chrome cap without scratching it; the stock fingers fit none of these places."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 6                                   # tools the reference solution prints
 tool_changes = 12                         # tool changes in the reference solution
 stages = ["cap out", "handle off", "headgear out", "old washer in the bin", "new washer on the seat", "headgear tight", "handle screwed on", "cap in", "done"]
-hidden_property = ["headgear thread hand (right or left)", "headgear nut torque (0.8-1.6 N m)", "handle screw torque (0.08-0.18 N m)", "force that pulls the handle off (25-50 N) and presses it on (25-45 N)", "cap snap forces (6-12 N out, 8-16 N in)", "how hard the worn washer sticks (2-4 N)"]
+hidden_property = ["headgear thread hand (right or left)", "headgear nut torque (0.8-1.6 N m)", "handle screw torque (0.08-0.18 N m)", "force that pulls the handle off (25-50 N) and presses it on (25-45 N)", "cap snap forces (6-12 N out, 8-16 N in)", "how hard the worn washer sticks (2-4 N)", "cartridge O-ring engagement travel (6-10 mm), rolling load (6-10 N), binding load (25-35 N)"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 2300                       # simulated seconds per episode
 max_prints = 6                            # the reference prints six tools
