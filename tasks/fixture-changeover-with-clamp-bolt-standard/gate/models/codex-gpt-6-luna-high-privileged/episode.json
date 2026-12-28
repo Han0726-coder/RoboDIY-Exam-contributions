@@ -1,0 +1,20 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.2,
+ "privileged": 1,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 879.8084,
+ "n_actions": 219,
+ "n_looks": 0,
+ "prints": 4,
+ "tool_swaps": 10,
+ "wall_s": 3002.9,
+ "stages_ok": [
+  "clamp bolt opened"
+ ],
+ "mode": "privileged",
+ "seed": "public",
+ "ended_by": "agent"
+}

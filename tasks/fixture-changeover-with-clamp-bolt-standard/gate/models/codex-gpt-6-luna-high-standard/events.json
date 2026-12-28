@@ -1,0 +1,419 @@
+[
+ {
+  "t": 81.35834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.3,
+  "stopped_by": "force",
+  "lag_mm": 0.27,
+  "held": [
+   "pin"
+  ],
+  "remaining_mm": 19.35
+ },
+ {
+  "t": 94.975,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.22,
+  "stopped_by": "force",
+  "lag_mm": 0.26,
+  "held": [
+   "pin"
+  ],
+  "remaining_mm": 8.53
+ },
+ {
+  "t": 95.775,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slim_fingers"
+ },
+ {
+  "t": 103.59167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 104.59167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_slim_fingers",
+  "name": "slim_fingers",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/slim_fingers/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 104.59167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_slim_fingers",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 108.42501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slim_fingers"
+ },
+ {
+  "t": 151.52501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 17.69,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [],
+  "remaining_mm": 6.48
+ },
+ {
+  "t": 276.65835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 63.12,
+  "stopped_by": "force",
+  "lag_mm": 0.4,
+  "held": [
+   "shim"
+  ],
+  "remaining_mm": 23.15
+ },
+ {
+  "t": 322.75835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 29.38,
+  "stopped_by": "force",
+  "lag_mm": 0.11,
+  "held": [],
+  "remaining_mm": 58.5
+ },
+ {
+  "t": 343.55835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 8.84,
+  "stopped_by": "force",
+  "lag_mm": 0.44,
+  "held": [],
+  "remaining_mm": 8.05
+ },
+ {
+  "t": 345.90835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 53.08,
+  "stopped_by": "force",
+  "lag_mm": 3.01,
+  "held": [],
+  "remaining_mm": 18.08
+ },
+ {
+  "t": 347.55835,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 62.69,
+  "stopped_by": "force",
+  "lag_mm": 4.32,
+  "held": [],
+  "remaining_mm": 18.15
+ },
+ {
+  "t": 356.50835,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_slim_fingers",
+  "to_tool": "D_needle_fingers"
+ },
+ {
+  "t": 363.74169,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 364.74169,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_needle_fingers",
+  "name": "needle_fingers",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/needle_fingers/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 364.74169,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_slim_fingers",
+  "to_tool": "D_needle_fingers",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 368.57502,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_needle_fingers"
+ },
+ {
+  "t": 409.07502,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 15.04,
+  "stopped_by": "force",
+  "lag_mm": 0.13,
+  "held": [],
+  "remaining_mm": 18.06
+ },
+ {
+  "t": 410.59169,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 25.34,
+  "stopped_by": "force",
+  "lag_mm": 1.73,
+  "held": [],
+  "remaining_mm": 28.07
+ },
+ {
+  "t": 419.54169,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_needle_fingers",
+  "to_tool": "D_socket_driver"
+ },
+ {
+  "t": 426.77502,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 427.77502,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_socket_driver",
+  "name": "socket_driver",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/socket_driver/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 427.77502,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_needle_fingers",
+  "to_tool": "D_socket_driver",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 431.80836,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket_driver"
+ },
+ {
+  "t": 487.70836,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.14,
+  "stopped_by": "force",
+  "lag_mm": 0.87,
+  "held": [],
+  "remaining_mm": 12.5
+ },
+ {
+  "t": 492.94169,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 3.517,
+  "duration_s": 4.4
+ },
+ {
+  "t": 497.44169,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 0.342,
+  "duration_s": 0.5
+ },
+ {
+  "t": 498.14169,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_socket_driver",
+  "to_tool": "D_hex_socket"
+ },
+ {
+  "t": 504.90836,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 505.90836,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hex_socket",
+  "name": "hex_socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/hex_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 505.90836,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_socket_driver",
+  "to_tool": "D_hex_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 509.94169,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hex_socket"
+ },
+ {
+  "t": 570.55836,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.564,
+  "duration_s": 5.7
+ },
+ {
+  "t": 587.0917,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hex_socket",
+  "to_tool": "D_slim_fingers"
+ },
+ {
+  "t": 593.8917,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 594.8917,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_hex_socket",
+  "to_tool": "D_slim_fingers",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 598.72503,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_slim_fingers"
+ },
+ {
+  "t": 643.77503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 42.49,
+  "stopped_by": "force",
+  "lag_mm": 1.78,
+  "held": [
+   "shim"
+  ],
+  "remaining_mm": 23.51
+ },
+ {
+  "t": 644.82503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 82.42,
+  "stopped_by": "force",
+  "lag_mm": 5.07,
+  "held": [
+   "shim"
+  ],
+  "remaining_mm": 33.69
+ },
+ {
+  "t": 646.17503,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 142.69,
+  "stopped_by": "force",
+  "lag_mm": 9.28,
+  "held": [
+   "shim"
+  ],
+  "remaining_mm": 34.34
+ }
+]

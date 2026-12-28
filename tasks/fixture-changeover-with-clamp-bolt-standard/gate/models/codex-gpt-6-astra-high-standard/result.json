@@ -1,0 +1,147 @@
+{
+ "success": false,
+ "predicates": {
+  "clamp_opened": {
+   "ok": true,
+   "max_open_deg": 436.98,
+   "thread_hand": "left",
+   "first_open_t": 61.83334
+  },
+  "shim_seated": {
+   "ok": false,
+   "bottom_above_floor_mm": 3.193,
+   "inside_slot": true,
+   "tilt_deg": 0.805
+  },
+  "shim_clamped": {
+   "ok": false,
+   "bolt_deg": 1.84,
+   "pad_locked": true,
+   "pad_was_released": true,
+   "shim_seated_when_locked": false,
+   "n_lock": 1,
+   "thread_hand": "left"
+  },
+  "pin_inserted": {
+   "ok": true,
+   "protrusion_mm": 12.165,
+   "target_mm": 12.0,
+   "lateral_mm": 0.06,
+   "tilt_deg": 0.006
+  },
+  "clamp_pocket_undamaged": {
+   "ok": false,
+   "peak_force_N_0p1s_median": 6143.59,
+   "at": {
+    "t": 208.83334,
+    "pair": "clamp_boss|tool:D_socket",
+    "z": 0.94126
+   },
+   "raw_single_sample_max_N": 73804.53
+  },
+  "released": {
+   "ok": true,
+   "tool_contacts": []
+  },
+  "still": {
+   "ok": true,
+   "max_lin_mps": 0.0,
+   "max_ang_rps": 0.0
+  },
+  "hold_1s_final": {
+   "ok": false,
+   "window_s": 1.0,
+   "first_violation": {
+    "t": 251.40001,
+    "failed": [
+     "shim_seated",
+     "shim_clamped"
+    ],
+    "contacts": []
+   }
+  },
+  "no_part_dropped": {
+   "ok": true,
+   "floor_contacts": [],
+   "min_z": {
+    "shim": 0.9087,
+    "pin": 0.9007
+   }
+  },
+  "physics_integrity": {
+   "ok": true,
+   "parts": {
+    "shim": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    },
+    "pin": {
+     "kinematic": false,
+     "gravity_disabled": false,
+     "rigid_body_enabled": true
+    }
+   },
+   "joints": []
+  }
+ },
+ "stages": [
+  {
+   "name": "clamp bolt opened",
+   "ok": true,
+   "t": 61.83334
+  },
+  {
+   "name": "shim seated",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "shim clamped",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "pin set to height",
+   "ok": false,
+   "t": null
+  },
+  {
+   "name": "done",
+   "ok": false,
+   "t": null
+  }
+ ],
+ "pad_lock_events": [
+  {
+   "kind": "pad_lock_released",
+   "t": 61.83334,
+   "bolt_deg": 360.5,
+   "pad_s_mm": 1.5,
+   "pad_force_N": null
+  },
+  {
+   "kind": "pad_lock_engaged",
+   "t": 238.90001,
+   "bolt_deg": 29.3,
+   "pad_s_mm": -0.302,
+   "pad_force_N": 27.95
+  }
+ ],
+ "tolerances": {
+  "shim_floor_mm": 0.6,
+  "shim_below_floor_mm": 1.0,
+  "shim_tilt_deg": 3.0,
+  "pin_height_mm": 0.3,
+  "pin_lateral_mm": 0.3,
+  "pin_tilt_deg": 2.0,
+  "clamp_open_deg": 360.0,
+  "clamp_tight_deg": 30.0,
+  "clamp_boss_force_N": 150.0,
+  "still_lin_mps": 0.01,
+  "still_ang_rps": 0.1,
+  "hold_s": 1.0,
+  "floor_contact_N": 0.5
+ },
+ "final_time_s": 252.40001
+}

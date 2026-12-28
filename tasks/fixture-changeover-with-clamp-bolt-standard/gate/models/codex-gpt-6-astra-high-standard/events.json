@@ -1,0 +1,309 @@
+[
+ {
+  "t": 7.30833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_socket"
+ },
+ {
+  "t": 14.00833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 15.00833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_socket",
+  "name": "socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 15.00833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 19.59167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket"
+ },
+ {
+  "t": 29.84167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 228.95,
+  "stopped_by": "force",
+  "lag_mm": 0.32,
+  "held": [],
+  "remaining_mm": 0.27
+ },
+ {
+  "t": 30.60833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 497.95,
+  "stopped_by": "force",
+  "lag_mm": 0.23,
+  "held": [],
+  "remaining_mm": 0.23
+ },
+ {
+  "t": 30.89167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 634.81,
+  "stopped_by": "force",
+  "lag_mm": 0.02,
+  "held": [],
+  "remaining_mm": 78.42
+ },
+ {
+  "t": 42.40834,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 38.25,
+  "stopped_by": "force",
+  "lag_mm": 0.21,
+  "held": [],
+  "remaining_mm": 5.17
+ },
+ {
+  "t": 61.83334,
+  "frame": 0,
+  "kind": "pad_lock_released",
+  "phase": "program",
+  "bolt_deg": 360.5,
+  "pad_s_mm": 1.5,
+  "label": "declared: clamp bolt open >= 1 turn -> the slot's pressure pad is free (spring-loaded)"
+ },
+ {
+  "t": 65.69167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_socket",
+  "to_tool": "D_fine_fingers"
+ },
+ {
+  "t": 73.725,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 74.725,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_fine_fingers",
+  "name": "fine_fingers",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/fine_fingers/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 74.725,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_socket",
+  "to_tool": "D_fine_fingers",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 78.89167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_fine_fingers"
+ },
+ {
+  "t": 113.37501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 71.05,
+  "stopped_by": "force",
+  "lag_mm": 6.82,
+  "held": [
+   "pin"
+  ],
+  "remaining_mm": 9.98
+ },
+ {
+  "t": 117.49167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_fine_fingers",
+  "to_tool": "D_press_blade"
+ },
+ {
+  "t": 125.54167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 126.54167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_press_blade",
+  "name": "press_blade",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/press_blade/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 126.54167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_fine_fingers",
+  "to_tool": "D_press_blade",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 131.04167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_press_blade"
+ },
+ {
+  "t": 137.39167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 57.18,
+  "stopped_by": "force",
+  "lag_mm": 1.79,
+  "held": [],
+  "remaining_mm": 2.66
+ },
+ {
+  "t": 160.94168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 23.54,
+  "stopped_by": "force",
+  "lag_mm": 0.76,
+  "held": [],
+  "remaining_mm": 9.61
+ },
+ {
+  "t": 171.02501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.98,
+  "stopped_by": "force",
+  "lag_mm": 0.58,
+  "held": [],
+  "remaining_mm": 0.92
+ },
+ {
+  "t": 177.95834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_press_blade",
+  "to_tool": "D_socket"
+ },
+ {
+  "t": 185.77501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 186.77501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_press_blade",
+  "to_tool": "D_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 191.40834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_socket"
+ },
+ {
+  "t": 206.94168,
+  "frame": 0,
+  "kind": "joint_space_replan",
+  "phase": "program",
+  "max_joint_change_rad": 4.126,
+  "duration_s": 5.16
+ },
+ {
+  "t": 213.07501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 57.22,
+  "stopped_by": "force",
+  "lag_mm": 1.0,
+  "held": [],
+  "remaining_mm": 5.2
+ },
+ {
+  "t": 238.90001,
+  "frame": 0,
+  "kind": "pad_lock_engaged",
+  "phase": "program",
+  "bolt_deg": 29.3,
+  "pad_s_mm": -0.302,
+  "pad_force_N": 27.95,
+  "label": "declared: clamp bolt back at its seat -> the pad is locked at its current position"
+ }
+]

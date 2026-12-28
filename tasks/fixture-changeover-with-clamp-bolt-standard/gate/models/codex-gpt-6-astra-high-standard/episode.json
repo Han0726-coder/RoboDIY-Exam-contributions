@@ -1,0 +1,20 @@
+{
+ "reward": 0.0,
+ "success": 0,
+ "stage_progress": 0.2,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 432.4083,
+ "n_actions": 130,
+ "n_looks": 48,
+ "prints": 3,
+ "tool_swaps": 4,
+ "wall_s": 2081.3,
+ "stages_ok": [
+  "clamp bolt opened"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}

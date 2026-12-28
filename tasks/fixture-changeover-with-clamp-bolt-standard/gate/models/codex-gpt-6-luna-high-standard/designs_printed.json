@@ -1,0 +1,202 @@
+{
+ "slim_fingers": {
+  "id": "D:slim_fingers",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 2.514,
+   "mass_kg": 0.0025,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     58.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    4.39,
+    20.533
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     9.42e-07,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     9.31e-07,
+     9.1e-08
+    ],
+    [
+     -0.0,
+     9.1e-08,
+     6.8e-08
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 30.1,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 58.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ },
+ "needle_fingers": {
+  "id": "D:needle_fingers",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 1.194,
+   "mass_kg": 0.0012,
+   "bbox_mm": [
+    [
+     -9.0,
+     0.0,
+     0.0
+    ],
+    [
+     9.0,
+     16.0,
+     58.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    6.065,
+    9.515
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     3.18e-07,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     3.11e-07,
+     4.9e-08
+    ],
+    [
+     -0.0,
+     4.9e-08,
+     5.4e-08
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 24.8,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 58.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ },
+ "socket_driver": {
+  "id": "D:socket_driver",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 10.984,
+   "mass_kg": 0.0111,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     62.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    20.257
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.436e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     5.153e-06,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     1.157e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 63.9
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "hex_socket": {
+  "id": "D:hex_socket",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 9.248,
+   "mass_kg": 0.0093,
+   "bbox_mm": [
+    [
+     -15.0,
+     -20.0,
+     0.0
+    ],
+    [
+     15.0,
+     20.0,
+     64.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    0.0,
+    18.875
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.008e-06,
+     0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     4.725e-06,
+     0.0
+    ],
+    [
+     -0.0,
+     0.0,
+     1.092e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 57.0
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ }
+}

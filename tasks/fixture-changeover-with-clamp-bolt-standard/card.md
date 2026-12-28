@@ -5,7 +5,7 @@
 | Setting / robot | Industrial tool room, fixture-setup bench; Franka Panda, one arm, fixed base |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
 | DIY | ×4 (13 mm socket `csock`, shim pusher `blade`, thin finger pair `prongs`, setting gauge `gauge`); 5 tool changes, with a change-back; `max_prints = 4` |
-| Hidden property | clamp bolt thread hand; counterbore depth 20–26 mm; slot width 2.9–3.2 mm; pad preload 14–20 N; shoe preload 18–26 N; clamp bolt friction torque 1.6–3.0 N·m |
+| Hidden property | cross-key longitudinal setting (±2 or ±6 mm); clamp bolt thread hand; counterbore depth 20–26 mm; slot width 2.9–3.2 mm; pad preload 14–20 N; shoe preload 18–26 N; clamp bolt friction torque 1.6–3.0 N·m |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -28,6 +28,11 @@ references a part):
 - Clamp bolt thread (`/World/Cell/Mech/Clamp`): a revolute joint with a Coulomb friction torque (1.6–3.0 N·m) and a
   one-sided stop at the seat; the thread hand is hidden; no axial travel.
 
+The shim has central reliefs 4.8 mm wide and 3.5 mm deep. A stamped brass key with a 1.2 mm head and a relieved root rises 1.2 mm from the slot floor.
+The 68 mm slot permits all four longitudinal settings. A ground witness shares the key centre and has two accessible
+faces. Both the key and witness are colliders. The existing joint list is complete. Fracture is a material state
+computed from real contacts at 30 Hz. Overloading the key folds it flush by disabling its raised collider. The dished copper washer crown collapses 0.6 mm onto its backing. Lip scoring leaves a visible mark and latches the rejection. Neither requires a joint.
+
 ## 2. Goal sentence
 "Change over the fixture: loosen the clamp bolt at the bottom of its pocket so the locator's pressure pad is free, push
 the ground shim into the slot of the locator block, tighten the clamp bolt back to its seat so the shim is clamped, and
@@ -42,12 +47,12 @@ turn and opened, and the clamp must be closed with the shim in place. Four print
 The closed stock fingers stop on the clamp boss's rim (the hand cannot enter the 28 mm pocket); a shim pushed into the
 slot stops on the locked pad; the fingers fit neither the 3 mm slot nor the 24 mm counterbore. `controls/stock_only.py`
 (the pocket with closed and straddling fingers and a wrist turn, then the shim and the pin gripped, inserted and pushed
-at 40 and 60 N) fails on every stage (91 s simulated, measured). `controls/wrong_tool.py` runs the reference
-program with a printed 4 mm rod in place of the blade: the rod stops on the locator block and the shim stays proud.
+at 40 and 60 N) cannot achieve the changeover. `controls/wrong_tool.py` runs the reference
+through the shim stage with a 4 mm rod in place of the blade. The rod stops at the slot mouth. The hurried control finishes the changeover using the nominal slot centre and folds the key.
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 4 printed designs per episode (`max_prints = 4`, 60 s each). Reference
-sequence: T00 (failed attempts) → D:csock → D:blade → D:csock → D:prongs → D:gauge: five tool changes, one change-back.
+sequence: T00 (probe and shim placement) → D:csock → D:blade → D:csock → D:prongs → D:gauge: five tool changes, one change-back.
 
 ## 6. Reference solution
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
@@ -57,9 +62,12 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 |---|---|
 | `clamp_opened` | the clamp bolt loosened ≥ 360° (in its own direction) at some time, and the pad lock was released |
 | `shim_seated` | lowest point 0.6 mm above to 1.0 mm below the slot floor, the lower corners inside the slot (to 1 mm), tilt < 3°, either long edge down |
-| `shim_clamped` | at the end the bolt is within 30° of its seat, the pad locked, last locked while the shim was seated |
+| `shim_clamped` | at the end the bolt is within 30° of its seat, the pad locked, last locked on a shim that went from unseated to seated during that opening |
 | `pin_inserted` | top face 12.0 ± 0.3 mm above the counterbore floor, axis within 0.3 mm, tilt < 2°, either end up |
 | `clamp_pocket_undamaged` | push of robot and tool on the clamp boss (without the bolt's washer and the draw bar; mean over 1/30 s) ≤ 150 N as the median over every 0.1 s window |
+| `washer_intact` | median tool/robot push on the dished washer ≤ 95 N |
+| `key_intact` | median shim push on the floor key ≤ 22 N |
+| `lip_intact` | median pin load on the lead-in ≤ 9 N, counting samples with pin tilt > 4° and tool/robot contact ≥ 0.19 N |
 | `released` | no robot/tool contact (≥ 0.19 N, the pin's weight) with the shim, the pin or the clamp bolt, no vacuum hold, in the last row |
 | `still` | shim and pin: speed < 1 cm/s, angular speed < 0.1 rad/s (finite differences of the logged poses) |
 | `hold_1s_final` | the state predicates, released and still in every row of the last ≥ 1 s |
@@ -77,7 +85,7 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 `make_spec`: the fixture from rng(2000 + seed) as in the shim-and-pin task (slot width, pad and shoe preloads hidden;
 part and fixture positions); the counterbore depth 20–26 mm from rng(9200 + seed) (hidden); the clamp from
 rng(32900 + seed): its place, pocket depth 55–65 mm, hex yaw, friction torque 1.6–3.0 N·m and thread hand (hidden).
-Public seed 11 (a left-hand bolt); the maintainers keep one hidden seed.
+The key setting uses rng(61300 + seed). Public seed 11 (a left-hand bolt); the maintainers keep one hidden seed.
 
 ## 10. Assets and licences
 Own geometry (bench, tooling plate, locator, boss, clamp, draw bar, bolt, springs, stands, parts, CNC machine, trolley,

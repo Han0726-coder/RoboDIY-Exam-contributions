@@ -1,0 +1,281 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_deep_socket"
+ },
+ {
+  "t": 7.55833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 8.55833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_deep_socket",
+  "name": "deep_socket",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/deep_socket/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.55833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_deep_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 12.925,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_deep_socket"
+ },
+ {
+  "t": 44.73334,
+  "frame": 0,
+  "kind": "pad_lock_released",
+  "phase": "program",
+  "bolt_deg": 361.2,
+  "pad_s_mm": 1.5,
+  "label": "declared: clamp bolt open >= 1 turn -> the slot's pressure pad is free (spring-loaded)"
+ },
+ {
+  "t": 51.69167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 34.38,
+  "stopped_by": "force",
+  "lag_mm": 0.63,
+  "held": [],
+  "remaining_mm": 10.11
+ },
+ {
+  "t": 54.95834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_deep_socket",
+  "to_tool": "D_fixture_jaws"
+ },
+ {
+  "t": 62.625,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 63.625,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_fixture_jaws",
+  "name": "fixture_jaws",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/fixture_jaws/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 63.625,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_deep_socket",
+  "to_tool": "D_fixture_jaws",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 67.59167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_fixture_jaws"
+ },
+ {
+  "t": 86.675,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 41.49,
+  "stopped_by": "force",
+  "lag_mm": 1.02,
+  "held": [],
+  "remaining_mm": 2.82
+ },
+ {
+  "t": 105.79584,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_fixture_jaws",
+  "to_tool": "D_deep_socket"
+ },
+ {
+  "t": 113.82917,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 114.82917,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_fixture_jaws",
+  "to_tool": "D_deep_socket",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 119.19584,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_deep_socket"
+ },
+ {
+  "t": 147.40001,
+  "frame": 0,
+  "kind": "pad_lock_engaged",
+  "phase": "program",
+  "bolt_deg": 28.5,
+  "pad_s_mm": -0.324,
+  "pad_force_N": 30.02,
+  "label": "declared: clamp bolt back at its seat -> the pad is locked at its current position"
+ },
+ {
+  "t": 153.91251,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_deep_socket",
+  "to_tool": "D_fixture_jaws"
+ },
+ {
+  "t": 161.64584,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 162.64584,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_deep_socket",
+  "to_tool": "D_fixture_jaws",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 166.61251,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_fixture_jaws"
+ },
+ {
+  "t": 187.25418,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_fixture_jaws",
+  "to_tool": "D_dowel_setter"
+ },
+ {
+  "t": 195.15418,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   0.12,
+   -0.6,
+   1.16
+  ]
+ },
+ {
+  "t": 196.15418,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_dowel_setter",
+  "name": "dowel_setter",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/dowel_setter/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 196.15418,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_fixture_jaws",
+  "to_tool": "D_dowel_setter",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 200.35418,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_dowel_setter"
+ },
+ {
+  "t": 208.35418,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 57.98,
+  "stopped_by": "force",
+  "lag_mm": 2.78,
+  "held": [],
+  "remaining_mm": 8.33
+ },
+ {
+  "t": 212.83751,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 20.05,
+  "stopped_by": "force",
+  "lag_mm": 0.67,
+  "held": [
+   "pin"
+  ],
+  "remaining_mm": 2.26
+ }
+]

@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/fixture-changeover-with-clamp-bolt-privileged"
-description = "Open a recessed clamp bolt of hidden thread hand, push a ground shim past the freed spring pad, clamp it, and set a dowel pin to 12 mm proud in a counterbore of hidden depth; the stock fingers fit neither the pocket, the slot nor the counterbore."
+description = "Locate the hidden shim register, open the recessed clamp, seat and clamp the notched shim, and set a dowel 12 mm proud while protecting the thrust washer, key and bore lead-in."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 4                                   # tools the reference solution prints
 tool_changes = 5                          # tool changes in the reference solution
 stages = ["clamp bolt opened", "shim seated", "shim clamped", "pin set to height", "done"]
-hidden_property = ["clamp bolt thread hand (right or left)", "counterbore depth (20-26 mm)", "slot width (2.9-3.2 mm)", "spring forces of the slot pad and the bore shoe", "clamp bolt friction torque (1.6-3.0 N m)"]
+hidden_property = ["longitudinal floor-key setting (located from its witness)", "clamp bolt thread hand (right or left)", "counterbore depth (20-26 mm)", "slot width (2.9-3.2 mm)", "spring forces of the slot pad and the bore shoe", "clamp bolt friction torque (1.6-3.0 N m)"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 900                        # simulated seconds per episode
 max_prints = 4                            # the reference needs a fourth printed tool (platform 0.3)

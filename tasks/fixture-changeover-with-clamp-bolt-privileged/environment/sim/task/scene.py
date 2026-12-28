@@ -34,7 +34,7 @@ GOAL = ("Change over the fixture: loosen the clamp bolt at the bottom of its poc
 LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · slot pad + clamp lock, bore shoe, bolt thread = declared mechanisms"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 4 prints). Hidden: the clamp bolt's thread hand, the counterbore depth, the slot width, spring forces, torques."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 4 prints). Hidden: the clamp bolt's thread hand, the counterbore depth, the slot width, spring forces, torques and shim register."
 BENCH_Z = 0.86
 PLATE_T = 0.030
 PT = BENCH_Z + PLATE_T          # fixture plate top
@@ -77,7 +77,7 @@ def make_spec(seed, variant=None):
         "task": TASK_ID, "seed": int(seed),
         "units": "m", "worktop_z": BENCH_Z, "robot_base": [0.0, 0.0, BENCH_Z + 0.012], "clear_top_z": PT + RIM_ABOVE_PLATE + 0.01,
         "plate": {"center_xy": [0.50, 0.0], "size": [0.40, 0.32, PLATE_T], "top_z": PT},
-        "locator": {"center_xy": blk_c, "size": [0.090, 0.060, 0.040], "top_z": blk_top, "slot_width": w, "slot_length": 0.056,
+        "locator": {"center_xy": blk_c, "size": [0.090, 0.060, 0.040], "top_z": blk_top, "slot_width": w, "slot_length": 0.068,
                     "slot_floor_z": slot_floor, "pad": {"x_len": 0.038, "z0": slot_floor + 0.002, "z1": slot_floor + 0.018, "gap_at_stop": 0.00225,
                                                         "preload_N": float(rng.uniform(14.0, 20.0)), "k_N_per_m": 20000.0, "travel": 0.0025,
                                                         "lock_advance": PAD_LOCK_ADVANCE}},
@@ -118,6 +118,9 @@ def make_spec(seed, variant=None):
                      "thread_hand": "left" if cr.random() < 0.5 else "right",
                      "open_deg": BOLT_OPEN_DEG, "tight_deg": BOLT_TIGHT_DEG,
                      "draw_bar": {"p0": [blk_c[0] + 0.045, blk_c[1]], "p1": [ax_, ay_], "w": 0.018, "h": 0.012}}
+    # The replaceable cross-key and its exposed witness are ground on the same datum.
+    spec["locator"]["key_offset"] = float(np.random.default_rng(61300 + int(seed)).choice([-.006, -.002, .002, .006]))
+    spec["hidden"].append("locator.key_offset")
     spec["derived"] = {"shim_seated_bottom_z": slot_floor, "pin_mouth_z": cbf, "pin_seated_bottom_z": cbf - spec["boss"]["bore_depth"],
                        "pin_target_top_z": cbf + PIN_PROTRUSION}
     return spec
@@ -255,6 +258,16 @@ def build_scene(A, spec, backdrop=True):
     info["fixture"] = add_fixture(A, spec)
     info["clamp"] = add_clamp(A, spec)
     info["parts"] = add_parts(A, spec)
+    lc, ck, bo = spec["locator"], spec["clamp"], spec["boss"]
+    dark = A.mat("Fracture", (.085, .041, .015), .9)
+    for name, xy, offset, z, size in [
+        ("washer", ck["axis_xy"], (.008, 0), ck["pocket_floor_z"] + ck["washer_t_m"] - .0006, (.004, .0008)),
+        ("lip", bo["center_xy"], (0, -.007), bo["cb_floor_z"], (.001, .005)),
+        ("key", lc["center_xy"], (lc["key_offset"], .030), lc["top_z"] + .010, (.004, .0012)),
+    ]:
+        mark = A.box(ROOT + "/Damage/" + name, (xy[0]+offset[0], xy[1]+offset[1], z+.00008),
+                     (*size, .00016), dark, .00002)
+        UsdGeom.Imageable(mark).MakeInvisible()
     return info
 
 
@@ -286,6 +299,13 @@ def add_fixture(A, spec):
     top = lc["top_z"]; fl = lc["slot_floor_z"]; pd = lc["pad"]
     P = ROOT + "/Fixture/Locator"
     A.xform(P, (cx, cy, 0.0))
+    key_x = lc["key_offset"]
+    brass = A.mat("KeyBrass", (.80, .56, .16), .32, .85)
+    A.box(P + "/Witness", (key_x, bys / 2, top + .005), (.004, .008, .010), brass, .0002)
+    A.collider_box(P + "/WitnessCol", (key_x, bys / 2, top + .005), (.004, .008, .010), pm)
+    # Leave 0.8 mm of vertical clearance underneath the moving pad, beyond both contact offsets.
+    A.box(P + "/CrossKey", (key_x, 0, fl + .0006), (.0012, w, .0012), brass, .0001)
+    A.collider_box(P + "/CrossKeyCol", (key_x, 0, fl + .0006), (.0012, w, .0012), pm, .0002)
     def bx_(name, c, sz, vis=True):
         if vis: A.box(P + "/" + name, c, sz, oxide, .0005)
         A.collider_box(P + "/" + name + "Col", c, sz, pm, .0005)
@@ -337,7 +357,7 @@ def add_fixture(A, spec):
     S.cone_ring_colliders(A, PB + "/BoreLowLead", (0, 0), bo["bore_r"], bo["bore_r"] + 0.0006, bo["r"], lt - 0.0006, lt, pm, n=36, visual_mat=oxide)
     S.ring_colliders(A, PB + "/BoreMid", (0, 0), bo["bore_r"], bo["r"], lt, pz + hh + 0.0005, pm, n=36, skip=win, visual_mat=oxide)
     S.ring_colliders(A, PB + "/BoreHigh", (0, 0), bo["bore_r"], bo["r"], pz + hh + 0.0005, bo["cb_floor_z"] - bo["mouth_chamfer"], pm, n=36, visual_mat=oxide)
-    S.cone_ring_colliders(A, PB + "/BoreMouth", (0, 0), bo["bore_r"], bo["bore_r"] + bo["mouth_chamfer"], bo["r"], bo["cb_floor_z"] - bo["mouth_chamfer"], bo["cb_floor_z"], pm, n=36, visual_mat=oxide)
+    S.cone_ring_colliders(A, PB + "/BoreMouth", (0, 0), bo["bore_r"], bo["bore_r"] + bo["mouth_chamfer"], bo["r"], bo["cb_floor_z"] - bo["mouth_chamfer"], bo["cb_floor_z"], pm, n=36, visual_mat=A.mat("LeadInBronze", (.53, .32, .13), .35, .8))
     _polyprism(A, PB + "/BoreFloor", _poly(0.0050, 24), zb - 0.003, zb, oxide, pm)
     _polyprism(A, PB + "/Under", _poly(bo["r"], 40), BENCH_Z, zb - 0.003, oxide, pm)
     rim = []
@@ -419,6 +439,8 @@ def add_clamp(A, spec):
     _polyprism(A, P + "/Boss/Floor", _poly(0.0139, 32), zf - 0.003, zf, A.mat("PocketDark", (.10, .11, .11), .7, .2), pm)
     wr = ck["washer_d_m"] / 2
     _polyprism(A, P + "/Boss/Washer", _poly(wr, 40), zf, zf + ck["washer_t_m"], zinc, pm)
+    # The backing supports the flattened washer after its raised crown yields.
+    _polyprism(A, P + "/Boss/WasherBacking", _poly(wr, 40), zf, zf + ck["washer_t_m"] - .0006, zinc, pm)
     # draw bar between the locator's +x end and the boss (the clamp's wedge rod; static, collider) + a yellow "CLAMP" tag
     db = ck["draw_bar"]; p0 = np.array(db["p0"], float); p1 = np.array(db["p1"], float); dv = p1 - p0; L_ = float(np.linalg.norm(dv))
     u_ = dv / L_; n_ = np.array([-u_[1], u_[0]]) * db["w"] / 2; e_ = p0 + u_ * (L_ - BOSS_R + 0.002)
@@ -481,13 +503,22 @@ def add_parts(A, spec):
         for y in (-Ty / 2 + c, Ty / 2 - c):
             pts.append([x, y, -Hz / 2])
     steel = A.mat("ShimSteel", (.70, .71, .73), .22, 1.)
-    A.hull(PS + "/Body", pts, steel)
-    # its collider is drawn 0.2 mm smaller all round and has a rest offset of 0.2 mm: it is felt where it is drawn. A thin flat blade pressed on its top edge
-    # never enters the hull then; when it did, by some hundredths of a millimetre, the solver threw it off to the side
-    e = 0.0002; t0, t1 = Ty / 2 - e, Ty / 2 - c - 0.4142 * e; q = 0.4142 * e
-    core = [[x, s * y, z] for x in (-Lx / 2 + e, Lx / 2 - e) for s in (-1, 1) for y, z in ((t0, Hz / 2 - e), (t0, -Hz / 2 + c + q), (t1, -Hz / 2 + e))]
-    k = A.hull(PS + "/BodyCol", core, None); S.exact_hull(UsdGeom.Mesh(k)); UsdGeom.Imageable(k).MakeInvisible()
-    A.make_collider(k, A.pmat("shim", sh["mu"], sh["mu"] - .05), .0006); PhysxSchema.PhysxCollisionAPI(k).GetRestOffsetAttr().Set(e)
+    # A through notch at the centre of either long edge clears the floor key.
+    e = .0002
+    pm = A.pmat("shim", sh["mu"], sh["mu"] - .05)
+    for i, (lo, hi) in enumerate([(-Lx / 2, -.0024), (-.0024, .0024), (.0024, Lx / 2)]):
+        if i == 1:
+            H = Hz - .007
+            section = [(y, z) for y in (-Ty/2, Ty/2) for z in (-H/2, H/2)]
+            core = [(y, z) for y in (-Ty/2+e, Ty/2-e) for z in (-H/2+e, H/2-e)]
+        else:
+            section = [(y, z) for x, y, z in pts if x < 0]
+            core = [(sign*y, z) for sign in (-1, 1) for y, z in (
+                (Ty/2-e, Hz/2-e), (Ty/2-e, -Hz/2+c+.4142*e), (Ty/2-c-.4142*e, -Hz/2+e))]
+        A.hull(PS + f"/Body{i}", [[x,y,z] for x in (lo,hi) for y,z in section], steel)
+        k = A.hull(PS + f"/Col{i}", [[x,y,z] for x in (lo+e,hi-e) for y,z in core], None)
+        S.exact_hull(UsdGeom.Mesh(k)); UsdGeom.Imageable(k).MakeInvisible()
+        A.make_collider(k, pm, .0006); PhysxSchema.PhysxCollisionAPI(k).GetRestOffsetAttr().Set(e)
     A.box(PS + "/Etch", (0.010, -Ty / 2 - 0.00005, 0.004), (0.016, 0.0001, 0.004), A.mat("Etch", (.35, .35, .36), .5, .8), .00002)
     pn = spec["pin"]; qx, qy = pn["stand_xy"]
     PP = PARTS["pin"]
@@ -513,6 +544,8 @@ def name_of(p):
     if "/ClampBoss/Boss/Washer" in p: return "clamp_washer"      # the bolt's washer and the draw bar are not the boss: the
     if "/ClampBoss/DrawBar" in p: return "draw_bar"              # force limit holds for the boss alone (clamp_pocket_undamaged)
     if "/Mech/Clamp" in p or "/ClampBoss" in p: return "clamp_boss"
+    if "/Fixture/Locator/CrossKey" in p: return "register_key"
+    if "/Fixture/Boss/BoreMouth" in p: return "bore_lip"
     if "/Fixture/Locator" in p or "/Mech/Pad" in p: return "locator"
     if "/Fixture/Boss" in p or "/Mech/Plunger" in p: return "boss"
     if "/Fixture/ShimStand" in p or "/Fixture/PinStand" in p: return "stand"
@@ -575,6 +608,42 @@ def pad_s(env):
     return float(np.asarray(st["pad"].get_world_pose()[0], float)[1]) - st["pad_y0"]
 
 
+# These are material failures of contacts, not joints or tool-command predicates.
+LOAD_LIMITS = {"washer": 95., "key": 22., "lip": 9.}
+LIP_TILT = 4.
+
+
+def fracture_state(env, st):
+    contacts = {k: env._contact_row(v)["N"] for k, v in env.contact_tick.items()}
+    def tool_load(part):
+        return sum(n for k,n in contacts.items() if part in k.split("|")
+                   and any(body.startswith(("tool:", "robot:")) for body in k.split("|")))
+    tilt = math.degrees(math.acos(min(1., abs(_quat_R(env.part_state("pin")["quat_wxyz"])[2,2]))))
+    loads = {"washer": tool_load("clamp_washer"), "key": contacts.get("register_key|shim", 0.),
+             "lip": contacts.get("bore_lip|pin", 0.)}
+    damaged = st.setdefault("damage", set())
+    history = st.setdefault("load_samples", [])
+    scores = {k: n / LOAD_LIMITS[k] for k,n in loads.items()}
+    scores["lip"] = min(scores["lip"], tilt / LIP_TILT) if tool_load("pin") >= .19 else 0.
+    history.append(scores)
+    del history[:-3]
+    for k in LOAD_LIMITS:
+        if k in damaged or len(history) < 3 or sorted(row[k] for row in history)[1] <= 1:
+            continue
+        damaged.add(k)
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT + "/Damage/" + k)).MakeVisible()
+        if k == "key":
+            path = ROOT + "/Fixture/Locator/CrossKey"
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(path)).MakeInvisible()
+            UsdPhysics.CollisionAPI(env.stage.GetPrimAtPath(path+"Col")).GetCollisionEnabledAttr().Set(False)
+        if k == "washer":
+            crown = env.stage.GetPrimAtPath(ROOT + "/ClampBoss/Boss/Washer")
+            UsdGeom.Imageable(crown).MakeInvisible()
+            UsdPhysics.CollisionAPI(crown).GetCollisionEnabledAttr().Set(False)
+        env.event("material_failure", component=k)
+    return {"damaged": sorted(damaged)}
+
+
 def extra_state(env):
     """30 Hz: clamp bolt angle; declared pad lock: released when the bolt is open >= 360 deg, re-engaged (at the pad's
     current position, keeping its spring force) when the bolt is back within 30 deg of its seat."""
@@ -592,7 +661,7 @@ def extra_state(env):
         st["locked"] = True; st["n_lock"] += 1; st["lock_shim"] = {"seated": ok, **d, "t": round(float(env.world.current_time), 3)}
         env.event("pad_lock_engaged", bolt_deg=round(a, 1), pad_s_mm=round(1000 * s_, 3), pad_force_N=round(f_spring, 2),
                   label="declared: clamp bolt back at its seat -> the pad is locked at its current position")   # (no seated verdict: events reach dry-run reports)
-    return {"bolt_deg": round(a, 2), "bolt_raw_deg": round(st["acc"], 2), "bolt_max_deg": round(st["max"], 2), "pad_locked": bool(st["locked"]),
+    return {**fracture_state(env, st), "bolt_deg": round(a, 2), "bolt_raw_deg": round(st["acc"], 2), "bolt_max_deg": round(st["max"], 2), "pad_locked": bool(st["locked"]),
             "pad_released_once": bool(st["released_once"]), "pad_s_mm": round(1000 * s_, 4), "n_lock": st["n_lock"],
             "lock_shim_seated": (None if st["lock_shim"] is None else bool(st["lock_shim"]["seated"]))}
 

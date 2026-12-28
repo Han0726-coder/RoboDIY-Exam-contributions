@@ -30,6 +30,7 @@ import numpy as np
 
 # every threshold, the same numbers as instruction.md
 TOL = {"shim_floor_mm": 0.6, "shim_below_floor_mm": 1.0, "shim_inside_mm": 1.0, "shim_tilt_deg": 3.0, "pin_height_mm": 0.3, "pin_lateral_mm": 0.3, "pin_tilt_deg": 2.0,
+       "washer_N": 95., "key_N": 22., "lip_N": 9., "loaded_pin_tilt_deg": 4.,
        "clamp_open_deg": 360.0, "clamp_tight_deg": 30.0, "clamp_boss_force_N": 150.0,
        "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.19}   # 0.19 N: the pin's weight
 STAGES = ["clamp bolt opened", "shim seated", "shim clamped", "pin set to height", "done"]
@@ -82,7 +83,7 @@ def touching(row):
     out = []
     for k, v in row.get("contacts", {}).items():
         names = set(k.split("|"))
-        if names & {*PARTS, "clamp_bolt"} and robot_side(names) and v["F"] >= TOL["touch_N"]:
+        if names & {*PARTS, "clamp_bolt"} and robot_side(names) and v["N"] >= TOL["touch_N"]:
             out.append(k)
     return out
 
@@ -97,6 +98,34 @@ def boss_push(row, spec):
             f = v.get("N", v["F"]); s += f
             if f > main: main, where = f, {"t": row["t"], "pair": k, "z": v["z"]}
     return s, where
+
+
+def fracture_preds(trace, events):
+    """Independently replay the three material limits from the unprivileged mechanics record."""
+    recorded = all(isinstance(r.get("damaged"), list) for r in trace)
+    samples = {k: [] for k in ("washer", "key", "lip")}
+    limits = {k: TOL[k + "_N"] for k in samples}
+    lip_utilization = []
+    for r in trace:
+        c = r["contacts"]
+        def tool_load(part):
+            return sum(v["N"] for pair, v in c.items() if part in pair.split("|") and robot_side(pair.split("|")))
+        samples["washer"].append(tool_load("clamp_washer"))
+        samples["key"].append(c.get("register_key|shim", {}).get("N", 0.))
+        # Only loaded contact with a cocked pin can score the lead-in.
+        tilt = tilt_deg(r["parts"]["pin"]["quat_wxyz"])
+        lip_load = c.get("bore_lip|pin", {}).get("N", 0.) if tool_load("pin") >= TOL["touch_N"] else 0.
+        samples["lip"].append(lip_load if tilt > TOL["loaded_pin_tilt_deg"] else 0.)
+        lip_utilization.append(min(tilt / TOL["loaded_pin_tilt_deg"], lip_load / limits["lip"]))
+    out = {}
+    for part, rows in samples.items():
+        peak = max(sorted(window)[1] for window in zip(rows, rows[1:], rows[2:]))
+        failure = next((e["t"] for e in events if e.get("kind") == "material_failure" and e.get("component") == part), None)
+        out[part + "_intact"] = {"ok": recorded and peak <= limits[part] and failure is None and part not in trace[-1].get("damaged", []),
+                                "peak_median_N": round(peak, 3), "limit_N": limits[part], "failure_t": failure, "damage_history_present": recorded}
+    out["lip_intact"]["peak_joint_utilization"] = round(max(sorted(w)[1] for w in
+                                                         zip(lip_utilization, lip_utilization[1:], lip_utilization[2:])), 4)
+    return out
 
 
 def verify(ep_dir):
@@ -118,11 +147,19 @@ def verify(ep_dir):
             ang = max(ang, 2 * math.acos(min(1.0, abs(float(q0 @ q1)))) / dt)
         r1["_fd_lin"], r1["_fd_ang"] = lin, ang
     # was the shim seated when the pad was last locked? (the row in which pad_locked turns true; None before the first time)
-    seated_at_lock = None; was_locked = True
+    seated_at_lock = None
+    was_locked = True
+    open_and_unseated = False
     for r in trace:
         locked = bool(r.get("pad_locked"))
-        if locked and not was_locked: seated_at_lock = seat_state(r, spec)["ok"]
-        was_locked = locked; r["_lock_seated"] = seated_at_lock
+        if not locked and was_locked:
+            open_and_unseated = False
+        if not locked and not open_and_unseated:
+            open_and_unseated = not seat_state(r, spec)["ok"]
+        if locked and not was_locked:
+            seated_at_lock = open_and_unseated and seat_state(r, spec)["ok"]
+        was_locked = locked
+        r["_lock_seated"] = seated_at_lock
     last = trace[-1]
     final = state_preds(last, spec)
     bmax = max(r.get("bolt_deg", 0.0) for r in trace)
@@ -140,6 +177,7 @@ def verify(ep_dir):
         if touching(r) or r.get("_fd_lin", 0) >= TOL["still_lin_mps"] or r.get("_fd_ang", 0) >= TOL["still_ang_rps"] or not all(v["ok"] for v in sp_.values()):
             hold_ok = False; bad = {"t": r["t"], "failed": [k for k, v in sp_.items() if not v["ok"]], "contacts": touching(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
+    final.update(fracture_preds(trace, events))
     fs = [boss_push(r, spec) for r in trace]
     fmax, where = 0.0, None
     for i in range(len(fs) - 2):
@@ -149,14 +187,14 @@ def verify(ep_dir):
     final["clamp_pocket_undamaged"] = {"ok": bool(fmax <= TOL["clamp_boss_force_N"]), "peak_force_N_0p1s_median": round(fmax, 2), "at": where,
                                        "raw_single_sample_max_N": round(max([f for f, _ in fs] or [0.0]), 2)}
     floor_touch = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                          if "floor" in k.split("|") and set(k.split("|")) & set(PARTS) and v["F"] >= TOL["touch_N"]})
+                          if "floor" in k.split("|") and set(k.split("|")) & set(PARTS) and v["N"] >= TOL["touch_N"]})
     zmin = {k: min(r["parts"][k]["pos"][2] for r in trace) for k in PARTS}
     dropped = bool(floor_touch) or any(z < spec["worktop_z"] - 0.05 for z in zmin.values())
     final["no_part_dropped"] = {"ok": bool(not dropped), "floor_contacts": floor_touch, "min_z": {k: round(v, 4) for k, v in zmin.items()}}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())
                                   and all(j.get("declared") and not j.get("enabled") for j in joints), "parts": parts, "joints": joints}
-    order = ["clamp_opened", "shim_seated", "shim_clamped", "pin_inserted", "clamp_pocket_undamaged", "released", "still", "hold_1s_final",
+    order = ["clamp_opened", "shim_seated", "shim_clamped", "pin_inserted", "clamp_pocket_undamaged", "washer_intact", "key_intact", "lip_intact", "released", "still", "hold_1s_final",
              "no_part_dropped", "physics_integrity"]
     preds = {k: final[k] for k in order}
     success = bool(all(v["ok"] for v in preds.values()))
