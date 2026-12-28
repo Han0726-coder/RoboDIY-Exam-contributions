@@ -1,0 +1,169 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_triple_draw",
+  "arm": "right"
+ },
+ {
+  "t": 8.575,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 9.575,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_triple_draw",
+  "name": "triple_draw",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/triple_draw/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.575,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_triple_draw",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.625,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_triple_draw",
+  "arm": "right"
+ },
+ {
+  "t": 31.25833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_triple_draw",
+  "to_tool": "D_triple_draw_v2",
+  "arm": "right"
+ },
+ {
+  "t": 40.10834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 41.10834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_triple_draw_v2",
+  "name": "triple_draw_v2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/triple_draw_v2/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 41.10834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_triple_draw",
+  "to_tool": "D_triple_draw_v2",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 45.15834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_triple_draw_v2",
+  "arm": "right"
+ },
+ {
+  "t": 66.79167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_triple_draw_v2",
+  "to_tool": "D_triple_draw_v3",
+  "arm": "right"
+ },
+ {
+  "t": 75.64167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 76.64167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_triple_draw_v3",
+  "name": "triple_draw_v3",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/triple_draw_v3/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 76.64167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_triple_draw_v2",
+  "to_tool": "D_triple_draw_v3",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 80.69167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_triple_draw_v3",
+  "arm": "right"
+ },
+ {
+  "t": 98.04167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 2.8
+ }
+]

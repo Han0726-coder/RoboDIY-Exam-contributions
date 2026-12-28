@@ -1,0 +1,263 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_triple_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 8.575,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 9.575,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_triple_pusher",
+  "name": "triple_pusher",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/triple_pusher/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.575,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_triple_pusher",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.59167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_triple_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 13.59167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_triple_pusher",
+  "to_tool": "D_triple_pusher_v2",
+  "arm": "right"
+ },
+ {
+  "t": 16.90833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 17.90833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_triple_pusher_v2",
+  "name": "triple_pusher_v2",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/triple_pusher_v2/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 17.90833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_triple_pusher",
+  "to_tool": "D_triple_pusher_v2",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 21.925,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_triple_pusher_v2",
+  "arm": "right"
+ },
+ {
+  "t": 55.04167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_triple_pusher_v2",
+  "to_tool": "D_triple_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 62.74167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 63.74167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_triple_pusher_v2",
+  "to_tool": "D_triple_pusher",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 67.75834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_triple_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 80.60834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_triple_pusher",
+  "to_tool": "T00",
+  "arm": "right"
+ },
+ {
+  "t": 89.29167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 90.29167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_triple_pusher",
+  "to_tool": "T00",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 94.04167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00",
+  "arm": "right"
+ },
+ {
+  "t": 116.67501,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 3.65,
+  "stopped_by": "force",
+  "lag_mm": 0.05,
+  "held": [],
+  "remaining_mm": 23.1
+ },
+ {
+  "t": 119.72501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_triple_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 128.67501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 129.67501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_triple_pusher",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 133.69167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_triple_pusher",
+  "arm": "right"
+ },
+ {
+  "t": 172.69168,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 18.57,
+  "stopped_by": "force",
+  "lag_mm": 0.19,
+  "held": [],
+  "remaining_mm": 4.28
+ },
+ {
+  "t": 174.12501,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 6.8
+ },
+ {
+  "t": 180.97501,
+  "frame": 0,
+  "kind": "line_ends",
+  "phase": "program",
+  "done_of_line": 0.524,
+  "limit": "out of reach"
+ }
+]

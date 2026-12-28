@@ -1,0 +1,222 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_drawbar",
+  "arm": "right"
+ },
+ {
+  "t": 8.575,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 9.575,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_drawbar",
+  "name": "drawbar",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/drawbar/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 9.575,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_drawbar",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.325,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_drawbar",
+  "arm": "right"
+ },
+ {
+  "t": 18.475,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_routing_guide",
+  "arm": "left"
+ },
+ {
+  "t": 26.04167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 27.04167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_routing_guide",
+  "name": "routing_guide",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/routing_guide/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 27.04167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_routing_guide",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 32.09167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_routing_guide",
+  "arm": "left"
+ },
+ {
+  "t": 44.29167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 19.02,
+  "stopped_by": "force",
+  "lag_mm": 0.32,
+  "held": [],
+  "remaining_mm": 1.21
+ },
+ {
+  "t": 44.675,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 7.59,
+  "stopped_by": "force",
+  "lag_mm": 0.72,
+  "held": [],
+  "remaining_mm": 9.22
+ },
+ {
+  "t": 52.75834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_routing_guide",
+  "to_tool": "T00",
+  "arm": "left"
+ },
+ {
+  "t": 62.125,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 63.125,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_routing_guide",
+  "to_tool": "T00",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 66.875,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00",
+  "arm": "left"
+ },
+ {
+  "t": 83.09167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_inclined_guide",
+  "arm": "left"
+ },
+ {
+  "t": 90.94167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 91.94167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_inclined_guide",
+  "name": "inclined_guide",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/inclined_guide/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 91.94167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_inclined_guide",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 96.99167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_inclined_guide",
+  "arm": "left"
+ }
+]

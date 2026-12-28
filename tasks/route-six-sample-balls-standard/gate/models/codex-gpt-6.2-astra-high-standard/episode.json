@@ -1,0 +1,23 @@
+{
+ "reward": 1.0,
+ "success": 1,
+ "stage_progress": 1.0,
+ "privileged": 0,
+ "public_seed": 1,
+ "ended_by_agent": 1,
+ "sim_time_s": 555.3917,
+ "n_actions": 70,
+ "n_looks": 9,
+ "prints": 3,
+ "tool_swaps": 4,
+ "wall_s": 1131.5,
+ "stages_ok": [
+  "three gates drawn",
+  "six released",
+  "six matched",
+  "done"
+ ],
+ "mode": "standard",
+ "seed": "public",
+ "ended_by": "agent"
+}

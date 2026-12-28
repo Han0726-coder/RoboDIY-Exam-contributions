@@ -1,0 +1,90 @@
+{
+ "success": true,
+ "predicates": {
+  "physics_integrity": {
+   "ok": true
+  },
+  "common_release": {
+   "ok": true,
+   "gate_s": {
+    "gate0": 119.93334,
+    "gate1": 119.93334,
+    "gate2": 119.93334
+   },
+   "below_gate_s": {
+    "red": 120.00001,
+    "blue": 120.00001,
+    "amber": 120.00001,
+    "green": 120.00001,
+    "violet": 120.00001,
+    "white": 120.00001
+   },
+   "span_s": 0.0
+  },
+  "single_descent": {
+   "ok": true,
+   "all_clear_s": 120.06667,
+   "clear_before_arrival": true,
+   "duration_s": 0.3999999999999915,
+   "rise_mm": {
+    "red": 5.9604644775390625e-05,
+    "blue": 3.024458885192871,
+    "amber": 0.0,
+    "green": 0.0,
+    "violet": 0.04273653030395508,
+    "white": 0.0
+   }
+  },
+  "color_match": {
+   "ok": true,
+   "arrival_s": {
+    "red": 120.26667,
+    "white": 120.26667,
+    "blue": 120.36667,
+    "amber": 120.36667,
+    "green": 120.36667,
+    "violet": 120.40001
+   },
+   "first_mismatch_s": {}
+  },
+  "released_and_still": {
+   "ok": true,
+   "last_bad_s": null,
+   "peak_mm_s": 0.0,
+   "peak_rad_s": 7.444326617356532e-05,
+   "peak_height_error_mm": 6.198883061546423e-05
+  }
+ },
+ "tolerances": {
+  "release_span_s": 0.2,
+  "batch_s": 1.0,
+  "rise_radii": 1.0,
+  "floor_mm": 1.5,
+  "hold_s": 1.0,
+  "still_mm_s": 5.0,
+  "still_rad_s": 0.1,
+  "frame_gap_s": 0.04
+ },
+ "stages": [
+  {
+   "name": "three gates drawn",
+   "ok": true,
+   "t": 119.93334
+  },
+  {
+   "name": "six released",
+   "ok": true,
+   "t": 120.00001
+  },
+  {
+   "name": "six matched",
+   "ok": true,
+   "t": 120.40001
+  },
+  {
+   "name": "done",
+   "ok": true,
+   "t": 644.60003
+  }
+ ]
+}

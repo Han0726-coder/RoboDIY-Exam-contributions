@@ -1,0 +1,227 @@
+[
+ {
+  "t": 4.90833,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.5
+ },
+ {
+  "t": 17.39167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hook",
+  "arm": "right"
+ },
+ {
+  "t": 25.40833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 26.40833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_hook",
+  "name": "hook",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/hook/render.png",
+  "arm": "right",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 26.40833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_hook",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 30.325,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_hook",
+  "arm": "right"
+ },
+ {
+  "t": 35.10834,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_chute",
+  "arm": "left"
+ },
+ {
+  "t": 41.99167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 42.99167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_chute",
+  "name": "chute",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/chute/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 42.99167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_chute",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 48.04167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_chute",
+  "arm": "left"
+ },
+ {
+  "t": 58.39167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 117.1,
+  "stopped_by": "force",
+  "lag_mm": 0.68,
+  "held": [],
+  "remaining_mm": 61.04
+ },
+ {
+  "t": 59.675,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_chute",
+  "to_tool": "D_chute3",
+  "arm": "left"
+ },
+ {
+  "t": 71.15834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   0.92,
+   1.1
+  ],
+  "arm": "left"
+ },
+ {
+  "t": 72.15834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_chute3",
+  "name": "chute3",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/chute3/render.png",
+  "arm": "left",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 72.15834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_chute",
+  "to_tool": "D_chute3",
+  "arm": "left",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 77.10834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_chute3",
+  "arm": "left"
+ },
+ {
+  "t": 94.89167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "untwisted",
+  "seconds": 1.53
+ },
+ {
+  "t": 103.49167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_hook",
+  "to_tool": "T00",
+  "arm": "right"
+ },
+ {
+  "t": 110.35834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.05,
+   -0.92,
+   1.1
+  ],
+  "arm": "right"
+ },
+ {
+  "t": 111.35834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_hook",
+  "to_tool": "T00",
+  "arm": "right",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 115.10834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "T00",
+  "arm": "right"
+ }
+]
