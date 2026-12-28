@@ -1,0 +1,81 @@
+{
+ "success": true,
+ "predicates": {
+  "guard_unloaded_posts": {
+   "ok": true,
+   "first_violation_s": null,
+   "peak_median_N": 0.0
+  },
+  "guard_seated": {
+   "ok": true,
+   "support_median_N": {
+    "SeatLeft": 0.702,
+    "SeatRight": 0.623
+   },
+   "last_pose_violation_s": null
+  },
+  "physics_integrity": {
+   "ok": true
+  },
+  "coordinated": {
+   "ok": true,
+   "first_violation_s": null
+  },
+  "one_stroke": {
+   "ok": true,
+   "lateral_mm": 0.2025476941024415,
+   "reverse_mm": 0.0016392224409453315,
+   "turn_deg": 0.02989478340062453
+  },
+  "released_on_marks": {
+   "ok": true,
+   "max_error_mm": 1.1486567126214502,
+   "last_violation_s": null
+  }
+ },
+ "stages": [
+  {
+   "name": "stops moving",
+   "ok": true,
+   "t": 34.26667
+  },
+  {
+   "name": "inspection pattern",
+   "ok": true,
+   "t": 37.66667
+  },
+  {
+   "name": "marks reached",
+   "ok": true,
+   "t": 41.06667
+  },
+  {
+   "name": "guard seated",
+   "ok": true,
+   "t": 92.43334
+  },
+  {
+   "name": "done",
+   "ok": true,
+   "t": 103.20001
+  }
+ ],
+ "tolerances": {
+  "mark_mm": 2.5,
+  "sync_mm": 2.5,
+  "line_mm": 3.0,
+  "reverse_mm": 2.0,
+  "turn_deg": 3.0,
+  "hold_s": 1.0,
+  "still_mm_s": 3.0,
+  "still_rad_s": 0.05,
+  "released_N": 0.5,
+  "frame_gap_s": 0.04,
+  "seat_xy_mm": 3.0,
+  "seat_z_mm": 1.5,
+  "seat_deg": 2.0,
+  "support_N": 0.1,
+  "guard_push_N": 0.5,
+  "push_window_frames": 5
+ }
+}

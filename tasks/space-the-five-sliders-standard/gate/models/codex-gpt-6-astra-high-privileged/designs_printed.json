@@ -1,0 +1,102 @@
+{
+ "cam5": {
+  "id": "D:cam5",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 358.064,
+   "mass_kg": 0.3616,
+   "bbox_mm": [
+    [
+     -71.0,
+     -113.0,
+     0.0
+    ],
+    [
+     42.0,
+     96.0,
+     185.0
+    ]
+   ],
+   "com_mm": [
+    -48.145,
+    -7.663,
+    85.238
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     0.002051348,
+     -7.16e-07,
+     0.000121
+    ],
+    [
+     -7.16e-07,
+     0.001285435,
+     -8.5e-06
+    ],
+    [
+     0.000121,
+     -8.5e-06,
+     0.001490109
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 1452.3
+  },
+  "mount": "flange_tool",
+  "material": "PA12"
+ },
+ "guard_grip": {
+  "id": "D:guard_grip",
+  "printable": true,
+  "failed_checks": [],
+  "properties": {
+   "volume_cm3": 16.668,
+   "mass_kg": 0.0168,
+   "bbox_mm": [
+    [
+     -15.0,
+     0.0,
+     0.0
+    ],
+    [
+     15.0,
+     18.0,
+     65.0
+    ]
+   ],
+   "com_mm": [
+    0.0,
+    5.618,
+    27.997
+   ],
+   "inertia_kg_m2_about_com": [
+    [
+     5.919e-06,
+     -0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     6.578e-06,
+     5.59e-07
+    ],
+    [
+     -0.0,
+     5.59e-07,
+     1.198e-06
+    ]
+   ],
+   "material": "PA12",
+   "mu_static": 0.4,
+   "mu_dynamic": 0.35,
+   "est_print_time_min": 86.7,
+   "grip_force_limit_N_per_jaw": 70.0,
+   "reach_below_carriage_mm": 65.0
+  },
+  "mount": "finger_pair",
+  "material": "PA12"
+ }
+}

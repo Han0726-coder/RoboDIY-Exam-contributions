@@ -1,0 +1,117 @@
+[
+ {
+  "t": 3.69167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_calibrator"
+ },
+ {
+  "t": 9.49167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 10.49167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_calibrator",
+  "name": "calibrator",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/calibrator/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 10.49167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_calibrator",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 15.54167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_calibrator"
+ },
+ {
+  "t": 31.15833,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 28.08,
+  "stopped_by": "force",
+  "lag_mm": 0.3,
+  "held": [],
+  "remaining_mm": 13.25
+ },
+ {
+  "t": 50.025,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_calibrator",
+  "to_tool": "D_lip_gripper"
+ },
+ {
+  "t": 59.39167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 60.39167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lip_gripper",
+  "name": "lip_gripper",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/lip_gripper/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 60.39167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_calibrator",
+  "to_tool": "D_lip_gripper",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 63.90834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lip_gripper"
+ },
+ {
+  "t": 64.70834,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 8.27
+ }
+]

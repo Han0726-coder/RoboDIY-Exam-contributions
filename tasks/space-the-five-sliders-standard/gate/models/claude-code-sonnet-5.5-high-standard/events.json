@@ -1,0 +1,175 @@
+[
+ {
+  "t": 9.34167,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "joint-space re-plan",
+  "seconds": 1.4
+ },
+ {
+  "t": 14.425,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_stops_cam"
+ },
+ {
+  "t": 20.09167,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 21.09167,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_stops_cam",
+  "name": "stops_cam",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/stops_cam/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 21.09167,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_stops_cam",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 26.14167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_stops_cam"
+ },
+ {
+  "t": 50.64167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_stops_cam",
+  "to_tool": "D_guard_finger"
+ },
+ {
+  "t": 57.45834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 58.45834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_guard_finger",
+  "name": "guard_finger",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/guard_finger/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 58.45834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_stops_cam",
+  "to_tool": "D_guard_finger",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 61.74167,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_guard_finger"
+ },
+ {
+  "t": 89.025,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.43,
+  "stopped_by": "force",
+  "lag_mm": 0.1,
+  "held": [
+   "guard"
+  ],
+  "remaining_mm": 20.22
+ },
+ {
+  "t": 95.92501,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_guard_finger",
+  "to_tool": "D_nudge_finger"
+ },
+ {
+  "t": 101.72501,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 102.72501,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_nudge_finger",
+  "name": "nudge_finger",
+  "mount": "finger_pair",
+  "material": "PA12",
+  "render": "/data/printed/nudge_finger/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 102.72501,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_guard_finger",
+  "to_tool": "D_nudge_finger",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 107.77501,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_nudge_finger"
+ },
+ {
+  "t": 108.57501,
+  "frame": 0,
+  "kind": "path_replan",
+  "phase": "program",
+  "how": "turned the other way round",
+  "seconds": 4.0
+ }
+]

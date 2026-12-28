@@ -1,0 +1,122 @@
+[
+ {
+  "t": 1.00833,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_stroke_cam"
+ },
+ {
+  "t": 7.40833,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 8.40833,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_stroke_cam",
+  "name": "stroke_cam",
+  "mount": "flange_tool",
+  "material": "PA12",
+  "render": "/data/printed/stroke_cam/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 8.40833,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "T00",
+  "to_tool": "D_stroke_cam",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 13.45833,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_stroke_cam"
+ },
+ {
+  "t": 31.84167,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 13.45,
+  "stopped_by": "force",
+  "lag_mm": 0.32,
+  "held": [],
+  "remaining_mm": 7.93
+ },
+ {
+  "t": 48.29167,
+  "frame": 0,
+  "kind": "service_start",
+  "phase": "tool_service",
+  "from_tool": "D_stroke_cam",
+  "to_tool": "D_lip_fingers"
+ },
+ {
+  "t": 57.05834,
+  "frame": 0,
+  "kind": "service_inside_box",
+  "phase": "tool_service",
+  "station": [
+   -0.02,
+   -0.6,
+   1.18
+  ]
+ },
+ {
+  "t": 58.05834,
+  "frame": 0,
+  "kind": "print_job",
+  "phase": "tool_service",
+  "tool": "D_lip_fingers",
+  "name": "lip_fingers",
+  "mount": "finger_pair",
+  "material": "TPU95A",
+  "render": "/data/printed/lip_fingers/render.png",
+  "charged_s": 60.0,
+  "label": "3D print \u00b7 assumed service (time charged to the episode clock, not simulated)"
+ },
+ {
+  "t": 58.05834,
+  "frame": 0,
+  "kind": "service_swap_assumed",
+  "phase": "tool_service",
+  "from_tool": "D_stroke_cam",
+  "to_tool": "D_lip_fingers",
+  "label": "assumed tool service (black box)"
+ },
+ {
+  "t": 61.60834,
+  "frame": 0,
+  "kind": "service_done",
+  "phase": "tool_service",
+  "tool": "D_lip_fingers"
+ },
+ {
+  "t": 89.475,
+  "frame": 0,
+  "kind": "guarded_stop",
+  "phase": "program",
+  "force_N": 5.16,
+  "stopped_by": "force",
+  "lag_mm": 0.0,
+  "held": [
+   "guard"
+  ],
+  "remaining_mm": 0.39
+ }
+]
