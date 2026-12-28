@@ -7,22 +7,22 @@ Make an infusion ready on a ward's trolley (top z = 0.80, robot base on a riser 
     piece: a hollow spike of 6 mm, a collar, the wings, the clear drip chamber, a head with the air vent), the spike in its sleeve;
   * under the marked bottle's cap disc the rubber stopper with the marked port, 9 mm across, off the middle at a random angle;
   * the roller clamp (static) with its roller in a track 10 mm wide and 25 mm deep under a mouth of 7 mm; the waste bin.
-The tubing is not modelled. Everything a part or a tool can touch is a real PhysX collider; the room around is visual.
+The tube span is omitted; the compressed wall at occlusion sets the limit of roller travel. Everything a part or a tool can touch is a real PhysX collider; the room around is visual.
 
 Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   CapSeal0..2  fixed joints world -> cap disc; the runtime hook switches one off once the pull up from under the disc's edge (contact
-               force of what reaches at least 0.8 mm in under it, mean over 50 ms) exceeds the hidden force; not while the tool bears
+               force of what reaches at least 0.8 mm in under it, capped by net upward load, median over 0.1 s) exceeds the hidden force; not while the tool bears
                down on the crimp with more than half of it (a lip too thick for the slot, jammed in by the solver);
   SleeveFit    fixed joint drip set -> sleeve; switched off once the pull down that goes through it, i.e. what the stand's plate
                holds the set up with beyond its weight and any push on the set or its lever (mean over 50 ms), exceeds the hidden
-               force while the tool touches the sleeve;
+               force while the tool pulls down on the sleeve (net axial force, median over 0.1 s);
   PortGrip_n   the rubber round the spike: made when the spike's tip enters the marked port: a D6 joint world -> drip set, every
                axis free, with velocity-0 drives capped at the hidden force along z (Coulomb friction, as a press fit) and small
                ones across and about it; switched off when the spike is out again;
   VentHinge    the vent's lever on the set's head: a revolute joint, 0 .. 30 deg, with a capped velocity-0 drive as friction;
-  VentLatch    fixed joint drip set -> lever; switched off once the push down on the lever (contact force, mean over 50 ms) exceeds
+  VentLatch    fixed joint drip set -> lever; switched off once the push down on the lever (downward net contact force, median over 0.1 s) exceeds
                the hidden force; then the lever turns, and clicks at 25 deg;
-  RollerSlide  the roller in its track: a prismatic joint with a capped velocity-0 drive as friction (hidden).
+  RollerSlide  the roller in its track: a prismatic joint with a capped velocity-0 drive as friction and a travel stop at tube occlusion (both hidden).
 """
 import math
 from collections import deque
@@ -41,7 +41,7 @@ TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 310000
 FOOTER = "Tool change and 3D print = assumed black-box service (print time charged) · cap seal, sleeve fit, rubber port, vent latch, clamp roller = declared joints (forces hidden)"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: how hard cap, sleeve, stopper, vent and roller resist, how long the spike is."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: resistance, spike length and tube pinch point."
 BENCH_Z = 0.80
 BT = BENCH_Z
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -95,7 +95,7 @@ CLAMP_X, CLAMP_HY, CLAMP_FLOOR, CLAMP_TOP, MOUTH_Z = (-0.038, 0.030), 0.012, 0.0
 TRACK_HY, MOUTH_HY, TRACK_END, ROLLER_R, ROLLER_HL, ROLLER_MASS = 0.0050, 0.0035, 0.026, 0.0040, 0.0045, 0.100
 ROLLER_N = (8.0, 16.0)                        # the roller's friction (hidden)
 BIN = (0.090, 0.090, 0.003, 0.070)            # the bin: outside x, y; floor; height
-LIMITS = {"chamber_N": 6.0, "neck_N": 150.0, "vent_open_deg": 25.0}
+LIMITS = {"chamber_N": 6.0, "neck_N": 150.0, "vent_open_deg": 25.0, "vent_stop_N": 20.0, "sleeve_squeeze_N": 42.0, "axle_N": 42.0}
 
 
 def _rot(yaw_deg, x, y):
@@ -128,12 +128,12 @@ def make_spec(seed, variant=None):
         "port": {"xy": r5([m[0] + PORT_OFF * math.cos(a), m[1] + PORT_OFF * math.sin(a)]), "dir_deg": round(port, 2), "grip_N": round(grip, 3)},
         "stand": {"center_xy": r5([sx, sy]), "yaw_deg": round(syaw, 3), "plate_top_z": round(BT + PLATE_TOP, 5)},
         "set": {"spike_l": round(spike, 5)}, "sleeve": {"pull_N": round(slv, 3)}, "vent": {"push_N": round(vent, 3)},
-        "clamp": {"center_xy": r5([cx, cy]), "yaw_deg": round(cyaw, 3), "roller_x0": round(x0, 5), "travel": round(TRACK_END - ROLLER_R - x0, 5), "friction_N": round(roll, 3)},
+        "clamp": {"center_xy": r5([cx, cy]), "yaw_deg": round(cyaw, 3), "roller_x0": round(x0, 5), "travel": round(TRACK_END - ROLLER_R - x0 - rng.uniform(0.004, 0.020), 5), "friction_N": round(roll, 3)},
         "bin": {"center_xy": r5([nx, ny]), "floor_z": round(BT + BIN[2], 5), "rim_z": round(BT + BIN[3], 5)},
         "limits": dict(LIMITS),
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["cap.pull_N (the pull that frees the cap disc)", "sleeve.pull_N (the pull that frees the sleeve)", "set.spike_l (how long the spike in the sleeve is)",
-                   "port.grip_N (how hard the stopper's rubber resists the spike)", "vent.push_N (the push that turns the vent's lever)", "clamp.friction_N (how hard the roller moves)"],
+                   "port.grip_N (how hard the stopper's rubber resists the spike)", "vent.push_N (the push that turns the vent's lever)", "clamp.friction_N (how hard the roller moves)", "clamp.travel (where the tube occludes)"],
     }
 
 
@@ -342,6 +342,24 @@ def add_clamp(A, spec):
                   ("E", (Bx / 2 - t, Bx / 2, -By / 2 + t, By / 2 - t, Bf, Bh)), ("W", (-Bx / 2, -Bx / 2 + t, -By / 2 + t, By / 2 - t, Bf, Bh))], A.mat("WasteYellow", (.95, .78, .08), .45), A.pmat("bin", .6, .5))
 
 
+# Visual fracture witnesses on the loaded parts, hidden until the material fails.
+FRACTURES = {"vent_hinge": ("vent", [(0.0008, -0.0019, LEVER_HT), (0.0014, 0, LEVER_HT), (0.0008, 0.0019, LEVER_HT)]),
+             "sleeve_wall": ("sleeve", [(0, -SLEEVE_R, -0.008), (0.0008, -SLEEVE_R, -0.016), (0, -SLEEVE_R, -0.025)]),
+             "roller_axle": ("roller", [(-0.002, 0, 0.0036), (0, 0.0008, 0.004), (0.002, 0, 0.0036)])}
+
+
+def add_fractures(A):
+    dark = A.mat("SplitPlastic", (.09, .035, .025), .9)
+    for part, pts in FRACTURES.values():
+        path = PARTS[part] + "/Fracture"
+        A.xform(path, (0, 0, 0), 0)
+        for j, (a, b) in enumerate(zip(pts, pts[1:])):
+            corners = [[x + dx, y + dy, z + dz] for x, y, z in (a, b)
+                       for dx in (-.00025, .00025) for dy in (-.00025, .00025) for dz in (0, .0002)]
+            _hull(A, path + "/Line" + str(j), corners, look=dark)
+        UsdGeom.Imageable(A.stage.GetPrimAtPath(path)).MakeInvisible()
+
+
 def build_scene(A, spec, backdrop=True):
     if backdrop:
         add_backdrop(A, spec)
@@ -352,6 +370,7 @@ def build_scene(A, spec, backdrop=True):
     info = {"station": S.add_station(A, spec, floor_z=0.0, base_color=(.78, .80, .82), stripe=(.95, .55, .10), cabinet=True)}
     for f in (add_bottles, add_stand, add_clamp):
         f(A, spec)
+    add_fractures(A)
     return info
 
 
@@ -398,7 +417,7 @@ def add_lights(A, spec):
 
 # ------------------------------------------------------------------------------------------------------ runtime hooks
 STATIC = (("/Bottles/Marked/", "bottle"), ("/Bottles/Other", "other bottle"), ("/Holder/", "holder"), ("/Stand/", "stand"), ("/Clamp/", "clamp"), ("/Bin/", "bin"), ("/Bench/", "trolley"))
-WINDOW = 12                                   # steps: 50 ms
+WINDOW = 12                                   # retained at 240 Hz for the original 50 ms fit measurements
 
 
 def name_of(p):
@@ -423,7 +442,7 @@ def _tilt(R):
 def _state(env):
     st = getattr(env, "_it", None)
     if st is None:
-        st = env._it = {"latched": {"cap_freed": False, "sleeve_freed": False, "vent_clicked": False}, "force": {}, "pose": (None, None, None), "port": None, "ports": 0, "changes": []}
+        st = env._it = {"latched": {"cap_freed": False, "sleeve_freed": False, "vent_clicked": False}, "force": {}, "windows": {}, "broken": {}, "pose": (None, None, None), "port": None, "ports": 0, "changes": []}
     return st
 
 
@@ -436,10 +455,10 @@ def _push(env, key, newtons):
         dq.append([k, newtons])
 
 
-def _mean(env, key, steps=WINDOW, most=math.inf):
-    """The mean of a force over the last `steps` steps (a step without contact counts as 0, none for more than `most`)."""
+def _mean(env, key, steps=WINDOW):
+    """The mean of a force over the last `steps` steps (a step without contact counts as zero)."""
     k = env.world.current_time_step_index
-    return sum(min(v, most) for i, v in _state(env)["force"].get(key, ()) if i > k - steps) / steps
+    return sum(v for i, v in _state(env)["force"].get(key, ()) if i > k - steps) / steps
 
 
 def _reach(pts):
@@ -455,7 +474,7 @@ def _reach(pts):
 
 
 def on_contact_wants(n0, n1):
-    return "set" in (n0, n1) or (n0 in CAPS3 and _robot(n1)) or (n1 == "vent" and _robot(n0)) or (n0 in ("bottle", "other bottle") and _robot(n1))
+    return "set" in (n0, n1) or (n0 in (*CAPS3, "sleeve") and _robot(n1)) or (n1 == "vent" and _robot(n0)) or (n0 in ("bottle", "other bottle") and _robot(n1))
 
 
 def on_contact(env, n0, n1, points, friction=()):
@@ -466,6 +485,28 @@ def on_contact(env, n0, n1, points, friction=()):
         c = env.part_state(n0)["pos"]; low = [((p[0] - c[0], p[1] - c[1]), abs(i[2])) for p, i in points if p[2] < c[2] + SLOT_H + CAP_T / 2]
         if low and _reach([q for q, _ in low]) < CAP_R - UNDER:                # it reaches in under the edge (loaded there or not)
             _push(env, n0, sum(f for _, f in low) * 240.0)
+        return
+    if n0 == "sleeve" and _robot(n1):
+        # The platform gives both fingers one contact name. Split the tube into
+        # the two jaw-facing halves and sum the transverse vectors on each.
+        st = _state(env)
+        tick = env.world.current_time_step_index
+        if st.get("sleeve_step") != tick:
+            pose = env.part_state("sleeve")
+            st["sleeve_frame"] = (np.array(pose["pos"]), _R(pose["quat_wxyz"])[:, 2],
+                                  _R(env.hand_pose()[1])[:, 1])
+            st["sleeve_step"] = tick
+        origin, axis, jaw = st["sleeve_frame"]
+        for pt, impulse in points:
+            delta = np.asarray(pt) - origin
+            radial = delta - axis * (delta @ axis)
+            side = "left" if radial @ jaw > 0 else "right"
+            load = np.asarray(impulse) - axis * (axis @ impulse)
+            # Raw impulse is on collider zero, whose order varies by shape pair.
+            if load @ radial > 0:
+                load = -load
+            for j in range(3):
+                _push(env, side + str(j), 240.0 * load[j])
         return
     if "set" not in (n0, n1) and n0 in ("bottle", "other bottle"):
         _push(env, "crimp", sum(abs(i[2]) for _, i in points) * 240.0)
@@ -482,13 +523,19 @@ def on_contact(env, n0, n1, points, friction=()):
         _push(env, "hold", sum(abs(i[2]) for _, i in points) * 240.0)
     if _robot(other):
         _push(env, "push", sum(abs(i[2]) for _, i in points) * 240.0)
+    zones = {}
     for p, i in points:
         d = (p[0] - o[0], p[1] - o[1], p[2] - o[2]); x, y, h = (d[0] * R[0, a] + d[1] * R[1, a] + d[2] * R[2, a] for a in range(3)); f = math.sqrt(i[0] ** 2 + i[1] ** 2 + i[2] ** 2) * 240.0
         if _robot(other) and h > WING[2] + 0.0012:
             side = abs(i[0] * up[0] + i[1] * up[1] + i[2] * up[2]) * 240.0 < 0.5 * f
-            _push(env, "recess" if side and WELL_X[0] - 0.0003 < x < WELL_X[1] + 0.0003 and abs(y) < WELL_Y + 0.0003 else "chamber", f)
+            zone = "recess" if side and WELL_X[0] - 0.0003 < x < WELL_X[1] + 0.0003 and abs(y) < WELL_Y + 0.0003 else "chamber"
         elif h < -COLLAR_H - 0.0012 and other not in ("bottle", "sleeve"):
-            _push(env, "spike", f)
+            zone = "spike"
+        else:
+            continue
+        zones.setdefault(zone, np.zeros(3))[:] += i
+    for zone, impulse in zones.items():
+        _push(env, zone, float(np.linalg.norm(impulse)) * 240.0)
 
 
 def _switch_off(env, path, why, **kw):
@@ -519,18 +566,60 @@ def _cap_places(sp):
     return [("cap" if k == b["marked"] else next(others), xy) for k, xy in enumerate(b["xy"])]
 
 
+def _tool_force(env, part):
+    """Signed 1/30 s mean robot contact on a part, in world coordinates."""
+    force = np.zeros(3)
+    for key, contact in env.contact_tick.items():
+        a, b = key.split("|")
+        if a == part and _robot(b):
+            force += np.asarray(contact["net"]) / 8
+        elif b == part and _robot(a):
+            force -= np.asarray(contact["net"]) / 8
+    return force
+
+
+def _median3(env, name, value):
+    window = _state(env)["windows"].setdefault(name, deque([0.0, 0.0], maxlen=3))
+    window.append(float(value))
+    return sorted(window)[1]
+
+
+def _damage(env, part, reading, limit):
+    st = _state(env)
+    median = _median3(env, part, reading)
+    if median > limit and part not in st["broken"]:
+        st["broken"][part] = round(float(env.world.current_time), 4)
+        path = PARTS[FRACTURES[part][0]] + "/Fracture"
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(path)).MakeVisible()
+        # A split sleeve can still be handled. A fractured pivot no longer
+        # guides its part; the surrounding housing now carries it by contact.
+        if part in ("vent_hinge", "roller_axle"):
+            body = "vent" if part == "vent_hinge" else "roller"
+            joint = VENT_J if body == "vent" else ROLLER_J
+            _switch_off(env, joint, "fractured pivot")
+            prim = env.stage.GetPrimAtPath(PARTS[body])
+            UsdPhysics.FilteredPairsAPI(prim).GetFilteredPairsRel().SetTargets([])
+        env.event(part + "_broken", median_N=round(median, 4), label="Permanent damage: " + part)
+
+
 def _mechanisms(env, g):
     """What changes in the declared mechanisms, 30 times a second."""
     st = _state(env); L = st["latched"]; sp = env.spec
     for k in CAPS3:
-        seal = sp["cap"]["pull_N"]; pull = _mean(env, k, most=2 * seal)        # (no single step of the solver frees it)
-        if not L.get(k + "_free") and pull > seal and _mean(env, "crimp") < 0.5 * pull:
+        seal = sp["cap"]["pull_N"]
+        under = _mean(env, k, 8)
+        pull = min(under, max(0.0, _tool_force(env, k)[2]))
+        if (not L.get(k + "_free") and _median3(env, k + "_pull", pull) > seal
+                and pull > seal and _mean(env, "crimp") < 0.5 * pull):
             L[k + "_free"] = True; _switch_off(env, SEAL_J[k], "pulled up harder than the seal holds")
             env.event("cap_freed", part=k, pull_N=round(pull, 2), label="declared: the cap disc's seal let go")
     L["cap_freed"] = bool(L.get("cap_free"))
     pull = _mean(env, "hold") - _mean(env, "push") - _mean(env, "vent") - 9.81 * (SET_MASS + SLEEVE_MASS + VENT_MASS)
-    held = any("sleeve" in k.split("|") and any(map(_robot, k.split("|"))) and v["force_max_N"] > 0.0 for k, v in env.contact_tick.items())     # a push on the set is no pull on the sleeve
-    if not L["sleeve_freed"] and held and pull > sp["sleeve"]["pull_N"]:
+    pull = min(pull, -_tool_force(env, "sleeve")[2])
+    st["sleeve_squeeze_N"] = sum(math.hypot(*(_mean(env, side + str(j), 8) for j in range(3)))
+                                 for side in ("left", "right"))
+    _damage(env, "sleeve_wall", st["sleeve_squeeze_N"], LIMITS["sleeve_squeeze_N"])
+    if _median3(env, "sleeve_pull", pull) > sp["sleeve"]["pull_N"] and pull > sp["sleeve"]["pull_N"] and not L["sleeve_freed"]:
         L["sleeve_freed"] = True; _switch_off(env, SLEEVE_J, "pulled down harder than it fits")
         env.event("sleeve_freed", pull_N=round(pull, 2), label="declared: the sleeve came loose on the spike")
     s = g["set"]; below = sp["bottles"]["top_z"] - float(s["tip"][2])
@@ -543,8 +632,19 @@ def _mechanisms(env, g):
         env.event("spike_in_port", off_mm=round(1000 * s["tip_off"], 2), label="declared: the rubber grips the spike")
     elif st["port"] and below < -0.0005:
         _switch_off(env, st["port"], "the spike is out of the port"); st["port"] = None; env.event("spike_out_of_port")
-    push = _mean(env, "vent")
-    if not L.get("vent_free") and push > sp["vent"]["push_N"]:
+    clamp = sp["clamp"]
+    roller_limit = TRACK_END - ROLLER_R - clamp["roller_x0"] - clamp["travel"]
+    st["to_pinch_mm"] = (g["roller"]["left"] - roller_limit) * 1000
+    direction = _rot(clamp["yaw_deg"], 1.0, 0.0)
+    at_stop = st["to_pinch_mm"] <= 0.25
+    st["axle_N"] = max(0.0, float(_tool_force(env, "roller")[:2] @ direction)) if at_stop else 0.0
+    _damage(env, "roller_axle", st["axle_N"], LIMITS["axle_N"])
+    lever_load = max(0.0, -_tool_force(env, "vent")[2])
+    push = min(_mean(env, "vent"), lever_load)
+    st["vent_stop_N"] = lever_load if g["vent"]["deg"] >= 28.0 else 0.0
+    _damage(env, "vent_hinge", st["vent_stop_N"], LIMITS["vent_stop_N"])
+    if (not L.get("vent_free") and _median3(env, "vent_press", push) > sp["vent"]["push_N"]
+            and push > sp["vent"]["push_N"]):
         L["vent_free"] = True; _switch_off(env, LATCH_J, "pushed harder than the latch holds")
         env.event("vent_unlatched", push_N=round(push, 2), label="declared: the vent's lever let go")
     if not L["vent_clicked"] and g["vent"]["deg"] >= LIMITS["vent_open_deg"]:
@@ -555,15 +655,15 @@ def extra_state(env):
     """30 Hz, for verify.py (mm, deg, N). Latched: cap_freed, sleeve_freed, vent_clicked. chamber_N: all contacts of the robot and its
     tool with the clear chamber and its head (side loads in the vent's recess: only what exceeds the push on the lever); spike_N: contacts
     of the bare spike with anything but the bottle; neck_N: the load on the marked bottle: contacts of the set and the robot with it (the
-    worst step), and the rubber's grip whenever the tool presses on the set in the port; wrist_N: the net force the wrist sensor reads
+    1/30 s net forces), and the rubber's grip whenever the tool presses on the set in the port; wrist_N: the net force the wrist sensor reads
     (the others: means over 1/30 s). The rest is where each part is now."""
     g = geometry(env); _mechanisms(env, g); st = _state(env); mm = lambda v: round(1000 * v, 2)   # noqa: E731
     tick = env.contact_tick
-    neck = sum(v["force_max_N"] for k, v in tick.items() if "bottle" in k.split("|") and any(p == "set" or _robot(p) for p in k.split("|")))
+    neck = sum(float(np.linalg.norm(v["net"])) / 8 for k, v in tick.items() if "bottle" in k.split("|") and any(p == "set" or _robot(p) for p in k.split("|")))
     if st["port"] and _mean(env, "push", 8) > 0.5:
         neck += env.spec["port"]["grip_N"]
     s, c, sl = g["set"], g["cap"], g["sleeve"]
-    return {**{k: st["latched"][k] for k in ("cap_freed", "sleeve_freed", "vent_clicked")}, "in_port": bool(st["port"]),
+    return {"broken": dict(st["broken"]), **{k: round(st[k], 5) for k in ("vent_stop_N", "sleeve_squeeze_N", "axle_N", "to_pinch_mm")}, **{k: st["latched"][k] for k in ("cap_freed", "sleeve_freed", "vent_clicked")}, "in_port": bool(st["port"]),
             "chamber_N": round(_mean(env, "chamber", 8) + max(0.0, _mean(env, "recess", 8) - _mean(env, "vent", 8)), 3), "spike_N": round(_mean(env, "spike", 8), 3), "neck_N": round(neck, 2),
             "wrist_N": round(float(np.linalg.norm(env.wrist_wrench()[0])), 3),
             "cap_pull_N": round(_mean(env, "cap"), 2), "cap_moved_mm": mm(c["moved"]), "cap_bin_dx_mm": mm(c["bin"][0]), "cap_bin_dy_mm": mm(c["bin"][1]), "cap_bin_up_mm": mm(c["bin"][2]),
@@ -575,7 +675,7 @@ def extra_state(env):
 def hud(env):
     try:
         g = geometry(env)
-        return f"Measured: collar {1000 * g['set']['up']:+.1f} mm over the crimp · vent {g['vent']['deg']:.0f} deg · roller {1000 * g['roller']['left']:.0f} mm from the closed end"
+        return f"Measured: collar {1000 * g['set']['up']:+.1f} mm over the crimp · vent {g['vent']['deg']:.0f} deg · roller {1000 * g['roller']['left']:.0f} mm from the red end"
     except Exception:
         return ""
 
@@ -596,7 +696,7 @@ def privileged_observation(env):
         "vent": {"open_deg": round(g["vent"]["deg"], 2), "clicked": L["vent_clicked"], "push_point_xyz": N(o + R @ np.array([HINGE[0] + VENT_ARM, 0.0, HINGE[1] + LEVER_HT])),
                  "recess_top_xyz": N(o + R @ np.array([HINGE[0] + VENT_ARM, 0.0, HEAD_TOP])), "recess_m": [WELL_X[1] - WELL_X[0], 2 * WELL_Y],
                  "note": "the lever lies in the recess of the head; push_point_xyz = its upper side near its end while closed; pushed down it turns 30 deg to its stop and clicks at 25"},
-        "roller": {**pose("roller"), "r_m": ROLLER_R, "left_to_closed_m": round(g["roller"]["left"], 5), "note": "pos = its axis; how hard it moves is not reported"}}
+        "roller": {**pose("roller"), "r_m": ROLLER_R, "left_to_red_end_m": round(g["roller"]["left"], 5), "note": "pos = its axis; feel the tube bottom out before the red end"}}
     b, c, t = sp["bottles"], sp["clamp"], sp["stand"]
     fx = {"bottles": {k: b[k] for k in ("center_xy", "yaw_deg", "xy", "top_z", "marked")} | {"crimp_r_m": CRIMP_R, "body_r_m": BODY_R, "note": "marked = the index in xy of the bottle with the green band; top_z = the upper face of crimp and stopper"},
           "port": {"center_xy": sp["port"]["xy"], "z": b["top_z"], "r_m": PORT_R, "note": "the marked port of the green-banded bottle's stopper, under the cap disc; how hard the rubber grips is not reported"},
@@ -604,7 +704,7 @@ def privileged_observation(env):
           "wing_rails": {"boxes_m": [{"x": N(b[:2]), "y": N(b[2:4]), "z": N(b[4:])} for b in WING_RAILS],
                          "note": "four small fixed rails on the stand's plate, beside the sides of the drip set's wings; each one's box in the stand's frame: origin at the stand's center_xy on the worktop, x and y turned by its yaw_deg"},
           "clamp": {"center_xy": c["center_xy"], "yaw_deg": c["yaw_deg"], "top_z": round(BT + CLAMP_TOP, 5), "track_floor_z": round(BT + CLAMP_FLOOR, 5), "mouth_width_m": 2 * MOUTH_HY, "track_width_m": 2 * TRACK_HY,
-                    "track_x_m": [CLAMP_X[0], TRACK_END], "note": "the track runs along its x; the closed end is at +x"},
+                    "track_x_m": [CLAMP_X[0], TRACK_END], "note": "the track runs along its x; the red end is at +x; the tube occludes before it"},
           "waste_bin": {**sp["bin"], "outside_m": [BIN[0], BIN[1]]},
           "worktop_z": BT, "robot_base_xyz": sp["robot_base"], "tool_station_center_xy": sp["station"]["center_xy"], "tool_station_top_z": sp["station"]["top_z"]}
     return {"objects": objs, "fixtures": fx}

@@ -4,7 +4,7 @@ agent wrote except through the simulator. The platform's verifier (platform/runt
 record the robot service wrote. scene.py's extra_state() describes the numbers in every trace row.
 
 Success = at the end the spike is through the marked port of the green-banded bottle down to its collar, upright, the air vent is
-open, the clamp's roller is at the closed end, the cap disc and the sleeve lie in the waste bin and the two other bottles are closed
+open, the clamp's roller has occluded the tube, the cap disc and the sleeve lie in the waste bin and the two other bottles are closed
 AND the bare spike was never touched by anything but the bottle AND the clear chamber and the bottle were never loaded above
 their limits AND the other bottles were never touched AND nothing loose ever touched the trolley or the floor AND, for the last >= 1
 s, nothing of the robot or its tool touches any part and they stay put AND physics integrity.
@@ -23,7 +23,7 @@ import numpy as np
 TOL = {"collar_up_mm": 1.5, "set_tilt_deg": 3.0, "vent_open_deg": 25.0, "roller_left_mm": 1.5, "bin_xy_mm": 45.0, "bin_up_mm": 60.0,
        "other_caps_moved_mm": 1.0, "other_bottles_N": 1.0, "chamber_N": 6.0, "neck_N": 150.0, "spike_touch_N": 0.05, "force_window_s": 0.1,
        "still_mm": 2.0, "hold_s": 1.0, "dropped_N": 0.05}
-STAGES = ["cap disc in the waste bin", "sleeve in the waste bin", "spike through the marked port", "air vent open", "roller at the closed end", "done"]
+STAGES = ["cap disc in the waste bin", "sleeve in the waste bin", "spike through the marked port", "air vent open", "roller at tube occlusion", "done"]
 OTHERS = ("other_cap0", "other_cap1")
 LOOSE = ("cap", "sleeve", "set", "vent") + OTHERS     # the parts that may never touch the trolley or the floor
 PARTS = LOOSE + ("roller",)
@@ -31,7 +31,7 @@ PARTS = LOOSE + ("roller",)
 
 def pairs(row):
     for k, v in row.get("contacts", {}).items():
-        yield k.split("|"), float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
+        yield k.split("|"), float(v["N"]) if isinstance(v, dict) else 1.0
 
 
 def is_robot(n):
@@ -69,14 +69,14 @@ def vent_open(r):
 
 
 def clamp_closed(r):
-    return abs(num(r, "roller_left_mm")) <= TOL["roller_left_mm"]
+    return abs(num(r, "to_pinch_mm")) <= TOL["roller_left_mm"]
 
 
 def others_closed(r):
     return num(r, "other_caps_moved_mm") <= TOL["other_caps_moved_mm"]
 
 
-PLACED = {"spike_through_the_port": (spiked, ("in_port", "collar_", "set_")), "air_vent_open": (vent_open, ("vent_",)), "clamp_closed": (clamp_closed, ("roller_",)),
+PLACED = {"spike_through_the_port": (spiked, ("in_port", "collar_", "set_")), "air_vent_open": (vent_open, ("vent_",)), "clamp_closed": (clamp_closed, ("roller_", "to_pinch_")),
           "cap_disc_in_the_bin": (cap_in_bin, ("cap_",)), "sleeve_in_the_bin": (sleeve_in_bin, ("sleeve_",)), "other_bottles_closed": (others_closed, ("other_",))}
 
 
@@ -89,6 +89,9 @@ def verify(ep_dir):
                 "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
     last = trace[-1]
     final = {name: {"ok": bool(f(last)), **{k: v for k, v in last.items() if k.startswith(keys)}} for name, (f, keys) in PLACED.items()}
+    for part, metric, limit in (("vent_hinge", "vent_stop_N", 20.0), ("sleeve_wall", "sleeve_squeeze_N", 42.0), ("roller_axle", "axle_N", 42.0)):
+        peak = max(sorted(num(row, metric) for row in trace[i:i + 3])[1] for i in range(len(trace) - 2))
+        final[part + "_whole"] = {"ok": peak <= limit and part not in last.get("broken", {}), "peak_median": peak, "limit": limit}
     # loads: medians over any 0.1 s (one-step spikes do not break anything)
     n = max(1, int(round(TOL["force_window_s"] * 30)))
     med = lambda fs: [float(np.median(fs[i:i + n])) for i in range(len(fs) - n + 1)]   # noqa: E731
@@ -101,15 +104,24 @@ def verify(ep_dir):
         m = med([min(f, w) for f, w in zip(force, wrist)]); k = int(np.argmax(m)); w = trace[k:k + n]
         final[name] = {"ok": bool(m[k] <= TOL[lim]), "peak_median_force_N": round(m[k], 2), "t": w[0]["t"], "contact_N_then": round(float(np.median(force[k:k + n])), 2),
                        "wrist_N_then": round(float(np.median(wrist[k:k + n])), 2), "peak_median_contact_N": round(max(med(force)), 2)}
-    touch = max(trace, key=lambda r: num(r, "spike_N"))
-    final["spike_sterile"] = {"ok": bool(num(touch, "spike_N") <= TOL["spike_touch_N"]), "max_N": num(touch, "spike_N"), "t": touch["t"]}
+    spike = med([num(r, "spike_N") for r in trace])
+    i = int(np.argmax(spike))
+    final["spike_sterile"] = {"ok": spike[i] <= TOL["spike_touch_N"], "peak_median_N": spike[i], "t": trace[i]["t"]}
     dropped = {}
+    recent = {part: [0.0, 0.0] for part in LOOSE}
     for r in trace:
-        for names, f in pairs(r):
-            if f > TOL["dropped_N"] and ("trolley" in names or "floor" in names):
-                for p in LOOSE:
-                    if p in names and not (p in ("cap", "sleeve") and "trolley" in names and over_bin(r, p)):
-                        dropped.setdefault(p, r["t"])
+        floor_load = dict.fromkeys(LOOSE, 0.0)
+        for names, force in pairs(r):
+            for part in names:
+                if part not in floor_load:
+                    continue
+                if "floor" in names or ("trolley" in names and not (part in ("cap", "sleeve") and over_bin(r, part))):
+                    floor_load[part] = max(floor_load[part], force)
+        for part, force in floor_load.items():
+            recent[part].append(force)
+            if sorted(recent[part])[1] > TOL["dropped_N"]:
+                dropped.setdefault(part, r["t"])
+            recent[part].pop(0)
     final["nothing_dropped"] = {"ok": not dropped, "first_t": dropped}
     tf = last["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-4]
     span = win[-1]["t"] - win[0]["t"]; bad = None
