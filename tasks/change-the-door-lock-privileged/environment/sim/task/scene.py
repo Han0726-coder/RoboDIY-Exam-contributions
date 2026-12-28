@@ -1,4 +1,5 @@
 """Flat door leaf, removable security rose and serviceable mortise lock. Dimensions in metres."""
+from collections import deque
 import math
 import numpy as np
 from pxr import Gf, Usd, UsdGeom, UsdPhysics, PhysxSchema
@@ -32,9 +33,21 @@ SCREW_R, HEAD_R, HEAD_H = .038, .005, .005
 SCREW_MASS, SCREW_INERTIA = .05, 5e-6
 SLOT_W, SLOT_D, SLOT_CH = .002, .0025, .0003
 HEX_AF, HEX_HEAD_H, HEX_HEAD_GAP, HEX_DAMPING = .013, .0055, .001, 100.
+NEW_FIT = MECH + "/InsertionFit"
+DECLARED_JOINTS.append(NEW_FIT)
 LENGTH = .060
 POCKET_X = .031
 LOOSE_DEG, TIGHT_DEG = 720., 30.
+# M4 x 0.7 keeper screws and a 1 mm pitch clamp spindle.
+KEEPER_SPREAD = 360.
+SHOE_SNUG = 48.  # degrees of comparator rise from its unloaded reading
+SHOE_YIELD = 100.
+LEAF_YIELD_N = 8.
+STRIKE = ROOT + "/Door/ProofBox"
+DECLARED_JOINTS.append(STRIKE)
+SHOE_STRIP = 36.
+DIAL = ROOT + "/ClampIndicator"
+DECLARED_JOINTS.append(DIAL)
 KEY_IN = {"height": .002, "side": .002, "turn_deg": 15., "tilt_deg": 15.}   # a key put back this near its plug goes in
 FOOTER = "Declared threads, key plugs, cylinder retention and bolt drive; tool changes at the station."
 INTRO_LINE = "Find the free key direction, clamp thread hand and pull-out load by touch."
@@ -53,7 +66,7 @@ def make_spec(seed, variant=None):
             "tray":{"center_xy":[.323+j(.01),-.194+j(.012)], "top_z":.812, "yaw_deg":j(35)},
             "bin":{"center_xy":[.32+j(.01),.225+j(.01)], "inner":[.12,.10], "floor_z":.804, "wall_h":.073},
             "station":{"center_xy":[-.05,-.60], "top_z":1.10, "opening":[.25,.15], "depth":.27},
-            "key_sign":int(rng.choice([-1,1])), "key_torque":.16+j(.04), "pull_N":12.+j(3.),
+            "key_sign":int(rng.choice([-1,1])), "key_torque":.25+j(.10), "pull_N":12.+j(3.),
             "hidden":["key_sign","key_torque","pull_N","pocket.thread_hand","pocket.thread_friction_torque_Nm","screws.friction_torque_Nm"]}
     rim = case["seat_z"]
     ht = rim - (.057 + j(.003))
@@ -61,6 +74,16 @@ def make_spec(seed, variant=None):
                       "pocket_floor_z":ht-.0081,"washer_t_m":.0016,"af_m":HEX_AF,"head_h_m":HEX_HEAD_H,
                       "mass_kg":.05,"mu":.4,"hex_yaw_deg":j(30.),"thread_hand":str(rng.choice(["left","right"])),
                       "thread_friction_torque_Nm":1.45+j(.23)}
+    spec.update(cam_index_deg=spec["key_sign"]*float(rng.uniform(16.,78.)),
+                cam_stop_m=float(rng.uniform(.006,.010)), insert_N=float(rng.uniform(3.,8.)))
+    spec["hidden"] += ["cam_index_deg","cam_stop_m","insert_N"]
+    # The threaded shoe fitted to the spare stands 0.20–0.85 mm proud.
+    spec["shoe_pickup_deg"] = float(rng.uniform(72., 306.))
+    spec["hidden"].append("shoe_pickup_deg")
+    spec.update(shoe_tare_deg=float(rng.uniform(-180.,180.)),
+                shoe_gain=float(rng.uniform(3.,9.)),
+                strike_depth_mm=float(rng.uniform(18.4,20.2)))
+    spec["hidden"] += ["shoe_gain","strike_depth_mm"]
     return spec
 
 def workspace(spec):
@@ -195,6 +218,25 @@ def add_cover(A, spec):
     cj.CreateLocalPos0Attr().Set(Gf.Vec3f(float(cx), float(cy), float(zc))); cj.CreateLocalRot0Attr().Set(Gf.Quatf(float(q.GetReal()), *map(float, q.GetImaginary())))
     cj.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); cj.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
     return {"cover": PC, "clamp": CLAMP}
+
+
+def add_indicator(A, spec):
+    """A mechanical test dial reads clamp shoe compression. Only its shell is solid."""
+    xy = body_to_world(spec, [.085, .010])
+    top = spec["case"]["top_z"]
+    A.xform(DIAL, (*xy, top))
+    cream = A.mat("DialIvory", (.94,.91,.80), .6)
+    black = A.mat("DialBlack", (.025,.025,.025), .45)
+    base = A.prism(DIAL+"/Case", (0,0,.003), .015, .006, cream, 48)
+    A.make_collider(base, A.pmat("dial_case", .4,.35), .0002)
+    for i, angle in enumerate(range(0,360,8)):
+        tick = DIAL+f"/Tick{i}"
+        A.xform(tick, (0,0,.0061), angle)
+        A.box(tick+"/Ink", (.012,0,0), (.003 if i%5==0 else .0015,.00055,.0001), black, .00002)
+    A.xform(DIAL+"/Pointer", (0,0,.0064))
+    A.box(DIAL+"/Pointer/Needle", (.0056,0,0), (.0112,.0012,.0004), black, .0001)
+    A.xform(DIAL+"/Pointer/Tip", (.0112,0,0))
+    A.prism(DIAL+"/Hub", (0,0,.0066), .0014,.0006, black, 16)
 
 
 def add_bin(A, spec):
@@ -439,8 +481,16 @@ def add_door(A,s):
     # boundaries away from the profile, where a long shell can otherwise catch.
     middle=rectangle(-.016,.015,-q,q)
     relief=rectangle(-.014,.014,-.018,.018)
-    for i,(bot,cap,cut) in enumerate(((fz,fz+.025,bore),(fz+.025,fz+.035,relief),(fz+.035,face,bore))):
+    # The upper bore clears the replacement cam disc. The two ends still guide the toe.
+    cam_guide=[(.0062,-.0169),(.0062,-.0118),(.0119,-.0118),(.0119,.0118),
+               (.0088,.0118),(.0059,.0169),(-.0059,.0169),(-.0088,.0118),
+               (-.0119,.0118),(-.0119,-.0118),(-.0062,-.0118),(-.0062,-.0169)]
+    for i,(bot,cap,cut) in enumerate(((fz,fz+.025,bore),(fz+.025,fz+.035,relief),(fz+.035,face,cam_guide))):
         slab(A,P+f"/Guide{i}",middle,[cut],bot,cap,steel,pm)
+    stop_z=fz+.031+s["cam_stop_m"]
+    underside=fz+.0345
+    box(A,P+"/CamStop",(.0117,0,(stop_z+underside)/2),
+        (.0044,.0010,stop_z-underside),steel,pm)
     right=rectangle(.015,q,-q,q)
     slab(A,P+"/WellBase",right,[],fz,pbot,steel,pm)
     slab(A,P+"/Well",right,[pocket],pbot,seat,steel,pm)
@@ -452,8 +502,8 @@ def add_door(A,s):
     slab(A,P+"/EdgeHigh",left,[],ez+.014,seat,steel,pm)
     # A narrow central counterbore accepts a rotating 19 mm shank. The two
     # end clearances pass the long profile, but not the width of a stock finger.
-    stations=[(-.0195,.0073),(-.012,.0073),(-.007,.010),(-.003,.0115),
-              (.003,.0115),(.007,.0105),(.012,.0095),(.018,.0078),(.0195,.0073)]
+    stations=[(-.0195,.0073),(-.012,.0073),(-.007,.0118),(-.003,.0118),
+              (.003,.0118),(.007,.0118),(.012,.0095),(.018,.0078),(.0195,.0073)]
     throat=[(w,y) for y,w in stations]+[(-w,y) for y,w in reversed(stations)]
     slab(A,P+"/Counterbore",middle,[throat],face,seat,steel,pm)
     slab(A,P+"/RoseLip",case,[circle(0,0,RECESS_R,48)],seat,top,oak,pm)
@@ -463,6 +513,8 @@ def add_door(A,s):
     bx,by=body_to_world(s,[-.037,0]); bz=ez+.007
     bp=MECH+"/Edge"
     base=_fixed_base_articulation(A,bp,(bx,by,bz))
+    # A loaded measuring reed must continue to report contact during a hold.
+    PhysxSchema.PhysxArticulationAPI(A.stage.GetPrimAtPath(bp)).CreateSleepThresholdAttr(0.)
     S.rigid(A,PARTS["bolt"],(bx,by,bz),yaw,.085)
     box(A,PARTS["bolt"]+"/Tongue",(0,0,0),(.031,.015,.011),A.mat("BoltBrass",(.62,.40,.14),.25,.78),pm)
     j=UsdPhysics.PrismaticJoint.Define(A.stage,bp+"/Slide")
@@ -470,8 +522,23 @@ def add_door(A,s):
     j.CreateLocalRot0Attr(yaw_quat(yaw)); j.CreateAxisAttr("X")
     j.CreateLowerLimitAttr(-.022); j.CreateUpperLimitAttr(0.)
     drive=UsdPhysics.DriveAPI.Apply(j.GetPrim(),"linear")
-    drive.CreateStiffnessAttr(6000.); drive.CreateDampingAttr(60.)
+    drive.CreateStiffnessAttr(18000.); drive.CreateDampingAttr(60.)
     drive.CreateMaxForceAttr(80.); drive.CreateTargetPositionAttr(0.)
+    # An opaque bench strike carries a replaceable spring feeler. Keep the
+    # entrance and witness fixed as the hidden back of the pocket is adjusted.
+    A.xform(STRIKE, (0,0,bz))
+    left=-.0525
+    for side in (-1,1):
+        box(A,STRIKE+f"/Cheek{side+1}", (left-.014,side*.010,0),(.028,.003,.017),steel,pm)
+    for name,z in (("Roof",.009),("Floor",-.009)):
+        box(A,STRIKE+"/"+name,(left-.014,0,z),(.028,.023,.002),steel,pm)
+    box(A,STRIKE+"/Back",(left-.027,0,0),(.002,.023,.018),steel,pm)
+    box(A,STRIKE+"/Leaf",(left-s["strike_depth_mm"]/1000.-.0005,0,0),(.001,.016,.014),steel,pm)
+    A.xform(STRIKE+"/Flag",(left-.015,0,.0104))
+    A.box(STRIKE+"/Flag/Index",(0,0,0),(.005,.00055,.0006),A.mat("ProofWhite",(.98,.96,.85),.4),.0001)
+    for i,y in enumerate((0.,.0008,.0024,.0064)):
+        A.box(STRIKE+f"/Scale{i}",(left-.019,y,.0102),(.003,.00035,.0003),
+              A.mat("ProofRed",(.85,.035,.02),.4) if i==3 else A.mat("ProofInk",(.01,.01,.02),.4),.00005)
     return P
 
 def add_cylinder(A,s,n):
@@ -504,11 +571,24 @@ def add_cylinder(A,s,n):
     kp=S.rigid(A,plug,(*xy,z+LENGTH),yaw,.024)
     UsdPhysics.MassAPI(kp).CreateDiagonalInertiaAttr(Gf.Vec3f(2e-5,2e-5,2e-5))
     cam=A.mat("CamSteel",(.14,.16,.17),.24,.82)
-    # The old cam sticks out across the narrow profile at rest. Both quarter-turn
-    # stops tuck its lobe inside the long dimension. The spare arrives indexed for insertion.
-    cam_center=(.005,0,-.030) if old else (0,.005,-.030)
-    cam_size=(.014,.0048,.005) if old else (.0048,.014,.005)
-    box(A,plug+"/Cam",cam_center,cam_size,cam,pm)
+    if old:
+        box(A,plug+"/Cam",(.005,0,-.030),(.014,.0048,.005),cam,pm)
+    else:
+        # Four convex sectors form a single notched disc. At home the disc is
+        # below the stop in the existing relief and can turn freely with the bolt.
+        PhysxSchema.PhysxRigidBodyAPI(kp).CreateEnableSpeculativeCCDAttr(True)
+        angles=np.radians(np.linspace(14.-s["cam_index_deg"],346.-s["cam_index_deg"],41))
+        rim=[(.0112*math.cos(a),.0112*math.sin(a)) for a in angles]
+        for i in range(4):
+            _prism_hull(A,plug+f"/Cam{i}",[(0.,0.)]+rim[10*i:10*i+11], -.029,-.027,cam,pm,.0001)
+        # A saturated axial damper represents the final sliding fit.
+        fit=UsdPhysics.Joint.Define(A.stage,NEW_FIT)
+        fit.CreateBody1Rel().SetTargets([P])
+        fit.CreateExcludeFromArticulationAttr(True)
+        drive=UsdPhysics.DriveAPI.Apply(fit.GetPrim(),"transZ")
+        drive.CreateTypeAttr("force"); drive.CreateStiffnessAttr(0.); drive.CreateDampingAttr(1e5)
+        drive.CreateMaxForceAttr(float(s["insert_N"]+(.135+.024+.02)*9.81))
+        drive.CreateTargetVelocityAttr(0.); fit.CreateJointEnabledAttr(False)
     A.prism(plug+"/Face",(0,0,.00018),.0056,.00036,metal,32)
     j=UsdPhysics.RevoluteJoint.Define(A.stage,art+"/Turn")
     j.CreateBody0Rel().SetTargets([P]); j.CreateBody1Rel().SetTargets([plug])
@@ -570,7 +650,7 @@ def build_scene(A,s,backdrop=True):
             A.box(ROOT+f"/Stand/Leg{i}{j}",(x,y,.405),(.050,.06,.81),oak,.003)
         A.box(ROOT+f"/Stand/Rail{i}",(.865,y,.802),(.67,.075,.029),oak,.002)
     add_door(A,s); add_clamp_screw(A,s); add_screws(A,s); add_cover(A,s)
-    add_bin(A,s)
+    add_indicator(A,s); add_bin(A,s)
     xy=s["tray"]["center_xy"]
     box(A,ROOT+"/Tray/Floor",(*xy,.806),(.093,.095,.012),A.mat("TrayTeal",(.12,.38,.39),.48),pm)
     for n in ("old","new"): add_cylinder(A,s,n)
@@ -582,6 +662,10 @@ def add_lights(A,s):
           (.45,0,.88),dome=(HDRI,320.,100.))
 
 def name_of(p):
+    if "/ClampIndicator/" in p: return "door"
+    if "/ProofBox/Leaf" in p: return "strike_leaf"
+    if "/Door/CamStop" in p: return "cam_stop"
+    if "/Mech/new/Plug/Cam" in p: return "new_cam"
     if "/Mech/ClampScrew/Plug" in p: return "clamp_screw"
     if "/Mech/Screw" in p: return "screw"+p.split("/Mech/Screw")[1][0]
     for path,name in [("/Door/","door"),("/Tray/","tray"),("/Bench/","bench"),("/Bin/","bin")]:
@@ -590,6 +674,8 @@ def name_of(p):
 
 def CAMERAS(s):
     return {"overview":MAIN_CAM,"face":((.508,.025,1.09),(.495,.012,.878),38.),
+            "strike":((.445,.030,.987),(.430,.013,.860),30.),
+            "indicator":((.615,.010,1.085),(.580,.022,.905),34.),
             "edge":((.22,.16,.966),(.45,.015,.862),37.),
             "parts":((.56,-.03,1.19),(.321,.015,.83),23.)}
 
@@ -643,14 +729,149 @@ def key_seats(env,n,st):
         pairs.SetTargets([PARTS[n]]); enabled(env,joint,True); st[n+"_slipped"]=False
         env.event("key_back_in_plug",cylinder=n,side_mm=1000*math.hypot(x,y),turn_deg=off,tilt_deg=tilt)
 
+def on_contact_wants(a,b):
+    return any(k in ("old_key","new_key") for k in (a,b)) and any(k.startswith(("robot:","tool:")) for k in (a,b))
+
+def on_contact(env,a,b,points):
+    # The common hook sorts the labels and merges both jaws. Read the original
+    # collider order and link paths to recover signed wrenches for each jaw.
+    from pxr import PhysicsSchemaTools
+    st=_state(env); tick=env.world.current_time_step_index
+    if st.get("wrench_tick")==tick: return
+    st["wrench_tick"]=tick
+    headers,data,anchors=env.sim_if.get_full_contact_report()
+    cache=st.setdefault("body_cache",{})
+    acc=st.setdefault("key_impulses",{})
+    for h in headers:
+        if not h.num_contact_data: continue
+        bodies=[]
+        for cid in (h.collider0,h.collider1):
+            if cid not in cache:
+                path=str(PhysicsSchemaTools.intToSdfPath(cid))
+                label=env.name_of(path)
+                link=path.partition("/Franka/")[2].split("/")[0]
+                cache[cid]=(label,(label,link))
+            bodies.append(cache[cid])
+        (p,link0),(q,link1)=bodies
+        if not on_contact_wants(p,q): continue
+        first=p.endswith("_key")
+        key,link=(p,link1) if first else (q,link0)
+        sign=1. if first else -1.
+        center=np.array(env.part_state(key)["pos"])
+        buf=acc.setdefault((key,link),np.zeros(6))
+        for source,start,count,normal in ((data,h.contact_data_offset,h.num_contact_data,True),
+                                          (anchors,h.friction_anchors_offset,h.num_friction_anchors_data,False)):
+            for i in range(start,min(start+count,len(source))):
+                point=source[i]; impulse=sign*np.array(tuple(point.impulse))
+                if normal: buf[:3]+=impulse
+                buf[3:]+=np.cross(np.array(tuple(point.position))-center,impulse)
+
+def damage(env,st):
+    from robodiy_sim.env import quat_to_mat
+    loads={"old_key":[0.,0.],"new_key":[0.,0.],"cam":[0.]}
+    for (key,link),w in st.pop("key_impulses",{}).items():
+        if st.get(key[:-4]+"_slipped"): continue
+        axis=quat_to_mat(env.part_state(key[:-4])["quat_wxyz"])[:,2]
+        f,m=30*w[:3],30*w[3:]
+        loads[key][0]+=float(np.linalg.norm(f-axis*np.dot(f,axis)))
+        loads[key][1]+=float(np.dot(m,axis))
+    contact=env.contact_tick.get("cam_stop|new_cam")
+    if contact: loads["cam"][0]=max(0.,-contact["net"][2]/8.)
+    for name,limits in (("old_key",(6.,.8)),("new_key",(6.,.8)),("cam",(25.,))):
+        vals=list(map(abs,loads[name]))
+        hist=st.setdefault(name+"_history",deque(maxlen=3)); hist.append(vals)
+        if len(hist)<3 or st.get(name+"_broken"): continue
+        med=list(map(float,np.median(hist,axis=0)))
+        if any(x>limit for x,limit in zip(med,limits)):
+            st[name+"_broken"]=True
+            env.event(name+"_fractured",median=med)
+            if name=="cam":
+                for i in range(4):
+                    prim=env.stage.GetPrimAtPath(MECH+f"/new/Plug/Cam{i}")
+                    UsdPhysics.CollisionAPI(prim).GetCollisionEnabledAttr().Set(False)
+                    UsdGeom.Imageable(prim).MakeInvisible()
+            else:
+                n=name[:-4]; enabled(env,MECH+"/"+n+"/Keyway",False)
+                st[n+"_slipped"]=True
+                UsdPhysics.FilteredPairsAPI(env.stage.GetPrimAtPath(PARTS[name])).GetFilteredPairsRel().ClearTargets(True)
+    return {name:{"loads":list(map(abs,vals)),"intact":not st.get(name+"_broken",False)}
+            for name,vals in loads.items()}
+
+def threaded_parts(env, st, sd, ca, seated, clear):
+    # Both displacements follow actual head travel, including backlash and slip.
+    # A released or stationary tool cannot accumulate screw travel.
+    spread = abs(min(LOOSE_DEG,max(0.,sd[0])) - min(LOOSE_DEG,max(0.,sd[1])))
+    if seated and st.get("old_free") and ca >= LOOSE_DEG:
+        st["shoe_engaged"] = True
+    elif clear:
+        st["shoe_engaged"] = False
+    compression = max(0., env.spec["shoe_pickup_deg"] - ca) if st.get("shoe_engaged") else 0.
+    rise = compression * env.spec["shoe_gain"]
+    report = {}
+    for name, value, limit in (("keeper",spread,KEEPER_SPREAD),("shoe",compression,SHOE_STRIP),("shoe_spring",rise,SHOE_YIELD)):
+        history = st.setdefault(name+"_travel", deque(maxlen=3))
+        history.append(float(value))
+        if len(history)==3 and sorted(history)[1]>limit and not st.get(name+"_broken"):
+            st[name+"_broken"] = True
+            env.event(name+"_fractured", travel_deg=sorted(history)[1])
+        report[name] = {"loads":[float(value)], "intact":not st.get(name+"_broken",False)}
+    # A stripped shoe loses its spring preload; the pointer falls back to zero.
+    if st.get("shoe_spring_broken"):
+        st["shoe_broken"] = True
+        report["shoe"]["intact"] = False
+    pointer = env.spec["shoe_tare_deg"] + (0. if st.get("shoe_broken") else round(rise,2))
+    if pointer != st.get("pointer"):
+        UsdGeom.XformCommonAPI(env.stage.GetPrimAtPath(DIAL+"/Pointer")).SetRotate(Gf.Vec3f(0,0,pointer))
+        st["pointer"] = pointer
+    # The spring shoe loads the spindle as it compresses. Retain the old running
+    # resistance during disassembly and remove the preload when it strips.
+    extra = round(min(rise, SHOE_YIELD)*.0045, 2) if not st.get("shoe_broken") else 0.
+    if extra != st.get("shoe_drag",0.):
+        drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(VMECH+"/Thread"),"angular")
+        drive.GetMaxForceAttr().Set(env.spec["pocket"]["thread_friction_torque_Nm"] + extra)
+        st["shoe_drag"] = extra
+    return rise, report
+
+
+def strike_load(env, st):
+    pair = env.contact_tick.get("bolt|strike_leaf")
+    load = round(math.hypot(*pair["net"])/8.,3) if pair else 0.
+    history = st.setdefault("leaf_history", deque(maxlen=3))
+    history.append(load)
+    filtered = sorted(history)[1] if len(history)==3 else 0.
+    if filtered>LEAF_YIELD_N and not st.get("leaf_broken"):
+        st["leaf_broken"] = True
+        leaf=env.stage.GetPrimAtPath(STRIKE+"/Leaf")
+        UsdPhysics.CollisionAPI(env.stage.GetPrimAtPath(STRIKE+"/LeafCol")).GetCollisionEnabledAttr().Set(False)
+        UsdGeom.Imageable(leaf).MakeInvisible()
+        env.event("strike_leaf_bent",median_N=filtered)
+    # The magnifying lever moves its index 0.8 mm per newton of reed load.
+    reading = LEAF_YIELD_N if st.get("leaf_broken") else min(filtered,LEAF_YIELD_N)
+    displacement = round(.0008*reading,6)
+    if displacement!=st.get("leaf_flag",0.):
+        flag=UsdGeom.XformCommonAPI(env.stage.GetPrimAtPath(STRIKE+"/Flag"))
+        flag.SetTranslate(Gf.Vec3d(-.0675,displacement,.0104))
+        st["leaf_flag"]=displacement
+    # Reflect the bolt reaction at the plug through its 21 mm / quarter-turn drive.
+    drag=round(.021/(math.pi/2)*filtered,3) if st.get("new_held") and not st.get("leaf_broken") else 0.
+    if drag!=st.get("leaf_drag",0.):
+        drive=UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(MECH+"/new/Turn"),"angular")
+        drive.GetMaxForceAttr().Set(env.spec["key_torque"]+drag)
+        st["leaf_drag"]=drag
+    return {"loads":[load],"intact":not st.get("leaf_broken",False)}
+
+
 def extra_state(env):
     st=_state(env); c=env.spec["case"]; sd=screw_angles(env); ca=clamp_angle(env)
     old=key_angle(env,"old"); new=key_angle(env,"new")
-    if st["clamp"] and min(sd)>=LOOSE_DEG:
+    lat,dz,tilt,yaw=seat_measure(env)
+    seated=lat<=.75 and abs(dz)<=.65 and tilt<1.5 and yaw<3.
+    rise, thread_report = threaded_parts(env, st, sd, ca, seated, lat>4. or dz>3.)
+    if st["clamp"] and (min(sd)>=LOOSE_DEG or st.get("keeper_broken")):
         enabled(env,st["clamp_path"],False)
         st["clamp"]=False; st["released_once"]=True
         env.event("rose_released",turns_deg=sd)
-    elif not st["clamp"] and max(sd)<=TIGHT_DEG and cover_seated(env)[0]:
+    elif not st["clamp"] and not st.get("keeper_broken") and max(sd)<=TIGHT_DEG and cover_seated(env)[0]:
         st["n_clamp"]+=1; st["clamp_path"]=CLAMP+str(st["n_clamp"])
         hold_here(env,st["clamp_path"],"cover"); st["clamp"]=True
         env.event("rose_secured",turns_deg=sd)
@@ -660,23 +881,34 @@ def extra_state(env):
         env.event("cylinder_clamp_released",key_deg=old,clamp_deg=ca)
     elif st.get("old_free") and (not aligned or ca<=30.) and math.dist(env.part_state("old")["pos"],[*c["center_xy"],c["face_z"]-LENGTH])<.0005:
         enabled(env,OLD_HOLD,True); st["old_free"]=False
-    lat,dz,tilt,yaw=seat_measure(env)
-    seated=lat<=.75 and abs(dz)<=.65 and tilt<1.5 and yaw<3.
-    if seated and st.get("old_free") and not st.get("new_held") and ca<=30.:
+    fit_active=lat<2. and -.7<=dz<env.spec["cam_stop_m"]*1000.-1.5 and not st.get("new_held")
+    if fit_active!=st.get("fit_active",False):
+        enabled(env,NEW_FIT,fit_active); st["fit_active"]=fit_active
+    if seated and st.get("old_free") and not st.get("new_held") and not st.get("shoe_broken") and rise>=SHOE_SNUG:
         path=NEW_HOLD+str(st.get("new_count",0))
         hold_here(env,path,"new"); st.update(new_held=True,new_path=path,new_count=st.get("new_count",0)+1)
         env.event("replacement_secured",clamp_deg=ca)
-    elif st.get("new_held") and ca>=720.:
+    elif st.get("new_held") and (rise<SHOE_SNUG or st.get("shoe_broken")):
         enabled(env,st["new_path"],False); st["new_held"]=False
     for n in ("old","new"):
-        key_seats(env,n,st)
-    fraction=np.clip(new*env.spec["key_sign"]/90,0.,1.) if st.get("new_held") else 0.
+        if not st.get(n+"_key_broken"): key_seats(env,n,st)
+    brittle=damage(env,st)
+    brittle.update(thread_report)
+    brittle["leaf"]=strike_load(env,st)
+    # A newly installed tailpiece can take up the retracted follower only
+    # within free travel. Clamping a preturned plug cannot preload the reed.
+    throw_fraction=float(np.clip(new*env.spec["key_sign"]/90,0.,1.))
+    if not st.get("new_held"):
+        st["bolt_coupled"]=False
+    elif 21.*throw_fraction<=18.:
+        st["bolt_coupled"]=True
+    fraction=throw_fraction if st.get("bolt_coupled") else 0.
     target=round(-.021*float(fraction),5)
     if st.get("bolt_cmd")!=target:
         drive=UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(MECH+"/Edge/Slide"),"linear")
         drive.GetTargetPositionAttr().Set(target); st["bolt_cmd"]=target
     bp=env.part_state("bolt")["pos"]; local=_rot(-c["yaw_deg"])@(np.array(bp[:2])-c["center_xy"])
-    return {"rose_clamp":st["clamp"],"rose_released":st["released_once"],"screw_deg":sd,
+    return {"fragile":brittle,"rose_clamp":st["clamp"],"rose_released":st["released_once"],"screw_deg":sd,
             "old_free":bool(st.get("old_free")),"new_clamped":bool(st.get("new_held")),
             "old_key_deg":old,"new_key_deg":new,"clamp_deg":ca,"bolt_mm":1000*(-.037-local[0]),
             "new_seat_mm_deg":[lat,dz,tilt,yaw],"new_key_slipped":bool(st.get("new_slipped")),
@@ -701,4 +933,10 @@ def privileged_observation(env):
         "across_flats_m":.013,"pocket_diameter_m":.028},"case":c,"scrap_bin":s["bin"],"parts_tray":s["tray"],
         "bench_top_z":BENCH_Z,"profile_clearance_m":.0004,"bore_floor_z":c["face_z"]-LENGTH,
         "tool_station_center_xy":s["station"]["center_xy"]}
+    # Survey the visible geometry, just like the bolt or screw head. Both
+    # endpoints are stationary until the seated spare actually loads the shoe.
+    xf = UsdGeom.XformCache()
+    fx["indicator"] = {name: list(xf.GetLocalToWorldTransform(env.stage.GetPrimAtPath(path)).ExtractTranslation())
+                       for name,path in (("pivot_xyz",DIAL+"/Pointer"),("tip_xyz",DIAL+"/Pointer/Tip"))}
+    fx["strike_index_xyz"]=list(xf.GetLocalToWorldTransform(env.stage.GetPrimAtPath(STRIKE+"/Flag")).ExtractTranslation())
     return {"objects":objects,"fixtures":fx}

@@ -8,9 +8,9 @@ from pathlib import Path
 STAGES=["rose released","rose removed","cam aligned","clamp backed out","old cylinder discarded",
         "replacement seated","replacement clamped","bolt extended","bolt retracted","rose refitted","screws tight","done"]
 TOL={"loose_deg":720.,"seat_deg":30.,"rose_clear_mm":80.,"cam_deg":84.,"axis_mm":.75,"depth_mm":.65,
-     "shell_tilt_deg":1.5,"shell_yaw_deg":3.,"bolt_out_mm":18.,"key_test_deg":82.,"bolt_in_mm":2.,
+     "shell_tilt_deg":1.5,"shell_yaw_deg":3.,"bolt_out_mm":18.,"key_test_deg":76.,"bolt_in_mm":2.,
      "key_return_deg":6.,"rose_axis_mm":1.,"rose_height_mm":.4,"rose_tilt_deg":1.,"rose_yaw_deg":4.,
-     "bin_mm":1.,"surface_load_N":150.,"median_window_s":.1,"floor_contact_N":.5,"still_mps":.01,"still_rad_s":.10,"hold_s":1.}
+     "bin_mm":1.,"surface_load_N":150.,"median_window_s":.1,"floor_contact_N":.5,"still_mps":.01,"still_rad_s":.10,"hold_s":1.,"key_side_N":6.,"key_torque_Nm":.8,"cam_stop_N":25.,"keeper_spread_deg":360.,"shoe_rise_min_deg":48.,"shoe_rise_max_deg":64.,"shoe_yield_deg":100.,"leaf_proof_N":1.,"leaf_yield_N":8.,"shoe_strip_deg":36.}
 # The shell's outline (m): its narrow toe and cut corners, full from 2 mm above its lower end, chamfered below.
 OUTLINE=[(-.0058,-.0165),(.0058,-.0165),(.0085,-.006),(.0085,.0115),(.0055,.0165),(-.0055,.0165),(-.0085,.0115),(-.0085,-.006)]
 SHELL=[(x,y,z) for x,y in OUTLINE for z in (.002,.060)]+[(.82*x,.91*y,0.) for x,y in OUTLINE]
@@ -45,16 +45,46 @@ def verify(record_dir):
     audit=json.loads((ep/"audit.json").read_text()) if (ep/"audit.json").exists() else {}
     c=spec["case"]; xy=c["center_xy"]; stamp=[]; loads=[deque(maxlen=3) for _ in range(3)]; peak=[0.,0.,0.]; hit=None
     stage_values=[]; hold_from=None; worst_speed=[0.,0.]; r={}; tf=0.; max_throw=0.
+    fragile_limits={"old_key":(TOL["key_side_N"],TOL["key_torque_Nm"]),
+                    "new_key":(TOL["key_side_N"],TOL["key_torque_Nm"]),"cam":(TOL["cam_stop_N"],),
+                    "keeper":(TOL["keeper_spread_deg"],),"shoe":(TOL["shoe_strip_deg"],TOL["shoe_yield_deg"]),"leaf":(TOL["leaf_yield_N"],)}
+    windows={n:deque(maxlen=3) for n in fragile_limits}
+    peaks={n:[0.]*len(limits) for n,limits in fragile_limits.items()}
+    fractured={}
+    shoe_engaged=False
     for line in (ep/"trace.jsonl").open():
         r=json.loads(line); t=tf=r["t"]; p=r["parts"]; sd=r["screw_deg"]; a=r["clamp_deg"]
         e=errors(p["new"],xy,c["face_z"]-.060,c["yaw_deg"],360.)
         seated=fits(e,[TOL[k] for k in ("axis_mm","depth_mm","shell_tilt_deg","shell_yaw_deg")])
+        if seated and r["old_free"] and a>=TOL["loose_deg"]:
+            shoe_engaged=True
+        elif e[0]>4. or e[1]>3.:
+            shoe_engaged=False
+        for n,limits in fragile_limits.items():
+            sample=r["fragile"][n]
+            values=sample["loads"]
+            if n=="keeper":
+                travel=[min(TOL["loose_deg"],max(0.,v)) for v in sd]
+                values=[abs(travel[0]-travel[1])]
+            if n=="shoe":
+                compression=max(0., spec["shoe_pickup_deg"]-a) if shoe_engaged else 0.
+                values=[compression,compression*spec["shoe_gain"]]
+            if n=="leaf":
+                values=[r["contacts"].get("bolt|strike_leaf",{}).get("N",0.)]
+            windows[n].append(values)
+            if len(windows[n])==3:
+                for i,values in enumerate(zip(*windows[n])):
+                    peaks[n][i]=max(peaks[n][i],sorted(values)[1])
+            if not sample["intact"] or any(v>limit for v,limit in zip(peaks[n],limits)):
+                fractured.setdefault(n,t)
         re=errors(p["cover"],xy,c["seat_z"]+.004,c["yaw_deg"],180.)
         rose=fits(re,[TOL[k] for k in ("rose_axis_mm","rose_height_mm","rose_tilt_deg","rose_yaw_deg")])
         inside=in_bin(p["old"],spec["bin"])
-        held=seated and r["new_clamped"] and abs(a)<=TOL["seat_deg"] and not r["new_key_slipped"]
+        held=seated and r["new_clamped"] and TOL["shoe_rise_min_deg"]<=compression*spec["shoe_gain"]<=TOL["shoe_rise_max_deg"] and not r["new_key_slipped"]
         bolt=r["bolt_mm"]; key=abs(r["new_key_deg"])
-        tested=held and key>=TOL["key_test_deg"] and bolt>=TOL["bolt_out_mm"]
+        leaf_contact=sorted(x[0] for x in windows["leaf"])[1] if len(windows["leaf"])==3 else 0.
+        tested=(held and r["new_key_deg"]*spec["key_sign"]>=TOL["key_test_deg"]
+                and bolt>=TOL["bolt_out_mm"] and leaf_contact>=TOL["leaf_proof_N"])
         reset=held and key<=TOL["key_return_deg"] and abs(bolt)<=TOL["bolt_in_mm"]
         tight=r["rose_clamp"] and r["rose_released"] and max(map(abs,sd))<=TOL["seat_deg"]
         if held: max_throw=max(max_throw,bolt)
@@ -67,11 +97,9 @@ def verify(record_dir):
         touch=False; f=0.
         for pair,contact in r["contacts"].items():
             names=pair.split("|"); robot=any(n.startswith(("tool:","robot:")) for n in names)
-            if robot and any(n in PARTS|{"screw0","screw1","clamp_screw"} for n in names): touch=True
-            if robot and any(n in {"door","new_key","old_key"} for n in names): f=max(f,contact["F"])
-            if "floor" in names and any(n in PARTS for n in names) and contact["F"]>TOL["floor_contact_N"] and not hit: hit=[t,pair]
-        # A contact force adds up the sizes at all contact points: a pure twist or a tight fit reads high without a push.
-        # The smaller of it and the net force at the wrist counts. Kept: what counts, the contact force, the wrist force.
+            if robot and any(n in PARTS|{"screw0","screw1","clamp_screw","new_cam"} for n in names): touch=True
+            if robot and any(n in {"door","cam_stop","strike_leaf","new_key","old_key"} for n in names): f=max(f,contact["N"])
+            if "floor" in names and any(n in PARTS|{"new_cam"} for n in names) and contact["N"]>TOL["floor_contact_N"] and not hit: hit=[t,pair]
         wrist=r["wrist_N"] if f>0. else 0.
         for i,v in enumerate((min(f,wrist),f,wrist)):
             loads[i].append(v)
@@ -99,6 +127,11 @@ def verify(record_dir):
                                                "peak_contact_median_N":peak[1],"peak_wrist_median_N":peak[2]},
                        "14 nothing dropped":{"ok":hit is None,"first_floor_contact":hit},
                        "physics_integrity":{"ok":integrity}})
+    for n,title in (("old_key","15 old key intact"),("new_key","16 new key intact"),("cam","17 replacement cam intact"),
+                    ("keeper","18 rose keeper intact"),("shoe","19 replacement clamp shoe intact"),("leaf","20 strike feeler intact")):
+        fields={"cam":("peak_stop_N",),"keeper":("peak_spread_deg",),"shoe":("peak_compression_deg","peak_rise_deg"),"leaf":("peak_contact_N",)}
+        metrics=dict(zip(fields.get(n,("peak_side_N","peak_torque_Nm")),peaks[n]))
+        predicates[title]={"ok":n not in fractured,"first_fracture_s":fractured.get(n),**metrics}
     success=all(p["ok"] for p in predicates.values())
     stages=[{"name":name,"ok":i<len(stamp),"t":stamp[i] if i<len(stamp) else None} for i,name in enumerate(STAGES[:-1])]
     stages.append({"name":"done","ok":success,"t":tf if success else None})

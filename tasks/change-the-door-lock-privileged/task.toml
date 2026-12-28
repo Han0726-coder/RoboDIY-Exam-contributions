@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/change-the-door-lock-privileged"
-description = "Exchange a flush door cylinder behind a screwed steel rose, test the bolt and refit the plate."
+description = "Exchange a flush door cylinder behind a screwed steel rose, balance the keeper screws, set the replacement clamp by its dial and prove the bolt against a spring feeler."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -18,9 +18,9 @@ mode = "privileged"                         # standard (sensors only) | privileg
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
 diy = 5
-tool_changes = 9
+tool_changes = 11
 stages = ["rose released", "rose removed", "cam aligned", "clamp backed out", "old cylinder discarded", "replacement seated", "replacement clamped", "bolt extended", "bolt retracted", "rose refitted", "screws tight", "done"]
-hidden_property = ["key direction and turning torque", "clamp thread hand and torque", "cylinder pull-out force", "rose screw friction"]
+hidden_property = ["key direction and turning torque", "clamp thread hand and torque", "cylinder pull-out force", "rose screw friction", "replacement shoe pickup and comparator gain", "blind strike contact depth", "replacement cam insertion angle, stop height and sliding resistance"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 2100
 max_prints = 5
