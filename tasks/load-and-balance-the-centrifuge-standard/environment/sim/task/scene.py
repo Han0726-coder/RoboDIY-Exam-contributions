@@ -22,6 +22,8 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
                washer in the rotor lid's recess;
   ThreadN      fixed joint rotor -> lid: the thread. Off when the nut has been undone one full turn; the next one is placed at
                the lid's pose and switched on when the lid sits on the rotor and the undone nut is turned at least 15 deg back on;
+  KeeperFlex   D6 rotor -> slotted retaining band: three clip mounts represented by one 2.4 N/mm axial
+               spring. Only the outward ear/ledge resultant above 9 N over 0.1 s unhooks the band;
   Seal         D6 rotor -> lid: a velocity-0 drive along the axis capped at the hidden seal; off once 3 mm up;
   CapHinge     revolute orange tube -> its snap lid, 0 to 60 deg;
   CapHalf      D6 tube -> snap lid that locks only the hinge's turn, 10 deg open; off once a tool has pushed the lid down with
@@ -32,7 +34,7 @@ Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
 import math
 
 import numpy as np
-from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema
+from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema, PhysicsSchemaTools
 
 from robodiy_sim import author as S          # USD authoring helpers, the tool station, materials (S.TEX, S.SKIES, ...)
 
@@ -46,7 +48,7 @@ ROOT = S.ROOT                                 # every task prim lives under /Wor
 SEED_BASE = 310000
 FOOTER = ("Tool change and 3D print = assumed black-box service (print time charged) · wing nut, thread, seal, snap lid, brake and its "
           "button = declared joints (forces and thread hand hidden)")
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: thread hand, nut torque, seal, snap force, the bore's depth, the button's spring."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 5 prints). Hidden: keeper clocking, thread lead and hand, nut torque, seal, snap, bore depth and brake spring."
 BT = 0.80                                     # bench top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((0.74, -0.86, 1.86), (0.41, 0.03, 0.86), 31.0)
@@ -61,6 +63,8 @@ DECLARED_JOINTS = [MECH + "/"]
 TURN_J, NUT_J, THREAD_J, SEAL_J = ROTOR_ART + "/Turn", NUT_ART + "/NutTurn", MECH + "/Thread", MECH + "/Seal"
 HELD_J = MECH + "/NutHeld"
 HINGE_J, HALF_J, SHUT_J, BUTTON, BUTTON_J = (MECH + "/" + n for n in ("CapHinge", "CapHalf", "CapShut", "ButtonBody", "Button"))
+DAMAGE_MARKS = {"sample_wall_buckled": PARTS["orange"] + "/StressCreases",
+                "button_carrier_cracked": BUTTON + "/Split"}
 HDRI = S.SKIES + "/Indoor/surgery_4k.hdr"
 FAST_CONTACTS = True
 IK_SMOOTH = True
@@ -98,6 +102,18 @@ WELL_R = 0.0083
 MAT_R, MAT_T = 0.080, 0.003
 
 
+# Three lead-ins on the captive insert. A loose nut rides on their crests until it drops.
+LEAD_PITCH_DEG, LEAD_WINDOW_DEG, LEAD_DROP = 120.0, 16.0, 0.0018
+STRIP_DEG, WALL_N, BUTTON_DAMAGE_N = 14.0, 24.0, 34.0
+
+
+# Thin wing crowns and a three-ear retaining collar. Angles are in degrees.
+CROWN_H = 0.0048
+CROWN_N, EAR_N = 21.0, 9.0
+EAR_HALF_DEG, SLOT_HALF_DEG, PARK_DEG = 3.0, 9.0, 18.0
+EAR_TOP, EAR_PLAY = 0.0024, 0.0011
+
+
 def make_spec(seed, variant=None):
     """The scene of a seed: every value below comes from np.random.default_rng(SEED_BASE + seed), drawn in this order."""
     rng = np.random.default_rng(SEED_BASE + int(seed))
@@ -124,15 +140,15 @@ def make_spec(seed, variant=None):
         "centrifuge": {"center_xy": r5([cx, cy]), "deck_z": round(BT + DECK_H, 5), "chamber_r": CHAMBER_R},
         "rotor": {"mouth_z": round(BT + MOUTH_H, 5), "seat_z": round(BT + MOUTH_H + SEAT_UP, 5), "target_deg": round(turn, 3), "yellow_bore": side,
                   "proud_m": [round(proud if i == 0 else PROUD, 5) for i in range(8)]},
-        "nut": {"rest_deg": round(rest, 3), "loosen_sign": sign, "friction_torque_Nm": round(torque, 4)},
-        "cover": {"seal_N": round(seal, 3)},
+        "nut": {"rest_deg": round(rest, 3), "loosen_sign": sign, "friction_torque_Nm": round(torque, 4), "lead_deg": round(u(0, LEAD_PITCH_DEG), 3)},
+        "cover": {"seal_N": round(seal, 3), "slot_deg": round(u(28.0, 92.0), 3)},
         "snapcap": {"snap_N": round(snap, 3)},
         "rack": {"center_xy": r5([rx, ry]), "wells_xy": [r5(w) for w in wells], "orange": k, "free_xy": r5(free), "hinge_deg": round(hinge, 3),
                  "base_top_z": round(BT + BASE_T, 5), "plate_top_z": round(BT + PLATE_Z[1], 5)},
         "button": {"hole_xy": r5([cx - HOLE_X, cy + hy]), "depth_m": round(btn_depth, 5), "force_N": round(btn_n, 3)},
         "mat": {"center_xy": r5([mx, my]), "r": MAT_R, "top_z": round(BT + MAT_T, 5)},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
-        "hidden": ["nut.loosen_sign (which way the wing nut undoes)", "nut.friction_torque_Nm (how hard it turns)", "cover.seal_N (how hard the rotor lid's seal holds)",
+        "hidden": ["cover.slot_deg (angular phase of the retaining collar)", "nut.lead_deg (angular position of the lead-ins)", "nut.loosen_sign (which way the wing nut undoes)", "nut.friction_torque_Nm (how hard it turns)", "cover.seal_N (how hard the rotor lid's seal holds)",
                    "snapcap.snap_N (how hard the snap lid must be pressed)", "rotor.proud_m[0] (how deep the cushion lies in the bore opposite the balance)",
                    "button.depth_m, button.force_N (how deep the brake button sits and how hard its spring is)"],
     }
@@ -327,6 +343,9 @@ def add_centrifuge(A, spec):
     b = spec["button"]; top = deck - b["depth_m"]
     bp = S.rigid(A, BUTTON, (hx, hy, top - BTN_H), 0.0, 0.020); UsdPhysics.MassAPI(bp).CreateDiagonalInertiaAttr(Gf.Vec3f(2e-6, 2e-6, 2e-6))
     _hull(A, BUTTON + "/Cap", _cone([(BTN_R, 0.0), (BTN_R, BTN_H)], 16), red, A.pmat("button_pc", .4, .35), .0002)
+    split = DAMAGE_MARKS["button_carrier_cracked"]
+    A.box(split, (0, 0, BTN_H + 0.00004), (0.00038, 0.0033, 0.00008), black, 0.00002)
+    UsdGeom.Imageable(A.stage.GetPrimAtPath(split)).MakeInvisible()
     UsdPhysics.FilteredPairsAPI.Apply(bp).CreateFilteredPairsRel().SetTargets([Sdf.Path(P)])                    # it slides in its own seat
     m = spec["mat"]
     _hull(A, ROOT + "/LidMat/Pad", _cone([(MAT_R, BT), (MAT_R, m["top_z"])], 32, *m["center_xy"]), A.mat("SiliconeMat", (.30, .55, .62), .8), A.pmat("silicone", .8, .7))
@@ -338,6 +357,12 @@ def bore_frame(k, up=0.0):
     a = math.radians(45.0 * k); er, et, ez = np.array([math.cos(a), math.sin(a), 0.0]), np.array([-math.sin(a), math.cos(a), 0.0]), np.array([0.0, 0.0, 1.0])
     ax = (ez - er) * C45
     return MOUTH_R * er + up * ax, np.stack([(er + ez) * C45, et, ax], axis=1)
+
+
+def _sector(A, path, inner, outer, low, high, angle0, angle1, look, material):
+    pts = [[r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z]
+           for a in (angle0, angle1) for r in (inner, outer) for z in (low, high)]
+    return _hull(A, path, pts, look, material, 0.00015)
 
 
 def add_rotor(A, spec):
@@ -362,6 +387,28 @@ def add_rotor(A, spec):
         _hull(A, B + "Cushion", _cone([(BORE_R + 0.001, -depth - 0.003), (BORE_R + 0.001, -depth)], 16), rub, pr, .0003, fr)
     up = SEAT_UP
     _ring(A, R + "/Rim", [(FACE_R[1], RIM_R, up - 0.006), (FACE_R[1], RIM_R, up)], 24, rim, pm)
+    # Three windows in a raised return flange. Ears can rotate below the flange.
+    collar = MECH + "/KeeperBand"
+    band = S.rigid(A, collar, tuple(at), 0.0, 0.045)
+    UsdGeom.XformCommonAPI(band).SetRotate(Gf.Vec3f(0, 0, r["target_deg"]))
+    mass = UsdPhysics.MassAPI(band)
+    mass.CreateDiagonalInertiaAttr(Gf.Vec3f(0.00011, 0.00011, 0.00022))
+    phase = spec["cover"]["slot_deg"] - r["target_deg"]
+    lip_z = up + EAR_TOP + EAR_PLAY
+    clip = A.mat("KeeperSpringSteel", (.46, .32, .20), .38, .8)
+    for slot in range(3):
+        a = phase + 120 * slot + SLOT_HALF_DEG
+        step = (120 - 2 * SLOT_HALF_DEG) / 8
+        for k in range(8):
+            start = a + step*k
+            _sector(A, collar + f"/KeeperLip{slot}_{k}", 0.068, 0.074, lip_z, lip_z + 0.002,
+                    start, start + step, rim, pm)
+        _sector(A, R + f"/KeeperFoot{slot}", 0.072, 0.074, up - 0.005, lip_z,
+                a+40, a+50, rim, pm)
+        # Visible leaves at the three anchor tabs. KeeperFlex represents their common axial compliance.
+        for piece in range(3):
+            _sector(A, R + f"/ClipLeaf{slot}_{piece}", .073, .076, lip_z-.00035, lip_z,
+                    a+26+5*piece, a+31+5*piece, clip, None)
     _hull(A, R + "/HubFloor", _cone([(0.0245, -0.024), (0.0245, -0.0175)], 24), alu, pm)
     _hull(A, R + "/HubPost", _cone([(0.010, -0.0175), (0.010, 0.0005)], 24), rim, pm)
     _hull(A, R + "/Stud", _cone([(STUD_R, 0.0), (STUD_R, STUD_UP - 0.005), (0.0015, STUD_UP)], 20), steel, pm)
@@ -376,6 +423,9 @@ def add_cover(A, spec):
     look = A.mat("CoverBlue", (.16, .36, .62), .35, .3); dark = A.mat("RecessDark", (.10, .16, .26), .5, .2); zinc = A.mat("NutZinc", (.80, .78, .70), .3, .9)
     pm = A.pmat("cover_alu", .35, .3); rf = COVER_T - REC_D
     _ring(A, C + "/Plate", [(REC_R, COVER_R, 0.0), (REC_R, COVER_R, COVER_T)], 24, look, pm)
+    for ear in range(3):
+        _sector(A, C + f"/KeeperEar{ear}", 0.064, 0.071, 0.0, EAR_TOP,
+                ear*120 - EAR_HALF_DEG, ear*120 + EAR_HALF_DEG, look, pm)
     _ring(A, C + "/Cup", [(REC_R, REC_RO, rf - REC_FLOOR), (REC_R, REC_RO, 0.0005)], 16, dark, pm)
     _ring(A, C + "/Floor", [(COVER_HOLE, REC_RO, rf - REC_FLOOR), (COVER_HOLE, REC_RO, rf)], 16, dark, pm)
     for k in range(3):                                                # tightening arrows' dots (visual)
@@ -385,7 +435,14 @@ def add_cover(A, spec):
     N = _part(A, "wingnut", (cx, cy, z0 + NUT_UP), (0, 0, n["rest_deg"]), NUT_MASS, (0, 0, 0.007), (3e-6, 3e-6, 3e-6))
     pn = A.pmat("nut_zinc", .15, .15, "min"); hl, ht, za, zb = WING    # oily zinc: friction does not turn it
     _hull(A, N + "/Hub", _cone([(HUB_R, 0.0), (HUB_R, HUB_H)], 24), zinc, pn)
-    _hull(A, N + "/Wings", [[x, y, z] for x in (-hl, hl) for y in (-ht, ht) for z in (za, zb)], zinc, pn)
+    _hull(A, N + "/Wings", [[x, y, z] for x in (-hl, hl) for y in (-ht, ht) for z in (za, zb-CROWN_H)], zinc, pn)
+    for name, sign in (("Plus", 1), ("Minus", -1)):
+        _hull(A, N + "/Crown" + name, [[sign*x, y, z] for x in (HUB_R*0.9, hl)
+              for y in (-0.0007, 0.0007) for z in (zb-CROWN_H, zb)], zinc, pn, 0.00015)
+        folded = [[sign*x, y + sign*0.0028*(z-zb+CROWN_H)/CROWN_H, z]
+                  for x in (HUB_R*0.9, hl) for y in (-0.0007, 0.0007) for z in (zb-CROWN_H, zb-0.0007)]
+        mark = _hull(A, N + "/FoldedCrown" + name, folded, zinc)
+        UsdGeom.Imageable(mark).MakeInvisible()
     UsdPhysics.FilteredPairsAPI.Apply(A.stage.GetPrimAtPath(N)).CreateFilteredPairsRel().SetTargets([Sdf.Path(PARTS["rotor"])])   # the stud is in its thread
     jt = _friction_hinge(A, NUT_J, W, N, (0, 0, 0), n["rest_deg"], 1.0, n["friction_torque_Nm"])      # all of it from 1 deg/s on
     lo, hi = (-0.5, LIMIT_DEG) if n["loosen_sign"] > 0 else (-LIMIT_DEG, 0.5)
@@ -429,6 +486,15 @@ def add_tubes(A, spec):
     T = _part(A, "orange", (x, y, z), (0, 0, h), TUBE_MASS, (0, 0, 0.026), J, 1.0)
     for n, pts in tube_body():
         _hull(A, T + "/" + n, pts, pp, pm)
+    creases = DAMAGE_MARKS["sample_wall_buckled"]
+    A.xform(creases)
+    chalk = A.mat("StressedPP", (.99, .99, .98), .85)
+    for k in range(4):
+        face = creases + f"/Face{k}"
+        A.xform(face, rz=90*k)
+        A.box(face + "/Crease", (BODY_R + 0.00012, 0, NECK_L - 0.005),
+              (0.00025, 0.0010, 0.008), chalk, 0.0001)
+    UsdGeom.Imageable(A.stage.GetPrimAtPath(creases)).MakeInvisible()
     _tube_looks(A, T); a = math.radians(HALF_DEG); d = CAP_R * (1 - math.cos(a))
     L = _part(A, "snapcap", (x + d * math.cos(math.radians(h)), y + d * math.sin(math.radians(h)), z + NECK_L + RIM_T + CAP_R * math.sin(a)), (0, HALF_DEG, h), CAP_MASS, (0, 0, CAP_T / 2), (1e-6, 1e-6, 1e-6))
     _hull(A, L + "/Disc", _cone([(CAP_R, 0.0), (CAP_R, CAP_T)], 24), looks["orange"], pm); _cap_ridge(A, L + "/Strap", 0.0005, looks["orange"])
@@ -496,6 +562,11 @@ def post_build(H, spec):
         _joint(st, f"{THREAD_J}{i}", "cover", "rotor", seat, back, kind=UsdPhysics.FixedJoint, collide=True, on=i == 0)
     _joint(st, HELD_J, NUT_ART + "/Washer", "cover", (0.0, 0.0, NUT_UP), kind=UsdPhysics.FixedJoint)
     k = _joint(st, SEAL_J, "cover", "rotor", seat, back, collide=True)                  # its turns stay free: the rim keeps it level
+    flex = _joint(st, MECH + "/KeeperFlex", MECH + "/KeeperBand", "rotor",
+                  locked_r=("transX", "transY", "rotX", "rotY", "rotZ"), limits=(("transZ", 0.0, 0.012),))
+    spring = UsdPhysics.DriveAPI.Apply(flex.GetPrim(), "transZ")
+    spring.CreateTypeAttr("force"); spring.CreateStiffnessAttr(2400.0); spring.CreateDampingAttr(2.0)
+    spring.CreateTargetPositionAttr(0.0)
     dr = UsdPhysics.DriveAPI.Apply(k.GetPrim(), "transZ")
     dr.CreateTypeAttr("force"); dr.CreateStiffnessAttr(0.0); dr.CreateDampingAttr(1.0e4); dr.CreateTargetVelocityAttr(0.0); dr.CreateMaxForceAttr(float(spec["cover"]["seal_N"]))
     hinge = (CAP_R, 0.0, NECK_L + RIM_T); own = (CAP_R, 0.0, 0.0)
@@ -517,7 +588,7 @@ def add_lights(A, spec):
 
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
-STATIC = (("/Housing/", "housing"), ("/ButtonBody", "button"), ("/RackTubes/", "rack neighbour"), ("/Rack/", "rack"), ("/LidMat/", "mat"), ("/Bench/", "bench"))
+STATIC = (("/KeeperBand", "rotor collar"), ("/Housing/", "housing"), ("/ButtonBody", "button"), ("/RackTubes/", "rack neighbour"), ("/Rack/", "rack"), ("/LidMat/", "mat"), ("/Bench/", "bench"))
 
 
 def name_of(p):
@@ -529,6 +600,16 @@ def _R(q):
     return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
                      [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
                      [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
+
+
+def _collar_rise(env, rotor):
+    band = getattr(env, "_keeper_band", None)
+    if band is None:
+        from isaacsim.core.prims import SingleRigidPrim
+        band = SingleRigidPrim(prim_path=MECH + "/KeeperBand", name="keeper_band")
+        band.initialize()
+        env._keeper_band = band
+    return float((np.asarray(band.get_world_pose()[0]) - rotor["pos"]) @ rotor["R"][:, 2])
 
 
 def _pose(env, k):
@@ -546,7 +627,8 @@ def _yaw(R):
 def _state(env):
     if getattr(env, "_cf", None) is None:
         env._cf = {"nut": 0.0, "nut_prev": None, "thread": 0, "used": 0, "high": None, "sealed": True, "shut": False, "half": True, "brake": True, "in_since": None,
-                   "M": 0.0, "step": -1.0, "run": 0, "peak": 0.0, "changes": []}
+                   "replaced": False, "lead": "home", "lead_high": None, "lead_prev": None, "crest_twist": 0.0, "seal_motion": None, "faults": {}, "history": {},
+                   "impulses": {}, "load_step": None, "collider_names": {}, "M": 0.0, "step": -1.0, "run": 0, "peak": 0.0, "changes": []}
     return env._cf
 
 
@@ -555,14 +637,85 @@ def _switch(env, path, on, why):
     _state(env)["changes"].append({"joint": path, "enabled": bool(on), "why": why, "t": round(float(env.world.current_time), 4)})
 
 
+LOAD_PARTS = {"orange", "snapcap", "rack neighbour", "button", "wingnut"}
+
+
+def _collider(env, st, handle):
+    cache = st["collider_names"]
+    if handle not in cache:
+        path = str(PhysicsSchemaTools.intToSdfPath(handle))
+        name = env.name_of(path)
+        # The platform normally combines the two carriages under one tool ID.
+        body = name
+        for jaw in ("panda_leftfinger", "panda_rightfinger"):
+            if "/" + jaw + "/" in path:
+                body = jaw
+                break
+        if name == "rack neighbour":
+            body = path.split("/RackTubes/")[1].split("/")[0]
+        if "/KeeperLip" in path:
+            body = "keeper lip"
+        if "/KeeperEar" in path:
+            body = "keeper ear"
+        if "/Crown" in path and name == "wingnut":
+            body = path.rsplit("/", 1)[1]
+        cache[handle] = name, body
+    return cache[handle]
+
+
+def _collect_loads(env, st):
+    """One signed vector integral per physical contact pair over the eight steps of the trace row."""
+    step = env.world.current_time_step_index
+    if st["load_step"] == step:
+        return
+    st["load_step"] = step
+    headers, data = env.sim_if.get_contact_report()
+    orange_pose = None
+    for header in headers:
+        if not header.num_contact_data:
+            continue
+        first, second = (_collider(env, st, h) for h in (header.collider0, header.collider1))
+        robot, part, sign = (first, second, 1) if first[0].startswith(("tool:", "robot:")) else (second, first, -1)
+        if {first[1], second[1]} == {"keeper lip", "keeper ear"}:
+            # Sum the signed normal impulses on the cover. The flange above the ears
+            # exerts a downward reaction only when the lid pulls upwards against it.
+            key = ("keeper", "rotor", "cover")
+            sign = 1 if first[1] == "keeper ear" else -1
+            total = st["impulses"].setdefault(key, np.zeros(3))
+            for i in range(header.contact_data_offset, header.contact_data_offset + header.num_contact_data):
+                total += sign * np.asarray(data[i].impulse, float)
+            continue
+        if part[0] == "wingnut" and not part[1].startswith("Crown"):
+            continue
+        if not robot[0].startswith(("tool:", "robot:")) or part[0] not in ("orange", "rack neighbour", "button", "wingnut"):
+            continue
+        key = (part[0], part[1], robot[1])
+        total = st["impulses"].setdefault(key, np.zeros(3))
+        if part[0] == "orange" and orange_pose is None:
+            orange_pose = _pose(env, "orange")
+        for i in range(header.contact_data_offset, header.contact_data_offset + header.num_contact_data):
+            pt = data[i]
+            if part[0] == "orange":
+                p, R = orange_pose
+                q = R.T @ (np.asarray(pt.position, float) - p)
+                if not TIP_H <= q[2] < NECK_L or math.hypot(q[0], q[1]) < BODY_R - 0.001:
+                    continue
+            total += sign * np.asarray(pt.impulse, float)
+
+
 def on_contact_wants(n0, n1):
-    return "snapcap" in (n0, n1) and (n0.startswith("tool:") or n1.startswith("tool:"))
+    return ({n0, n1} == {"cover", "rotor collar"} or
+            ((n0 in LOAD_PARTS or n1 in LOAD_PARTS) and any(
+                n.startswith(("tool:", "robot:")) for n in (n0, n1))))
 
 
 def on_contact(env, n0, n1, points, friction=()):
     """The snap lid: the moment about its hinge of a tool's push on the lid's top, summed over a physics step; above the snap
     force x the lid's width for 4 steps running, the half-closed hold lets go."""
     st = _state(env)
+    if "snapcap" not in (n0, n1):
+        _collect_loads(env, st)
+        return
     if not st["half"]:
         return
     now = float(env.world.current_time); dt = 1.0 / 240.0
@@ -612,29 +765,143 @@ def _button_in(env):
     return env.spec["centrifuge"]["deck_z"] - env.spec["button"]["depth_m"] - BTN_H - float(b.get_world_pose()[0][2])
 
 
+def _fault(env, name):
+    st = _state(env)
+    if name not in st["faults"]:
+        st["faults"][name] = round(float(env.world.current_time), 4)
+        if name in DAMAGE_MARKS:
+            UsdGeom.Imageable(env.stage.GetPrimAtPath(DAMAGE_MARKS[name])).MakeVisible()
+        env.event(name, label=name.replace("_", " "))
+
+
+def _median(st, name, value):
+    history = st["history"].setdefault(name, [])
+    history.append(value)
+    del history[:-3]
+    return sorted(history)[1] if len(history) == 3 else 0.0
+
+
+def _lead_height(env, state):
+    st = _state(env)
+    if st["lead"] == state:
+        return
+    z = NUT_UP + (LEAD_DROP if state == "crest" else 0)
+    joint = UsdPhysics.Joint(env.stage.GetPrimAtPath(HELD_J))
+    joint.GetLocalPos0Attr().Set(Gf.Vec3f(0, 0, z))
+    st["lead"] = state
+    st["changes"].append({"joint": HELD_J, "state": state, "z_m": z, "t": round(float(env.world.current_time), 4)})
+
+
+def _register_lead(env, st, g, seated):
+    """Contact of the loose insert with the stud. Back-turn to find a lead and reverse in its relief."""
+    c = g["cover"]
+    if c["up"] > 0.003 or c["off"] > 0.003:
+        st["replaced"] = True
+        st["lead_high"] = st["lead_prev"] = None
+        st["crest_twist"] = 0.0
+        _lead_height(env, "home")
+    if not st["replaced"] or not seated:
+        st["lead_prev"] = None
+        return 0.0
+    a = g["nut"]
+    previous = st["lead_prev"]
+    st["lead_prev"] = a
+    if st["lead_high"] is None:
+        st["lead_high"] = a
+    st["lead_high"] = max(st["lead_high"], a)
+    # Phase in the rotor frame, so moving the entire machine or turning the lid does not fake a match.
+    angle = _yaw(g["rotor"]["R"].T @ c["R"]) + env.spec["nut"]["loosen_sign"] * a
+    phase = (angle - env.spec["nut"]["lead_deg"] + LEAD_PITCH_DEG/2) % LEAD_PITCH_DEG - LEAD_PITCH_DEG/2
+    in_lead = abs(phase) <= LEAD_WINDOW_DEG / 2
+    if st["lead"] == "home":
+        _lead_height(env, "entered" if in_lead else "crest")
+    if st["lead"] == "entered" and not in_lead and a >= st["lead_high"] - 0.1:
+        _lead_height(env, "crest")
+    reverse = st["lead_high"] - a
+    if st["lead"] == "crest" and in_lead and reverse < 0.5:
+        _lead_height(env, "entered")
+    if st["lead"] != "crest":
+        st["crest_twist"] = 0.0
+    elif previous is not None and any("wingnut" in k.split("|") and any(
+            body.startswith(("tool:", "robot:")) for body in k.split("|")) for k in env.contact_tick):
+        st["crest_twist"] = max(0.0, st["crest_twist"] + previous - a)
+    return st["crest_twist"]
+
+
 def extra_state(env):
     """30 Hz, for verify.py (mm, deg): where each part is now, in the rotor's frame or in the rack; and the runtime changes of the
     declared joints: thread, nut friction, seal, snap lid, brake (each logged with an event)."""
     st = _state(env); g = geometry(env); sp = env.spec; c = g["cover"]; t = float(env.world.current_time)
     seated = abs(c["up"]) <= 0.0005 and c["off"] <= 0.002 and c["tilt"] <= 1.0       # what the instruction calls on its seat
     nut_drive = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(NUT_J), "angular").GetMaxForceAttr()
+    loads = {"orange": 0.0, "button": 0.0, "rack neighbour": 0.0}
+    crowns = {"CrownPlus": 0.0, "CrownMinus": 0.0}
+    ear_load = 0.0
+    for (part, body, _), impulse in st["impulses"].items():
+        if part == "keeper":
+            ear_load = max(0.0, -30.0 * float(impulse @ g["rotor"]["R"][:, 2]))
+        elif part == "wingnut":
+            crowns[body] += 30.0 * float(np.linalg.norm(impulse))
+        else:
+            loads[part] += 30.0 * float(np.linalg.norm(impulse))
+    for body, load in crowns.items():
+        if _median(st, body, load) > CROWN_N:
+            if "wing_crown_folded" not in st["faults"]:
+                intact = env.stage.GetPrimAtPath(PARTS["wingnut"] + "/" + body)
+                UsdGeom.Imageable(intact).MakeInvisible()
+                UsdPhysics.CollisionAPI(intact).GetCollisionEnabledAttr().Set(False)
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["wingnut"] + "/Folded" + body)).MakeVisible()
+            _fault(env, "wing_crown_folded")
+    if _median(st, "ears", ear_load) > EAR_N:
+        if "keeper_band_torn" not in st["faults"]:
+            _switch(env, MECH + "/KeeperFlex", False, "retaining band pulled free of its supports")
+            _fault(env, "keeper_band_torn")
+    # Clocking is measured on actual bodies. Geometry alone provides the stop and lift cue.
+    relative = _yaw(g["rotor"]["R"].T @ c["R"]) + sp["rotor"]["target_deg"]
+    slot_distance = abs((relative - sp["cover"]["slot_deg"] + 60) % 120 - 60)
+    st["impulses"].clear()
+    wall, button = loads["orange"], loads["button"]
+    if _median(st, "wall", wall) > WALL_N:
+        _fault(env, "sample_wall_buckled")
+    if _median(st, "button", button) > BUTTON_DAMAGE_N:
+        _fault(env, "button_carrier_cracked")
+    reverse = 0.0
     if st["thread"] is not None and g["nut"] >= LOOSE_DEG:
         _switch(env, f"{THREAD_J}{st['thread']}", False, "the wing nut was undone one full turn"); st["thread"] = None; nut_drive.Set(SLACK_NM)
         env.event("nut_undone", turned_deg=round(g["nut"], 1), label="the wing nut is off its thread")
     if st["thread"] is None:
         # the nut takes the thread wherever it stands when the lid is put back: turned on 15 deg from its highest since then
         st["high"] = None if c["up"] > 0.003 else max(g["nut"], g["nut"] if st["high"] is None else st["high"])
-        if seated and g["nut"] < min(ENGAGE_DEG, st["high"] - CATCH_DEG) and st["used"] < THREADS - 1:
+        reverse = _register_lead(env, st, g, seated)
+        if _median(st, "reverse", reverse) > STRIP_DEG:
+            _fault(env, "nut_lead_stripped")
+        if (seated and st["lead"] != "crest" and "nut_lead_stripped" not in st["faults"]
+                and g["nut"] < ENGAGE_DEG and g["nut"] <= st["high"] - CATCH_DEG and st["used"] < THREADS - 1):
+            st["replaced"] = False
+            _lead_height(env, "home")
             st["used"] += 1; st["thread"] = st["used"]; st["high"] = None; path = f"{THREAD_J}{st['thread']}"; k = UsdPhysics.Joint(env.stage.GetPrimAtPath(path))
             Pr, Rr = g["rotor"]["pos"], g["rotor"]["R"]; Q = Gf.Matrix3d(*[float(v) for v in (Rr.T @ c["R"]).T.ravel()]).ExtractRotation().GetQuat()
             k.GetLocalPos0Attr().Set(Gf.Vec3f(*[float(v) for v in Rr.T @ (c["pos"] - Pr)])); k.GetLocalRot0Attr().Set(Gf.Quatf(Q)); _switch(env, path, True, "the lid on its seat, the nut turned on")
             nut_drive.Set(float(sp["nut"]["friction_torque_Nm"])); env.event("nut_on_thread", turned_deg=round(g["nut"], 1), label="the wing nut is on its thread again")
-    if st["sealed"] and c["up"] > 0.003:
+    # Follow the actual lift along the rotor axis. A wrist retraction after
+    # releasing the part, or a lateral shove at constant height, cannot peel the seal.
+    axial_pull = False
+    if st["sealed"] and st["thread"] is None:
+        z = float((env.tcp() - g["rotor"]["pos"]) @ g["rotor"]["R"][:, 2])
+        last_motion = st["seal_motion"]
+        held = env.attached == "cover" or any(
+            any(p in ("cover", "wingnut") for p in key.split("|"))
+            and any(p.startswith(("robot:", "tool:")) for p in key.split("|"))
+            for key in env.contact_tick)
+        axial_pull = (held and last_motion is not None and z > last_motion[0]
+                      and c["up"] > last_motion[1])
+        st["seal_motion"] = (z, c["up"])
+    if st["sealed"] and c["up"] > 0.003 and axial_pull:
         st["sealed"] = False; _switch(env, SEAL_J, False, "the rotor lid 3 mm up"); env.event("cover_free", label="the rotor lid's seal lets go")
     if not st["half"] and not st["shut"] and g["cap_deg"] < 0.8:
         st["shut"] = True; _switch(env, SHUT_J, True, "the snap lid is down"); env.event("cap_clicked", label="the orange tube's lid clicks shut")
     b = _button_in(env)
-    if b >= PRESSED:
+    if b >= PRESSED and "button_carrier_cracked" not in st["faults"]:
         st["in_since"] = t if st["in_since"] is None else st["in_since"]
         if st["brake"] and t - st["in_since"] >= HOLD_S:
             st["brake"] = False; dr = UsdPhysics.DriveAPI(env.stage.GetPrimAtPath(TURN_J), "angular"); dr.GetMaxForceAttr().Set(FREE_NM); dr.GetDampingAttr().Set(FREE_NM)      # all of it from 1 deg/s on
@@ -642,7 +909,11 @@ def extra_state(env):
     else:
         st["in_since"] = None
     mm = lambda v: round(1000 * v, 2)   # noqa: E731
-    out = {"nut_deg": round(g["nut"], 2), "thread_on": st["thread"] is not None, "cover_up_mm": mm(c["up"]), "cover_off_mm": mm(c["off"]), "cover_tilt_deg": round(c["tilt"], 2),
+    out = {"collar_rise_mm": round(1000*_collar_rise(env, g["rotor"]), 3), "crown_plus_N": round(crowns["CrownPlus"], 3), "crown_minus_N": round(crowns["CrownMinus"], 3),
+           "keeper_pull_N": round(ear_load, 3), "keeper_distance_deg": round(slot_distance, 3),
+           "wall_N": round(float(wall), 3), "button_load_N": round(float(button), 3),
+           "neighbour_load_N": round(loads["rack neighbour"], 3), "crest_reverse_deg": round(reverse, 3), "damage": dict(st["faults"]), "lead_state": st["lead"],
+           "nut_deg": round(g["nut"], 2), "thread_on": st["thread"] is not None, "cover_up_mm": mm(c["up"]), "cover_off_mm": mm(c["off"]), "cover_tilt_deg": round(c["tilt"], 2),
            "cap_shut": st["shut"], "cap_deg": round(g["cap_deg"], 2), "snap_push_N": round(st["peak"], 2), "brake_released": not st["brake"], "button_in_mm": mm(b), "rotor_turned_deg": round(g["rotor"]["turned"], 2),
            "wrist_N": round(float(np.linalg.norm(env.wrist_wrench()[0])), 3)}
     for n in ("orange", "yellow", "balance"):
@@ -677,7 +948,7 @@ def privileged_observation(env):
                       "hub_stud_r_m": STUD_R, "stud_top_above_mouths_m": STUD_UP,
                       "note": "pos = on the axis at the height of the bores' mouths; mouth_xyz = the middle of a bore's mouth, out_axis = the way out of the bore (up and inwards, 45 deg); the face round a mouth is "
                               "square to it; bore_of = the bores the yellow tube and the balance stand in; how deep the bores are is not reported"},
-            "cover": {**pose("cover"), "r_m": COVER_R, "plate_t_m": COVER_T, "recess_r_m": REC_R, "recess_depth_m": REC_D, "underside_to_foot_m": REC_D - COVER_T + REC_FLOOR, "mass_kg": COVER_MASS,
+            "cover": {**pose("cover"), "keeper_band_rise_m": round(_collar_rise(env, g["rotor"]), 5), "r_m": COVER_R, "plate_t_m": COVER_T, "recess_r_m": REC_R, "recess_depth_m": REC_D, "underside_to_foot_m": REC_D - COVER_T + REC_FLOOR, "mass_kg": COVER_MASS,
                       "above_seat_m": round(c["up"], 5), "off_axis_m": round(c["off"], 5), "tilt_deg": round(c["tilt"], 3),
                       "note": "the rotor lid; pos = the middle of its plate's underside (its flat top plate_t_m above); the recess with the wing nut in its middle reaches below the plate; its seal's hold is not reported"},
             "wingnut": {**pose("wingnut"), "yaw_deg": round(_yaw(Rn), 3), "turned_in_lid_deg": round(st["nut"], 2), "hub_r_m": HUB_R, "hub_h_m": HUB_H, "wing_half_length_m": WING[0], "wing_thickness_m": 2 * WING[1], "wing_z_m": [WING[2], WING[3]],

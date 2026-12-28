@@ -17,10 +17,26 @@ round it:
   rotor's bores about 70 mm; the hand does not fit into the chamber.
 - **The rotor lid:** a flat blue disc, wider than the stock fingers open, without a knob. In its middle is a round recess, 36 mm
   across and 20 mm deep, and at its bottom a small wing nut on the rotor's stud: a round hub with two flat wings, 31 mm across and
-  2.5 mm thick, almost as tall as the hub. The nut is captive in the lid. One full turn (360°) the undoing way frees the lid; which way
+  2.5 mm thick at their backed bases, almost as tall as the hub. Each wing has a thin upper edge. More than **21 N on either upper edge**
+  from the robot or tool permanently folds it. A shallow engagement loads the thin edge. If the hand climbs or the wrist load rises
+  without the nut following, unload and re-seat against the broad lower faces. The nut is captive in the lid.
+  One full turn (360°) the undoing way releases the thread. Which way
   that is and how hard the nut turns are not reported. A rubber seal then still holds the lid down until it is pulled up harder
-  than the seal holds (not reported); put back, the lid lies loose. The lid sits on the rotor again when it lies flat on the
-  rotor's rim over the stud; the undone nut, turned the other way by 15° or more, then takes the thread again and stops at its seat. Beside the
+  than the seal holds (not reported) and lifted over 3 mm along the rotor axis; put back, the lid lies loose. Three ears on the lid also run under a spring-mounted retaining band.
+  The three windows through the band are 120° apart. Each window spans 18° and each ear spans 6°. Their clocking relative to the
+  seated lid is **hidden and varies by scene**. Look down at the gaps around the rim, or test with a light axial lift.
+  Under a ledge the lid takes up about 1 mm of play and then pulls the band up with it. At an opening the lid rises while the band stays down.
+  More than **9 N axial pull through the ears against the band** tears the band free of its mounts for good.
+  Lower until the band relaxes before changing angle. Note the opening you used. Return through the same or an equivalent opening,
+  lower the ears beneath the band, then rotate them back under its ledges. With the lid secured, each ear centre must be **at least 18°**
+  from the nearest window centre. The lid sits on the rotor again when it lies flat on the
+  rotor's rim over the stud. When replacing it, check the height of the nut relative to the lid against its original seated height.
+  The insert has three lead-ins spaced 120° apart. Their angular position is hidden. Between them the nut stands 1.8 mm high on a crest.
+  Turn it gently in the **undoing** direction until it drops to its original height. Watch the wings against the recess, or probe their height
+  with light contact. The low region is 16° wide. Reverse there. Continuing the back-turn can carry the nut past the lead and up again.
+  Tightening a high nut by more than 14° from its furthest back-turned position under tool contact permanently strips the polymer lead.
+  Once in the lead, tighten at least 15° and below 345° undone for the thread to catch. The nut stops at its seat. If the loose nut reaches
+  its 540° captive stop before a drop, lift the lid clear, wind the loose nut back and replace the lid to try again. Beside the
   centrifuge lies a round mat, a place for the lid. The lid's flat top is smooth: a suction cup can seal on it.
 - **The rotor:** a funnel of eight flat faces, each with a round bore square to it. The bores lean inwards by 45°: a tube in the
   rotor points up and towards the middle. In one bore stands the balance, a tube with a **blue** cap; 90° from it stands a tube
@@ -28,7 +44,9 @@ round it:
   rubber cushion; how deep it lies in the bore opposite the blue tube is not reported (a tube let go in a bore slides down by
   itself). The rotor's brake holds it still against far more than the nut takes.
 - **The tubes:** snap-cap tubes, 60 mm long, 15 mm across, their rims and caps 17 mm. Only the cap and a short neck under the rim
-  stand above the rack.
+  stand above the rack. The orange tube has a thin straight wall between the bottom taper and the reinforced rim.
+  More than 24 N on this wall from the robot or tool, both jaws added, buckles it permanently, leaving white stress creases below the rim. When the measured jaw opening
+  starts to lag the commanded opening, the jaws have met the wall. Further closure increases the load even if the wrist reads very little.
 - **The rack:** 4 rows of 5 tubes (rows along x) with grey caps that do not move, and among them, never at the edge, yours with the
   **orange** cap. Along a row 3.5 mm are free between the caps, between the rows 6 mm. On the rack's -y side, apart from the
   others, is one free well. The orange tube's cap is a snap lid, hinged on one side, and only half closed: it stands about 10°
@@ -49,7 +67,7 @@ Success is judged on the episode. At the end:
 - **Yellow tube in the rack:** it stands in the free well (or in the well the orange tube came from): its bottom within 7 mm of
   the well's axis and within 2 mm of the rack's base, tilted at most 12° (let go, a tube leans a little in its well).
 - **Rotor lid screwed on:** it lies within 0.5 mm of its seat, its middle within 2 mm of the rotor's axis, tilted at most 1°; the
-  wing nut is on its thread, at most 20° from its seat.
+  wing nut is on its thread, at most 20° from its seat, with the ears parked at least 18° from a window centre.
 - **Brake released:** the button has released the rotor's brake.
 
 And over the whole episode:
@@ -57,21 +75,26 @@ And over the whole episode:
 - **Rack not overloaded:** the orange tube is never pressed on the rack with more than 60 N.
 - **Neighbours left alone:** the robot and its tools never push on the grey-capped tubes with more than 15 N (all contacts
   on them together; the rack itself does not count).
-- **Button not forced:** the brake button is never pushed with more than 60 N.
-- **Nothing dropped:** the three tubes never touch the bench or the floor; the rotor lid never touches the floor.
+- **Nut wings and lid keeper intact:** both wings and the spring band must survive the 21 N crown and 9 N axial pull limits above. Both jaw loads count on each crown. The band load is the combined upward pull of the ears against the ledges.
+- **Sample wall and nut lead intact:** respect the 24 N wall and 14° crest limits above.
+- **Button carrier intact:** over 34 N on the button permanently cracks its carrier, leaving a dark split across the button face, including if it has already released. Feel for the spring first.
+  Near the end of its 3 mm travel, force rises sharply with little additional motion. Back off before forcing the stop.
+- **Nothing dropped:** no tube touches the bench or floor, and the rotor lid never touches the floor (contact above 0.05 N).
 - **Released and still:** for at least the last 1 s of the episode all of the above is in place, nothing of the robot or its tool
-  touches the rotor, its lid, the nut or a tube, no vacuum holds anything, and each part moves at most 1 mm.
+  touches the rotor, its lid, the nut or a tube (contact above 0.005 N), no vacuum holds anything, and each part moves at most 1 mm.
 
-What counts for the three forces is the smaller of the contact force named above and the net force that the wrist sensor reads
-(`wrist_wrench`), averaged over 1/30 s, as the median over any 0.1 s, at any time in the episode.
+For force limits, average each contact pair’s force vector over 1/30 s. For the keeper use the net outward component along the rotor axis. For the other limits take the magnitude of each relevant pair and add them.
+Opposing jaws count separately. The limit applies to the median over any three consecutive samples (0.1 s), including during a hold.
+The same median applies to the tightening excursion on a crest. A single physics-step impulse cannot by itself break a part.
+Once a wing crown, keeper band, tube wall, nut lead or button carrier is damaged the run cannot succeed.
 
-You may do the jobs in any order the scene allows. Partial progress is counted in this order: rotor lid off, orange tube shut,
+You may do the jobs in any order the scene allows. Partial progress is counted in this order: rotor lid off (at least 25 mm lifted or 60 mm sideways), orange tube shut,
 orange tube in the rotor, yellow tube in the rack, rotor lid screwed on, brake released.
 
 What differs from scene to scene: where the centrifuge, the rack and the mat stand (by a centimetre or so), how the rotor is turned
 (the bore opposite the blue tube points roughly towards the robot), on which side the yellow tube stands, where in the rack the
 orange tube stands and which way its lid's hinge points, where the free well is along the rack, where the pinhole is along the
-strip, how the wing nut stands. Hidden, not reported in either mode: which way the wing nut undoes and how hard it turns, how hard
+strip, how the wing nut stands. Hidden, not reported in either mode: where the keeper windows line up, where the nut's three lead-ins start, which way it undoes and how hard it turns, how hard
 the rotor lid's seal and the orange tube's snap lid hold, how deep the bore opposite the blue tube is, how deep the brake button
 sits and how hard its spring is.
 
@@ -119,7 +142,7 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 1800 s of
+- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 1150 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 

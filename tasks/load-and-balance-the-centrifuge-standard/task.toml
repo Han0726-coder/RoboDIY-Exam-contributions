@@ -6,7 +6,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/load-and-balance-the-centrifuge-standard"
-description = "Get a benchtop centrifuge ready to spin: undo the small wing nut in the rotor lid's recess and lift the flat lid off, press the half-closed snap lid of the orange sample tube shut in the full rack, put that tube into the 45-degree bore opposite its balance, take the unpaired yellow tube out of the rotor into the rack, screw the rotor lid back on and release the rotor's brake through a pinhole. The stock fingers reach none of it: the rotor lies deep in its chamber and the caps stand a few millimetres apart; the thread hand, the forces and the depths are hidden."
+description = "Get a benchtop centrifuge ready to spin: engage the backed faces of the wing nut, find the hidden keeper windows and lift the flat lid off, press the half-closed snap lid of the orange sample tube shut in the full rack, put that tube into the 45-degree bore opposite its balance, take the unpaired yellow tube out of the rotor into the rack, screw the rotor lid back on and release the rotor's brake through a pinhole. The stock fingers reach none of it: the rotor lies deep in its chamber and the caps stand a few millimetres apart; find the nut lead by its axial drop, monitor the grip on the thin tube, and feel the brake spring before the plunger bottoms."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -19,9 +19,9 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 5                                   # tools the reference solution prints
 tool_changes = 7                          # tool changes in the reference solution
 stages = ["rotor lid off", "orange tube shut", "orange tube opposite the balance", "yellow tube in the rack", "rotor lid screwed on", "brake released", "done"]
-hidden_property = ["which way the wing nut undoes and how hard it turns (0.6-1.0 N m)", "how hard the rotor lid's seal holds (6-11 N)", "how hard the orange tube's lid must be pressed to click (8-14 N at its front edge)", "how deep the bore opposite the balance is (the tube ends 10-13.5 mm proud)", "how deep the brake button sits (12-20 mm) and how hard its spring is (6-14 N)"]
+hidden_property = ["retainer clocking relative to the starting lid (28–92 deg modulo 120), found from the windows or axial band deflection", "angular phase of three nut lead-ins (0-120 deg), found from the axial drop", "which way the wing nut undoes and how hard it turns (0.6-1.0 N m)", "how hard the rotor lid's seal holds (6-11 N)", "how hard the orange tube's lid must be pressed to click (8-14 N at its front edge)", "how deep the bore opposite the balance is (the tube ends 10-13.5 mm proud)", "how deep the brake button sits (12-20 mm) and how hard its spring is (6-14 N)"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 1800                       # simulated seconds per episode
+sim_budget_s = 1150                       # simulated seconds per episode
 max_prints = 5                            # the reference prints five tools
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
 workspace_bounds = { x = [-0.35, 0.95], y = [-0.80, 0.80], z = [0.795, 1.55] }   # as the scene's workspace(spec)

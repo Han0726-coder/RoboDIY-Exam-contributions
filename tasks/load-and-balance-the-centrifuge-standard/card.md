@@ -5,7 +5,7 @@
 | Setting / robot | Lab: a bench with a centrifuge and a tube rack; Franka Panda, one arm, fixed base |
 | Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS) |
 | DIY | ×5 (wing key `wing_key`, suction cup `lid_cup`, thin tongs `gap_tongs`, 45° holder `tilt_holder`, pin `brake_pin`); 7 tool changes, two of them back to the cup and the key; `max_prints = 5` |
-| Hidden property | which way the wing nut undoes and its torque (0.6–1.0 N m); the rotor lid's seal (6–11 N); the snap lid's click (8–14 N at its front edge); how deep the bore opposite the balance is (the tube ends 10–13.5 mm proud); the brake button's depth (12–20 mm) and spring (6–14 N at the end) |
+| Hidden property | the clocking of the retaining windows relative to the starting ears (28–92° modulo 120°), the phase of the nut's three lead-ins (uniform over 120°), which way the wing nut undoes and its torque (0.6–1.0 N m); the rotor lid's seal (6–11 N); the snap lid's click (8–14 N at its front edge); how deep the bore opposite the balance is (the tube ends 10–13.5 mm proud); the brake button's depth (12–20 mm) and spring (6–14 N at the end) |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -26,16 +26,23 @@ One laboratory bench (top z = 0.80; the robot on a 12 mm riser). Nominal places;
 **Declared mechanisms** (`DECLARED_JOINTS`: `/World/Cell/Mech/`):
 - `RotorArt`: the rotor on a revolute joint with a velocity-0 drive: the brake, 6 N m, until the button is pressed; then 2 mN m.
 - `NutArt`: the wing nut on a revolute joint on its washer: a velocity-0 drive as friction (the hidden torque while the thread holds, else
-  0.03 N m), a stop at the seat and 1.5 turns the undoing way (hidden). `NutHeld` (fixed) keeps the washer in the lid.
+  0.03 N m), a stop at the seat and at 1.5 turns in the undoing direction. The captive washer uses the fixed axial anchor `NutHeld`. On replacement the polymer lead rests 1.8 mm proud except in a 16° entry
+  window every 120°. The anchor moves down when the loose insert registers, and rises again if it is backed past the window.
+  The wings follow the washer through the articulation. The phase is private. More than 14° of tightening excursion under tool contact on a crest strips
+  the lead and disables rethreading. Lifting clear releases the washer to its normal height and permits another search if intact.
 - `Thread0`–`Thread5`: fixed rotor → lid, the first on at the start. Off once the nut has been undone 360°; the next one is placed at the lid's pose
-  and switched on when the lid sits on its seat (≤ 0.5 mm, ≤ 2 mm off, ≤ 1°) and the undone nut, wherever it stood when the lid was put back, has been turned
+  and switched on only with an intact, registered lead when the lid sits on its seat (≤ 0.5 mm, ≤ 2 mm off, ≤ 1°) and the undone nut, wherever it stood when the lid was put back, has been turned
   on by 15° (and is below 345°).
-- `Seal`: D6 rotor → lid, a velocity-0 drive along the axis capped at the hidden seal; off once the lid is 3 mm up. Put back, the lid lies loose.
+- `KeeperFlex` under `/World/Cell/Mech/` couples the 45 g slotted band to the rotor. A single axial spring (2.4 N/mm, 2 N s/m damping, 12 mm travel) represents the three flexible mounts of a stamped spring retainer. The lid ears and the interrupted band are convex collision shapes. The band moves only through contact with the ears. Pulling over 9 N disconnects the mounts permanently. A seated press or a tangential contact contributes no outward load. The lid has 1.1 mm of axial play under the ledges. Three 18° windows pass three 6° ears.
+- Each metal wing has a backed lower land and a 1.4 mm thick, 4.8 mm high upper web. More than 21 N of robot contact on either web folds its crown. The upright crown loses its collision face and a bent profile becomes visible. The lower drive land remains.
+- `Seal`: D6 rotor → lid, a velocity-0 drive along the axis capped at the hidden seal; off on an upward lift through 3 mm with the robot holding or contacting the lid assembly. Put back, the lid lies loose.
 - `CapHinge`: revolute orange tube → its lid. `CapHalf`: locks the lid 10° open; the hook switches it off once a tool has pushed the lid's top with a
   moment above the hidden force × 17 mm for 4 physics steps (17 ms). `CapShut`: locks it shut, switched on when it is down (< 0.8°).
-- `Button`: D6 world → button, 3 mm of travel, a spring that starts at half of the hidden force; 1.6 mm in for 0.2 s releases the brake.
+- `Button`: D6 world → button, 3 mm of travel, a spring that starts at half of the hidden force; 1.6 mm in for 0.2 s releases the brake. Above 34 N the switch carrier cracks and can no longer trip the release.
 
-Every runtime change is logged (`audit_extra`). No pose writes.
+The thin straight barrel of the orange sample buckles under more than 24 N of tool contact below its reinforced rim.
+  Buckling reveals white stress creases on the barrel. Carrier failure reveals a split on the button face. Both failures latch permanently. The simulation keeps their rigid collision surfaces.
+  Thread, tube and switch damage are recorded in the trace and event log. Joint changes are recorded in `audit_extra`. No pose writes.
 
 ## 2. Goal sentence
 "Get the centrifuge ready to spin: close the orange tube and put it into the rotor opposite the blue one, move the yellow tube to
@@ -61,6 +68,10 @@ the yellow tube and the brake button would still need printed tools.
 
 `controls/wrong_tool.py`: a wing key of the right shape but 45 mm long: the hand stands on the deck, the prongs end above the wings.
 
+`controls/recorded_handling.py` replays the public trial's shallow engagement and straight lift using replacement prints. `controls/recorded_lift.py` repeats the same lift after positively releasing the thread on the backed lands.
+
+`controls/hurried.py` runs the whole loading sequence with the working designs, closes fully on the tube, immediately tightens the loose nut and pushes the brake pin to a fixed depth.
+
 The reference's tools against each other's jobs, from their sizes (not simulated):
 - `gap_tongs` end 46 mm below the hand's face; the highest point of a tube in the rotor lies 55 mm below the deck;
 - `tilt_holder` is 37 mm across its open jaws and holds a tube at 45° to the hand: it does not go down the 6 mm lanes, and with the hand leaned 45° it
@@ -69,7 +80,7 @@ The reference's tools against each other's jobs, from their sizes (not simulated
 
 ## 5. Tool structure
 Open set: stock fingers T00 plus at most 5 printed designs per episode (60 s each). Reference: T00 → `wing_key` (PA12 flange tool: four prongs either side
-of the wings, 100 mm long) → `lid_cup` (TPU95A flange tool: a lip Ø38 mm at z 90, 60 N, on the flat ring beside the recess) → `gap_tongs` (PA12 finger pair:
+of the wings, 100 mm long) → `lid_cup` (TPU95A flange tool: a lip Ø56 mm at z 90, 60 N, centred on the annulus around the recess) → `gap_tongs` (PA12 finger pair:
 tips 10 × 2.2 mm with 6 mm pads, 46 mm below the hand) → `tilt_holder` (PA12 finger pair: V-jaws turned 45° with a lip under the rim, on 80 mm legs) →
 `lid_cup` → `wing_key` → `brake_pin` (PA12 flange tool: a pin Ø3.2 × 32 mm). Seven tool changes, five prints.
 
@@ -85,16 +96,21 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 | `orange_tube_shut` | at the end the lid has clicked and is open ≤ 2° |
 | `orange_opposite_the_balance` | the orange tube in the bore opposite the blue tube's; both with their bottoms within 1.5 mm of the cushion, ≤ 2 mm off the bore's axis, axes ≤ 4° off |
 | `yellow_in_the_rack` | the yellow tube ≤ 7 mm off the free well's axis (or that of the orange tube's old well), its bottom within 2 mm of the base, tilt ≤ 12° |
-| `rotor_lid_screwed_on` | the lid within 0.5 mm of its seat, ≤ 2 mm off the axis, tilt ≤ 1°; on its thread, the nut ≤ 20° from its seat |
+| `rotor_lid_screwed_on` | the lid within 0.5 mm of its seat, ≤ 2 mm off the axis, tilt ≤ 1°; on its thread, the nut ≤ 20° from its seat, ear centres ≥ 18° from a window centre |
 | `brake_released` | the button has released the brake |
 | `rack_not_overloaded` | force of the orange tube on the rack ≤ 60 N (*) |
 | `neighbours_left_alone` | robot/tool force on the static tubes (all contacts) ≤ 15 N (*) |
-| `button_not_forced` | robot/tool force on the button ≤ 60 N (*) |
+| `wing_crowns_intact` | peak load on either crown ≤ 21 N (*), each crown judged separately |
+| `keeper_band_intact` | outward axial ear–band contact ≤ 9 N (*), retaining mounts intact |
+| `sample_wall_intact` | robot/tool force on the orange barrel ≤ 24 N (*), both jaw loads summed |
+| `nut_lead_intact` | tightening excursion on the high lead ≤ 14° over the three-sample median |
+| `button_not_forced` | robot/tool force on the button ≤ 34 N (*), carrier intact |
 | `nothing_dropped` | no contact (> 0.05 N) of a tube with the bench or the floor, nor of the rotor lid with the floor |
 | `released_and_still_1s` | for the last ≥ 1 s all of these places hold, no robot/tool contact with any part (the rotor included), nothing attached, each part moves ≤ 1 mm |
 | `physics_integrity` | the seven parts dynamic with gravity at the end; only declared joints on them; no suction joint left on |
 
-(*) In each 1/30 s the smaller of the contact force and the net force at the wrist (`wrist_N`); the median over any 0.1 s.
+(*) Magnitudes of the signed pair resultants averaged over eight physics steps (1/30 s), followed by a sliding three-sample median.
+The keeper uses the outward projection of the signed ear–band resultant along the rotor axis. The two jaw carriages count separately, as does each grey tube. The rack load uses the orange–rack pair's recorded `N`.
 
 ## 8. Stages
 Rotor lid off (25 mm up) → orange tube shut → orange tube opposite the balance → yellow tube in the rack → rotor lid screwed on → brake released → done. A

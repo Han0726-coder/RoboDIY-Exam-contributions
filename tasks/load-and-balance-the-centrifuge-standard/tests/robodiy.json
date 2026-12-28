@@ -2,7 +2,7 @@
  "task": "robodiy-exam/load-and-balance-the-centrifuge-standard",
  "mode": "standard",
  "public_seed": 11,
- "sim_budget_s": 1800.0,
+ "sim_budget_s": 1150.0,
  "max_prints": 5,
  "stages": [
   "rotor lid off",

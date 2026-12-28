@@ -18,12 +18,10 @@ import math
 import sys
 from pathlib import Path
 
-import numpy as np
-
 # every threshold, the same numbers as instruction.md
 TOL = {"cap_open_deg": 2.0, "cushion_mm": 1.5, "bore_off_mm": 2.0, "bore_angle_deg": 4.0, "well_off_mm": 7.0, "rack_up_mm": 2.0, "tube_tilt_deg": 12.0,
-       "cover_up_mm": 0.5, "cover_off_mm": 2.0, "cover_tilt_deg": 1.0, "nut_deg": 20.0, "rack_N": 60.0, "neighbour_N": 15.0, "button_N": 60.0,
-       "force_window_s": 0.1, "still_mm": 1.0, "hold_s": 1.0, "dropped_N": 0.05}
+       "cover_up_mm": 0.5, "cover_off_mm": 2.0, "cover_tilt_deg": 1.0, "nut_deg": 20.0, "rack_N": 60.0, "neighbour_N": 15.0, "button_N": 34.0, "wall_N": 24.0, "crest_reverse_deg": 14.0,
+       "crown_N": 21.0, "keeper_pull_N": 9.0, "keeper_park_deg": 18.0, "force_window_s": 0.1, "still_mm": 1.0, "hold_s": 1.0, "dropped_N": 0.05}
 CLEAR_MM = 25.0                               # the rotor lid this far above its seat is off the rotor's stud
 STAGES = ["rotor lid off", "orange tube shut", "orange tube opposite the balance", "yellow tube in the rack", "rotor lid screwed on", "brake released", "done"]
 PARTS = ("rotor", "cover", "wingnut", "orange", "snapcap", "yellow", "balance")
@@ -64,11 +62,11 @@ def yellow_in_rack(r):
 
 def cover_on(r):
     return bool(abs(r["cover_up_mm"]) <= TOL["cover_up_mm"] and r["cover_off_mm"] <= TOL["cover_off_mm"] and r["cover_tilt_deg"] <= TOL["cover_tilt_deg"]
-                and r["thread_on"] and r["nut_deg"] <= TOL["nut_deg"])
+                and r["thread_on"] and r["nut_deg"] <= TOL["nut_deg"] and r["keeper_distance_deg"] >= TOL["keeper_park_deg"])
 
 
 PLACED = {"orange_tube_shut": (orange_shut, ("cap_",)), "orange_opposite_the_balance": (orange_opposite, ("orange", "balance")), "yellow_in_the_rack": (yellow_in_rack, ("yellow",)),
-          "rotor_lid_screwed_on": (cover_on, ("cover_", "nut_deg", "thread_on")), "brake_released": (lambda r: bool(r["brake_released"]), ("brake_released",))}
+          "rotor_lid_screwed_on": (cover_on, ("cover_", "nut_deg", "thread_on", "keeper_distance_deg")), "brake_released": (lambda r: bool(r["brake_released"]), ("brake_released",))}
 
 
 def verify(ep_dir):
@@ -78,20 +76,36 @@ def verify(ep_dir):
     if len(trace) < 40:
         return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace)}},
                 "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
+    required = ("crown_plus_N", "crown_minus_N", "keeper_pull_N", "keeper_distance_deg", "wall_N", "button_load_N", "neighbour_load_N", "crest_reverse_deg", "damage")
+    if any(any(k not in row for k in required) for row in trace):
+        return {"success": False, "predicates": {"damage_record_complete": {"ok": False}},
+                "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
     last = trace[-1]
     final = {name: {"ok": f(last), **{k: v for k, v in last.items() if k.startswith(keys)}} for name, (f, keys) in PLACED.items()}
-    # loads: in each row the smaller of the contact force (the sizes of all contacts added up, the worst step) and the net force at the
-    # wrist (the row's mean): a tight fit reads high in the first alone; then the median over any 0.1 s
-    n = max(1, int(round(TOL["force_window_s"] * 30)))
-    peak = lambda fs: max(float(np.median(fs[i:i + n])) for i in range(len(fs) - n + 1))   # noqa: E731
-    wrist = [r["wrist_N"] for r in trace]
-    loads = {"rack_not_overloaded": ("rack_N", [sum(f for k, f in pairs(r) if set(k) == {"orange", "rack"}) for r in trace]),
-             "neighbours_left_alone": ("neighbour_N", [robot_on(r, ("rack neighbour",))[1] for r in trace]),
-             "button_not_forced": ("button_N", [robot_on(r, ("button",))[1] for r in trace])}
-    for name, (limit, fs) in loads.items():
-        p = peak([min(f, w) for f, w in zip(fs, wrist)])
-        final[name] = {"ok": bool(p <= TOL[limit]), "peak_median_force_N": round(p, 2), "contact_alone_N": round(peak(fs), 2),
-                       "wrist_while_touching_N": round(peak([w if f > 0.005 else 0.0 for f, w in zip(fs, wrist)]), 2)}
+    # Each 30 Hz sample integrates eight physics steps. Opposing jaws have separate pair resultants.
+    def peak(values):
+        return max(sorted(triple)[1] for triple in zip(values, values[1:], values[2:]))
+
+    loads = {"rack_not_overloaded": ("rack_N", [r["contacts"].get("orange|rack", {}).get("N", 0.0) for r in trace]),
+             "neighbours_left_alone": ("neighbour_N", [r["neighbour_load_N"] for r in trace]),
+             "button_not_forced": ("button_N", [r["button_load_N"] for r in trace]),
+             "sample_wall_intact": ("wall_N", [r["wall_N"] for r in trace])}
+    faults = {k: t for r in trace for k, t in r["damage"].items()}
+    for name, (limit, values) in loads.items():
+        highest = peak(values)
+        final[name] = {"ok": highest <= TOL[limit], "peak_median_force_N": round(highest, 3)}
+    # Judge each crown's complete three-row history before taking the worse of the two.
+    crown = max(peak([r[k] for r in trace]) for k in ("crown_plus_N", "crown_minus_N"))
+    ear = peak([r["keeper_pull_N"] for r in trace])
+    final["wing_crowns_intact"] = {"ok": crown <= TOL["crown_N"], "peak_median_force_N": crown}
+    final["keeper_band_intact"] = {"ok": ear <= TOL["keeper_pull_N"], "peak_median_force_N": ear}
+    for pred, fault in (("button_not_forced", "button_carrier_cracked"), ("sample_wall_intact", "sample_wall_buckled"),
+                        ("wing_crowns_intact", "wing_crown_folded"), ("keeper_band_intact", "keeper_band_torn")):
+        final[pred]["first_damage_s"] = faults.get(fault)
+        final[pred]["ok"] &= fault not in faults
+    reverse = peak([r["crest_reverse_deg"] for r in trace])
+    final["nut_lead_intact"] = {"ok": reverse <= TOL["crest_reverse_deg"] and "nut_lead_stripped" not in faults,
+                                "peak_reverse_deg": round(reverse, 2), "first_damage_s": faults.get("nut_lead_stripped")}
     dropped = {}
     for r in trace:
         for names, f in pairs(r):
