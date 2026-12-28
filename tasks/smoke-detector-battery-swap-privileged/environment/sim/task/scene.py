@@ -1,16 +1,11 @@
-"""Scene module of the RoboDIY Exam task smoke-detector-battery-swap (OmniGibson: a BEHAVIOR-1K house): replace the
-battery in the smoke detector on the desk, put the old one in the bin and close the cover.
+"""Face-down smoke detector in the Wainscott home office.
 
-Coordinates: metres, Z up, the house's frame (Wainscott_1_int; its home office and the room its floor belongs to are
-loaded, one chair removed). The arm stands on its pedestal south of the office desk (the house's table, top z 0.7892),
-facing +y. On the desk: the task's own smoke detector lying face-down in a service cradle (fixed), a new 9 V battery, a
-small bin. Declared mechanisms: the detector's battery cover slides in a channel (a prismatic joint, 0-66 mm, its rail
-friction = a velocity drive capped at 10 N); its only handle is a 1.6 x 20 mm slot; a spring latch (a prismatic joint with
-a spring drive) at ONE end of the battery bay overhangs that end of the battery. Hidden: which end of the bay the latch is
-at (+x or -x) and its spring preload (0.6-1.3 N). Dynamic parts: the two batteries, the bin, the cover and the latch (the
-last two only along their joints).
+The original sliding cover and spring latch sit below a circular mounting plate.
+The captive screw, bayonet, moving interlock and self-test switch are declared
+joints. The plate travels between its seat and the mat under contact and gravity.
 """
 import math
+from collections import deque
 
 import numpy as np
 
@@ -18,12 +13,12 @@ from robodiy_sim import author as S
 
 TASK_ID = "smoke-detector-battery-swap"
 TITLE = "Smoke detector battery swap"
-GOAL = "Replace the battery in the smoke detector on the desk: put the old one in the bin and close the cover."
+GOAL = "Remove the retained mounting plate, swap the detector battery, run its self-test and secure the plate again."
 LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT
-FOOTER = "BEHAVIOR-1K home office (OmniGibson 3.9.2) · tool change and 3D print = assumed black-box service (print time charged) · cover rail and spring latch = declared joints"
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 3 prints). Which end of the bay holds the latch is not reported."
+FOOTER = "BEHAVIOR-1K home office (OmniGibson 3.9.2) · tool change and 3D print = assumed black-box service (print time charged) · rail, springs, captive thread and bayonet = declared joints"
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 6 prints). Which end of the bay holds the latch is not reported."
 BASE = [-3.45, -0.33, 0.86]
 DESK_Z = 0.7892                               # breakfast_table_skczfi_1's top (the office desk)
 # detector geometry (m, detector frame: origin = centre of its footprint on the desk, +x = the cover's opening direction)
@@ -47,6 +42,28 @@ PARTS = {"battery_old": ROOT + "/BatteryOld/base_link", "battery_new": ROOT + "/
          "cover": ROOT + "/Cover/base_link", "latch": ROOT + "/Latch/base_link"}
 SEALABLE = {"battery_old": True, "battery_new": True, "bin": False, "cover": False, "latch": False}
 DECLARED_JOINTS = [ROOT + "/DetectorJoints"]
+PLATE_R, PLATE_T, SEAT = .0575, .0038, .046
+PAINT_K = 14500.0
+POCKET_ROOF, SKIRT = .0015, .002
+HOLES = ((-.029, 0.), (.029, 0.))
+BUTTON = (.029, -.012)
+TEST = (-.009, -.041)
+STEM_RADIUS = .0045
+STEM_MOMENT_NM = .016
+CLIP_PEEL_N = 5.0
+
+
+def stem_offset(spec):
+    a=math.radians(120*spec["service"]["stem_clock"])
+    return STEM_RADIUS*math.cos(a), STEM_RADIUS*math.sin(a)
+
+SCREW = (-.071, -.018)
+MAT = (-3.30, .365)
+MECH = ROOT + "/ServiceJoints"
+PARTS.update({n: ROOT + "/" + p + "/base_link" for n, p in
+              (("plate", "Plate"), ("button", "Button"), ("test", "Test"), ("screw", "Screw"))})
+SEALABLE.update(plate=True, button=False, test=False, screw=False)
+DECLARED_JOINTS.append(MECH)
 IK_SMOOTH = True
 
 
@@ -71,7 +88,11 @@ def make_spec(seed, variant=None):
         "bin": {"xy": bxy, "half": 0.05, "wall": 0.003, "h": 0.05, "mass": 0.15},
         "station": {"center_xy": [-2.85, -0.33], "top_z": BASE[2] + 0.22, "opening": [0.25, 0.15], "depth": 0.34},
         "clear_top_z": DESK_Z + 0.10,
-        "hidden": ["detector.latch_side", "detector.latch_preload_N"],
+        "service": {"pattern_deg": U(49, 128), "bayonet_deg": U(16,24) * rng.choice([-1.,1.]),
+                    "button_N": U(5,9), "test_N": U(3,7), "depth": U(.014,.018),
+                    "thread": int(rng.choice([-1,1])), "drag": U(.06,.16), "paint_N": U(30.,45.), "stem_clock": int(rng.integers(3))},
+        "hidden": ["detector.latch_side", "detector.latch_preload_N", "service.bayonet_deg",
+                   "service.button_N", "service.test_N", "service.depth", "service.thread", "service.drag", "service.paint_N", "service.stem_clock"],
     }
 
 
@@ -289,7 +310,7 @@ def build_scene(A, spec, backdrop=False):
     A.box(ROOT + "/Pedestal/Body", (bx, by, bz / 2), (0.24, 0.24, bz), ped, .004)
     A.collider_box(ROOT + "/Pedestal/Col", (bx, by, bz / 2), (0.24, 0.24, bz), A.pmat("pedestal", .6, .5))
     info["station"] = S.add_station(A, spec, floor_z=0.0, base_color=(.86, .86, .84), stripe=(.85, .15, .15), cabinet=True)
-    add_detector(A, spec); add_batteries(A, spec); add_bin(A, spec)
+    add_detector(A, spec); add_batteries(A, spec); add_bin(A, spec); add_service(A, spec)
     return info
 
 
@@ -299,7 +320,8 @@ def add_detector(A, spec):
     b.link("base_link", 0.20)
     BP = b.pmat("abs", 0.4, 0.36); ABS = b.look("abs", (0.93, 0.93, 0.90), 0.0, 0.6)
     for pts in detector_body(d["latch_side"]):
-        b.collider("base_link", pts, BP); b.hull_visual("base_link", pts, ABS)
+        for slab in cut_test_bore(pts):
+            b.collider("base_link", slab, BP); b.hull_visual("base_link", slab, ABS)
     CR = b.look("cradle", (0.25, 0.27, 0.30), 0.2, 0.5)
     for s_ in (-1, 1):                                             # the cradle's two clamp blocks (fixed with the body)
         pts = box_pts([-0.020, s_ * 0.064, 0.0], [0.020, s_ * 0.074, 0.022])
@@ -313,7 +335,7 @@ def add_detector(A, spec):
     l.link("base_link", 0.004)
     LP = l.pmat("steel", 0.05, 0.045, combine="min")
     pts = latch_points(d["latch_side"])
-    l.collider("base_link", pts, LP); l.hull_visual("base_link", pts, l.look("steel", (0.62, 0.62, 0.64), 1.0, 0.3))
+    l.collider("base_link", pts, LP); l.hull_visual("base_link", pts, l.look("MouldedTooth", (0.44, 0.42, 0.38), 0.0, 0.52))
 
 
 def add_batteries(A, spec):
@@ -382,6 +404,7 @@ def post_build(H, spec):
     ds = UsdPhysics.DriveAPI.Apply(jl.GetPrim(), "linear")
     ds.CreateTypeAttr("force"); ds.CreateStiffnessAttr(float(d["latch_preload_N"]) / 0.005); ds.CreateDampingAttr(20.0)
     ds.CreateTargetPositionAttr(-0.005 * side); ds.CreateMaxForceAttr(1.0e3)
+    service_joints(H, spec, BASE_LINK)
     return {"articulation": MECH, "joints": [str(jc.GetPath()), str(jl.GetPath())]}
 
 
@@ -399,8 +422,7 @@ def name_of(p):
     return None
 
 
-def extra_state(env):
-    return {}
+
 
 
 def _aabb(st, L, W, H):
@@ -419,6 +441,7 @@ def privileged_observation(env):
                    "note": "origin = the centre of its underside; its local +x points to its terminal end"}
     bn = env.part_state("bin"); bp = bn["pos"]
     objs["bin"] = {"pos": rnd(bp), "quat_wxyz": rnd(bn["quat_wxyz"])}
+    objs.update(service_observation(env))
     return {"objects": objs,
             "fixtures": {"desk_top_z": DESK_Z,
                          "detector": {"center_xy": rnd(d["xy"]), "base_z": round(d["z"], 4), "yaw_deg": round(d["yaw_deg"], 2),
@@ -453,7 +476,7 @@ def public_inventory(open_set=True):
          "payload_kg": 3.0,
          "notes": "default end effector at episode start; the jaw drive pushes with up to its force limit in either direction (closing or opening)"},
         {"id": "printer", "form": "3D printer at the tool station: request_tool('D:<name>') prints your design designs/<name>/ "
-                                  "(once per design, 60 s charged to the episode clock, at most 3 prints per episode) and mounts it",
+                                  "(once per design, 60 s charged to the episode clock, at most 6 prints per episode) and mounts it",
          "spec": "see printer.md (mounts finger_pair / flange_tool, materials PA12 / TPU95A, vacuum cup, checks, frames)"},
     ]
 
@@ -467,6 +490,492 @@ def pip_focus(env):
 def CAMERAS(spec):                               # fixed: they do not follow the seed (their poses are reported)
     return {
         "overview": MAIN_CAM,
+        "service_top": ((-3.45,.268,1.17),(-3.45,.27,DESK_Z),42.),
         "desk": ((-3.45, -0.10, 1.30), (-3.45, 0.25, 0.80), 28.0),
         "detector_top": ((-3.43, 0.09, 1.05), (-3.45, 0.27, DESK_Z + 0.03), 22.0),   # the middle of the detector's range
     }
+
+
+def split_hole(poly, xy, radius):
+    """Partition a convex outline around a square bore without filling its mouth."""
+    x, y = xy
+    remaining = poly
+    pieces = []
+    for a,b,c in ((1,0,x+radius),(-1,0,-x+radius),(0,1,y+radius),(0,-1,-y+radius)):
+        outside = _clip(remaining, -a, -b, -c)
+        if len(outside) >= 3:
+            pieces.append(outside)
+        remaining = _clip(remaining, a,b,c)
+        if len(remaining) < 3:
+            break
+    return pieces
+
+
+def extrude(poly, low, high):
+    return [[x,y,z] for x,y in poly for z in (low,high)]
+
+
+def cut_test_bore(pts):
+    from scipy.spatial import ConvexHull
+    p = np.asarray(pts)
+    lo, hi = p.min(axis=0), p.max(axis=0)
+    h = .0075
+    if hi[2] < .018 or any(hi[i] <= TEST[i]-h or lo[i] >= TEST[i]+h for i in range(2)):
+        return [pts]
+    xy = np.unique(p[:,:2],axis=0)
+    poly = xy[ConvexHull(xy).vertices].tolist()
+    return [extrude(v,lo[2],hi[2]) for v in split_hole(poly, TEST, h)]
+
+
+def turn_xy(xy, deg):
+    a = math.radians(deg)
+    x,y = xy
+    return (math.cos(a)*x-math.sin(a)*y, math.sin(a)*x+math.cos(a)*y)
+
+
+def plate_yaw(spec):
+    return spec["detector"]["yaw_deg"] + spec["service"]["pattern_deg"]
+
+
+def add_service(A, spec):
+    from pxr import UsdPhysics, Gf
+    d, sv = spec["detector"], spec["service"]
+    cx,cy = d["xy"]
+    z = d["z"]
+    yaw = plate_yaw(spec)
+    body = A.mat("ServiceIvory", (.73,.74,.69), .47)
+    gray = A.mat("ServiceGraphite", (.14,.16,.17), .7)
+    orange = A.mat("ButtonOchre", (.85,.30,.04), .45)
+    steel = A.mat("ScrewSteel", (.53,.54,.56), .28,.75)
+    pm = A.pmat("service_abs", .25,.20)
+    def solid(path, pts, mat):
+        A.make_collider(A.hull(path, pts, mat), pm, .00035)
+    def part(k, pos, angle, mass):
+        parent = PARTS[k].rsplit("/",1)[0]
+        A.xform(parent, pos, angle)
+        return S.rigid(A,PARTS[k],(0,0,0),0.,mass)
+    part("plate",(cx,cy,z+SEAT),yaw,.105)
+    pieces = [_disc_poly(PLATE_R,64)]
+    for xy,h in [(pt,.0041) for pt in HOLES] + [(BUTTON,.0044)]:
+        pieces = [p for v in pieces for p in split_hole(v, xy, h)]
+    for i,p in enumerate(pieces):
+        solid(PARTS["plate"]+f"/Face{i}",extrude(p,POCKET_ROOF,PLATE_T),body)
+    # Moulded counterbores below the two small mouths. The two projecting
+    # collars support the plate on its mat and leave 3.5 mm of hook clearance.
+    lower = [_disc_poly(PLATE_R,64)]
+    for xy,h in [(pt,.0078) for pt in HOLES]+[(BUTTON,.0044)]:
+        lower=[p for v in lower for p in split_hole(v,xy,h)]
+    for i,p in enumerate(lower):
+        solid(PARTS["plate"]+f"/Lower{i}",extrude(p,0.,POCKET_ROOF),body)
+    for j,(x,y) in enumerate(HOLES):
+        outline=[(x+dx,y+dy) for dx,dy in ((-.010,-.010),(.010,-.010),(.010,.010),(-.010,.010))]
+        segments = [v for side in split_hole(outline,(x,y),.0078) for v in split_hole(side,BUTTON,.0044)]
+        for i,p in enumerate(segments):
+            solid(PARTS["plate"]+f"/Collar{j}_{i}",extrude(p,-SKIRT,0.),body)
+    # The paper spans the middle of even the largest printable cup. Its die-cut
+    # openings leave the holes and button exposed to view, touch and depth.
+    paper=[[turn_xy((x,y),8.) for x,y in ((-.043,-.0165),(.043,-.0165),(.043,.0165),(-.043,.0165))]]
+    for xy,h in [(pt,.0041) for pt in HOLES]+[(BUTTON,.0044)]:
+        paper=[p for v in paper for p in split_hole(v,xy,h)]
+    label=A.mat("TypeLabel",(.45,.42,.32),.97)
+    for i,p in enumerate(paper):
+        solid(PARTS["plate"]+f"/Label{i}",extrude(p,PLATE_T,PLATE_T+.0003),label)
+    for i,w in enumerate((.018,.023,.015)):
+        A.box(PARTS["plate"]+f"/Ink{i}",(0,-.006+i*.004,PLATE_T+.00032),(w,.00065,.00005),gray)
+    xy = turn_xy(BUTTON,yaw)
+    part("button",(cx+xy[0],cy+xy[1],z+SEAT+PLATE_T),yaw,.016)
+    solid(PARTS["button"]+"/Cap",box_pts([-.0038,-.0038,-.002],[.0038,.0038,0]),orange)
+    # The shallow rim has a break across the full cover rail.
+    root = ROOT+"/Seat"
+    A.xform(root,(cx,cy,z),d["yaw_deg"])
+    for i,deg in enumerate((60,90,120,240,270,300)):
+        a=math.radians(deg)
+        for name,r0,r1,z0,z1 in (("Land",.052,.063,H0,SEAT-.0001),
+                                 ("Rim",.0595,.063,SEAT-.0001,SEAT+PLATE_T)):
+            solid(root+f"/{name}{i}",sector_pts(r0,r1,a-.17,a+.17,z0,z1),gray)
+    # Matching white witness marks. The fixed half is visible after lifting the plate.
+    paint=A.mat("BayonetIndex",(.91,.79,.26),.65)
+    marker=box_pts([-.0013,.0468,H0+.00002],[.0013,.0514,H0+.00013])
+    A.hull(root+"/EntryMark",marker,paint)
+    mark=box_pts([-.0013,.049,PLATE_T+.00002],[.0013,.055,PLATE_T+.00014])
+    A.hull(PARTS["plate"]+"/Index",rot_z_pts(mark,math.radians(-sv["pattern_deg"]-sv["bayonet_deg"])),paint)
+    sx,sy=det_world(spec,*SCREW)
+    S.ring_colliders(A,root+"/Well",SCREW,.0093,.013,.026,SEAT+PLATE_T,pm,n=20,visual_mat=gray)
+    solid(root+"/ScrewFloor",extrude([(x+SCREW[0],y+SCREW[1]) for x,y in _disc_poly(.013)],.020,.026),gray)
+    part("screw",(sx,sy,z+.027),d["yaw_deg"],.09)
+    UsdPhysics.MassAPI(A.stage.GetPrimAtPath(PARTS["screw"])).CreateDiagonalInertiaAttr(Gf.Vec3f(.00002,.00002,.00002))
+    head=[turn_xy((.010/math.sqrt(3),0),30+60*i) for i in range(6)]
+    solid(PARTS["screw"]+"/Head",extrude(head,0,.007),steel)
+    A.box(PARTS["screw"]+"/Index",(.002,0,.00703),(.003,.00085,.00006),gray)
+    tx,ty=det_world(spec,*TEST)
+    part("test",(tx,ty,z+H0-sv["depth"]),d["yaw_deg"],.012)
+    solid(PARTS["test"]+"/Cap",box_pts([-.0066,-.0066,-.0011],[.0066,.0066,0]),orange)
+    # The raised island is directly over the eccentric stem. The broad ABS
+    # keytop transmits an off-axis finger load as bending at the stem root.
+    dx,dy=stem_offset(spec)
+    island=[(x+dx,y+dy) for x,y in _disc_poly(.00155,20)]
+    solid(PARTS["test"]+"/RaisedIsland",extrude(island,0,.0016),steel)
+    stem=[(x+dx,y+dy) for x,y in _disc_poly(.00085,16)]
+    A.hull(PARTS["test"]+"/Stem",extrude(stem,-.003,-.0011),gray)
+    lamp=A.mat("TestLamp",(.02,.08,.03),.25,emissive=(0,0,0))
+    A.prism(root+"/Lamp",(TEST[0]+.009,TEST[1],H0+.0001),.003,.0004,lamp)
+    rubber=A.mat("ParkingRubber",(.10,.28,.25),.92)
+    solid(ROOT+"/ParkingMat",box_pts([MAT[0]-.070,MAT[1]-.070,DESK_Z],[MAT[0]+.070,MAT[1]+.070,DESK_Z+.002]),rubber)
+
+
+def service_joints(H,spec,base):
+    from pxr import UsdPhysics as U, Gf
+    stage=H["stage"]
+    d,sv=spec["detector"],spec["service"]
+    def joint(cls,name,parent,child,pos,angle=0.):
+        j=cls.Define(stage,MECH+"/"+name)
+        if parent:
+            j.CreateBody0Rel().SetTargets([parent])
+        j.CreateBody1Rel().SetTargets([PARTS[child]])
+        j.CreateLocalPos0Attr(Gf.Vec3f(*map(float,pos)))
+        a=math.radians(angle)/2
+        j.CreateLocalRot0Attr(Gf.Quatf(math.cos(a),0.,0.,math.sin(a)))
+        j.CreateAxisAttr("Z")
+        j.CreateCollisionEnabledAttr(False)
+        return j
+    def slide(name,parent,child,pos,stroke,k):
+        j=joint(U.PrismaticJoint,name,parent,child,pos)
+        j.CreateLowerLimitAttr(-stroke); j.CreateUpperLimitAttr(0.)
+        dr=U.DriveAPI.Apply(j.GetPrim(),"linear")
+        dr.CreateTypeAttr("force"); dr.CreateStiffnessAttr(k); dr.CreateDampingAttr(15.); dr.CreateTargetPositionAttr(0.)
+        return j
+    dx,dy=stem_offset(spec)
+    plunger=slide("test",base,"test",(TEST[0]+dx,TEST[1]+dy,H0-sv["depth"]),.0033,sv["test_N"]/.001)
+    plunger.CreateLocalPos1Attr(Gf.Vec3f(dx,dy,0.))
+    slide("button",PARTS["plate"],"button",(*BUTTON,PLATE_T),.0045,sv["button_N"]/.002)
+    j=joint(U.RevoluteJoint,"thread",base,"screw",(*SCREW,.027))
+    lo,hi=(-32.,750.) if sv["thread"]>0 else (-750.,32.)
+    j.CreateLowerLimitAttr(lo); j.CreateUpperLimitAttr(hi)
+    def brake(j,cap):
+        dr=U.DriveAPI.Apply(j.GetPrim(),"angular"); dr.CreateTypeAttr("force")
+        dr.CreateStiffnessAttr(0.); dr.CreateDampingAttr(1e4); dr.CreateTargetVelocityAttr(0.); dr.CreateMaxForceAttr(cap)
+        return dr
+    brake(j,sv["drag"]).CreateTargetPositionAttr(0.)
+    j=joint(U.RevoluteJoint,"bayonet",None,"plate",(*d["xy"],d["z"]+SEAT),plate_yaw(spec))
+    j.CreateLowerLimitAttr(0.); j.CreateUpperLimitAttr(0.)
+    brake(j,1000.)
+
+    # Equivalent axial and rocking springs of the paint ring, as in the caster
+    # dust-cap retainer. The bayonet carries the plate until its release angle.
+    ring=U.Joint.Define(stage,MECH+"/paint")
+    ring.CreateBody1Rel().SetTargets([PARTS["plate"]])
+    ring.CreateLocalPos0Attr(Gf.Vec3f(float(d["xy"][0]),float(d["xy"][1]),float(d["z"]+SEAT)))
+    ring.CreateLocalRot0Attr(Gf.Quatf(1.,0.,0.,0.))
+    ring.CreateLocalPos1Attr(Gf.Vec3f(0.,0.,0.))
+    ring.CreateLocalRot1Attr(Gf.Quatf(1.,0.,0.,0.))
+    for axis in ("transX","transY"):
+        lim=U.LimitAPI.Apply(ring.GetPrim(),axis)
+        lim.CreateLowAttr(-.00085); lim.CreateHighAttr(.00085)
+    for axis in ("transZ","rotX","rotY"):
+        drive=U.DriveAPI.Apply(ring.GetPrim(),axis)
+        drive.CreateTypeAttr("force")
+        drive.CreateStiffnessAttr(PAINT_K if axis=="transZ" else .003)
+        drive.CreateDampingAttr(12. if axis=="transZ" else .00035)
+        drive.CreateTargetPositionAttr(0.)
+    ring.CreateCollisionEnabledAttr(True)
+    ring.CreateJointEnabledAttr(False)
+
+
+def yaw_q(q):
+    w,x,y,z=q
+    return math.degrees(math.atan2(2*(w*z+x*y),1-2*(y*y+z*z)))
+
+
+def wrap(a):
+    return (a+180.)%360.-180.
+
+
+def switch_power(env):
+    """Battery polarity, seating, spring return and door continuity at the time of test."""
+    sp=env.spec; d=sp["detector"]; ang=d["yaw_deg"]
+    b=env.part_state("battery_new")
+    x,y=turn_xy(np.asarray(b["pos"][:2])-d["xy"],-ang)
+    def travel(k):
+        return turn_xy(np.asarray(env.part_state(k)["pos"][:2])-d["xy"],-ang)[0]
+    q=b["quat_wxyz"]
+    return (abs(b["pos"][2]-d["z"]-ZF)<=.001 and abs(y)<=.0015 and abs(x)+BL/2<=BXE+.0005
+            and x*d["latch_side"]+BL/2>=LATCH_FACE+.0005 and 1-2*(q[1]**2+q[2]**2)>math.cos(math.radians(5))
+            and abs(wrap(yaw_q(q)-ang))<=20 and abs(travel("latch"))<=.0005 and abs(travel("cover"))<=.002)
+
+
+def in_drive_holes(env, pos, yaw):
+    # Sample the cross-section of each drive opening, 1 mm into the plate.
+    # Using scene queries lets any printed shape engage, regardless of its name or TCP.
+    for hole in HOLES:
+        found=False
+        for dx,dy in ((0,0),(-.0018,-.0018),(.0018,-.0018),(-.0018,.0018),(.0018,.0018)):
+            x,y=turn_xy((hole[0]+dx,hole[1]+dy),yaw)
+            hit=env.sq.raycast_closest((x+pos[0],y+pos[1],pos[2]-.001),(0.,0.,1.),PLATE_T)
+            if hit and hit.get("hit") and env.name_of(str(hit["collision"]))=="tool:"+env.tool:
+                found=True
+                break
+        if not found:
+            return False
+    return True
+
+
+def on_contact_wants(a,b):
+    return bool({"screw","test","plate"}.intersection((a,b))) and any(n.startswith(("tool:","robot:")) for n in (a,b))
+
+
+def finger_impulses(env,part="test"):
+    """Normal impulse on each finger, retaining actor identity across its hulls.
+
+    The platform labels both jaws of a mounted finger pair with one tool name.
+    Inspect the raw report only when a jaw touches the monitored part.
+    """
+    from pxr import PhysicsSchemaTools
+    step=env.world.current_time_step_index
+    samples=env.__dict__.setdefault("_jaw_samples",{})
+    if samples.get(part)==step:
+        return
+    samples[part]=step
+    sums=env.__dict__.setdefault("_jaw_impulses",{}).setdefault(part,{})
+    headers,points=env.sim_if.get_contact_report()
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        paths=[str(PhysicsSchemaTools.intToSdfPath(i)) for i in (h.collider0,h.collider1)]
+        for j in (0,1):
+            if env.name_of(paths[j])!=part:
+                continue
+            other=paths[1-j]
+            finger=next((f for f in ("panda_leftfinger","panda_rightfinger") if "/"+f+"/" in other),None)
+            if finger is None:
+                continue
+            vector=sums.setdefault(finger,np.zeros(3))
+            for i in range(h.contact_data_offset,h.contact_data_offset+h.num_contact_data):
+                vector+=np.array(tuple(points[i].impulse))*(1 if j==0 else -1)
+
+
+def on_contact(env,a,b,points,friction=()):
+    if not on_contact_wants(a,b):
+        return
+    if "test" in (a,b):
+        # All accessible cap faces are loaded from above. Sum the two signed
+        # bending components about the stem before taking their magnitude.
+        if not hasattr(env,"_stem_xy"):
+            dx,dy=stem_offset(env.spec)
+            env._stem_xy=det_world(env.spec,TEST[0]+dx,TEST[1]+dy)
+        sx,sy=env._stem_xy
+        impulse=env.__dict__.setdefault("_stem_impulse",np.zeros(2))
+        for point,force in points:
+            normal=abs(force[2])
+            impulse[0]+=(point[1]-sy)*normal
+            impulse[1]-=(point[0]-sx)*normal
+    if "test" in (a,b) or "plate" in (a,b):
+        if env.jaw_opening() is not None:
+            finger_impulses(env,"test" if "test" in (a,b) else "plate")
+        return
+    x,y=det_world(env.spec,*SCREW)
+    # Impulse on collider zero. Absolute torque is taken only after summing all points.
+    env._thread_impulse=getattr(env,"_thread_impulse",0.)+sum(
+        (p[0]-x)*i[1]-(p[1]-y)*i[0] for p,i in (*points,*friction))
+
+
+def plate_press(env,plate,dt):
+    """Sum compressive net pushes on the face; add opposite jaw squeeze loads.
+    The signed pair vectors are the same vectors used for the recorded N.
+    An under-lip upward pull loads the paint in tension.
+    """
+    w,x,y,z=plate["quat_wxyz"]
+    normal=np.array([2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)])
+    forces=[]
+    jaws=getattr(env,"_jaw_impulses",{}).get("plate",{})
+    for k,v in env.contact_tick.items():
+        a,b=k.split("|")
+        if "plate" not in (a,b):
+            continue
+        other=b if a=="plate" else a
+        if not other.startswith(("tool:","robot:")) or (jaws and other=="tool:"+env.tool):
+            continue
+        forces.append(np.asarray(v["net"])*(1 if a=="plate" else -1)/8.)
+    jaw_forces=[v/dt for v in jaws.values()]
+    jaws.clear()
+    # Two opposing jaw pushes count individually, even at zero resultant.
+    if len(jaw_forces)==2 and np.dot(*jaw_forces)<0:
+        squeeze=sum(np.linalg.norm(f) for f in jaw_forces)
+    else:
+        squeeze=0.; forces.extend(jaw_forces)
+    # Downward and lateral pushes count at their net magnitude. Only the
+    # outward normal component of an under-lip pull is tensile.
+    return float(squeeze+sum(np.linalg.norm(f-normal*max(0.,normal@f)) for f in forces))
+
+
+def clip_load(env):
+    # Pair vectors are on the alphabetically first body. A cell pushing on
+    # the tooth underside loads its root upward; the insertion ramp loads
+    # the slider sideways or downward.
+    load=0.
+    for cell in ("battery_old","battery_new"):
+        contact=env.contact_tick.get(cell+"|latch")
+        if contact:
+            force=-np.asarray(contact["net"])/8.
+            if force[2]>np.linalg.norm(force[:2]):
+                load+=np.linalg.norm(force)
+    return float(load)
+
+
+def extra_state(env):
+    from pxr import UsdPhysics as U, Gf
+    d,sv=env.spec["detector"],env.spec["service"]
+    t=float(env.world.current_time)
+    plate=env.part_state("plate"); p=plate["pos"]; yaw=yaw_q(plate["quat_wxyz"])
+    angle=wrap(yaw-plate_yaw(env.spec))
+    head=yaw_q(env.part_state("screw")["quat_wxyz"])
+    st=getattr(env,"_service",None)
+    if st is None:
+        st=env._service=dict(mode="home",free=False,parked=False,was_off=False,last_head=d["yaw_deg"],raw=0.,
+                             paint_spent=False,stuck=False,cracked=False,held_peak=0.,press=deque(maxlen=3),
+                             torque=deque(maxlen=3),load=deque(maxlen=3),tested=False,broken=False,stripped=False,
+                             test_start=None,seat_start=None,tight=False,last_t=None,
+                             bend=deque(maxlen=3),peel=deque(maxlen=3),clip_broken=False)
+    if t==st["last_t"]:
+        return st["row"]
+    dt=1/30 if st["last_t"] is None else max(1/240,t-st["last_t"])
+    st["last_t"]=t
+    st["raw"]+=wrap(head-st["last_head"]); st["last_head"]=head
+    screw=sv["thread"]*st["raw"]
+    # At the seat the captured washer loads elastically. Its torque rises over a
+    # measurable angle, so the operator can stop within the specified band.
+    compress=screw < -.05
+    if not st["stripped"] and compress!=st.get("compress",False):
+        dr=U.DriveAPI(env.stage.GetPrimAtPath(MECH+"/thread"),"angular")
+        dr.GetStiffnessAttr().Set(.035 if compress else 0.)
+        dr.GetDampingAttr().Set(.002 if compress else 1e4)
+        dr.GetMaxForceAttr().Set(4. if compress else sv["drag"])
+        st["compress"]=compress
+    torque=abs(getattr(env,"_thread_impulse",0.)/dt); env._thread_impulse=0.
+    st["torque"].append(torque)
+    btn=1000*(p[2]+PLATE_T-env.part_state("button")["pos"][2])
+    pressed=btn>=2 and any("button" in k.split("|") and "tool:"+env.tool in k.split("|") for k in env.contact_tick)
+    engaged=pressed and in_drive_holes(env,p,yaw)
+    j=U.RevoluteJoint(env.stage.GetPrimAtPath(MECH+"/bayonet"))
+    on_seat=math.dist(p[:2],d["xy"])<=.0025 and abs(p[2]-d["z"]-SEAT)<=.0016 and 1-2*sum(v*v for v in plate["quat_wxyz"][1:3])>math.cos(math.radians(4))
+    lo,hi=sorted((0.,sv["bayonet_deg"]))
+    def set_interlock(free):
+        # A mechanical pawl also supplies a position stop: a capped velocity
+        # brake alone creeps when the key is held against it.
+        here=max(lo,min(hi,angle))
+        j.GetLowerLimitAttr().Set(lo if free else here)
+        j.GetUpperLimitAttr().Set(hi if free else here)
+        U.DriveAPI(j.GetPrim(),"angular").GetMaxForceAttr().Set(.016 if free else 1000.)
+        st["free"]=free
+    ring=U.Joint(env.stage.GetPrimAtPath(MECH+"/paint"))
+    mode=st["mode"]
+    if mode in ("home","return"):
+        free=bool(screw>=360. and engaged)
+        if free!=st["free"]:
+            set_interlock(free)
+        if mode=="home" and free and abs(angle)>=15. and abs(angle-sv["bayonet_deg"])<=1.2:
+            if not st["paint_spent"]:
+                a=math.radians(yaw)/2
+                ring.CreateLocalRot0Attr(Gf.Quatf(math.cos(a),0.,0.,math.sin(a)))
+                ring.CreateJointEnabledAttr(True)
+                st["stuck"]=True
+            j.CreateJointEnabledAttr(False); st["mode"]="lift"
+        if mode=="return" and abs(angle)<=1.2 and btn<.5:
+            st["mode"]="home"; env.event("plate_locked")
+    else:
+        if not on_seat and (math.dist(p[:2],d["xy"])>.012 or p[2]>d["z"]+SEAT+.008):
+            st["was_off"]=True; st["mode"]="off"
+        if math.dist(p[:2],MAT)<=.012 and abs(p[2]-SKIRT-DESK_Z-.002)<=.002 and env.attached!="plate":
+            st["parked"]=True
+        if st["mode"]=="off" and on_seat and abs(wrap(angle-sv["bayonet_deg"]))<=3.5:
+            set_interlock(False)
+            j.CreateJointEnabledAttr(True); st["mode"]="return"
+    press=plate_press(env,plate,dt)
+    st["press"].append(press)
+    held_tilt=0.
+    pull=0.
+    if st["stuck"]:
+        q=plate["quat_wxyz"]
+        held_tilt=math.degrees(math.acos(max(-1.,min(1.,1-2*(q[1]**2+q[2]**2)))))
+        st["held_peak"]=max(st["held_peak"],held_tilt)
+        pull=max(0.,(p[2]-d["z"]-SEAT)*PAINT_K)
+    if not st["cracked"] and (held_tilt>3. or (len(st["press"])==3 and sorted(st["press"])[1]>60.)):
+        st["cracked"]=True
+        env.event("plate_cracked",held_tilt_deg=held_tilt,press_N=press)
+    if st["stuck"] and (pull>=sv["paint_N"] or st["cracked"]):
+        ring.CreateJointEnabledAttr(False)
+        st["stuck"]=False; st["paint_spent"]=True
+        env.event("paint_released",pull_N=pull,tilt_deg=held_tilt,cracked=st["cracked"])
+    load=sum(env._contact_row(v).get("N",0.) for k,v in env.contact_tick.items()
+             if "test" in k.split("|") and any(n.startswith(("tool:","robot:")) for n in k.split("|")))
+    jaws=getattr(env,"_jaw_impulses",{}).get("test",{})
+    if jaws:
+        # Replace the shared tool pair by the sum of its two individual net pushes.
+        pair=next((env._contact_row(v)["N"] for k,v in env.contact_tick.items()
+                   if set(k.split("|"))=={"tool:"+env.tool,"test"}),0.)
+        load+=sum(float(np.linalg.norm(v))/dt for v in jaws.values())-pair
+        jaws.clear()
+    peel=clip_load(env)
+    st["peel"].append(peel)
+    if not st["clip_broken"] and len(st["peel"])==3 and sorted(st["peel"])[1]>CLIP_PEEL_N:
+        st["clip_broken"]=True
+        # With the root failed, the retainer no longer projects over the cell.
+        dr=U.DriveAPI(env.stage.GetPrimAtPath(ROOT+"/DetectorJoints/latch_spring"),"linear")
+        dr.GetTargetPositionAttr().Set(d["latch_side"]*LATCH_TRAVEL)
+        dr.GetStiffnessAttr().Set(2000.)
+        env.event("clip_root_failed",median_N=round(sorted(st["peel"])[1],3))
+    impulse=env.__dict__.get("_stem_impulse")
+    bend=0. if impulse is None else float(np.linalg.norm(impulse)/dt)
+    if impulse is not None:
+        impulse.fill(0.)
+    st["bend"].append(bend)
+    st["load"].append(load)
+    if not st["broken"] and len(st["load"])==3 and (np.median(st["load"])>15 or sorted(st["bend"])[1]>STEM_MOMENT_NM):
+        from pxr import Gf
+        st["broken"]=True
+        env.stage.GetPrimAtPath(ROOT+"/Looks/TestLamp/Surface").GetAttribute("inputs:emissiveColor").Set(Gf.Vec3f(1.,.02,.01))
+        env.event("test_switch_failed",median_Nm=round(sorted(st["bend"])[1],6),median_N=round(float(np.median(st["load"])),3))
+    push=(d["z"]+H0-sv["depth"]-env.part_state("test")["pos"][2])*1000
+    valid=push>=1 and load>0 and not st["broken"] and not st["clip_broken"] and switch_power(env)
+    st["test_start"]=(t if st["test_start"] is None else st["test_start"]) if valid else None
+    held=0 if not valid else t-st["test_start"]
+    if held>=3 and not st["tested"]:
+        from pxr import Gf
+        st["tested"]=True
+        env.stage.GetPrimAtPath(ROOT+"/Looks/TestLamp/Surface").GetAttribute("inputs:emissiveColor").Set(Gf.Vec3f(.06,1.,.1))
+        env.event("self_test_passed",held_s=held)
+    at_seat=screw<=1.2
+    if not st["stripped"] and at_seat and len(st["torque"])==3 and np.median(st["torque"])>.80:
+        # The head remains captive, but it spins without building seating load.
+        st["stripped"]=True
+        thread=U.RevoluteJoint(env.stage.GetPrimAtPath(MECH+"/thread"))
+        thread.GetLowerLimitAttr().Set(-1e8)
+        thread.GetUpperLimitAttr().Set(1e8)
+        drive=U.DriveAPI(thread.GetPrim(),"angular")
+        drive.GetStiffnessAttr().Set(0.); drive.GetDampingAttr().Set(1.); drive.GetMaxForceAttr().Set(.009)
+        env.event("thread_stripped")
+    seating=at_seat and .40<=torque<=.80 and st["mode"]=="home" and st["was_off"] and not st["stripped"]
+    st["seat_start"]=(t if st["seat_start"] is None else st["seat_start"]) if seating else None
+    if seating and t-st["seat_start"]>=.20:
+        st["tight"]=True
+    if not at_seat or st["stripped"]:
+        st["tight"]=False
+    st["row"]=dict(plate_cracked=st["cracked"],plate_press_N=press,plate_held_tilt_deg=held_tilt,
+                   paint_held=st["stuck"],paint_pull_N=pull,plate_mode=st["mode"],parked=st["parked"],plate_turn=angle,button_in_mm=btn,engaged=bool(engaged),
+                   screw_raw_deg=st["raw"],screw_open_deg=screw,seat_Nm=torque,stripped=st["stripped"],tight=st["tight"],
+                   clip_broken=st["clip_broken"],clip_peel_N=peel,stem_bend_Nm=bend,
+                   test_in_mm=push,test_N=load,test_hold_s=held,tested=st["tested"],broken=st["broken"])
+    return st["row"]
+
+
+def service_observation(env):
+    st=getattr(env,"_service",{}).get("row",{})
+    def visible_travel(k):
+        travel=st.get(k,0.)
+        return round(travel,2) if travel>.08 else 0.
+    result={k:env.part_state(k) for k in ("plate","screw")}
+    result["plate"].update(drive_centres_local=HOLES, button_local=BUTTON,thickness_m=PLATE_T,
+        parking_mat_xy=MAT,detent_released=st.get("plate_mode") in ("off","lift"),button_in_mm=visible_travel("button_in_mm"),seat_z=env.spec["detector"]["z"]+SEAT)
+    result["screw"].update(head_height_m=.007,turned_deg=round(st.get("screw_raw_deg",0.),2))
+    result["test"]={"mouth_xy":det_world(env.spec,*TEST),"mouth_z":env.spec["detector"]["z"]+H0,
+                    "travel_mm":visible_travel("test_in_mm"),"green":bool(st.get("tested",False) and not st.get("broken",False))}
+    return result

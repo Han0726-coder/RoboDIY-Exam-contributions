@@ -7,22 +7,23 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/cuvette-into-the-holder-standard"
-description = "Take a quartz cuvette from its rack and set it all the way down into a spectrometer's sample holder with its clear faces toward the beam, never letting it fall (seated, it ends below the spectrometer's face, where fingers holding its outside cannot follow; how deep the holder is, is hidden)."
+description = "Open the interlocked chamber, exchange the blank for an aligned sample, seal the sample, index the filter and start a measurement."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
-title = "Seat the cuvette in the spectrometer"
+title = "Run a spectrometer measurement"
 setting = "lab"
 # setting_other = ""                    # only with setting = "other": where it happens (a greenhouse, a ship's galley)
 mode = "standard"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, one arm, fixed base"
-diy = 1                                   # tools the reference solution prints
-tool_changes = 1                          # tool changes in the reference solution
-stages = ["cuvette out of the rack", "cuvette in the holder", "done"]
-hidden_property = ["how deep the holder is (the seated cuvette's top 4-10 mm below the face)"]
+max_prints = 4
+diy = 4                                   # tools the reference solution prints
+tool_changes = 8                          # tool changes in the reference solution
+stages = ["lid open", "blank in the rack", "sample seated", "stopper home", "filter set", "lid latched", "measurement started", "done"]
+hidden_property = ["how deep the holder is (the seated cuvette's top 4-10 mm below the face)", "blank spring release", "stopper seating load", "filter detent torque", "start switch depth, stiffness and threshold", "overflow vent corner"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 600                        # simulated seconds per episode
+sim_budget_s = 660                        # simulated seconds per episode
 workspace_bounds = { x = [-0.45, 0.95], y = [-0.80, 0.80], z = [0.795, 1.55] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]
 license = "CC-BY-4.0"

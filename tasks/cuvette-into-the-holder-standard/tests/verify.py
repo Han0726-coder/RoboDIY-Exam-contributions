@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""Verifier of cuvette-into-the-holder: judges the recorded live episode from its files, with no learned judge and
-nothing the agent wrote except through the simulator. The platform's verifier (platform/runtime/grade_live.py) calls
-verify(record_dir) on the record the robot service wrote. The scene's extra state in every trace row:
-cuvette_above_floor_mm (the cuvette's underside above the holder's floor), cuvette_seated (it has been down there).
-
-Success = the cuvette stands in the spectrometer's holder, all the way down (its centre within 2 mm of the holder's
-axis, its underside within 1 mm of the holder's floor, tilted < 3 deg) AND its clear faces look along the beam (its
-local x within 10 deg of the spectrometer's x, either way) AND it was never let fall (inside the holder, i.e. its
-underside below the spectrometer's face and its centre within 7 mm of the holder's axis, it never went down faster than
-5 cm/s between two 30 Hz log rows) AND, for the last >= 1 s, all this holds, nothing of the robot or its tool touches
-it, and it is still (pose finite differences: |v| < 1 cm/s, |w| < 0.1 rad/s) AND it never touched the floor AND physics
-integrity (the cuvette dynamic with gravity at the end; every joint on it declared).
-
-Stages (in order, each a state of the world): cuvette out of the rack, cuvette in the holder, done.
-usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
-"""
+"""Grade the recorded UV-Vis measurement and the independent quartz and switch inspections."""
 import json
 import math
 import sys
@@ -25,7 +10,7 @@ import numpy as np
 # every threshold, the same numbers as instruction.md
 TOL = {"axis_mm": 2.0, "floor_mm": 1.0, "tilt_deg": 3.0, "beam_deg": 10.0, "fall_mps": 0.05, "out_of_rack_mm": 20.0,
        "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.25}   # a touch: a little less than the cuvette's weight (0.29 N)
-STAGES = ["cuvette out of the rack", "cuvette in the holder", "done"]
+STAGES = ["lid open", "blank in the rack", "sample seated", "stopper home", "filter set", "lid latched", "measurement started", "done"]
 PARTS = ("cuvette",)
 
 
@@ -50,12 +35,12 @@ def in_holder(row, spec):
             "off_axis_mm": round(off, 2), "above_floor_mm": round(dz, 2), "tilt_deg": round(tl, 2)}
 
 
-def robot_on(row):
+def robot_on(row, part="cuvette"):
     """Contact pairs of the robot (or its tool) with the cuvette that count as a touch."""
     keys = []
     for k, v in row.get("contacts", {}).items():
-        ff = float(v.get("F", 1.0)) if isinstance(v, dict) else 1.0
-        if "cuvette" in k.split("|") and ("tool:" in k or "robot:" in k) and ff > TOL["touch_N"]:
+        ff = float(v.get("N", 0.0)) if isinstance(v, dict) else 1.0
+        if part in k.split("|") and ("tool:" in k or "robot:" in k) and ff > TOL["touch_N"]:
             keys.append(k)
     return keys
 
@@ -86,32 +71,66 @@ def verify(ep_dir):
     final["facing_the_beam"] = {"ok": bool(be <= TOL["beam_deg"]), "beam_error_deg": round(be, 2)}
     final["never_let_fall"] = {"ok": bool(fall[0] <= TOL["fall_mps"]), "fastest_descent_in_holder_mps": round(fall[0], 4), "t": fall[1]}
     tch = robot_on(trace[-1])
-    final["released"] = {"ok": bool(not tch and not trace[-1].get("attached")), "tool_contacts": tch}
+    final["released"] = {"ok": bool(not tch and trace[-1].get("attached") != "cuvette"), "tool_contacts": tch}
     final["still"] = {"ok": bool(trace[-1].get("_lin", 0) < TOL["still_lin_mps"] and trace[-1].get("_ang", 0) < TOL["still_ang_rps"]),
                       "lin_mps": round(trace[-1].get("_lin", 0), 5), "ang_rps": round(trace[-1].get("_ang", 0), 5)}
     tf = trace[-1]["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
-        if (robot_on(r) or r.get("attached") or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"]
-                or not in_holder(r, spec)["ok"]):
+        if (robot_on(r) or r.get("attached") == "cuvette" or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"]
+                or not in_holder(r, spec)["ok"] or beam_error_deg(spec, r["parts"]["cuvette"]["quat_wxyz"]) > TOL["beam_deg"]):
             hold_ok = False; bad = {"t": r["t"], "in_holder": in_holder(r, spec)["ok"], "contacts": robot_on(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if set(k.split("|")) == {"cuvette", "floor"} and isinstance(v, dict) and v.get("F", 0.0) > TOL["touch_N"]})
+                    if set(k.split("|")) == {"cuvette", "floor"} and isinstance(v, dict) and v.get("N", 0.0) > TOL["touch_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
     final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())
                                   and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),
                                   "parts": parts, "joints": joints}
-    success = bool(all(v["ok"] for v in final.values()))
-    z_start = float(trace[0]["parts"]["cuvette"]["pos"][2])
-    conds = [lambda r: float(r["parts"]["cuvette"]["pos"][2]) >= z_start + TOL["out_of_rack_mm"] / 1000.0,
-             lambda r: in_holder(r, spec)["ok"]]
-    stages, t_prev = [], 0.0
-    for name, cond in zip(STAGES[:-1], conds):
-        t = next((r["t"] for r in trace if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None
-        stages.append({"name": name, "ok": t is not None, "t": t}); t_prev = t
-    stages.append({"name": "done", "ok": bool(success and t_prev is not None), "t": tf if success and t_prev is not None else None})
+    def peak_median(field):
+        values = np.array([r[field] for r in trace])
+        return float(np.median(np.lib.stride_tricks.sliding_window_view(values, 3), axis=1).max())
+
+    blank_load = peak_median("blank_jaws_N")
+    blank_descent = max(-r["parts"]["blank"]["linvel"][2] for r in trace)
+    blank_floor = any(r["contacts"].get("blank|floor", {}).get("N", 0) > TOL["touch_N"] for r in trace)
+    final["blank_intact"] = {"ok": blank_load <= 20 and blank_descent <= .05 and not blank_floor,
+                             "peak_median_N": round(blank_load, 3), "descent_mps": round(blank_descent, 5),
+                             "floor_contact": blank_floor}
+    spill = max(tilt_deg(r["parts"]["cuvette"]["quat_wxyz"]) for r in trace)
+    final["sample_unspilled"] = {"ok": spill <= 12, "maximum_tilt_deg": round(spill, 3)}
+    for pred, field, limit in (("quartz_intact", "seal_load_N", 30), ("button_intact", "button_load_N", 15)):
+        value = peak_median(field)
+        final[pred] = {"ok": value <= limit, "peak_median_N": round(value, 3), "limit_N": limit}
+    tip = 0.
+    pairs = {k for r in trace for k in r["contacts"] if "vent" in k.split("|")}
+    for pair in pairs:
+        push = np.array([r["contacts"].get(pair, {}).get("N", 0.) for r in trace])
+        tip = max(tip, float(np.median(np.lib.stride_tricks.sliding_window_view(push, 3), axis=1).max()))
+    final["vent_intact"] = {"ok": tip <= 3.0 and not any(r["vent_chipped"] for r in trace),
+                           "peak_median_N": round(tip, 4), "limit_N": 3.0}
+    travel = peak_median("button_overtravel_mm")
+    final["switch_diaphragm_intact"] = {"ok": travel <= .45 and not any(r["switch_creased"] for r in trace), "peak_median_mm": round(travel, 4), "limit_mm": .45}
+    assembled = ("blank_in_rack", "stopper_home", "filter_set", "lid_latched", "measurement_started")
+    rest_parts = ("blank", "stopper", "collar", "lid", "latch", "wheel", "button", "vent")
+    resting = all(all(r[k] for k in assembled) and all(
+        not robot_on(r, part) and r.get("attached") != part and
+        np.linalg.norm(r["parts"][part]["linvel"]) < TOL["still_lin_mps"] and
+        np.linalg.norm(r["parts"][part]["angvel"]) < TOL["still_ang_rps"]
+        for part in rest_parts) for r in win)
+    final["assembly_released_and_still"] = {"ok": bool(resting), "window_s": round(span, 3)}
+    for field in assembled:
+        final[field] = {"ok": bool(trace[-1][field])}
+    stages = []
+    for i, name in enumerate(STAGES[:-1], 1):
+        when = next((r["t"] for r in trace if r["stage"] >= i), None)
+        stages.append({"name": name, "ok": when is not None, "t": when})
+    final["ordered_cycle"] = {"ok": all(s["ok"] for s in stages)}
+    final["physics_integrity"]["ok"] &= (set(parts) == {"cuvette", "lid", "latch", "blank", "stopper", "collar", "wheel", "button", "vent"}
+                                         and audit.get("pose_writes_to_parts_after_reset") == 0)
+    success = all(v["ok"] for v in final.values())
+    stages.append({"name": "done", "ok": bool(success), "t": tf if success else None})
     return {"success": success, "predicates": final, "stages": stages, "tolerances": TOL, "final_time_s": tf}
 
 

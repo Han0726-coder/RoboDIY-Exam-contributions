@@ -4,8 +4,8 @@
 |---|---|
 | Setting / robot | Home office (BEHAVIOR-1K `Wainscott_1_int`, rooms `private_office_0` and `playroom_0`, chair `straight_chair_dxusxd_0` removed); Franka Panda, one arm, fixed base on a pedestal, facing +y |
 | Simulator | OmniGibson 3.9.2 on Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS); the house and the desk are BEHAVIOR-1K assets, the detector, batteries and bin are the task's own |
-| DIY | ×2 (`slot_blade`, `latch_cup`); 3 tool changes (the blade is mounted again at the end, no new print) |
-| Hidden property | which end of the battery bay holds the spring latch (+x or −x) and its preload (0.6–1.3 N) |
+| DIY | ×6 (`lifting_pair`, `socket`, `plate_key`, `latch_cup`, `slot_blade`, `pin`), 10 tool changes |
+| Hidden property | which end of the battery bay holds the spring latch (+x or −x) and its preload (0.6–1.3 N), thread hand/friction, bayonet direction/travel and button load, paint breakaway force, test depth/click force and test-stem clock position |
 | Author | Yunbei Zhang |
 
 ## 1. Scenario
@@ -23,27 +23,24 @@ above the battery's top); the new one on the desk. A bin (100 × 100 × 50 mm, 1
 pedestal at (−3.45, −0.33), base z = 0.86, facing +y; the tool station is east of it at (−2.85, −0.33).
 
 ## 2. Goal sentence
-"Replace the battery in the smoke detector on the desk: put the old one in the bin and close the cover."
+Service the smoke detector. Remove and park its mounting plate, replace the battery, run the self-test, then lock and tighten the plate.
 
 ## 3. Design intent
-Three access problems in a row that take one or two printed tools, plus a layout hidden until the cover is open: a
-slot too thin for a fingertip, a battery with no pinch and a spring latch that the battery has to get past (a prong
-holds the latch back, or the battery is tilted out from under it), at an end that the cover hides (then a camera or a
-probe shows it). Orientation matters on re-insertion (terminals toward +x), and the cover has to be closed again at
-the end.
+The technician must measure the spinning hole pattern and maintain three points of engagement while turning. Recessed screw and switch heads exclude the stock fingers. The plate covers the earlier slot-and-latch battery service and must return at its release heading.
+
+`ServiceJoints` declares the captive screw (revolute with friction, a compliant seat washer and a compression stop), rotating bayonet (limited revolute with a brake and a position stop when the interlock is up), moving button and recessed test switch (spring prismatic slides). Drive-hole occupancy comes from short rays through both bores. Real contact with the moving button releases the brake only after the screw has backed out. The bayonet joint releases at the detent and catches again at its entry alignment. Die-cut paper colliders named Label reject suction rim probes on the type label. The slot, screw flats, mat, switch bore and plate are contact geometry. The one-use paint ring under `ServiceJoints/paint` uses the caster snap model. Axial stiffness is 14,500 N/m, with compliant rocking while the rim is held. It releases at the seeded axial load or after cracking. The two collars and their lifting lips use real contact. The green lamp models the powered switch circuit.
+
+The retaining tooth rides on the declared spring slider. A cell pushing upward on its underside above a 5 N median over 0.1 s fractures the moulded root and retracts the tooth. The eccentric stem uses the declared test prismatic joint. A silver contact island marks the stem at one of three seeded clock positions. Normal contact impulses give the two bending moments about that support. Their resultant above 0.016 N·m for a 0.1 s median breaks the stem and disconnects the switch. Neither limit is evaluated from commanded poses.
 
 ## 4. Why the stock gripper fails (measured)
-Fingertips pressed on the cover (1 mm past contact) and slid move it less than 1 mm (μ 0.05 top, 10 N rail friction: a drag would need a press of 200 N); a fingertip (18 × 15
+The stock fingertip cross-section cannot enter the screw well or the test bore. With the plate removed in the original battery-only task, fingertips pressed on the cover (1 mm past contact) and slid move it less than 1 mm (μ 0.05 top, 10 N rail friction: a drag would need a press of 200 N); a fingertip (18 × 15
 mm) does not fit the 1.6 mm slot; with the cover open the battery offers no pinch (3 mm below the channel floor, 1 mm
 at its sides) and the latch holds it. `controls/stock_only.py`: a friction drag, a fingertip at the slot, a straddle
 of the cover's end, a pinch of the battery. A sturdier blade (`controls/wrong_tool.py`: 2 mm) does not enter the slot,
 and the cover moves by about 2 mm at most.
 
 ## 5. Tool structure
-Open set. T00 → `slot_blade` (PA12 flange tool: a stem and a 1.3 × 16 × 7 mm blade; TCP = its tip) → `latch_cup` (TPU95A
-flange tool: a 22 mm vacuum cup and a 2 mm prong 24.75–26.75 mm along +x, its tip 0.4 mm below the lip; TCP = the lip's
-centre) → `slot_blade` again. Recovery: if the new battery's required pick yaw is one the arm cannot take, it is first
-turned 90° on the desk.
+A sixth printed finger pair spreads two toes into the undercuts to break the paint and park the plate. The socket fits the well and turns the hex. A three-point plate key works the two drive holes and moving button. A cup with an outrigger handles both the plate and the battery latch. The blade slides the cover and probes the latch. A slim pin reaches the test switch.
 
 ## 6. Reference solution
 Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
@@ -51,16 +48,15 @@ Private: its program, its designs and its steps are with the maintainers (`robod
 ## 7. Success predicates
 Seated (bay floor ±1 mm, tilt < 5°, axis ±1.5 mm, ≥ 0.5 mm under the latch, other end inside the bay, terminals within
 20° of +x), latched (≤ 0.5 mm), cover closed (≤ 2 mm), old battery in the bin (touching only it), released and still for
-the last ≥ 1 s, never dropped, physics integrity (the two joints are declared under `DetectorJoints`).
+the last ≥ 1 s, never dropped, physics integrity (the battery rail and latch are declared under `DetectorJoints`, the service mechanisms under `ServiceJoints`).
+The plate must be parked, returned and locked. The switch must register 3.0 s of continuous powered contact and the captive screw must register 0.20 s at 0.40–0.80 N·m. The final parts must be released. A 0.1 s median above 15 N on the switch or 0.80 N·m at the screw seat causes permanent failure. The torque measurement sums normal contact moments about the screw axis over each recorded interval. For the switch the net pushes from individual jaw actors are added before taking the median.
 
 ## 8. Stages
-Cover opened (≥ 50 mm) → old battery out (10 mm above the bay floor) → old battery in the bin → new battery seated and
-latched → done.
+Screw loose → plate parked → cover opened → old battery in bin → new battery latched → cover closed → test passed → plate locked → screw tight → done. The verifier requires the complete ordered record as well as the final battery predicates, intact switch and thread.
 
 ## 9. What varies between seeds
-`make_spec` (numpy `default_rng(1000 + 13 · seed)`). Hidden: the latch's end (±1) and preload U(3.5, 8) / 6 N. Varies: the
-detector's place (±30 mm, ±20 mm) and turn U(−30, 30)°, the new battery's place (±30 mm) and turn U(−180, 180)°, the
-bin's place (±30 mm).
+
+The original seed distribution sets the detector pose, new battery pose, bin position, latch end and preload. The plate pattern rotates relative to the detector. Bayonet hand and travel, spring forces, switch depth, thread hand and friction vary independently of the visible fixtures.
 
 ## 10. Assets and licences
 The house `Wainscott_1_int` and its desk are BEHAVIOR-1K dataset assets (BEHAVIOR-1K dataset licence: downloaded by each

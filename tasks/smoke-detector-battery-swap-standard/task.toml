@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/smoke-detector-battery-swap-standard"
-description = "Swap the 9 V battery of a smoke detector lying face-down on a desk: slide open a cover whose only handle is a 1.6 mm slot, get the old battery past a spring latch at a hidden end of the bay into the bin, seat the new one the right way round under the latch, and close the cover."
+description = "Break the paint bond with a level pull and remove the screw-retained bayonet plate from a smoke detector, slide open a cover whose only handle is a 1.6 mm slot, clear the fragile retaining tooth and get the old battery past a spring latch at a hidden end of the bay into the bin, seat the new one the right way round under the latch, close the cover, locate the supported island and hold the recessed self-test switch, then refit and torque the mounting plate."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "omnigibson", "behavior-1k"]
 
 [metadata]
@@ -17,13 +17,13 @@ setting = "home"
 mode = "standard"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "omnigibson"
 robot = "Franka Panda, one arm, fixed base (on a pedestal)"
-diy = 2                                   # tools the reference solution prints
-tool_changes = 3                          # tool changes in the reference solution
-stages = ["cover opened", "old battery out", "old battery in the bin", "new battery seated and latched", "done"]
-hidden_property = ["which end of the battery bay holds the spring latch (+x or -x)", "the latch spring's preload (0.6-1.3 N)"]
+diy = 6                                   # tools the reference solution prints
+tool_changes = 10                          # tool changes in the reference solution
+stages = ['screw loose', 'plate off', 'cover opened', 'old battery in the bin', 'new battery latched', 'cover closed', 'self-test passed', 'plate locked', 'screw tight', 'done']
+hidden_property = ["which end of the battery bay holds the spring latch (+x or -x)", "the latch spring's preload (0.6-1.3 N)", "thread hand and friction", "bayonet travel, hand and button force", "test depth, click force and stem clocking", "one-time paint adhesion (30-45 N)"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 900                        # simulated seconds per episode
-# max_prints = 3                          # prints per episode; 4 only if the reference needs a fourth tool
+sim_budget_s = 1150                        # simulated seconds per episode
+max_prints = 6                          # distinct designs in the reference
 # arms = 2                                # a two-arm task only (the scene sets BIMANUAL)
 workspace_bounds = { x = [-4.00, -2.70], y = [-0.43, 0.68], z = [0.78, 1.40] }   # as the scene's workspace(spec)
 authors = ["Yunbei Zhang"]
@@ -32,7 +32,7 @@ expert_time_estimate_hours = 4.0
 protocol = "robodiy/0.2"
 
 [agent]
-timeout_sec = 5400.0                      # the agent's time budget (wall clock; prints at the station count)
+timeout_sec = 7200.0                      # the agent's time budget (wall clock; prints at the station count)
 network_mode = "allowlist"
 allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com"]
 

@@ -1,4 +1,4 @@
-# Seat the cuvette in the spectrometer
+# Run a spectrometer measurement
 
 You operate a simulated Franka Panda arm in a live episode: you drive it yourself, request by request, and you design
 its tools yourself. A 3D printer at the tool station prints your designs and the station mounts them on the robot.
@@ -6,41 +6,18 @@ Everything you do happens in the scene that is graded: there are no resets.
 
 ## The task
 
-Set the cuvette into the spectrometer's sample holder, all the way down, with its clear faces toward the beam.
+Exchange the blank for the sample, seal it, select the method filter and start the measurement. Complete the following operations in order. Leave the blank in its new well, the sample sealed and aligned, the filter selected, the chamber latched and the green measurement lamp lit.
 
-The robot stands on an epoxy lab bench (Isaac Sim 5.1, PhysX: real contacts, gravity on).
+1. **Open the chamber.** A spring rail lies in a narrow slot beside the lid’s sliding socket. Depress the rail at least 2 mm while driving the lid sideways with the same mounted tool. The pawl catches if the rail rises. Re-engage within 2 mm of the last driven position and continue to the open stop, within 2 mm of full travel. Return to the closed stop to repeat a missed opening.
+2. **Exchange the blank.** The empty quartz cell sits below the port face. There are small returns inside its mouth. A hidden 4–8 N leaf spring resists lifting, then releases with a step in height and a drop in wrist load. Release the blank upright in any originally empty rack well, centred within 2 mm, its underside within 1 mm of the well floor and its tilt below 4°. More than 20 N from the two jaws together breaks it permanently. Watch the measured jaw opening against the commanded opening as the drive loads up. A descent faster than 5 cm/s over 1/30 s, or contact with the room floor, also breaks it. On a straight move the hand can reach 1.5 times its commanded speed.
+3. **Seat the sample.** The open, blue-filled quartz cuvette must never tilt more than 12° from vertical. It is 12.5 × 12.5 × 45 mm with 1.25 mm walls and a 10 × 10 mm mouth. Its two clear optical windows oppose one another, and its other two faces are frosted. The rack has four square wells 13.6 mm across and 15 mm deep. Lower the sample into the spectrometer’s 14 mm square well with the clear-face normal within 10° of the orange beam arrows, either way round. Its centre must be within 2 mm of the axis, tilt below 3°, and its underside between 0.5 mm below and 1 mm above the holder floor. The floor depth is hidden. Only the top 12 mm of the well can be seen. Feel for the floor by lowering in small guarded steps and watching for loss of downward travel. With the underside below the port face and the centre within 7 mm of the axis, descent faster than 5 cm/s over 1/30 s cracks the sample. Contact with the room floor also fails the run.
+4. **Fit the stopper.** The small PTFE plug has a post and a sliding seal collar with a relief cut through one corner. The sample has a raised, thin glass overflow vent at one of its four rim corners. Its clocking is hidden and changes between cells. Look down on the rim, or compare the four corner heights by light guarded touch. One corner contacts early. Above 3.0 N of net contact push on the vent its lip chips permanently, including during inspection. A high first contact or a collar standing proud is the warning to lift clear and realign. Face the relief toward the vent, within 8° about the cell axis, before applying the sealing load. Seat it squarely in the sample mouth, within 1.5 mm of centre, with the collar within 1 mm of the rim and the stopper within 4° of upright. The hidden seating force is 6–12 N. The collar clicks and takes up at least 2 mm relative to the post. Watch the collar or feel the release. A transmitted stopper load above 30 N cracks the quartz permanently, including after the click.
+5. **Select the filter.** Through the slot, only the dimpled rim is accessible. The red card gives the required number on the instrument’s 0–11 display. The wheel moves either way in 30° detents. Each detent resists with a hidden torque of 0.15–0.35 N·m. Feel the resistance ease, lift clear and re-engage as needed. Leave the wheel within 3° of the chosen detent.
+6. **Close and start.** Bring the lid back to within 2 mm of its shut stop, release the spring rail and let it return to within 1 mm of rest. Its pawl clicks. The start button lies at the bottom of a pinhole. Its depth and spring stiffness are hidden. Approach by touch. The amber light shows when the hidden actuation force of 3–7 N has been reached. The amber transition marks the electrical make point. The diaphragm tolerates at most 0.45 mm of additional downward plunger travel beyond that point. Further loaded travel permanently creases it, even below the 15 N force limit. Advance in small increments and watch amber or feel the first contact before increasing the load. Hold the actuated position continuously for 2.0 s with the assembly correct until the green lamp lights. Losing contact, load or alignment restarts the hold. More than 15 N on the button permanently damages it, even before the instrument is ready.
 
-- A quartz cuvette (12.5 × 12.5 mm, 45 mm tall, walls 1.25 mm, open at the top: its mouth is 10 × 10 mm) stands in one
-  well of a white cuvette rack (four square wells 13.6 mm across and 15 mm deep). Two opposite faces of the cuvette are
-  clear (its optical windows: one sees through them to the blue sample inside); the other two are frosted white.
-- A UV-Vis spectrometer stands on the bench; it does not move. Its sample holder is a square well 14 mm across in the
-  black sample port on its top face; the light beam crosses the holder along the spectrometer's long axis, marked by the
-  two orange arrows on the port, either side of the holder. Standing on the holder's floor, the cuvette ends a few
-  millimetres below the spectrometer's face. The cameras see only the top 12 mm of the well: enough for the rim of a
-  seated cuvette; below that it is drawn black.
-- Quartz cracks when it falls: inside the holder the cuvette must be lowered, not let go.
-- A tool station (a black box with brush seals on a grey pedestal) stands beside the bench. The robot starts with its
-  stock fingers (T00). At the station the robot gets the stock fingers back (`request_tool T00`) or has one of your
-  designs printed and mounted (`request_tool D:<name>`). No object here can be held by a vacuum cup.
+Force limits use the median of three consecutive 30 Hz readings (0.1 s). Each reading uses the net contact push. The vent limit applies to each contacting body. Switch overtravel uses the same three-reading median, counting only plunger travel with more than 0.25 N applied by the robot. Returning travel into the safe range is allowed. The blank’s two jaw pushes are added before taking the median. A damaged part or spilled sample fails the final inspection even if the instrument completes its cycle. Release the assembly and let it settle. For the final 1 s all parts must stay assembled as specified, free of robot or tool contact over 0.25 N, moving below 1 cm/s and rotating below 0.1 rad/s. The same 0.25 N threshold applies to the blank’s release and floor contacts. The scene uses physical contacts, gravity and the declared instrument mechanisms.
 
-Success is judged on the episode:
-
-- **In the holder:** the cuvette stands in the holder, all the way down: its centre within 2 mm of the holder's axis,
-  its underside within 1 mm of the holder's floor, tilted less than 3°.
-- **Facing the beam:** its clear faces look along the beam: the normal of its clear faces within 10° of the
-  spectrometer's long axis (either way round).
-- **Never let fall:** inside the holder (its underside below the spectrometer's face, its centre within 7 mm of the
-  holder's axis) it never moves down faster than 5 cm/s, averaged over 1/30 s. In the middle of a
-  `move_hand` the hand goes 1.5 times as fast as its `speed`.
-- **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of the robot or its
-  tool touches the cuvette, and it is still (speed below 1 cm/s, angular speed below 0.1 rad/s).
-- **Nothing dropped:** it never touches the floor of the room.
-
-A touch counts from 0.25 N (the cuvette weighs 0.29 N). At the start the cuvette is not in the holder.
-
-What differs from scene to scene: where the spectrometer and the rack stand and how they are turned, which well of the
-rack holds the cuvette and which way its clear faces look, and how deep the holder is. That depth is hidden: it is not
-reported in either mode.
+The instrument and rack positions and orientations, sample well and window orientation, card number, holder depth, vent clocking and spring loads vary between episodes. The robot starts with stock fingers. The black tool station prints and mounts submitted designs, or restores the stock fingers on request. None of the parts accepts a vacuum seal.
 
 Conventions:
 
@@ -84,7 +61,7 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 3 prints per episode; each costs 60 s of the episode's simulated time. The episode has 600 s of
+- At most 4 prints per episode; each costs 60 s of the episode's simulated time. The episode has 660 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 

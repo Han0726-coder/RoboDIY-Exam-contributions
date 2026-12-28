@@ -1,4 +1,4 @@
-# Lens off the camera body
+# Service the camera mount
 
 You operate two simulated Franka Panda arms in a live episode: you drive them yourself, request by request, and you
 design their tools yourself. A 3D printer at each arm's tool station prints your designs and the station mounts them on
@@ -6,7 +6,7 @@ that arm. Everything you do happens in the scene that is graded: there are no re
 
 ## The task
 
-Take the lens off the camera body and stand it, mount down, on the lens pad.
+Exchange the focusing screen and lens, then test the shutter.
 
 Two robot arms stand side by side on an electronics service bench in a maintenance bay (Isaac Sim 5.1, PhysX: real
 contacts, gravity on), both facing +x: the right arm and, to its left (toward +y), the left arm. `use_arm right` or
@@ -18,9 +18,9 @@ last pose and keeps squeezing whatever its jaws hold. The two arms are real bodi
   62 mm across and 80 mm long; 0.4 kg) stands on its mount, front up, inside a 3 mm metal ring.
 - The lens is locked on its bayonet. It turns only counter-clockwise (seen from above), and only while the release
   button beside the mount is held down at least 2 mm; once it has turned 8° the button can be let go. From 58° on
-  it can be lifted off. How hard it turns is not reported.
+  it can be lifted off. Its turning resistance is hidden (0.20–0.40 N·m). Observe the motion and the wrist load.
 - The release button (5.6 mm across) sits 4 mm down a square hole 8 mm wide in the body's top, 50 mm from the lens's
-  axis toward the left arm (+y). It goes down 3 mm against a spring; the stiffness of the spring is not reported. Pressing
+  axis toward the left arm (+y). It goes down 3 mm against a spring; its hidden stiffness is 2–4 N/mm. Watch the travel and wrist force. Pressing
   it harder than 25 N damages it.
 - In front of the right arm a cork lens pad stands on the bench: a disc 100 mm across and 3 mm thick with a rim 6 mm
   high round a pocket 72 mm across.
@@ -30,20 +30,18 @@ last pose and keeps squeezing whatever its jaws hold. The two arms are real bodi
   prints of both arms count toward one limit; a design used on both arms is printed twice. No object here can be held
   by a vacuum cup.
 
-Success is judged on the episode:
+Complete the following stages in order. A damaged part fails the job permanently, but later stages still count.
 
-- **Lens on the pad:** at the end the lens stands on the pad, mount down: its middle within 8 mm of the pad's middle,
-  its underside within 3 mm of the pad's floor, tilted less than 10°.
-- **Button not forced:** the robots and their tools never press on the release button with more than 25 N (the push on
-  it, averaged over 1/30 s, as the median over any 0.1 s).
-- **Released and still:** for at least the last 1 s of the episode the lens is on the pad, nothing of either arm or its
-  tool touches it, and it is still (speed below 1 cm/s, angular speed below 0.1 rad/s).
-- **Nothing dropped:** the lens never touches the bench or the floor. (Here and above a touch counts from 0.5 N.)
+1. Stand the original lens mount down on the cork pad. Its centre must be within 8 mm of the pad centre, its underside within 3 mm of the pad floor and its tilt under 10°. It must never touch the bench or floor (contact from 0.5 N). The release button is permanently damaged by a push over 25 N.
+2. Remove the old focusing screen by its projecting metal tab and lay it in the empty case. The optical well is under the lens. Two gold ears operate the ends of the spring bail. Slide both ears toward the release-button side until both tongues clear the screen (at least 3.8 mm), and keep them there with one arm while the other arm handles the tab. The spring returns when released. Its opening force is hidden, 3–6 N at 4.5 mm travel. Feel the resistance and watch the tongues clear the edge. At the exit and entry, the screen must cross 4 mm above its seat within 4 mm of the seat axis, with one arm touching both ears and the other touching the screen. Re-seat and repeat a missed crossing. In the case, the old screen must lie within 6 mm of centre, within 2 mm of floor height, face up with less than 10° tilt.
+3. While holding the bail open, put the fresh screen into the frame, tab toward the notch. Its centre must be within 2.5 mm of the seat centre, its underside within 1 mm of seat height, and its tilt and tab alignment within 4° (tilt strictly under 4°). A robot or tool push over 0.5 N on either screen outside its tab permanently mars the optical surface. The same limit applies to the mirror below the seat. Watch the clearance from the face and mirror before taking up load. Opposed jaw loads count separately.
+4. Release the bail over the flat screen. Both ears must return to within 1 mm of their rest positions. The frame and notch locate the screen. If an ear hangs up, reopen the bail and adjust the screen.
+5. Match the replacement lens's red dot to the body's red mark within 4°, seat it within 2 mm of centre and 1.5 mm of flange height with tilt under 3°. With the screen seated and the bail closed, the bayonet engages and its cam pulls the release button down. Turn back along the bayonet, opposite the removal direction, through 60°. Resistance is hidden (0.5–1.2 N·m). Watch the dots advance, feel the stop and let the button spring up (lock from 59°, button less than 0.5 mm down). Over 3 N·m about the mount axis while engaged permanently shears the bayonet. A missed entry can be lifted off and tried again. Check the screen and case before locking. Once locked, the replacement covers the well for the rest of this service.
+6. Find the low shutter button inside its collar. Advance slowly to the first pressure point (hidden, 2–4 N, at a hidden travel of 0.65–1.35 mm). The spring stiffens there and an amber focus indicator lights from that pressure through 0.9 N above it. Hold in the amber band continuously for 1.0 s after the new lens locks. Losing the band early restarts the hold. Release below 0.2 N and within 0.2 mm of the rest height to light the green test lamp. Reaching the second pressure point (hidden, 7–10 N) permanently damages the test switch. Use the wrist force and amber indicator to stay at the first point.
 
-At the start the lens is on the body, so the first and the third do not hold yet.
+Force and torque limits, including the 0.5 N touch threshold, use the median over any 0.1 s, from contact impulses averaged over each 1/30 s. Force is the net push per contacting body, summed across the tools and jaws. For the last 1 s the original lens must remain in the specified pad pose, free of robot/tool contact from 0.5 N, with speed below 1 cm/s and angular speed below 0.1 rad/s. Finish with the old screen in its case, the replacement screen flat, the bail closed, the new lens locked with the button up, and the green lamp lit.
 
-What differs from scene to scene: where the camera and the pad are, how hard the lens turns and how stiff the button's
-spring is (both hidden: they are not reported in either mode).
+The camera, trays and pad shift between scenes. The replacement lens's starting orientation varies. The spring settings, shutter pressure points and turning resistances are hidden in both modes.
 
 Conventions:
 
@@ -98,7 +96,7 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 3 prints per episode; each costs 60 s of the episode's simulated time. The episode has 900 s of
+- At most 4 prints per episode; each costs 60 s of the episode's simulated time. The episode has 780 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 

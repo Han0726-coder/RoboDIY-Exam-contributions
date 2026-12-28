@@ -7,22 +7,23 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/lens-off-the-camera-body-privileged"
-description = "With two arms, take the lens off a camera body and stand it on a lens pad: the lens turns off its bayonet only while a release button, 4 mm down a hole narrower than a fingertip, is held down, so one arm holds the button with a pin while the other turns the lens and lifts it off. How hard the lens turns and how stiff the button's spring is are hidden."
+description = "Service a camera with two arms. Remove the old lens, exchange a fragile focusing screen under a spring bail, lock the replacement lens and half-press the shutter."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
-title = "Lens off the camera body"
+title = "Service the camera mount"
 setting = "electronics"
 # setting_other = ""                    # only with setting = "other": where it happens (a greenhouse, a ship's galley)
 mode = "privileged"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, two arms, fixed bases"
-diy = 1                                   # tools the reference solution prints (the button pin, on the left arm)
-tool_changes = 1                          # tool changes in the reference solution
-stages = ["button pressed", "lens turned", "lens off the body", "lens on the pad", "done"]
-hidden_property = ["how hard the lens turns on its bayonet (0.20-0.40 N m)", "how stiff the release button's spring is (2-4 N/mm)"]
+diy = 4
+tool_changes = 5
+max_prints = 4
+stages = ["old lens on the pad", "old screen in its case", "new screen flat", "bail closed", "new lens locked", "test passed", "done"]
+hidden_property = ["original bayonet resistance and release-button spring", "bail return force", "replacement bayonet resistance", "first and second shutter pressures and first-point travel"]
 public_seed = 11                          # the task's scene in this repository
-sim_budget_s = 900                        # simulated seconds per episode
+sim_budget_s = 780
 workspace_bounds = { x = [-0.40, 0.95], y = [-1.10, 1.10], z = [0.795, 1.55] }   # as the scene's workspace(spec)
 arms = 2                                  # two arms: the scene sets BIMANUAL
 authors = ["Yunbei Zhang"]

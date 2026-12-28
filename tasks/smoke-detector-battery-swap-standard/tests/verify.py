@@ -1,22 +1,5 @@
 #!/usr/bin/env python3
-"""Verifier of smoke-detector-battery-swap: judges the recorded live episode from its files, with no learned judge and
-nothing the agent wrote except through the simulator. The platform's verifier (platform/runtime/grade_live.py) calls
-verify(record_dir) on the record the robot service wrote. The detector frame is the detector's pose from the scene spec
-(it is fixed); the cover's and the latch's travel are their displacements along the detector's x since the start.
-
-Success = at the end the new battery is seated in the bay (its underside within 1 mm of the bay floor, tilted less than
-5 deg, its centre within 1.5 mm of the bay's axis, its end on the latch side at least 0.5 mm under the latch (past the
-latch's face, 17.5 mm from the bay's centre), its other end inside the bay, its terminal end (its +x) within 20 deg of
-the detector's +x) AND the latch has sprung back over it (within 0.5 mm of its rest position) AND the cover is closed
-(within 2 mm) AND the old battery lies in the bin (its centre inside the bin's inner outline, touching only the bin)
-AND, for the last >= 1 s, both batteries are still (|v| < 1 cm/s), nothing of the robot or its tool touches either, and
-the new one touches only the detector (its body, cover or latch) AND neither battery ever touched the floor (a touch
-counts from 0.4 N: a battery weighs 0.44 N) AND physics integrity (parts dynamic with gravity; no undeclared joint: the cover's rail and the latch's spring are declared).
-
-Stages (in order, each a state of the world): cover opened (>= 50 mm), old battery out (its underside 10 mm above the bay
-floor), old battery in the bin, new battery seated and latched, done (cover closed and the rest of success).
-usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
-"""
+"""Grade the ordered mounting, battery and self-test operations from the live record."""
 import json
 import math
 import sys
@@ -27,8 +10,11 @@ import numpy as np
 # every threshold, the same numbers as instruction.md
 TOL = {"floor_mm": 1.0, "tilt_deg": 5.0, "axis_mm": 1.5, "under_latch_mm": 0.5, "bay_end_mm": 0.5, "terminal_deg": 20.0,
        "latched_mm": 0.5, "cover_closed_mm": 2.0, "bin_inset_mm": 3.0, "still_lin_mps": 0.01, "hold_s": 1.0,
-       "cover_open_mm": 50.0, "out_mm": 10.0, "touch_N": 0.4}
-STAGES = ["cover opened", "old battery out", "old battery in the bin", "new battery seated and latched", "done"]
+       "cover_open_mm": 50.0, "touch_N": 0.4,
+       "loose_deg": 360.0, "home_deg": 1.2, "button_up_mm": 0.5, "test_hold_s": 3.0,
+       "test_max_N": 15.0, "tight_min_Nm": 0.40, "strip_Nm": 0.80, "torque_hold_s": 0.20,
+       "median_window_s": 0.10}
+STAGES = ['screw loose', 'plate off', 'cover opened', 'old battery in the bin', 'new battery latched', 'cover closed', 'self-test passed', 'plate locked', 'screw tight', 'done']
 DET = ("detector", "cover", "latch")
 
 
@@ -44,7 +30,7 @@ def touching(row, part, least=TOL["touch_N"]):
     out = set()
     for k, c in row.get("contacts", {}).items():
         a, _, b = k.partition("|")
-        if part in (a, b) and c.get("N", c["F"]) >= least:
+        if part in (a, b) and c["N"] >= least:
             out.add(b if a == part else a)
     return out
 
@@ -124,16 +110,49 @@ def verify(ep_dir):
     preds["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())
                                   and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),
                                   "parts": parts, "joints": joints}
-    success = all(p["ok"] for p in preds.values())
-    zf = spec["detector"]["bay_floor_z"]
-    conds = [lambda r: travel(r, first, "cover", F) >= TOL["cover_open_mm"] / 1000,
-             lambda r: F.local(r["parts"]["battery_old"]["pos"])[2] - zf >= TOL["out_mm"] / 1000,
-             lambda r: in_bin(r, spec)[0],
-             lambda r: seated(r, spec, F)[0] and abs(travel(r, first, "latch", F)) <= TOL["latched_mm"] / 1000]
+    loads = [r["test_N"] for r in trace]
+    forces = [sorted(loads[i-2:i+1])[1] for i in range(2,len(loads))]
+    torques = [r["seat_Nm"] for r in trace]
+    seat_peaks = [sorted(torques[i-2:i+1])[1] for i in range(2,len(trace))
+                  if trace[i]["screw_open_deg"] <= 1.2]
+    preds["switch_intact"] = {"ok": not last["broken"] and max(forces)<=TOL["test_max_N"],
+                              "max_median_N": round(max(forces),3)}
+    for name,field,flag,limit,units in (
+            ("retaining clip intact","clip_peel_N","clip_broken",5.,"N"),
+            ("switch stem intact","stem_bend_Nm","broken",.016,"Nm")):
+        values=[r[field] for r in trace]
+        peak=max(sorted(values[i-2:i+1])[1] for i in range(2,len(values)))
+        preds[name]={"ok":not last[flag] and peak<=limit,"max_median_"+units:round(peak,6)}
+    preds["thread_intact"] = {"ok": not last["stripped"] and max(seat_peaks,default=0.)<=TOL["strip_Nm"],
+                              "max_seat_median_Nm": round(max(seat_peaks,default=0.),3)}
+    final_tool_contacts = sorted({name for k in ("plate","button","screw","test") for name in touching(last,k)
+                                  if name.startswith(("tool:","robot:"))})
+    press=[r["plate_press_N"] for r in trace]
+    peak_press=max(sorted(press[i-2:i+1])[1] for i in range(2,len(press)))
+    peak_tilt=max(r["plate_held_tilt_deg"] for r in trace)
+    preds["plate intact"]={"ok": not last["plate_cracked"] and peak_press<=60. and peak_tilt<=3.,
+                           "max_0p1s_median_N":round(peak_press,3),"peak_held_tilt_deg":round(peak_tilt,3)}
+    preds["service_released"] = {"ok": not final_tool_contacts and last.get("attached") is None,
+                                 "contacts": final_tool_contacts}
+    preds["self_test"] = {"ok": bool(last["tested"]), "best_hold_s": round(max(r["test_hold_s"] for r in trace),3)}
+    preds["plate_home"] = {"ok": bool(last["plate_mode"]=="home" and abs(last["plate_turn"])<=1.2
+                                      and last["button_in_mm"]<.5 and last["parked"])}
+    preds["screw_tight"] = {"ok": bool(last["tight"] and last["screw_open_deg"]<=1.2)}
+    conds = [lambda r: r["screw_open_deg"]>=TOL["loose_deg"],
+             lambda r: r["plate_mode"]=="off" and r["parked"],
+             lambda r: travel(r,first,"cover",F)>=.050 and r["plate_mode"]=="off",
+             lambda r: in_bin(r,spec)[0],
+             lambda r: seated(r,spec,F)[0] and abs(travel(r,first,"latch",F))<=.0005,
+             lambda r: abs(travel(r,first,"cover",F))<=.002,
+             lambda r: r["tested"] and r["test_hold_s"]>=TOL["test_hold_s"],
+             lambda r: r["plate_mode"]=="home" and abs(r["plate_turn"])<=1.2 and r["button_in_mm"]<.5,
+             lambda r: r["tight"]]
     stages, t_prev = [], 0.0
     for name, cond in zip(STAGES[:-1], conds):
         t = next((r["t"] for r in trace if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None
         stages.append({"name": name, "ok": t is not None, "t": t}); t_prev = t
+    preds["service_order"] = {"ok": t_prev is not None}
+    success = all(p["ok"] for p in preds.values())
     stages.append({"name": "done", "ok": bool(success and t_prev is not None), "t": tf if success and t_prev is not None else None})
     return {"success": success, "predicates": preds, "stages": stages, "tolerances": TOL, "final_time_s": tf}
 

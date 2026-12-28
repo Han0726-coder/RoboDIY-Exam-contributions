@@ -4,8 +4,8 @@
  "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-25T10:19:58",
- "finished": "2026-12-25T10:57:20",
+ "started": "2026-12-27T17:09:35",
+ "finished": "2026-12-27T17:22:44",
  "machine": {
   "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
@@ -26,6 +26,15 @@
   "stages of verify.py = [metadata] stages": {
    "ok": true
   },
+  "control omit_screen.py (privileged): fails": {
+   "ok": true
+  },
+  "control previous_reference.py (privileged): fails": {
+   "ok": true
+  },
+  "control single_bail_tip.py (privileged): fails": {
+   "ok": true
+  },
   "control stock_only.py (privileged): fails": {
    "ok": true
   },
@@ -40,36 +49,57 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 7.8
+   "trial_minutes": 2.8
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 6.4
+   "trial_minutes": 2.5
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 5.7
+   "trial_minutes": 0.8
+  },
+  {
+   "label": "omit_screen",
+   "check": "control omit_screen.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.286,
+   "trial_minutes": 1.9
+  },
+  {
+   "label": "previous_reference",
+   "check": "control previous_reference.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.143,
+   "trial_minutes": 1.2
+  },
+  {
+   "label": "single_bail_tip",
+   "check": "control single_bail_tip.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.143,
+   "trial_minutes": 1.3
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 7.5
+   "trial_minutes": 0.9
   },
   {
    "label": "wrong_tool",
    "check": "control wrong_tool.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 9.0
+   "trial_minutes": 0.8
   }
  ],
- "private_digest": "c1780433dfa0343216bb6614829830eec0730cf42542493c1c6696f9895357da"
+ "private_digest": "e17d6a8e9cbd39b78e228ce4b9347e2605d09a246aa32d73825c9e62e6ecd89e"
 }

@@ -40,7 +40,7 @@ straight up from where it is, without a guard: move it clear of anything above i
 tilted hand may have to turn upright on the way up). If the reply says that it cannot, the tool is unchanged: with the
 tool's end above everything, move the hand nearer to the robot or to the station and ask again.
 tool_id: a tool ID from inspect_tools() (open-set tasks: only "T00"), or "D:<name>" for your design designs/<name>/ (printed
-on its first request: +60 s on the episode clock, at most 3 prints per episode). Release any held part first
+on its first request: +60 s on the episode clock, at most 4 prints per episode). Release any held part first
 (open jaws / vacuum off). Takes about 15 s of simulated time plus any print time. The hand comes out straight up and
 ends above the station: go sideways at that height before you go down. It goes into the station
 through an opening, always turned the same way, so a tool may reach only so far to each side of the hand's axis along

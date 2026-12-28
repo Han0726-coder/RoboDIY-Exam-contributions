@@ -1,12 +1,5 @@
 # Smoke detector battery swap
 
-In a BEHAVIOR-1K home office (OmniGibson), the robot swaps the 9 V battery of a smoke detector lying face-down on the
-desk: it slides the battery cover open, takes the old battery out past a spring latch and drops it in a bin, seats the
-new one under the latch with its terminals toward the side the cover opens to, and slides the cover closed. The cover's only handle is a 1.6 mm slot and the
-battery sits below the rim with no room to pinch it; which end of the bay holds the latch is not reported. The reference
-solution prints a thin slot blade (it opens and closes the cover and probes both ends of the bay to find the latch) and
-a vacuum cup with a prong that holds the latch back while the cup lifts the old battery out and lowers the new one in.
-Between scenes the latch's end and spring (hidden), the detector's place and turn, the new battery's pose and the bin's
-place change.
+A Franka services a face-down detector on a home-office desk. A captive screw and a spring-interlocked bayonet retain its mounting plate. The battery retainer can break under upward load, and the recessed switch must be pressed over its eccentric support. A one-time paint bond must release while the brittle plate stays level. The robot parks the plate, swaps a recessed 9 V battery past a hidden latch, closes the cover and holds a recessed test switch until the lamp lights. It must then return the plate in the release orientation, lock it and torque the screw. Geometry, contact and wrist feedback guide the work.
 
-DIY ×2 · Home · OmniGibson 3.9.2 (Isaac Sim 5.1)
+DIY ×6 · Home · OmniGibson 3.9.2 (Isaac Sim 5.1)

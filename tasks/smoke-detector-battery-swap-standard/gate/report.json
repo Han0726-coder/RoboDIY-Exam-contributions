@@ -4,8 +4,8 @@
  "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-25T12:24:56",
- "finished": "2026-12-25T12:58:43",
+ "started": "2026-12-27T17:26:31",
+ "finished": "2026-12-27T18:11:59",
  "machine": {
   "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
@@ -26,7 +26,25 @@
   "stages of verify.py = [metadata] stages": {
    "ok": true
   },
+  "control offcentre_cup.py (privileged): fails": {
+   "ok": true
+  },
+  "control original.py (privileged): fails": {
+   "ok": true
+  },
   "control stock_only.py (privileged): fails": {
+   "ok": true
+  },
+  "control trial_centre_press.py (privileged): fails": {
+   "ok": true
+  },
+  "control trial_retained_lift.py (privileged): fails": {
+   "ok": true
+  },
+  "control without_button.py (privileged): fails": {
+   "ok": true
+  },
+  "control without_test.py (privileged): fails": {
    "ok": true
   },
   "control wrong_tool.py (privileged): fails": {
@@ -40,28 +58,70 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 11.8
+   "trial_minutes": 6.8
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 5.9
+   "trial_minutes": 7.0
   },
   {
    "label": "nop",
    "check": "nothing done (Harbor nop, standard): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 1.9
+   "trial_minutes": 1.1
+  },
+  {
+   "label": "offcentre_cup",
+   "check": "control offcentre_cup.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.1,
+   "trial_minutes": 2.7
+  },
+  {
+   "label": "original",
+   "check": "control original.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 3.1
   },
   {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
-   "trial_minutes": 2.2
+   "trial_minutes": 2.0
+  },
+  {
+   "label": "trial_centre_press",
+   "check": "control trial_centre_press.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.6,
+   "trial_minutes": 5.2
+  },
+  {
+   "label": "trial_retained_lift",
+   "check": "control trial_retained_lift.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.4,
+   "trial_minutes": 5.2
+  },
+  {
+   "label": "without_button",
+   "check": "control without_button.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.1,
+   "trial_minutes": 2.3
+  },
+  {
+   "label": "without_test",
+   "check": "control without_test.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.6,
+   "trial_minutes": 6.4
   },
   {
    "label": "wrong_tool",
@@ -71,5 +131,5 @@
    "trial_minutes": 3.0
   }
  ],
- "private_digest": "d9a00e30108128ea72b32f77a78aa938db3e2af57651c2d1c525107fdeb1e017"
+ "private_digest": "02a37e1be35e54a8947936166b4a5bb88f4aa03d121ae53cd77fe533dc832a85"
 }

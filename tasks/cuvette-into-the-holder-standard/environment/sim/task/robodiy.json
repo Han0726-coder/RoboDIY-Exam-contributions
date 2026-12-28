@@ -2,10 +2,16 @@
  "task": "robodiy-exam/cuvette-into-the-holder-standard",
  "mode": "standard",
  "public_seed": 11,
- "sim_budget_s": 600.0,
+ "sim_budget_s": 660.0,
+ "max_prints": 4,
  "stages": [
-  "cuvette out of the rack",
-  "cuvette in the holder",
+  "lid open",
+  "blank in the rack",
+  "sample seated",
+  "stopper home",
+  "filter set",
+  "lid latched",
+  "measurement started",
   "done"
  ],
  "workspace_bounds": {
