@@ -7,7 +7,7 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/service-the-control-panel-privileged"
-description = "Open a control unit's flush, screwed-down lid, replace a blown fuse and a coin cell, set address switches, plug in a keyed connector, press the reset button in a deep hole, close and screw the lid down; the stock fingers fit none of the seven stations."
+description = "Open a control unit's flush, screwed-down lid, extract a brittle ceramic fuse level, fit its spare and replace a coin cell, set address switches, probe a hidden key and seat the connector under controlled load, identify the recessed reset switch by touch and press its dome, close and screw the lid down; the stock fingers fit none of the seven stations."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
@@ -20,7 +20,7 @@ robot = "Franka Panda, one arm, fixed base"
 diy = 7                                   # tools the reference solution prints
 tool_changes = 9                          # tool changes in the reference solution
 stages = ["screws loosened", "lid off", "blown fuse in the bin", "new fuse seated", "old cell in the tray", "new cell seated", "address set", "connector in", "controller started", "lid closed", "screws tight", "done"]
-hidden_property = ["each screw's thread hand and the friction torque (0.35-0.60 N m)", "the blown fuse's pull-out force (15-35 N)", "the cell clip's force (8-14 N)", "the switch knobs' depth (2.0-3.0 mm) and detent force (1.5-3.5 N)", "the side of the socket's key rib", "the reset button's depth (28-36 mm)"]
+hidden_property = ["each screw's thread hand and the friction torque (0.35-0.60 N m)", "the blown fuse's pull-out force (15-35 N)", "the cell clip's force (8-14 N)", "the switch knobs' depth (2.0-3.0 mm) and detent force (1.5-3.5 N)", "the side of the socket's key rib", "the working reset well (one of three) and its depth (28-36 mm)"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 2000                       # simulated seconds per episode
 max_prints = 7                            # the reference needs seven printed tools

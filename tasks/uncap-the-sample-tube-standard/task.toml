@@ -7,20 +7,21 @@ artifacts = ["/app/output/", { source = "/data/record/", service = "sim" }]
 
 [task]
 name = "robodiy-exam/uncap-the-sample-tube-standard"
-description = "With two arms, unscrew the cap of a loose tube in a tightly packed rack (one arm holds the tube through 3 mm gaps, the other turns the cap; the thread hand and torque are hidden) and put the cap in a tray."
+description = "Prepare a keyed filter tube using two arms, then index and clip it into an inclined rotor rack."
 keywords = ["robotics", "robodiy", "tool-design", "3d-printing", "franka", "isaac-sim"]
 
 [metadata]
-title = "Uncap the sample tube with two arms"
+title = "Prepare the filter tube with two arms"
 setting = "lab"
 # setting_other = ""                    # only with setting = "other": where it happens (a greenhouse, a ship's galley)
 mode = "standard"                         # standard (sensors only) | privileged (the derived twin)
 simulator = "isaac-sim-5.1"
 robot = "Franka Panda, two arms, fixed bases"
-diy = 2                                   # tools the reference solution prints
-tool_changes = 2                          # tool changes in the reference solution
-stages = ["cap loosening", "cap unscrewed", "cap off the tube", "cap in the tray", "done"]
-hidden_property = ["the cap's thread hand (right or left)", "the cap's friction torque (1.15-1.60 N m)"]
+max_prints = 5
+diy = 5                                   # tools the reference solution prints
+tool_changes = 5                          # tool changes in the reference solution
+stages = ["cap in the tray", "foil in the bin", "insert home", "new cap tight", "tube in the rack", "done"]
+hidden_property = ["original thread hand", "original breakaway torque (0.12–0.22 N m)", "foil peel load (3–6 N)", "filter snap load (8–14 N)"]
 public_seed = 11                          # the task's scene in this repository
 sim_budget_s = 900                        # simulated seconds per episode
 workspace_bounds = { x = [-0.35, 0.95], y = [-1.10, 1.10], z = [0.80, 1.50] }   # as the scene's workspace(spec)
@@ -31,7 +32,7 @@ expert_time_estimate_hours = 4.0
 protocol = "robodiy/0.2"
 
 [agent]
-timeout_sec = 5400.0                      # the agent's time budget (wall clock; prints at the station count)
+timeout_sec = 7200.0                      # the agent's time budget (wall clock; prints at the station count)
 network_mode = "allowlist"
 allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com"]
 

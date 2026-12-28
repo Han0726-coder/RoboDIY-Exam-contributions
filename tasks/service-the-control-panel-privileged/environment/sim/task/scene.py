@@ -4,7 +4,7 @@ A machine's control unit (a low steel enclosure, 260 x 320 x 66 mm, on an ESD be
 a wrong address. Under its flush lid (two slotted screws of hidden thread hands, a paper label with the address on top)
 stand five stations: a fuse box with a crowded field of blade fuses, a circuit board with a coin-cell holder and a tray
 for the spent cell, a module with four address switches, a narrow slot between two tall blocks with a keyed socket at its
-bottom, and a module with the reset button at the bottom of a deep, narrow hole. On the bench: a card with three spare
+bottom, and a module with three recessed service caps, one of which operates the reset. On the bench: a card with three spare
 fuses, the connector, a scrap bin and a marked rest area for the lid.
 
 The mechanisms are those of valve-service-with-vent-plug (screws, clamp), replace-the-blown-blade-fuse, swap-the-coin-cell,
@@ -15,17 +15,19 @@ square to the world. Everything a tool or a part can touch is a real PhysX colli
 
 Declared mechanisms (DECLARED_JOINTS: /World/Cell/Mech/):
   * Screw0, Screw1: links of fixed-base articulations, a revolute joint with a Coulomb friction torque and a one-sided stop
-    at the seat (hidden: each thread hand, the torque);
+    at the seat (hidden: each thread hand, the friction torque). Overload cracks the insert boss;
   * LidClamp: a fixed joint world -> lid, released only while both screws are backed out >= 1 turn; made again when the lid
     lies on its seat and both screws are back within 30 deg of their seat;
+  * PinDetent: socket contacts on a short axial slide, snapping home under axial load;
   * FuseGrip: a breakable joint that resists only the blown fuse's pull-out (hidden force);
   * ClipSpring: the coin-cell clip's pad on a prismatic spring (hidden force);
   * Slide1..4: the switch knobs on 4 mm slides with a detent spring (hidden force; their depth is hidden too);
-  * ButtonSlide: the reset button on a 0.6 mm spring slide (hidden depth).
+  * ButtonSlide and TestLeaf slides: a deeper reset dome and two spring test contacts (hidden assignment and depths).
 The controller logic (extra_state) starts the controller when the button has been held in for 3 s while the right fuse,
 the new cell, the switches and the connector are all in place; a green lamp (visual) then lights.
 """
 import math
+from collections import deque
 
 import numpy as np
 from pxr import Gf, Sdf, UsdGeom, UsdPhysics, PhysxSchema
@@ -41,9 +43,9 @@ LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 SEED_BASE = 72000
-FOOTER = ("Tool change and 3D print = assumed black-box service · screws, lid clamp, fuse grip, cell clip, switch detents, reset "
+FOOTER = ("Tool change and 3D print = assumed black-box service · screws, lid clamp, fuse grip, socket detent, cell clip, switch detents, service plungers and reset "
           "button = declared joints (hidden forces and depths)")
-INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 7 prints). Hidden: thread hands, forces, depths, the socket's key side."
+INTRO_LINE = "Open set: stock fingers + 3D printer (≤ 7 prints). Hidden: thread hands, forces, depths, the socket's key side and the working service well."
 BT = 0.78                                     # worktop (ESD mat) top
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
 MAIN_CAM = ((1.30, -0.80, 1.50), (0.40, 0.02, 0.82), 28.0)
@@ -54,9 +56,10 @@ PARTS = {"lid": ROOT + "/Lid", "blown_fuse": ROOT + "/BlownFuse", "spare_1": ROO
          "spare_3": ROOT + "/Spare3", "old_cell": ROOT + "/OldCell", "new_cell": ROOT + "/NewCell",
          "connector": ROOT + "/Connector", "clip": M + "/ClipPad"}
 SEALABLE = {k: k == "lid" for k in PARTS}
-DECLARED_JOINTS = [M + "/"]
+DECLARED_JOINTS = [M + "/"]  # includes PinDetent, ButtonSlide and the two TestLeaf slides
 HDRI = S.TEX + "/polyhaven/empty_warehouse_01_2k.hdr"
 FAST_CONTACTS = True
+FRICTION_ANCHORS = True  # include face friction in the moment about a screw axis
 IK_SMOOTH = True
 
 # ---- enclosure, lid, screws
@@ -119,6 +122,7 @@ KEY = {"rib_w": 0.0020, "rib_protrusion": 0.0016, "rib_top_below_mouth": 0.0020,
 # ---- reset button
 RST_LOCAL, RST_BODY = (0.060, -0.095), (0.040, 0.040, 0.050)
 HOLE_R, SINK_R, SINK_H = 0.0027, 0.0042, 0.0010
+WELL_PITCH = .013
 BTN_R, BTN_H, BTN_TRAVEL, BTN_SPRING = 0.0022, 0.0030, 0.0006, 5000.0
 HOLD_S, PRESSED_MM = 3.0, 0.45
 LAP = 0.0025                                  # flush colliders reach this far into each other (no seam that a thin tool can enter)
@@ -193,10 +197,10 @@ def make_spec(seed, variant=None):
                 "floor_z": round(dtop - knob_depth - KNOB[2] - LIFT, 5), "detent_N": round(detent, 3), "stiffness_N_per_m": round(2.0 * detent / TRAVEL, 2)},
         "socket": {"center_xy": pxy, "mouth_z": round(F + SOCK_H, 5), "floor_z": round(F + SOCK_H - SOCK_CAV[2], 5), "blocks_top_z": round(F + BLOCK[2], 5), "key_side": key_side},
         "connector": {"size": list(PLUG), "mass": 0.015, "mu": 0.5, "start_xy": plug_xy, "start_yaw_deg": round(plug_yaw, 3)},
-        "reset": {"center_xy": rxy, "top_z": round(rtop, 5), "button_depth_m": round(btn_depth, 5), "hold_s": HOLD_S, "pressed_mm": PRESSED_MM},
+        "reset": {"center_xy": rxy, "top_z": round(rtop, 5), "button_depth_m": round(btn_depth, 5), "working_well": int(rng.integers(3)), "hold_s": HOLD_S, "pressed_mm": PRESSED_MM},
         "station": {"center_xy": [-0.02, -0.60], "top_z": BT + 0.32, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["screws.thread_hand", "screws.friction_torque_Nm", "blown.pull_out_force_N", "cell.clip_N", "dip.knob_top_depth_m", "dip.detent_N",
-                   "socket.key_side", "reset.button_depth_m"],
+                   "socket.key_side", "reset.button_depth_m", "reset.working_well"],
     }
 
 
@@ -492,6 +496,13 @@ def _free_fuse(A, path, xyz, yaw, rating, fm, pm, blown=False):
         A.box(path + f"/Blade{'N' if s < 0 else 'P'}", (0, s * 0.0052, -BLADE[2] / 2), (0.0006, 0.0046, BLADE[2]), fm["metal"], .0001)
     A.collider_box(path + "/HeadCol", (0, 0, FHEAD[2] / 2), FHEAD, pm, .0003)
     A.collider_box(path + "/BladeCol", (0, 0, -BLADE[2] / 2), BLADE, pm, .0003)
+    if blown:
+        half = A.collider_box(path + "/SingleBladeCol", (0, -.0052, -BLADE[2]/2),
+                              (.0006, .0046, BLADE[2]), pm, .0003)
+        UsdPhysics.CollisionAPI(half).GetCollisionEnabledAttr().Set(False)
+    else:
+        mark = A.box(path + "/Crack", (0, .002, FHEAD[2] + .00006), (.0048, .00025, .00012), fm["scorch"], .00004)
+        UsdGeom.Imageable(mark).MakeInvisible()
 
 
 def _deck(A, P, x0, x1, y0, y1, pockets, mat, pm, chamfer=0.0):
@@ -540,6 +551,12 @@ def add_fuses(A, spec):
             Q = P + f"/Fuses/F{so['row']}_{so['col']}"
             A.xform(Q, (*so["local_xy"], 0.0)); _fuse_head(A, Q, so["rating_A"], fm)
             A.collider_box(Q + "/HeadCol", (0, 0, FHEAD[2] / 2), FHEAD, pf, .0003)
+    # After a ceramic fracture the detached blade stays down in its clip.
+    remnant_path = P + "/RetainedBlade"
+    remnant = _solid(A, remnant_path, (tl[0] + .00205, tl[1] + .0052, -BLADE[2] / 2),
+                     (.0006, .0046, BLADE[2]), fm["metal"], pm, .0001, .00015)
+    UsdGeom.Imageable(A.stage.GetPrimAtPath(remnant_path)).MakeInvisible()
+    UsdPhysics.CollisionAPI(remnant).GetCollisionEnabledAttr().Set(False)
     tx, ty = fb["target"]["xy"]
     _free_fuse(A, PARTS["blown_fuse"], (tx, ty, deck), yaw, spec["blown"]["rating_A"], fm, pf, blown=True)
     cd = spec["card"]; L, W, H = CARD; PH = ROOT + "/SpareCard"; grey = A.mat("HolderGrey", (.55, .57, .58), .6)
@@ -674,7 +691,7 @@ def add_socket(A, spec):
         c = (sx, sy + q * (SLOT_GAP + BLOCK[1]) / 2, F + BLOCK[2] / 2)
         _solid(A, ROOT + f"/{n}/Body", c, BLOCK, m, pm, .0015)
         A.box(ROOT + f"/{n}/Plate", (c[0], c[1], F + BLOCK[2] + 0.0001), (0.040, 0.014, 0.0002), label, .0001)
-    _solid(A, P + "/Base", (sx, sy, F + (bz - cz) / 2), (bx, by, bz - cz), green, pm, .0003)
+    base = _solid(A, P + "/Base", (sx, sy, F + (bz - cz) / 2), (bx, by, bz - cz), green, pm, .0003)
     tx, ty = (bx - cx) / 2, (by - cy) / 2; z0, z1 = F + bz - cz, F + bz
     for n, lo, hi, axis, sign in (("Xn", (-bx / 2, -by / 2), (-cx / 2, by / 2), 0, 1), ("Xp", (cx / 2, -by / 2), (bx / 2, by / 2), 0, -1),
                                   ("Yn", (-cx / 2, -by / 2), (cx / 2, -by / 2 + ty), 1, 1), ("Yp", (-cx / 2, by / 2 - ty), (cx / 2, by / 2), 1, -1)):
@@ -682,7 +699,19 @@ def add_socket(A, spec):
     for q, n in ((-1, "Yn"), (1, "Yp")):                                # through the end walls and the base, below the chamfers, 0.5 mm behind the cavity's wall
         y = sorted((sy + q * (cy / 2 + .0005), sy + q * by / 2)); _lap(A, P + "/Lap" + n, (sx - bx / 2, y[0], z0 - LAP), (sx + bx / 2, y[1], z1 - .0012), pm)
     sg = 1.0 if s["key_side"] == "+y" else -1.0; zr = z1 - KEY["rib_top_below_mouth"]
-    _solid(A, P + "/KeyRib", (sx, sy + sg * (cy - KEY["rib_protrusion"]) / 2, (z0 + zr) / 2), (KEY["rib_w"], KEY["rib_protrusion"], zr - z0), green, pm, .0002, .0003)
+    # Identical dark flexible liners cover both walls. Only the backed side stops the plug.
+    for side in (-1, 1):
+        A.box(P + ("/LinerN" if side < 0 else "/LinerP"),
+              (sx, sy + side * (cy - KEY["rib_protrusion"]) / 2, (z0 + zr) / 2),
+              (KEY["rib_w"], KEY["rib_protrusion"], zr - z0), green, .0002)
+    A.collider_box(P + "/KeyRib", (sx, sy + sg * (cy - KEY["rib_protrusion"]) / 2, (z0 + zr) / 2),
+                   (KEY["rib_w"], KEY["rib_protrusion"], zr - z0), pm, .0003)
+    carrier = M + "/PinCarrier"
+    origin = (sx, sy, z0 + .003)
+    body = S.rigid(A, carrier, origin, 0., .025)
+    _solid(A, carrier + "/Contacts", (0., 0., -.0005), (.018, .007, .001), A.mat("ContactTin", (.58,.57,.54), .3, .8), pm, .00015, .0002)
+    _no_collide(body, [base])
+    _slide_joint(A.stage, M + "/PinDetent", carrier, origin, "transZ", -.0001, 0., 1000., 10., 0.)
     return P
 
 
@@ -714,32 +743,52 @@ def add_connector(A, spec):
 
 
 # --------------------------------------------------------------------------------------------------- the reset module
+def well_centres(r):
+    cx, cy = r["center_xy"]
+    return [(cx + i * WELL_PITCH, cy) for i in (-1, 0, 1)]
+
+
 def add_reset(A, spec):
-    """The controller module: a deep hole with a small countersink, the reset button at its bottom on its declared slide, a
-    lamp that lights green when the controller has started."""
-    r = spec["reset"]; cx, cy = r["center_xy"]; zt = r["top_z"]; X, Y, _ = RST_BODY; P = ROOT + "/ResetModule"; q = 0.007
-    grey = A.mat("ModuleGrey", (.20, .24, .30), .5); pm = A.pmat("reset_abs", .4, .35); btn_z = zt - r["button_depth_m"] - BTN_H
-    zb = btn_z - BTN_TRAVEL - 0.0004
-    cols = [_solid(A, P + "/Base", (cx, cy, (F + zb) / 2), (X, Y, zb - F), grey, pm, .0005)]
-    for n, lo, hi in (("S", (-X / 2, -Y / 2), (X / 2, -q)), ("N", (-X / 2, q), (X / 2, Y / 2)), ("W", (-X / 2, -q), (-q, q)), ("E", (q, -q), (X / 2, q))):
-        g = LAP * (n in "WE")
-        cols.append(_solid(A, P + "/Body" + n, (cx + (lo[0] + hi[0]) / 2, cy + (lo[1] + hi[1]) / 2, (zb + zt) / 2), (hi[0] - lo[0], hi[1] - lo[1], zt - zb), grey, pm, .0001, grow=(0, 0, g, g, LAP, 0)))
-    cols += S.ring_colliders(A, P + "/Hole", (cx, cy), HOLE_R, q * 1.4, zb, zt - SINK_H, pm, n=16, visual_mat=grey)
-    cols += S.cone_ring_colliders(A, P + "/Sink", (cx, cy), HOLE_R, SINK_R, q * 1.4, zt - SINK_H, zt, pm, n=16, visual_mat=grey)
-    # across the seams of the two rings: overlapping slabs all round the hole and, up to the top, all round the countersink, just inside the solid
-    for n, r0, z in (("Hole", HOLE_R, zt - SINK_H), ("Sink", SINK_R, zt)):
-        for k in range(8):
-            cols.append(_hull(A, P + f"/{n}Lap{k}", [[cx + dx, cy + dy, h] for dx, dy in (_rot(45 * k, x, y) for x in (r0 + .0001, .014) for y in (-.005, .005)) for h in (zb, z)], None, pm))
+    """Three booted service plungers. The switch sits deeper than the two test contacts."""
+    r = spec["reset"]
+    cx, cy = r["center_xy"]
+    zt = r["top_z"]
+    P = ROOT + "/ResetModule"
+    grey = A.mat("ModuleGrey", (.20, .24, .30), .5)
+    pm = A.pmat("reset_abs", .4, .35)
+    cap_mat = A.mat("ServiceBoot", (.35, .12, .10), .55)
+    cap_pm = A.pmat("service_boot", .4, .35)
+    btn_z = zt - r["button_depth_m"] - BTN_H
+    zb = btn_z - BTN_TRAVEL - .0004
+    X, Y, _ = RST_BODY
+    base = _solid(A, P + "/Base", (cx, cy, (F+zb)/2), (X, Y, zb-F), grey, pm)
+    edge = WELL_PITCH / 2
+    for side in (-1, 1):
+        yc = cy + side * (Y/2 + edge)/2
+        _solid(A, P + ("/Front" if side < 0 else "/Back"), (cx, yc, (zb+zt)/2),
+               (X, Y/2-edge, zt-zb), grey, pm, .0001)
+    for k, (wx, wy) in enumerate(well_centres(r)):
+        hole = P + f"/Well{k}"
+        cols = [base]
+        cols += S.ring_colliders(A, hole + "/Bore", (wx, wy), HOLE_R, edge*1.42, zb, zt-SINK_H,
+                                 pm, n=16, visual_mat=grey)
+        cols += S.cone_ring_colliders(A, hole + "/Mouth", (wx, wy), HOLE_R, SINK_R, edge*1.42,
+                                      zt-SINK_H, zt, pm, n=16, visual_mat=grey)
+        working = k == r["working_well"]
+        body_path = M + f"/ServicePlunger{k}"
+        z = btn_z if working else btn_z + .005
+        bp = S.rigid(A, body_path, (wx, wy, z), 0., .010)
+        _inertia(bp, 1e-6)
+        _hull(A, body_path + "/Cap", [[x,y,h] for x,y in _poly(BTN_R, 16) for h in (0., BTN_H)],
+              cap_mat, cap_pm, .0002)
+        _no_collide(bp, cols)
+        _slide_joint(A.stage, M + ("/ButtonSlide" if working else f"/TestLeaf{k}"), body_path, (wx,wy,z),
+                     "transZ", -BTN_TRAVEL if working else -.0016, 0., BTN_SPRING if working else 1100., 10., 0.)
     white = A.mat("LabelWhite", (.85, .85, .82), .6)
-    A.box(P + "/ResetMark", (cx + 0.0125, cy, zt + 0.0001), (0.004, 0.018, 0.0002), white, .00005)
+    A.box(P + "/ResetMark", (cx + 0.0125, cy - .013, zt + 0.0001), (0.004, 0.008, 0.0002), white, .00005)
     A.prism(P + "/Lamp/Off", (cx - 0.013, cy + 0.013, zt + 0.0006), 0.0025, 0.0012, A.mat("LampOff", (.10, .16, .10), .3), 20)
     on = A.prism(P + "/Lamp/On", (cx - 0.013, cy + 0.013, zt + 0.0009), 0.0027, 0.0016, A.mat("LampOn", (.1, .9, .2), .3, 0, emissive=(.3, 6.0, .6)), 20)
     UsdGeom.Imageable(on).MakeInvisible()
-    B = ROOT + "/ResetButton"
-    bp = S.rigid(A, B, (cx, cy, btn_z), 0.0, 0.010); _inertia(bp, 1e-6)
-    _hull(A, B + "/Cap", [[x, y, z] for x, y in _poly(BTN_R, 12) for z in (0.0, BTN_H)], A.mat("ButtonRed", (.7, .1, .08), .5), A.pmat("button_pc", .4, .35))
-    _no_collide(bp, cols)
-    _slide_joint(A.stage, M + "/ButtonSlide", B, (cx, cy, btn_z), "transZ", -BTN_TRAVEL, 0.0, BTN_SPRING, 20.0, 0.0)
     return P
 
 
@@ -752,13 +801,15 @@ def add_lights(A, spec):
 
 
 # ------------------------------------------------------------------------------------------------ runtime hooks
-NAMES = (("/Mech/Screw0", "screw0"), ("/Mech/Screw1", "screw1"), ("/Knob", None), ("/ResetButton", "button"), ("/ResetModule", "reset_module"),
+NAMES = (("/Mech/PinCarrier", "socket_pins"), ("/Mech/Screw0", "screw0"), ("/Mech/Screw1", "screw1"), ("/Knob", None), ("/ResetModule", "reset_module"),
          ("/DipModule", "switch_module"), ("/PSU", "block_psu"), ("/Contactor", "block_contactor"), ("/Socket", "socket"), ("/Holder", "holder"),
          ("/Board", "board"), ("/CellTray", "tray"), ("/FuseBox", "fuse_box"), ("/SpareCard", "card"), ("/ScrapBin", "scrap_bin"),
          ("/Enclosure", "enclosure"), ("/Bench/", "bench_mat"))
 
 
 def name_of(p):
+    if "/Mech/ServicePlunger" in p:
+        return "service_plunger" + p.split("/Mech/ServicePlunger")[1][:1]
     for key, name in NAMES:
         if key in p:
             return name or "switch" + p.split("/Knob")[1][:1]
@@ -833,7 +884,11 @@ def _state(env):
         st = env._cp = {"heads": heads, "prev": [_yaw(h.get_world_pose()[1]) for h in heads], "acc": [0.0, 0.0], "max": [0.0, 0.0],
                         "clamp": True, "clamp_path": M + "/LidClamp", "n_clamp": 0, "opened": False,
                         "knobs": [view(ROOT + f"/Knob{k}", f"cp_knob{k}") for k in range(1, N_SW + 1)], "sw": list(env.spec["dip"]["start"]),
-                        "button": view(ROOT + "/ResetButton", "cp_button"), "since": None, "ready_all": False, "counted": False, "started": False,
+                        "plungers": [view(M + f"/ServicePlunger{k}", f"cp_plunger{k}") for k in range(3)], "since": None, "ready_all": False, "counted": False, "started": False,
+                        "torsion": [0., 0.], "damage": set(), "cleared": False, "mated": False,
+                        "loads": {k: deque(maxlen=3) for k in ("pin", "spare", "seat", "insert0", "insert1", "leaf0", "leaf1", "leaf2", "button")},
+                        "spare": next(slot["part"] for slot in env.spec["card"]["slots"]
+                                      if slot["rating_A"] == env.spec["blown"]["rating_A"]),
                         "pulled": False, "old_out": False}
     return st
 
@@ -878,16 +933,188 @@ def _knobs(env, st):
     return mm
 
 
-def button_in_mm(env):
+def well_travel_mm(env, k):
     r = env.spec["reset"]
-    return 1000.0 * (r["top_z"] - r["button_depth_m"] - BTN_H - float(_state(env)["button"].get_world_pose()[0][2]))
+    rest = r["top_z"] - r["button_depth_m"] - BTN_H + (.005 if k != r["working_well"] else 0.)
+    return 1000. * (rest - float(_state(env)["plungers"][k].get_world_pose()[0][2]))
+
+
+def contacted_travel_mm(env):
+    # Privileged measurement of the plunger being touched, independent of its function.
+    for key in env.contact_tick_prev:
+        a, b = key.split("|")
+        if a.startswith(("robot:", "tool:")):
+            a, b = b, a
+        if a.startswith("service_plunger") and b.startswith(("robot:", "tool:")):
+            return well_travel_mm(env, int(a[-1]))
+    return 0.
 
 
 def ready_state(env, st, pad_mm):
     """What the controller checks when its button is held: the right fuse, the new cell, the address, the connector."""
     sp = env.spec; spare = next(s["part"] for s in sp["card"]["slots"] if s["rating_A"] == sp["blown"]["rating_A"])
     return {"fuse": bool(fuse_seated(sp, env.part_state(spare))), "cell": bool(cell_seated(sp, env.part_state("new_cell"), pad_mm)),
-            "address": st["sw"] == sp["dip"]["code"], "connector": bool(plug_seated(sp, env.part_state("connector")))}
+            "address": st["sw"] == sp["dip"]["code"], "connector": st["mated"] and bool(plug_seated(sp, env.part_state("connector")))}
+
+
+def _tilt_in_clips(env, st):
+    if st["cleared"]:
+        return 0.
+    fuse = env.part_state("blown_fuse")
+    q = fuse["quat_wxyz"]
+    w, x, y, z = q
+    low = (fuse["pos"][2] - BLADE[2] * (1 - 2 * (x*x + y*y))
+           - abs(x*z - w*y) * BLADE[0] - abs(y*z + w*x) * BLADE[1])
+    if low > env.spec["fusebox"]["deck_z"]:
+        st["cleared"] = True
+        return 0.
+    return _tilt(q)
+
+
+def on_contact_wants(n0, n1):
+    return (any(n.startswith(("spare_", "old_cell", "new_cell", "blown_fuse", "screw0", "screw1", "service_plunger")) for n in (n0, n1))
+            and any(n.startswith(("tool:", "robot:")) for n in (n0, n1)))
+
+
+def on_contact(env, n0, n1, points, friction=()):
+    if "blown_fuse" in (n0, n1):
+        st = _state(env)
+        st["clip_angle"] = max(st.get("clip_angle", 0.), _tilt_in_clips(env, st))
+        return
+    # The record combines both finger links under a single tool name. For the
+    # fragile parts, retain the original contacting link and head collider.
+    step = env.world.current_time_step_index
+    if getattr(env, "_panel_step", None) == step:
+        return
+    env._panel_step = step
+    if not hasattr(env, "_panel_shapes"):
+        env._panel_shapes = {}
+        env._panel_impulses = {}
+
+    def shape(cid):
+        from pxr import PhysicsSchemaTools
+        if cid not in env._panel_shapes:
+            path = str(PhysicsSchemaTools.intToSdfPath(cid))
+            name = env.name_of(path)
+            if name.startswith("spare_") and not path.endswith("/HeadCol"):
+                name = ""
+            link = path.split("/Franka/")[-1].split("/")[0] if "/Franka/" in path else ""
+            env._panel_shapes[cid] = name, link
+        return env._panel_shapes[cid]
+
+    headers, data, anchors = env.sim_if.get_full_contact_report()
+    for h in headers:
+        if not h.num_contact_data:
+            continue
+        (a, link_a), (b, link_b) = shape(h.collider0), shape(h.collider1)
+        if "blown_fuse" in (a, b) or not on_contact_wants(a, b):
+            continue
+        part, link, sign = (b, link_a, -1.) if link_a else (a, link_b, 1.)
+        if part in ("screw0", "screw1"):
+            k = int(part[-1])
+            cx, cy = env.spec["screws"]["xy"][k]
+            # Normal forces on the slot flanks and tangential friction on the face
+            # both transmit torque. The reported impulses act on collider zero.
+            for contacts, offset, count in ((data, h.contact_data_offset, h.num_contact_data),
+                                            (anchors, h.friction_anchors_offset, h.num_friction_anchors_data)):
+                for i in range(offset, min(offset + count, len(contacts))):
+                    point = contacts[i]
+                    arm_x, arm_y = point.position[0] - cx, point.position[1] - cy
+                    env._cp["torsion"][k] += sign * (arm_x * point.impulse[1] - arm_y * point.impulse[0])
+            continue
+        vec = env._panel_impulses.setdefault((part, link), np.zeros(3))
+        for i in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data):
+            v = data[i].impulse
+            vec += (sign * v[0], sign * v[1], sign * v[2])
+
+
+def _damage_service_part(env, name):
+    """Residual set in a leaf/dome, or lost insert retention in the moulded boss."""
+    if name.startswith("insert"):
+        joint = env.stage.GetPrimAtPath(M + f"/Screw{name[-1]}/Thread")
+        UsdPhysics.DriveAPI(joint, "angular").GetMaxForceAttr().Set(.06)
+    else:
+        leaf = name.startswith("leaf")
+        joint = env.stage.GetPrimAtPath(M + (f"/TestLeaf{name[-1]}" if leaf else "/ButtonSlide"))
+        drive = UsdPhysics.DriveAPI(joint, "transZ")
+        drive.GetTargetPositionAttr().Set(-.0008 if leaf else -.0003)
+
+
+def _service_limits(env, st, angles, loads_by_part):
+    """Signed moment into the seated thread and the net loads on each service plunger."""
+    torque = [max(0., -hand_sign(env.spec, k) * moment * 30.) if angles[k] <= 1. else 0.
+              for k, moment in enumerate(st["torsion"])]
+    st["torsion"] = [0., 0.]
+    loads = [loads_by_part.get(f"service_plunger{k}", 0.) for k in range(3)]
+    working = env.spec["reset"]["working_well"]
+    values = [(f"insert{k}", value, 1.2) for k, value in enumerate(torque)]
+    values += [(f"leaf{k}", loads[k], 2.) for k in range(3) if k != working]
+    values.append(("button", loads[working], 5.))
+    for name, value, limit in values:
+        window = st["loads"][name]
+        window.append(value)
+        if len(window) == 3 and sorted(window)[1] > limit and name not in st["damage"]:
+            st["damage"].add(name)
+            _damage_service_part(env, name)
+            env.event("service_part_damaged", part=name, peak_median=round(sorted(window)[1], 4))
+    return {"seat_torque_Nm": torque, "test_leaf_N": [v if k != working else 0. for k, v in enumerate(loads)],
+            "reset_cap_N": loads[working]}
+
+
+def _service_contacts(env, st, plug, angles):
+    """One 30 Hz sample. Latch damage independently of the controller and stages."""
+    spec = env.spec
+    old_angle = max(st.pop("clip_angle", 0.), _tilt_in_clips(env, st))
+    if old_angle > 5. and "old_fuse" not in st["damage"]:
+        st["damage"].add("old_fuse")
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS["blown_fuse"] + "/BladeP")).MakeInvisible()
+        UsdGeom.Imageable(env.stage.GetPrimAtPath(ROOT + "/FuseBox/RetainedBlade")).MakeVisible()
+        for path, enabled in ((PARTS["blown_fuse"] + "/BladeCol", False),
+                              (PARTS["blown_fuse"] + "/SingleBladeCol", True),
+                              (ROOT + "/FuseBox/RetainedBlade_col", True)):
+            UsdPhysics.CollisionAPI(env.stage.GetPrimAtPath(path)).GetCollisionEnabledAttr().Set(enabled)
+        env.event("old_fuse_fractured", tilt_deg=round(old_angle, 3))
+
+    # Sum vectors within each physical link before adding the magnitudes for a part.
+    loads_by_part = {}
+    for (part, link), impulse in getattr(env, "_panel_impulses", {}).items():
+        loads_by_part[part] = loads_by_part.get(part, 0.) + 30. * float(np.linalg.norm(impulse))
+    env._panel_impulses = {}
+    pc = env.part_state("connector")
+    # Force on the connector from the socket in +z. Opposed lateral jaw loads
+    # are immaterial to the downward push on the pins.
+    support = {}
+    for body in ("socket", "socket_pins"):
+        pair = env.contact_tick.get("connector|" + body, {})
+        support[body] = max(0., pair.get("net", (0,0,0))[2] / 8.)
+    yaw = _yaw(pc["quat_wxyz"])
+    keyed_yaw = 0. if spec["socket"]["key_side"] == "+y" else 180.
+    square = plug[2] <= 3. and abs(_wrap(yaw - keyed_yaw)) <= 3.
+    bad_load = sum(support.values()) if not square else 0.
+    seat_load = support["socket_pins"] if square else 0.
+    for key, val in (("pin", bad_load), ("seat", seat_load), ("spare", loads_by_part.get(st["spare"], 0.))):
+        st["loads"][key].append(val)
+    def median(key):
+        window = st["loads"][key]
+        return sorted(window)[1] if len(window) == 3 else 0.
+    for key, limit, part in (("pin", 12., "pins"), ("spare", 45., "new_fuse")):
+        if median(key) > limit and part not in st["damage"]:
+            st["damage"].add(part)
+            if part == "new_fuse":
+                UsdGeom.Imageable(env.stage.GetPrimAtPath(PARTS[st["spare"]] + "/Crack")).MakeVisible()
+            env.event(part + "_damaged", median_N=round(median(key), 3))
+    seat = median("seat")
+    if (not st["mated"] and 15. <= seat <= 25.) or (st["mated"] and plug[0] <= 0.0):
+        st["mated"] = not st["mated"]
+        j = env.stage.GetPrimAtPath(M + "/PinDetent")
+        low = -.0032 if st["mated"] else -.0001
+        UsdPhysics.LimitAPI(j, "transZ").GetLowAttr().Set(low)
+        UsdPhysics.DriveAPI(j, "transZ").GetTargetPositionAttr().Set(low if st["mated"] else 0.)
+        if st["mated"]:
+            env.event("socket_detent_passed", median_N=round(seat, 3))
+    return {**_service_limits(env, st, angles, loads_by_part), "old_fuse_clip_tilt_deg": old_angle, "unsafe_pin_N": bad_load, "spare_head_N": loads_by_part.get(st["spare"], 0.),
+            "cell_load_N": [loads_by_part.get(k, 0.) for k in ("old_cell", "new_cell")],
+            "damage": sorted(st["damage"]), "mated": st["mated"]}
 
 
 def extra_state(env):
@@ -897,11 +1124,12 @@ def extra_state(env):
     acc = _screws(env, st); mm = _knobs(env, st)
     pad = 1000.0 * (float(env.part_state("clip")["pos"][2]) - sp["cell"]["clip_rest_z"])
     old, new, plug = cell_geom(sp, env.part_state("old_cell")), cell_geom(sp, env.part_state("new_cell")), plug_geom(sp, env.part_state("connector"))
+    service = _service_contacts(env, st, plug, acc)
     if not st["pulled"] and env.part_state("blown_fuse")["pos"][2] - sp["fusebox"]["deck_z"] > 0.001:
         st["pulled"] = True; env.event("fuse_pulled", label="declared: the blown fuse's grip in its socket let go")
     if not st["old_out"] and old[0] >= 22.0:
         st["old_out"] = True; env.event("old_cell_out", label="the old cell is out of the holder")
-    ready = ready_state(env, st, pad); b = button_in_mm(env)
+    ready = ready_state(env, st, pad); b = well_travel_mm(env, sp["reset"]["working_well"])
     if b >= PRESSED_MM:
         if st["since"] is None:
             st["since"], st["ready_all"], st["counted"] = t, True, False
@@ -917,7 +1145,7 @@ def extra_state(env):
             env.event("controller_started", held_s=round(held, 2), label="fuse, cell, address and connector right: the controller starts (green lamp)")
         elif not st["ready_all"]:
             env.event("reset_ignored", ready=ready, label="reset held for 3 s, but the controller does not start")
-    return {"screw_deg": [round(a, 2) for a in acc], "screw_max_deg": [round(a, 2) for a in st["max"]], "clamp": bool(st["clamp"]), "lid_opened": bool(st["opened"]),
+    return {**service, "screw_deg": [round(a, 2) for a in acc], "screw_max_deg": [round(a, 2) for a in st["max"]], "clamp": bool(st["clamp"]), "lid_opened": bool(st["opened"]),
             "switches": list(st["sw"]), "knob_mm": [round(v, 3) for v in mm], "old_r_mm": round(old[0], 2),
             "new_cell": [round(v, 3) for v in new], "pad_lift_mm": round(pad, 3), "plug": [round(v, 3) for v in plug], "ready": ready,
             "button_in_mm": round(b, 3), "hold_s": round(held, 3), "started": bool(st["started"])}
@@ -977,8 +1205,8 @@ def privileged_observation(env):
                        "note": "how deep the knobs sit and how hard they snap over are not reported"},
           "socket": {"center_xy": so["center_xy"], "mouth_z": so["mouth_z"], "floor_z": so["floor_z"], "blocks_top_z": so["blocks_top_z"], "slot_width_m": SLOT_GAP, "slot_direction": "world x",
                      "note": "keyed: a rib on ONE of the two long cavity walls (+y or -y; which one is not reported) fits the connector's groove"},
-          "reset": {"hole_top_center_xyz": [*r["center_xy"], r["top_z"]], "hole_diameter_m": 2 * HOLE_R, "button_in_mm": round(button_in_mm(env), 3), "controller_started": bool(st["started"]),
-                    "note": "how deep the button sits is not reported; it travels 0.6 mm against a spring (3 N at the stop)"},
+          "reset": {"hole_top_center_xyz": [*r["center_xy"], r["top_z"]], "well_top_centres_xyz": [[*xy,r["top_z"]] for xy in well_centres(r)], "hole_diameter_m": 2 * HOLE_R, "button_in_mm": round(contacted_travel_mm(env), 3), "controller_started": bool(st["started"]),
+                    "note": "button_in_mm measures the cap currently in tool contact, zero when clear. The working well is the deepest of the three; the other two carry delicate test contacts. The button travels 0.6 mm against a spring (3 N at the stop)"},
           "worktop_z": BT, "robot_base_xyz": sp["robot_base"], "tool_station_center_xy": sp["station"]["center_xy"], "tool_station_top_z": sp["station"]["top_z"]}
     return {"objects": o, "fixtures": fx}
 

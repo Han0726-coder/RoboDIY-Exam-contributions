@@ -1,83 +1,30 @@
-# Uncap the sample tube with two arms
+# Prepare the filter tube with two arms
 
 | Field | Value |
 |---|---|
-| Setting / robot | Molecular-biology lab bench; two Franka Panda arms side by side (fixed bases at y = ∓0.32), each with its own tool station |
-| Simulator | Isaac Sim 5.1, PhysX 5 (CPU dynamics, 240 Hz, TGS); the lab, the rack, the tubes, the cap and the tray are the task's own, with NVIDIA SimReady props in the backdrop |
-| DIY | ×2 (`gapfinger` on the left arm, `padgrip` on the right arm); 2 tool changes (one per arm) |
-| Hidden property | the cap's thread hand (right or left) and its friction torque (1.15–1.60 N m) |
+| Setting | Laboratory bench with two Franka Panda arms and separate tool stations |
+| Simulator | Isaac Sim 5.1, CPU PhysX at 240 Hz, trace at 30 Hz |
+| DIY | Five prints and five tool changes |
 | Author | Yunbei Zhang |
 
-## 1. Scenario
-A bench (top z = 0.80) with two Franka arms facing +x, bases (0, ∓0.32, 0.812); their tool stations at (−0.05, ∓0.92)
-(opening 250 × 150 mm, 270 mm deep). A single-row rack (blue, centre ≈ (0.48, 0) ± 10 mm) holds five 50 mL tubes along y at
-32 mm pitch (Ø29 mm bodies: 3 mm gaps, 100 mm tall, a 6 mm neck boss Ø22 mm). Four are static open tubes. The capped
-tube (hole 1, 2 or 3) is a link of a fixed-base articulation (`/World/Cell/Mech/TubeArt`): revolute about its axis in
-the hole (0.02 N m rack friction), so it cannot tilt or lift but spins with the cap unless held. The cap (Ø31 × 16 mm,
-knurled polypropylene, μ 1.0) is coupled to the tube's thread link while screwed on; a green cap tray (inner 75 × 75 mm, 18 mm walls)
-stands at ≈ (0.40, −0.17). Ported from the original two-arm tube-uncapping task of the RoboDIY task family (T14-H).
+## Scenario and goal
 
-Declared mechanisms (`DECLARED_JOINTS`: `/World/Cell/Mech/`):
-- Tube spin: revolute joint base → tube with a saturated velocity-0 drive (max torque 0.02 N m).
-- Cap thread: revolute joint tube → thread link (an invisible, collision-free link) with a saturated velocity-0 drive
-  whose maximum torque is the hidden friction torque, and a one-sided limit at the seat in the tightening direction (its
-  side set by the hidden thread hand: right-hand loosens counter-clockwise from above, left-hand clockwise). The cap
-  (the graded part, a free rigid body from the start, 0.2 mm above the shoulder) is held to the thread link by a fixed
-  coupling joint (`/World/Cell/Mech/CapCouple`), which alone carries it: the colliders of the tube's mouth (its
-  neck and the top 3 mm of its body) are off until the thread lets go.
-- Thread release: when the cap has turned 540° relative to the tube in its loosening direction, the coupling joint is
-  switched off (a declared joint state change, listed in `audit.json`) and the colliders of the tube's mouth are switched on;
-  the cap is then free on the neck. No pose writes
-  to parts. The cap's axial travel on the thread is not modelled.
+Prepare a filter tube and clip it into an inclined rotor bore. The blue rack holds five tubes at 32 mm pitch. The original tube and cap spin independently. The foil rests on the neck, the keyed insert hangs by a 3 mm collar, and the purple replacement cap rests in a guard that covers its sides. The top has a central sealing land and two radial notches.
 
-## 2. Goal sentence
-"Unscrew the orange cap of the sample tube in the rack and put the cap in the cap tray; the tube must stay upright in
-its rack hole."
+## Contacts and declared joints
 
-## 3. Design intent
-Two-arm counter-holding: one arm must hold a tube that the other arm's twist would spin, through gaps far narrower than
-the stock fingertips; torque transmission through printed pads; and a hidden property that only a measured test turn
-reveals (which way the cap loosens: the seated cap does not move the tightening way). A program written for one thread
-hand turns the cap into its dead stop on the other scenes.
+All task joints are under the declared prefix `/World/Cell/Mech/`. The original two-axis articulation carries the rack spindle and thread link. **RackSleeve** retains the free tube on the spindle. **CapCouple** releases the orange cap at 540° of relative rotation in the loosening direction. The rack drive supplies 0.02 N·m of drag. The tube has a high-friction grip surface. The opening torque was reduced to permit counterholding within the new tube crush limit.
 
-## 4. Why the stock gripper fails
-The stock fingertips (15 mm thick, 18 mm wide) cannot enter the 3 mm gaps to hold the tube body (they stop on the neighbouring
-tubes); turned with the stock fingers alone, the cap drags the loose tube round in its hole, so the cap hardly turns
-relative to it. Hard stock pads on the cap (μ 0.5, 70 N per jaw, r 15.5 mm) carry ≈ 1.1 N m by friction, a little below the lowest friction torque (1.15 N m).
-`controls/stock_only.py`. The gap blades printed in PA12 (`controls/wrong_tool.py`, μ 0.4) hold ≈ 0.8 N m: the tube
-slips in them.
+**SealBond** models adhesion with a rigid disc and folded tab. The solver transmits tool loads to the bond. A pull back across the mouth releases it at the seed's adhesion threshold while the other arm holds the tube. The foil and original cap are collision-filtered where the simplified crown encloses the hem. **FilterSnap** retains the hollow insert when the key, depth and measured seating force agree. A physical key and segmented mouth shoulder resist a wrong angle. **NewThread** captures a square start and supplies an 18° clockwise stop. A tilted approach engages a crooked joint. A 10° reverse turn frees it so the cap can be lifted clear and restarted. Six consecutive torque samples in band while counterheld engage **ClosureSeat** and disengage **NewThread** and **RackSleeve**. The driving moment comes from the tool's actual contact impulses on the closure face. **RotorClip** draws the tube onto its seat when its bottom, axis and index enter the spring tolerances. Axial screw travel and foil bending are simplified. A visible fissure marks irreversible damage. The recorder keeps the damage verdict independent of the snap and clip states. Gravity and the measured motion of each of the five workpieces remain active.
 
-## 5. Tool structure
-Open set, one tool per arm. Left: T00 → `gapfinger` (TPU95A finger pair: 16 × 2.0 mm blades reaching 11.5 mm past the
-TCP; TCP = blade centre on the gripping plane, 45 mm below the finger origin). Right: T00 → `padgrip` (TPU95A finger
-pair: 12 × 4 mm pads; TCP 50 mm below the finger origin).
+## Tool access and variation
 
-## 6. Reference solution
-Private: its program, its designs and its steps are with the maintainers (`robodiy pack`), not in this repository.
+Thin TPU blades can enter the gaps where stock fingertips hit neighbours. The opening pads grip above their necks. Slender fingers can handle the foil hem and reach into the filter. The recessed replacement cap needs both pickup and transmission of tightening torque. An axial pickup on the cap lets the assembled tube be indexed independently of its notch orientation.
 
-## 7. Success predicates
-Cap unscrewed (thread released), cap in the tray (centre inside the inner footprint, below the rim, lowest point
-≤ 4 mm above the floor), tube upright in its hole (axis ≤ 1.5 mm, bottom ±2 mm, tilt < 3°), released and still for the
-last ≥ 1 s (no contact of either arm or tool with the cap or the tube from 0.4 N, |v| < 1 cm/s, |ω| < 0.1 rad/s), nothing dropped
-(no floor contact from 0.4 N), physics integrity (parts dynamic with gravity at the end; every joint on a part declared).
+The seed varies fixture positions, target hole, initial headings, thread hand, breakaway torque (0.12–0.22 N·m), peel force (3–6 N) and snap load (8–14 N). The robot can detect the first two thread properties with a test turn and the latter two by increasing the load to engagement.
 
-## 8. Stages
-Cap loosening (90° its loosening way) → cap unscrewed → cap off the tube (its bottom 10 mm above the shoulder) → cap in
-the tray → done.
+## Grading and controls
 
-## 9. What varies between seeds
-`make_spec` (numpy `default_rng(14000 + seed)`): the rack's place (±10 mm in x and y), the capped tube's hole (1–3 of
-0–4), the tube's start yaw (±40°), the tray's place (±10 mm). Hidden: the cap's friction torque U(1.15, 1.60) N m and its
-thread hand (right or left, 50/50).
+The ordered stages are cap in the tray, foil in the bin, insert home, new cap tight, tube in the rack and done. The verifier also requires all three fragile parts intact, no floor drops, release and stillness of all five parts for the final second, and a physics audit. The control suite includes the original reference, stock fingers, a smooth pickup without the notch drive, an omitted filter and no motion.
 
-## 10. Assets and licences
-The lab, bench, rack, tubes, cap, tray and stations are authored by the scene (this repository, CC-BY-4.0); the stool
-and bin are NVIDIA SimReady props in the image; the sky is an NVIDIA sky HDRI in the image. The Franka Panda is the
-robot of the platform.
-
-## 11. Risks
-The thread release switches off a declared coupling joint between the cap and the articulated thread link (a free body
-cannot be released from an articulation at runtime; switching one joint keeps the episode repeatable, which the
-earlier two-body swap did not);
-the cap's rise on the thread is not modelled; PhysX friction between the TPU pads and the knurled cap sets how much
-torque the pads carry.
+The cell geometry is authored for the task, CC-BY-4.0. The backdrop uses NVIDIA SimReady props and sky assets. The Franka is supplied by the platform.

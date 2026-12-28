@@ -3,11 +3,13 @@
  "mode": "privileged",
  "public_seed": 11,
  "sim_budget_s": 900.0,
+ "max_prints": 5,
  "stages": [
-  "cap loosening",
-  "cap unscrewed",
-  "cap off the tube",
   "cap in the tray",
+  "foil in the bin",
+  "insert home",
+  "new cap tight",
+  "tube in the rack",
   "done"
  ],
  "arms": 2,

@@ -17,7 +17,10 @@ unit, a low light-grey steel enclosure, is fixed on the bench in front of it.
   it, one in an open notch at the middle of each short side, their heads just below the lid's top. Each screw is either
   right-hand (it loosens counter-clockwise seen from above) or left-hand (it loosens clockwise), and nothing visible
   tells which. Both start at their seat: turned the tightening way a screw does not move at all; turned the loosening
-  way it turns against a friction torque. The lid comes free once both screws are loosened by at least one full turn
+  way it turns against friction. Each screw runs in a small threaded insert in a moulded boss. A tightening
+  torque above **1.2 N·m** within **1° of its seat** permanently cracks the boss around that insert. It then turns with very little resistance. This applies both when
+  finding its hand and when closing the lid. Watch the slot and feel the torque about the screw axis at the
+  wrist. If the torque rises while the slot stands still, unload it before turning farther. The lid comes free once both screws are loosened by at least one full turn
   (360°); it is held again when it is back on its seat and both screws are back at theirs. The screws stay in the
   enclosure. The lid is smooth sheet metal except for a paper label; a vacuum cup does not seal where its lip lies on
   paper, and the lid is the only thing here that it can hold. A yellow taped rectangle on the bench is free for the lid.
@@ -27,7 +30,12 @@ unit, a low light-grey steel enclosure, is fixed on the bench in front of it.
   narrow gaps between the ends of their heads and hardly any between their sides. One is blown: its head is scorched
   black on top. Its socket holds it with a pull-out force you do not know; the good fuses are fixed. A grey card on the
   bench holds three loose spare fuses of three different ratings (the colour of the head is the rating), one of them the
-  blown fuse's. The red scrap bin stands beside it.
+  blown fuse's. The red scrap bin stands beside it. The scorched head is brittle ceramic. Until both blades clear
+  the clips, tilting the fuse more than 5° from upright fractures it and leaves a blade in the socket for good.
+  Watch the heights of the two ends as the wrist load builds and then falls at release. If one end starts to rise
+  first, ease it down and level the pull. The matching spare's head cracks permanently above 45 N, including a
+  squeeze from both jaws. The wrist can feel a press, but opposing jaw forces can cancel there. The jaw opening
+  and the fingers' spring rate let you limit the squeeze.
 - **The battery** sits on the green circuit board, in a round holder that is open toward the board's far edge. The
   holder's wall bends inward over the cell's back edge, a spring clip presses on the cell from above, off to one side, and
   the wall has a narrow notch at its back; a tall coil stands close behind the notch. The cells are thin and smooth. The
@@ -38,12 +46,23 @@ unit, a low light-grey steel enclosure, is fixed on the bench in front of it.
   pushed past the middle of its travel snaps over to the other end.
 - **The connector**, a green terminal plug, stands on the bench. Its socket is at the bottom of a narrow slot between two
   tall blocks, the long side of the plug along the slot. The plug has a groove down one of its broad sides; the socket
-  has a key rib on one of its two long walls that fits only this groove. Which wall it is differs from scene to scene.
-- **The reset button** sits at the bottom of a deep, narrow hole in the top of the grey module with the white mark. It
-  travels 0.6 mm against a spring to a hard stop, which it reaches at 3 N. Held in for 3 s without a break, it restarts
-  the controller, but only if at that moment the right spare fuse, the new cell, the address and the connector are all in
-  place; otherwise nothing happens, and it can be pressed again later. A green lamp on the module lights when the
-  controller has started.
+  has a key rib on one of its two long walls that fits only this groove. The two wall liners look alike. The backed liner hides the rib.
+  A light probe stops shallow on that side if the groove faces away. Withdraw clear of the slot, turn the plug
+  half a turn and try again. A square plug facing the right way travels freely to a second stop, with just 3 mm
+  left to travel. Only there does a downward push of 15–25 N seat the contacts. Feel the resistance on the wrist
+  and watch for the final step in depth. If the load is outside the seating band, ease off and try again. Lifting
+  the plug clear of the socket mouth resets the detent. A downward push against the socket above 12 N with the
+  groove on the wrong side, or with more than 3° of tilt or yaw error from the keyed orientation, bends the pins
+  permanently.
+- **The reset module** has three deep service wells with matching caps. The assembly varies between scenes.
+  One cap operates the reset switch. The other two cover spring test contacts. The working well's identity
+  and the cap depths are hidden. Compare the depth of first contact with very light touches, lifting clear
+  between wells. The reset cap sits distinctly deeper than both test contacts. A test contact takes a
+  permanent set above **2.0 N** and comes back 0.8 mm short on release. A full reset press on the wrong cap damages it.
+  The reset cap travels 0.6 mm against a spring to a hard stop at 3 N. Above **5.0 N** its switch dome
+  permanently collapses and returns 0.3 mm short. Once you locate it, feel the spring travel and hold it in without driving against the
+  stop. A continuous 3 s press restarts the controller when the right spare fuse, new cell, address and
+  connector are all in place. The green lamp confirms the restart. An early press can be repeated.
 - A black tool station stands next to the bench. The robot starts with its stock fingers (T00). At the station the robot
   gets the stock fingers back (`request_tool T00`) or has one of your designs printed and mounted
   (`request_tool D:<name>`).
@@ -59,18 +78,24 @@ Success is judged on the episode:
   the clip's pad resting on it (lifted by at least 0.1 mm).
 - **Address set:** all four switches as on the label, each knob within 0.8 mm of that end of its 4 mm travel.
 - **Connector in:** its lowest corner at least 8 mm below the socket's mouth, its centre within 1.0 mm of the socket's
-  axis, tilted less than 3°.
+  axis, tilted less than 3°, with the final contact detent passed.
 - **Controller started:** the reset button was held at least 0.45 mm in for 3 s without a break while the right spare
   fuse, the new cell, the address and the connector were in place as above.
 - **Lid closed:** it was taken off (at some time at least 100 mm from its seat), and at the end it is on its seat: height
   within 0.5 mm, centre within 2.5 mm, tilted less than 1°, turned at most 2° (a half turn does not matter).
 - **Screws tight:** after both had been loosened, both are back within 30° of their seat and hold the lid.
-- **Nothing broken:** the robot and its tool never press on a switch knob or on the reset button with more than 20 N (the
-  push on it, averaged over 1/30 s, as the median over any 0.1 s), and never load a cell with more than 30 N (all their
-  contact forces on it added up, so a squeeze counts the forces of both jaws; the highest sum in each 1/30 s, as the
-  median over any 0.1 s).
+- **Connector pins and both serviced fuses intact:** none of the permanent damage described above occurred. Repairs
+  can still be performed and stages still count after damage. For the connector, use the axial reaction from the
+  socket. For the spare, add the net loads of each robot or tool contact pair on the head, counting both jaws.
+  Force thresholds and the seating band use 1/30 s mean force vectors and the median over any 0.1 s.
+- **Thread inserts, reset dome and test contacts intact:** the tightening torque and plunger loads stayed
+  within the limits above. Torque is the moment of robot/tool contact about the seated screw's axis.
+  For each cap add the net loads from each contacting link, including both jaws for a squeeze.
+  Use 1/30 s mean vectors and the median over any 0.1 s. Damage is permanent and later stages still count.
+- **Switch knobs and cells intact:** at most 20 N on each switch knob and 30 N on each cell. Use the same
+  0.1 s median of net contact-pair loads, with both jaws counted on a cell.
 - **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of the robot or its
-  tool touches a part (lid, fuses, cells, clip, connector), a screw, a switch or the reset button, the vacuum is off,
+  tool touches a part (lid, fuses, cells, clip, connector), a screw, a switch or any service plunger, the vacuum is off,
   and every part is still (speed below 1 cm/s, angular speed below 0.1 rad/s).
 - **Nothing dropped:** no part ever touches the floor. Here and above, a touch counts from 0.08 N (a cell weighs 0.1 N).
 
@@ -79,7 +104,7 @@ box is turned, which fuse is blown and its rating, the order of the spares, the 
 start, the place of the label on the lid, the orientation of the screw slots, and where the card, the bin, the connector and
 the new cell are. Not reported in either mode: the thread hand of each screw and their friction torque, the blown
 fuse's pull-out force, the force of the cell clip, how deep the switch knobs sit and how hard they snap over, the side of
-the socket's key rib, and how deep the reset button sits.
+the socket's key rib, which service well houses the reset switch and how deep its cap sits.
 
 Conventions:
 

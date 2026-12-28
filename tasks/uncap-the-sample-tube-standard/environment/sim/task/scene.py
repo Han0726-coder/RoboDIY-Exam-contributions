@@ -1,28 +1,3 @@
-"""Scene module of the RoboDIY Exam task uncap-the-sample-tube (Isaac Sim 5.1, two arms): unscrew the orange cap of the
-sample tube in the rack and put the cap in the cap tray; the tube must stay upright in its rack hole.
-
-Two Franka arms stand side by side at a molecular-biology bench (right arm /World/Franka at y = -0.32, left arm
-/World/Franka2 at y = +0.32, both facing +x; robodiy_sim.bimanual), each with its own tool station. In front of them a
-single-row rack holds five 50 mL tubes (Ø29 mm bodies, 32 mm pitch: 3 mm gaps). Four are open; one (its hole varies)
-carries an orange screw cap (Ø31 x 16 mm). Its tube stands loose in its hole: turned by the cap, it spins with it unless
-it is held. A cap tray stands on the right. Hidden: the cap's thread hand (right or left) and its friction torque.
-
-Declared mechanisms (fixed-base articulation /Mech/TubeArt; articulation drives have true torque limits):
-  * tube spin: the tube is a link, revolute about its own axis in the rack hole (0.02 N.m rack friction): it cannot
-    tilt or lift out (the rack holds it upright), but it spins with the cap unless it is held;
-  * cap thread: the cap's turning is governed by an invisible, collision-free link of the same articulation, the
-    thread link: revolute joint tube -> thread link with a Coulomb friction torque (saturated velocity-0 drive, max
-    torque = the scene's hidden 1.15-1.60 N.m) and a one-sided limit at the seat in the tightening direction, whose side
-    depends on the hidden thread hand (right-hand: loosens counter-clockwise seen from above; left-hand: clockwise). The
-    cap itself (the graded part, a free rigid body from the start, 0.2 mm above the shoulder) is held to the thread link
-    by a fixed coupling joint (/World/Cell/Mech/CapCouple). The joint alone carries it: the
-    colliders of the tube's mouth (the neck and the top 3 mm of the body) are off while the cap is screwed on (a hard
-    push used to wedge the skirt on the neck, and the wedge drove the tube round by itself).
-    When the cap has turned >= 540 deg (1.5 turns) relative to the tube in its loosening direction the thread
-    disengages: the mouth's colliders are switched on and the coupling joint is switched off (one declared joint state
-    change, listed in audit.json), and the cap is free on the neck. The cap's axial travel on the thread is not modeled.
-  Tube / cap inertias are raised to 2e-5 kg m2 for solver stability.
-"""
 from __future__ import annotations
 import json, math
 from pathlib import Path
@@ -32,12 +7,12 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade, PhysxSchema, UsdLux
 from robodiy_sim import author as S          # USD authoring helpers, the tool station, materials
 
 TASK_ID = "uncap-the-sample-tube"
-TITLE = "Uncap the sample tube with two arms"
-GOAL = "Unscrew the orange cap of the sample tube in the rack and put the cap in the cap tray; the tube must stay upright in its rack hole."
+TITLE = "Prepare the filter tube with two arms"
+GOAL = "Uncap the sample tube, peel its seal, install the keyed filter and tighten the replacement cap, then seat the tube in the rotor."
 LEVEL = "hard"
 TOOL_NAMES = {"T00": "stock fingers"}
 FOOTER = "Tool change and 3D print = assumed black-box service (per arm) · cap thread = declared joint (friction torque); at 1.5 turns the declared coupling lets go of the cap"
-INTRO_LINE = "Two arms, open set: stock fingers + 3D printer (≤ 3 prints for both arms). Hidden: the cap's thread hand (left/right) and friction torque."
+INTRO_LINE = "Two arms, open set: stock fingers + 3D printer (≤ 5 prints for both arms). Hidden: the cap's thread hand (left/right) and friction torque."
 ROOT = S.ROOT                                 # every task prim lives under /World/Cell
 BENCH_Z = 0.80
 Q0 = [0.0, -0.45, 0.0, -2.25, 0.0, 1.85, 0.785, 0.03, 0.03]
@@ -47,12 +22,12 @@ MAIN_CAM = ((1.42, -0.62, 1.42), (0.36, 0.0, 0.92), 26.0)
 PIP_OFF = (0.17, -0.12, 0.10)
 PIP_FOCAL = 36.0
 ART = ROOT + "/Mech/TubeArt"
-PARTS = {"tube": ART + "/Tube", "cap": ROOT + "/Cap"}
-SEALABLE = {"tube": False, "cap": True}
+PARTS = {"tube": ROOT + "/SampleTube", "cap": ROOT + "/Cap", "foil": ROOT + "/Foil",
+         "insert": ROOT + "/Filter", "newcap": ROOT + "/Closure"}
+SEALABLE = {"tube": False, "cap": True, "foil": False, "insert": False, "newcap": True}
 DECLARED_JOINTS = [ROOT + "/Mech/"]
 CAP_LINK = ART + "/CapLink"
 COUPLE = ROOT + "/Mech/CapCouple"
-MOUTH_H = 0.003                                    # the top of the tube under the cap: no collider until the thread lets go
 LIFT_Z = 0.0002                                    # the cap rides 0.2 mm above the shoulder while coupled
 HDRI = S.SKIES + "/Indoor/surgery_4k.hdr"
 FAST_CONTACTS = True
@@ -79,7 +54,7 @@ def make_spec(seed, variant=None):
     k = int(rng.integers(1, 4))
     holes = [[rx, ry + (i - (N_TUBES - 1) / 2) * PITCH] for i in range(N_TUBES)]
     start_yaw = j(40.0)
-    torque = float(rng.uniform(1.15, 1.60))
+    torque = float(rng.uniform(0.12, 0.22))
     tray_xy = [0.40 + j(0.01), -0.17 + j(0.01)]
     hand = "left" if rng.random() < 0.5 else "right"
     spec = {
@@ -89,7 +64,7 @@ def make_spec(seed, variant=None):
                  "left": {"base": [0.0, 0.32, BENCH_Z + 0.012], "station_key": "station_left"}},
         "rack": {"center_xy": [rx, ry], "row_axis": "y", "pitch": PITCH, "holes_xy": holes, "target_index": k, "hole_r": HOLE_R,
                  "guide_z": [GUIDE_Z0, GUIDE_Z1], "floor_z": TUBE_BOT},
-        "tube": {"r": TUBE_R, "bottom_z": TUBE_BOT, "shoulder_z": SHOULDER, "neck_r": NECK_R, "neck_h": NECK_H, "mass": 0.045, "mu": 1.0,
+        "tube": {"r": TUBE_R, "bottom_z": TUBE_BOT, "shoulder_z": SHOULDER, "neck_r": NECK_R, "neck_h": NECK_H, "mass": 0.045, "mu": 1.8,
                  "start_yaw_deg": start_yaw},
         "cap": {"r": CAP_R, "h": CAP_H, "skirt_r_in": SKIRT_RIN, "mass": 0.05, "mu": 1.0,
                 "friction_torque_Nm": torque, "release_deg": RELEASE_DEG, "thread_hand": hand},
@@ -98,6 +73,13 @@ def make_spec(seed, variant=None):
         "station_left": {"center_xy": [-0.05, 0.92], "top_z": BENCH_Z + 0.30, "opening": [0.25, 0.15], "depth": 0.27},
         "hidden": ["cap.friction_torque_Nm", "cap.thread_hand"],
     }
+    spec["prep"] = {"bin_xy": [0.54 + j(.008), -.22 + j(.008)],
+                    "stand_xy": [.41 + j(.008), -.30 + j(.008)],
+                    "cap_xy": [.52 + j(.008), -.33 + j(.008)],
+                    "rotor_xyz": [.40 + j(.008), -.46 + j(.008), BENCH_Z + .013],
+                    "insert_yaw": j(55), "cap_yaw": j(35),
+                    "peel_N": float(rng.uniform(3, 6)), "click_N": float(rng.uniform(8, 14))}
+    spec["hidden"] += ["prep.peel_N", "prep.click_N"]
     return spec
 
 
@@ -202,6 +184,7 @@ def build_scene(A, spec, backdrop=True):
         S.ROOT = saved_root
     info["rack"] = add_rack(A, spec)
     info["tray"] = add_tray(A, spec)
+    add_prep(A, spec)
     return info
 
 
@@ -236,7 +219,7 @@ def add_rack(A, spec):
     # tubes: the neighbours are static open tubes; the target is a dynamic body with the cap
     pp = A.mat("TubePPFrosted", (.86, .88, .88), .4); liquid = A.mat("SampleLiquid", (.70, .45, .15), .2, opacity=0.8)
     label = A.mat("TubeLabelWhite", (.95, .95, .93), .7); dark = A.mat("TubeInsideDark", (.30, .32, .33), .6)
-    pmt = A.pmat("tube_pp", spec["tube"]["mu"], spec["tube"]["mu"] - .05)
+    pmt = A.pmat("tube_pp", 1.8, 1.65,"max")
     for i, (hx, hy) in enumerate(holes):
         if i == k:
             continue
@@ -253,7 +236,7 @@ def add_target(A, spec):
     r = spec["rack"]; hx, hy = r["holes_xy"][r["target_index"]]; t = spec["tube"]; c = spec["cap"]
     pp = A.mat("TubePPFrosted", (.86, .88, .88), .4); liquid = A.mat("SampleLiquid", (.70, .45, .15), .2, opacity=0.8)
     label = A.mat("TubeLabelWhite", (.95, .95, .93), .7)
-    pmt = A.pmat("tube_pp", t["mu"], t["mu"] - .05)
+    pmt = A.pmat("tube_pp",1.8,1.65,"max")
     st = A.stage
     H = SHOULDER - TUBE_BOT
     # ---- fixed-base articulation: base (world-fixed, below the hole) -> TubeSpin -> tube
@@ -272,16 +255,30 @@ def add_target(A, spec):
     # tube link (frame origin at the bottom centre)
     tp = S._rigid(A, PARTS["tube"], (hx, hy, TUBE_BOT), t["start_yaw_deg"], t["mass"])
     UsdPhysics.MassAPI(tp).CreateDiagonalInertiaAttr(Gf.Vec3f(I_TUBE, I_TUBE, I_TUBE))
-    _prism_hull(A, PARTS["tube"] + "/Col/Body", _poly(TUBE_R, 32), 0.0, H - MOUTH_H, None, pmt, .0003, invisible=True)
-    for h in (_prism_hull(A, PARTS["tube"] + "/Col/Shoulder", _poly(TUBE_R, 32), H - MOUTH_H, H, None, pmt, .0003, invisible=True),
-              _prism_hull(A, PARTS["tube"] + "/Col/Neck", _poly(NECK_R, 24), H, H + NECK_H, None, pmt, .0003, invisible=True)):
-        UsdPhysics.CollisionAPI(h).GetCollisionEnabledAttr().Set(False)      # until _release
-    A.prism(PARTS["tube"] + "/Vis/Body", (0, 0, H / 2), TUBE_R, H, pp, 40)
-    A.prism(PARTS["tube"] + "/Vis/Neck", (0, 0, H + NECK_H / 2), NECK_R, NECK_H, pp, 32)
+    _prism_hull(A, PARTS["tube"] + "/Col/Body", _poly(TUBE_R, 32), 0.0, H - .024, None, pmt, .0003, invisible=True)
+    _ring_local(A, PARTS["tube"] + "/Col/Bore", .0082, TUBE_R, H-.024, H, pmt)
+    _ring_local(A, PARTS["tube"] + "/Col/Lip", .0082, NECK_R, H, H + NECK_H, pmt)
+    # Keyed shoulder in the bore. Leave a single opening towards local +x.
+    for k in range(1, 24):
+        angle = k * 15
+        lo, hi = max(15, angle-7.5), min(345, angle+7.5)
+        pts = [(r*math.cos(math.radians(a)), r*math.sin(math.radians(a)))
+               for r, a in ((.0054,lo),(.0084,lo),(.0084,hi),(.0054,hi))]
+        _prism_hull(A, PARTS["tube"] + f"/Keyway/S{k}", pts, H+.002, H+NECK_H, pp,pmt,.0001)
+    A.prism(PARTS["tube"] + "/Vis/Body", (0, 0, (H-.024)/2), TUBE_R, H-.024, pp, 40)
+    for sub in ("Bore","Lip"):
+        for prim in A.stage.GetPrimAtPath(PARTS["tube"]+"/Col/"+sub).GetChildren():
+            UsdGeom.Imageable(prim).MakeVisible()
+            UsdShade.MaterialBindingAPI.Apply(prim).Bind(pp)
+    # The spindle remains articulated. Its detachable sleeve carries the real tube.
+    spin = ART + "/Spindle"
+    spindle = S._rigid(A, spin, (hx, hy, TUBE_BOT), t["start_yaw_deg"], .025)
+    UsdPhysics.MassAPI(spindle).CreateDiagonalInertiaAttr(Gf.Vec3f(I_TUBE,I_TUBE,I_TUBE))
+    fixed(A, "RackSleeve", spin, "tube", (0,0,0), True)
     A.box(PARTS["tube"] + "/Vis/Label", (-TUBE_R - 0.0002, 0, 0.07), (0.0004, 0.018, 0.030), label, .0001)
     A.box(PARTS["tube"] + "/Vis/Stripe", (-TUBE_R - 0.0004, 0, 0.082), (0.0004, 0.012, 0.004), A.mat("LabelStripeRed", (.75, .10, .08), .6), .0001)
     js = UsdPhysics.RevoluteJoint.Define(st, ART + "/TubeSpin")
-    js.CreateBody0Rel().SetTargets([ART + "/Base"]); js.CreateBody1Rel().SetTargets([PARTS["tube"]])
+    js.CreateBody0Rel().SetTargets([ART + "/Base"]); js.CreateBody1Rel().SetTargets([spin])
     js.CreateAxisAttr("Z"); js.CreateCollisionEnabledAttr(False)
     q = Gf.Rotation(Gf.Vec3d(0, 0, 1), float(t["start_yaw_deg"])).GetQuat()
     js.CreateLocalPos0Attr().Set(Gf.Vec3f(0.0, 0.0, 0.006)); js.CreateLocalRot0Attr().Set(Gf.Quatf(float(q.GetReal()), *map(float, q.GetImaginary())))
@@ -294,7 +291,7 @@ def add_target(A, spec):
     pmc = A.pmat("cap_pp_knurl", c["mu"], c["mu"] - .1)
     _cap_body(A, CAP_LINK, (hx, hy, SHOULDER), t["start_yaw_deg"], dict(c, mass=0.01), pmc, visible=False, colliders=False)
     jt = UsdPhysics.RevoluteJoint.Define(st, ART + "/CapThread")
-    jt.CreateBody0Rel().SetTargets([PARTS["tube"]]); jt.CreateBody1Rel().SetTargets([CAP_LINK])
+    jt.CreateBody0Rel().SetTargets([spin]); jt.CreateBody1Rel().SetTargets([CAP_LINK])
     jt.CreateAxisAttr("Z"); jt.CreateCollisionEnabledAttr(False)
     jt.CreateLocalPos0Attr().Set(Gf.Vec3f(0, 0, float(H))); jt.CreateLocalRot0Attr().Set(Gf.Quatf(1, 0, 0, 0))
     jt.CreateLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0)); jt.CreateLocalRot1Attr().Set(Gf.Quatf(1, 0, 0, 0))
@@ -361,6 +358,8 @@ def add_lights(A, spec):
 def name_of(p):
     if "/CapLink" in p: return "cap"
     if "/Rack/" in p: return "rack"
+    for node in ("BinCup", "FilterStand", "CapNest", "Rotor"):
+        if "/"+node+"/" in p: return node
     if "/Tray/" in p: return "tray"
     if "/Bench/" in p: return "bench"
     return None
@@ -413,15 +412,14 @@ def extra_state(env):
                       label="declared: cap unscrewed 1.5 turns (thread disengaged)")
     ty = _yaw(env.part_state("tube")["quat_wxyz"])
     st["tube_acc"] += (ty - st["tube_prev"] + 180.0) % 360.0 - 180.0; st["tube_prev"] = ty
-    return {"cap_turned_deg": round(st["acc"], 2), "cap_max_deg": round(st["max"], 2), "thread_engaged": bool(st["engaged"]),
+    readings = prep_state(env, st)
+    return {**readings, "cap_turned_deg": round(st["acc"], 2), "cap_max_deg": round(st["max"], 2), "thread_engaged": bool(st["engaged"]),
             "tube_spin_deg": round(st["tube_acc"], 2)}
 
 
 def _release(env, st):
-    """Declared thread release: the colliders of the tube's mouth are switched on, and the coupling joint between the
-    thread link and the cap is switched off. (Filtering the pair cap/tube instead makes the episode unrepeatable.)"""
-    for n in ("Shoulder", "Neck"):
-        UsdPhysics.CollisionAPI(env.stage.GetPrimAtPath(PARTS["tube"] + "/Col/" + n)).GetCollisionEnabledAttr().Set(True)
+    """Free the original cap from its thread spindle."""
+
     UsdPhysics.Joint(env.stage.GetPrimAtPath(COUPLE)).GetJointEnabledAttr().Set(False)
     p, _ = _cap_pose(env)
     st["release"] = {"t": round(float(env.world.current_time), 4), "cap_pos": np.round(p, 5).tolist()}
@@ -429,16 +427,20 @@ def _release(env, st):
 
 def audit_extra(env):
     st = getattr(env, "_t14", None) or {}
-    return {"declared_joint_changes": [{"joint": COUPLE, "change": "jointEnabled -> False (thread released)", **(st.get("release") or {})}] if st.get("release") else [],
-            "note": "the cap is a free rigid body held to the articulated thread link by a fixed coupling joint until the thread releases; "
-                    "then the joint is switched off and the colliders of the tube's mouth are switched on. No pose writes to parts."}
+    changes = [{"joint":e["joint"], "enabled":e["enabled"], "t":e["t"]}
+               for e in env.events if e.get("kind")=="joint_change"]
+    if st.get("release"):
+        changes.insert(0,{"joint":COUPLE,"enabled":False,**st["release"]})
+    return {"declared_joint_changes": changes,
+            "note": "The spindle sleeve, adhesive, snap, threads and rack clip change only their declared joints. The parts remain dynamic."}
+
 
 
 def hud(env):
     try:
         st = getattr(env, "_t14", None)
         if st is None: return ""
-        return (f"Measured: cap turned {st['acc']:+.0f}° vs tube ({'right' if hand_sign(env.spec) > 0 else 'left'}-hand thread: free at {540 * hand_sign(env.spec):+.0f}°) · tube spun {st['tube_acc']:+.0f}° in the rack · "
+        return (f"Measured: cap turned {st['acc']:+.0f}° vs tube · tube spun {st['tube_acc']:+.0f}° in the rack · "
                 f"thread {'engaged' if st['engaged'] else 'released'} · active arm: {getattr(env, 'arm', 'right')}")
     except Exception:
         return ""
@@ -473,6 +475,14 @@ def privileged_observation(env):
         "arms": {"right": {"base_xyz": sp["arms"]["right"]["base"], "tool_station_center_xy": sp["station"]["center_xy"]},
                  "left": {"base_xyz": sp["arms"]["left"]["base"], "tool_station_center_xy": sp["station_left"]["center_xy"]}},
         "tool_station_top_z": sp["station"]["top_z"]}
+    prep = sp["prep"]
+    o["fixtures"]["prep"] = {k: prep[k] for k in ("bin_xy", "stand_xy", "cap_xy", "rotor_xyz")}
+    o["fixtures"]["prep"].update(rotor_axis=AXIS.tolist(), slot_direction_local=[1,0,0],
+            foil_tab_local=[.0078,0,.0045], insert_collar_z=.020, newcap_face_z=.003,
+            newcap_notch_axis_local=[1,0,0], newcap_notch_radius=.012, rotor_mark_local=[-1,0,0])
+    o["fixtures"]["assembly"] = {k: (st or {}).get(k, False) for k in ("peeled","home","started","crossed","tight","racked")}
+    o["fixtures"]["assembly"]["filter_press_N"]=round((st or {}).get("press",0.),2)
+    o["fixtures"]["assembly"]["torque_Nm"]=round((st or {}).get("moment",0.),3)
     return o
 
 
@@ -486,7 +496,7 @@ def public_inventory(open_set=True):
          "payload_kg": 3.0,
          "notes": "default end effector of each arm at episode start; the jaw drive pushes with up to its force limit in either direction"},
         {"id": "printer", "form": "3D printer at each arm's tool station: request_tool('D:<name>') prints your design designs/<name>/ "
-                                  "and mounts it on the ACTIVE arm (60 s charged to the episode clock per print; at most 3 prints per episode "
+                                  "and mounts it on the ACTIVE arm (60 s charged to the episode clock per print; at most 5 prints per episode "
                                   "for both arms together; a design used on both arms is printed twice)",
          "spec": "see printer.md (mounts finger_pair / flange_tool, materials PA12 / TPU95A, vacuum cup option, checks, frames)"},
     ]
@@ -499,5 +509,331 @@ def CAMERAS(spec):
         "overview": MAIN_CAM,
         "rack": ((0.68, -0.16, SHOULDER + 0.12), (0.48, 0.0, SHOULDER - 0.02), 32.0),
         "rack_top": ((0.53, -0.04, SHOULDER + 0.30), (0.48, 0.0, SHOULDER), 34.0),
+        "prep": ((.51,-.36,1.22),(.47,-.27,.82),34.),
+        "rotor": ((.60,-.59,1.03),(.41,-.46,.85),39.),
         "tray": ((0.58, -0.36, BENCH_Z + 0.20), (0.40, -0.17, BENCH_Z + 0.01), 38.0),
     }
+
+
+
+# Seal, snap fit, replacement thread and rack springs.
+MECH = ROOT + "/Mech/"
+AXIS = np.array([.5, 0, math.sqrt(.75)])
+FOIL_Z = SHOULDER + NECK_H + .00015
+FILTER_LEN = .020
+CAP_BASE = FOIL_Z + .0034
+FRICTION_ANCHORS = True
+
+
+def quat_z(deg):
+    half = math.radians(deg) / 2
+    return Gf.Quatf(math.cos(half), 0, 0, math.sin(half))
+
+
+def fixed(A, name, parent, part, offset, enabled, rotation=None):
+    j = UsdPhysics.FixedJoint.Define(A.stage, MECH + name)
+    if parent:
+        j.CreateBody0Rel().SetTargets([parent])
+    j.CreateBody1Rel().SetTargets([PARTS[part]])
+    j.CreateLocalPos0Attr(Gf.Vec3f(*map(float,offset)))
+    j.CreateLocalRot0Attr(rotation if rotation is not None else Gf.Quatf(1,0,0,0))
+    j.CreateLocalPos1Attr(Gf.Vec3f(0,0,0))
+    j.CreateLocalRot1Attr(Gf.Quatf(1,0,0,0))
+    j.CreateExcludeFromArticulationAttr(True)
+    j.CreateCollisionEnabledAttr(False)
+    j.CreateJointEnabledAttr(enabled)
+    return j
+
+
+def block(A, path, center, size, mat, pm):
+    A.box(path, center, size, mat, .0002)
+    A.collider_box(path+"Col", center, size, pm, offset=.00012)
+
+
+def visible_ring(A, path, rin, rout, z0, z1, mat, pm, sectors=24):
+    for h in _ring_local(A, path, rin, rout, z0, z1, pm, sectors, .00012):
+        UsdGeom.Imageable(h).MakeVisible()
+        UsdShade.MaterialBindingAPI.Apply(h).Bind(mat)
+
+
+def add_prep(A, spec):
+    b = spec["prep"]
+    r = spec["rack"]
+    hx, hy = r["holes_xy"][r["target_index"]]
+    yaw = spec["tube"]["start_yaw_deg"]
+    tube = PARTS["tube"]
+    foil, ins, cap = (PARTS[k] for k in ("foil","insert","newcap"))
+    silver = A.mat("SealSilver", (.72,.78,.83), .32,.7)
+    green = A.mat("FilterTeal", (.04,.64,.54), .43)
+    gold = A.mat("KeyAmber", (.95,.62,.08), .48)
+    plum = A.mat("ClosureViolet", (.54,.19,.69), .42)
+    fixture = A.mat("FixtureIvory", (.80,.79,.69), .60)
+    pm = A.pmat("fixture",.45,.4)
+    grip = A.pmat("filterPP",.85,.72)
+    slick = A.pmat("closure",.06,.04, "min")
+    S.rigid(A, foil, (hx,hy,FOIL_Z), yaw, .006)
+    _prism_hull(A, foil+"/Disc", _poly(.0102,32), 0,.0005,silver,grip,.0001)
+    block(A,foil+"/Tab",(.0078,0,.0039),(.0015,.007,.007),silver,grip)
+    block(A,foil+"/Hem",(.0078,0,.0071),(.0035,.007,.0014),silver,grip)
+    fixed(A,"SealBond",tube,"foil",(0,0,FOIL_Z-TUBE_BOT),True)
+    # Trapped beneath the old cap, the folded tab occupies the same space as
+    # its simplified solid crown. Their shapes cannot meet until it is off.
+    UsdPhysics.FilteredPairsAPI.Apply(A.stage.GetPrimAtPath(foil)).CreateFilteredPairsRel().SetTargets([PARTS["cap"]])
+    bx, by = b["bin_xy"]
+    block(A,ROOT+"/BinCup/Base",(bx,by,BENCH_Z+.002),(.067,.067,.004),fixture,pm)
+    for k in range(4):
+        dx,dy = ((1,0),(-1,0),(0,1),(0,-1))[k]
+        block(A,ROOT+f"/BinCup/Wall{k}", (bx+.032*dx,by+.032*dy,BENCH_Z+.019),(.003 if dx else .067,.003 if dy else .067,.030),fixture,pm)
+    sx,sy = b["stand_xy"]
+    A.xform(ROOT+"/FilterStand",(sx,sy,BENCH_Z))
+    visible_ring(A,ROOT+"/FilterStand/Wall",.0082,.021,0,.026,fixture,pm)
+    fp=S.rigid(A,ins,(sx,sy,BENCH_Z+.026-FILTER_LEN+.0001),b["insert_yaw"],.012)
+    UsdPhysics.MassAPI(fp).CreateDiagonalInertiaAttr(Gf.Vec3f(2e-6,2e-6,1e-6))
+    visible_ring(A,ins+"/Barrel",.00345,.0047,0,FILTER_LEN,green,grip)
+    _prism_hull(A,ins+"/Screen",_poly(.0035,24),0,.001,green,grip,.0001)
+    visible_ring(A,ins+"/Collar",.00345,.0097,FILTER_LEN,FILTER_LEN+.003,green,grip)
+    block(A,ins+"/Key",(.0057,0,.012),(.0038,.0018,.013),gold,grip)
+    block(A,ins+"/Index",(.007,0,.0231),(.004,.0015,.0002),gold,grip)
+    fixed(A,"FilterSnap",tube,"insert",(0,0,FOIL_Z-TUBE_BOT-FILTER_LEN),False)
+    cx,cy = b["cap_xy"]
+    A.xform(ROOT+"/CapNest",(cx,cy,BENCH_Z))
+    visible_ring(A,ROOT+"/CapNest/Guard",.0159,.023,0,.006,fixture,pm)
+    S.rigid(A,cap,(cx,cy,BENCH_Z+.0001),b["cap_yaw"],.018)
+    _prism_hull(A,cap+"/Face",_poly(.015,32),0,.003,plum,slick,.0001)
+    # Two radial key slots open onto the central sealing face.
+    for k in range(24):
+        if k in (0,12):
+            continue
+        mid=math.radians(k*15)
+        poly=[(r*math.cos(mid+d),r*math.sin(mid+d)) for r,d in
+              ((.0095,-math.pi/24),(.0149,-math.pi/24),(.0149,math.pi/24),(.0095,math.pi/24))]
+        _prism_hull(A,cap+f"/Rim{k}",poly,.003,.006,plum,slick,.0001)
+    # Initial thread capture preserves relative yaw. The lower stop is the seat.
+    j = UsdPhysics.RevoluteJoint.Define(A.stage,MECH+"NewThread")
+    j.CreateBody0Rel().SetTargets([tube]); j.CreateBody1Rel().SetTargets([cap])
+    j.CreateAxisAttr("Z"); j.CreateLocalPos0Attr(Gf.Vec3f(0,0,CAP_BASE-TUBE_BOT))
+    j.CreateLocalPos1Attr(Gf.Vec3f(0,0,0)); j.CreateLocalRot1Attr(Gf.Quatf(1,0,0,0))
+    j.CreateLocalRot0Attr(Gf.Quatf(1,0,0,0))
+    j.CreateLowerLimitAttr(-18); j.CreateUpperLimitAttr(20)
+    j.CreateExcludeFromArticulationAttr(True); j.CreateJointEnabledAttr(False)
+    fixed(A,"ClosureSeat",tube,"newcap",(0,0,CAP_BASE-TUBE_BOT),False)
+    p = ROOT+"/Rotor"
+    rp = b["rotor_xyz"]
+    rotor=A.xform(p,rp)
+    UsdGeom.XformCommonAPI(rotor).SetRotate(Gf.Vec3f(0,30,0))
+    visible_ring(A,p+"/Guide",.0165,.023,0,.038,fixture,pm)
+    _prism_hull(A,p+"/Stop",_poly(.022,32),-.003,0,fixture,pm,.00015)
+    block(A,p+"/Index",(-.019,0,.039),(.005,.004,.002),gold,pm)
+    fixed(A,"RotorClip",None,"tube",rp,False)
+
+
+def on_contact_wants(n0, n1):
+    return (n0 in PARTS or n1 in PARTS) and any(n.startswith(("robot:", "tool:")) for n in (n0,n1))
+
+
+def on_contact(env, n0, n1, points, friction=()):
+    part = n1 if n0.startswith(("robot:", "tool:")) else n0
+    other = n1 if n0 == part else n0
+    left = other.startswith(("robot:L.", "tool:L."))
+    if part in ("foil","newcap"):
+        st = getattr(env,"_t14",None)
+        if st and ((part=="foil" and not st.get("peeled") and not st["engaged"])
+                   or (part=="newcap" and st.get("started") and not st.get("tight"))):
+            measure_face(env,st,part)
+    active = left == (env.arm == "left")
+    robot = env.robot if active else env.other("robot")
+    tool = env.tool if active else env.other("tool")
+    jaws = other.startswith("tool:") and (tool=="T00" or env.printed.get(tool,{}).get("mount")=="finger_pair")
+    if not jaws:
+        return
+    hand, q = robot.end_effector.get_world_pose()
+    w,x,y,z=q
+    axis = np.array([2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w)])
+    acc = getattr(env, "_jaw_impulse", None)
+    if acc is None:
+        acc = env._jaw_impulse = {}
+    for p,v in points:
+        key=(part,left,other,jaws and (p-np.asarray(hand)) @ axis > 0)
+        acc[key] = acc.get(key,np.zeros(3)) + np.asarray(v)*(1 if n0==part else -1)
+
+
+def measure_face(env, st, part):
+    # Contact hooks may report names in sorted order. Read actor order from
+    # PhysX so opposing jaw impulses and the signed friction anchors sum on
+    # the same physical body. Do this once per step and only during engagement.
+    from pxr import PhysicsSchemaTools
+    step=env.world.current_time_step_index
+    if st.get(part+"_step")==step:
+        return
+    st[part+"_step"]=step
+    headers,points,anchors=env.sim_if.get_full_contact_report()
+    cx,cy=env.spec["rack"]["holes_xy"][env.spec["rack"]["target_index"]]
+    for h in headers:
+        names=[]
+        for handle in (h.collider0,h.collider1):
+            name=env._cname.get(handle)
+            if name is None:
+                name=env.name_of(str(PhysicsSchemaTools.intToSdfPath(handle)))
+            names.append(name)
+        if part not in names or not any(n.startswith(("tool:","robot:")) for n in names):
+            continue
+        sign=1 if names[0]==part else -1
+        for data,offset,count in ((points,h.contact_data_offset,h.num_contact_data),
+                                  (anchors,h.friction_anchors_offset,h.num_friction_anchors_data)):
+            if offset < 0 or offset + count > len(data):
+                continue
+            for i in range(offset,offset+count):
+                pos,imp=data[i].position,data[i].impulse
+                if part=="foil":
+                    if pos[2]>FOIL_Z+.0007:
+                        force=st.setdefault("tab_impulse",np.zeros(3))
+                        force+=sign*np.array([imp[0],imp[1],imp[2]])
+                else:
+                    m=(pos[0]-cx)*imp[1]-(pos[1]-cy)*imp[0]
+                    st["impulse_m"]=st.get("impulse_m",0.)+sign*m
+
+
+def angle_diff(a,b):
+    return (a-b+180)%360-180
+
+
+def matrix(q):
+    w,x,y,z=q
+    return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],
+                     [2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],
+                     [2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
+
+
+def enable(env,name,flag=True):
+    UsdPhysics.Joint(env.stage.GetPrimAtPath(MECH+name)).GetJointEnabledAttr().Set(flag)
+    env.event("joint_change",joint=MECH+name,enabled=flag)
+
+
+def show_fracture(env, flag):
+    """Leave a visible witness on the failed surface. Collision geometry stays usable."""
+    if flag == "tube_cracked":
+        part = "tube"
+        line = [(-.015, -.008, .080), (-.015, -.002, .074),
+                (-.015, -.003, .072), (-.015, .006, .066)]
+        width = (0, .001, 0)
+    elif flag == "foil_torn":
+        part = "foil"
+        line = [(.007, -.004, .0006), (.0055, -.0015, .0006),
+                (.0065, .001, .0006), (.005, .004, .0006)]
+        width = (.0006, 0, 0)
+    else:
+        part = "insert"
+        line = [(-.009, 0, .02315), (-.007, -.0015, .02315),
+                (-.0055, -.001, .02315), (-.0038, -.002, .02315)]
+        width = (0, .0007, 0)
+    pts = [np.asarray(p) + side * np.asarray(width) for p in line for side in (0,1)]
+    faces = [[i,i+1,i+3,i+2] for i in range(0,len(pts)-2,2)]
+    author = env.H["author"]
+    author.mesh(PARTS[part]+"/Fracture",pts,faces,author.mat("FractureDark",(.20,.025,.022),.8),double=True)
+
+
+def prep_state(env,st):
+    b=env.spec["prep"]
+    acc=getattr(env,"_jaw_impulse",{})
+    env._jaw_impulse={}
+    # Native contact names combine both jaws. Accumulate each jaw separately.
+    # Flange tools and arm links retain the recorder's whole-body pair force.
+    loads={}
+    for (part,left,other,side),impulse in acc.items():
+        loads[part,left,other,side]=30*float(np.linalg.norm(impulse))
+    grouped={(part,other) for part,_,other,_ in loads}
+    interface=np.zeros(3)
+    for pair,v in env.contact_tick.items():
+        first,second=pair.split("|")
+        if {first,second}=={"tube","insert"}:
+            interface=np.asarray(v["net"])/8*(1 if first=="insert" else -1)
+        part,other=(first,second) if first in PARTS else (second,first)
+        if part in PARTS and other.startswith(("tool:","robot:")) and (part,other) not in grouped:
+            left=other.startswith(("tool:L.","robot:L."))
+            loads[part,left,other,None]=float(np.linalg.norm(v["net"]))/8
+    hands=[sum(f for (part,left,_,_),f in loads.items() if part=="tube" and left==side) for side in (False,True)]
+    squeeze=sum(hands)
+    filter_grip=sum(f for (part,_,_,_),f in loads.items() if part=="insert")
+    def held_against(p):
+        return any(part==p and f>=.4 and hands[int(not left)]>=.4
+                   for (part,left,_,_),f in loads.items())
+    tube=env.part_state("tube"); tp=np.asarray(tube["pos"]); rot=matrix(tube["quat_wxyz"]); ty=_yaw(tube["quat_wxyz"])
+    ins=env.part_state("insert"); cap=env.part_state("newcap")
+    ip=rot.T @ (np.asarray(ins["pos"])-tp)
+    cp=rot.T @ (np.asarray(cap["pos"])-tp)
+    mouth=FOIL_Z-TUBE_BOT
+    tab_force=30*st.pop("tab_impulse",np.zeros(3))
+    peel=-float(tab_force @ rot[:,0]); lift=float(tab_force @ rot[:,2])
+    press=float(interface @ rot[:,2])
+    st["press"]=press
+    # Three consecutive 30 Hz rows represent 0.1 s. Damage survives recovery.
+    raw=[squeeze,max(0,lift) if not st.get("peeled") else 0.,
+         max(np.linalg.norm(interface),filter_grip)]
+    history=st.setdefault("loads",[]); history.append(raw); del history[:-3]
+    med=np.median(history,axis=0) if len(history)==3 else np.zeros(3)
+    for k,val,limit in zip(("tube_cracked","foil_torn","filter_cracked"),med,(45,9,40)):
+        if val>limit and not st.get(k):
+            st[k]=True
+            show_fracture(env,k)
+            env.event(k,load_N=round(val,2))
+    if not st["engaged"] and not st.get("peeled") and held_against("foil"):
+        if (peel>=b["peel_N"] and abs(lift)<=max(1,peel)*.58) or st.get("foil_torn"):
+            enable(env,"SealBond",False); st["peeled"]=True
+    key_error=angle_diff(_yaw(ins["quat_wxyz"]),ty)
+    if st.get("peeled") and not st.get("home") and abs(key_error)<=6 and np.linalg.norm(ip[:2])<=.002 and abs(ip[2]+FILTER_LEN-mouth)<=.0015 and press>=b["click_N"]:
+        enable(env,"FilterSnap"); st["home"]=True
+    tilt=math.degrees(math.acos(np.clip(rot[:,2] @ matrix(cap["quat_wxyz"])[:,2],-1,1)))
+    rel=angle_diff(_yaw(cap["quat_wxyz"]),ty)
+    near=np.linalg.norm(cp[:2])<=.002 and abs(cp[2]-(CAP_BASE-TUBE_BOT))<=.0018
+    if st.get("home") and not st.get("started") and not st.get("tight"):
+        j=UsdPhysics.RevoluteJoint(env.stage.GetPrimAtPath(MECH+"NewThread"))
+        if st.get("crossed"):
+            if not st.get("backed") and angle_diff(rel,st["cross_yaw"])>=10:
+                enable(env,"NewThread",False); st["backed"]=True
+            if st.get("backed") and cp[2]>CAP_BASE-TUBE_BOT+.004:
+                st["crossed"]=False; env.event("thread_clear")
+        elif near:
+            if tilt>3:
+                # Use the tube axis for backing off and preserve the crooked
+                # cap orientation in the second body's local joint frame.
+                tq=Gf.Quatd(*map(float,tube["quat_wxyz"]))
+                cq=Gf.Quatd(*map(float,cap["quat_wxyz"]))
+                j.GetLocalRot0Attr().Set(Gf.Quatf(1,0,0,0))
+                j.GetLocalRot1Attr().Set(Gf.Quatf(cq.GetInverse()*tq))
+                j.GetLocalPos0Attr().Set(Gf.Vec3f(*map(float,cp)))
+                j.GetLowerLimitAttr().Set(-.1); j.GetUpperLimitAttr().Set(14.)
+                enable(env,"NewThread")
+                st.update(crossed=True,cross_yaw=rel,backed=False); env.event("cross_thread")
+            else:
+                j.GetLocalRot0Attr().Set(quat_z(rel)); j.GetLocalRot1Attr().Set(Gf.Quatf(1,0,0,0))
+                j.GetLocalPos0Attr().Set(Gf.Vec3f(0,0,CAP_BASE-TUBE_BOT))
+                j.GetLowerLimitAttr().Set(-18.); j.GetUpperLimitAttr().Set(20.)
+                enable(env,"NewThread"); st.update(started=True,start_yaw=rel,spin0=st["tube_acc"])
+    torque=-st.pop("impulse_m",0.)*30
+    st["moment"]=torque
+    if st.get("started") and not st.get("tight"):
+        at_stop=angle_diff(rel,st["start_yaw"])<=-17.
+        if not at_stop:
+            st["spin0"]=st["tube_acc"]
+        if at_stop and held_against("newcap") and abs(st["tube_acc"]-st["spin0"])<=5 and .40<=torque<=.70:
+            st["dwell"]=st.get("dwell",0)+1
+        else:
+            st["dwell"]=0
+        if st["dwell"]>=6:
+            j=UsdPhysics.FixedJoint(env.stage.GetPrimAtPath(MECH+"ClosureSeat"))
+            j.GetLocalRot0Attr().Set(quat_z(rel))
+            enable(env,"ClosureSeat"); enable(env,"NewThread",False); enable(env,"RackSleeve",False)
+            st["tight"]=True
+    rp=np.asarray(b["rotor_xyz"]); off=tp-rp
+    up=np.array([-AXIS[2],0,AXIS[0]])
+    if st.get("tight") and not st.get("racked") and np.linalg.norm(off)<.0025 and rot[:,2] @ AXIS>=math.cos(math.radians(3)) and -rot[:,0] @ up>=math.cos(math.radians(10)):
+        j=UsdPhysics.FixedJoint(env.stage.GetPrimAtPath(MECH+"RotorClip"))
+        j.GetLocalPos0Attr().Set(Gf.Vec3f(*map(float,rp)))
+        j.GetLocalRot0Attr().Set(Gf.Quatf(math.cos(math.pi/12),0,math.sin(math.pi/12),0))
+        enable(env,"RotorClip"); st["racked"]=True
+    return {**{k:bool(st.get(k)) for k in ("peeled","home","started","crossed","tight","racked","tube_cracked","foil_torn","filter_cracked")},
+            "max_hand_contact_N":round(max(loads.values(),default=0.),3),
+            "counterheld":bool(held_against("newcap")),"seat_spin_deg":round(st["tube_acc"]-st.get("spin0",st["tube_acc"]),3),
+            "squeeze_N":round(squeeze,3),"foil_lift_N":round(lift,3),"peel_N":round(peel,3),"press_N":round(press,3),
+            "filter_load_N":round(float(raw[2]),3),"key_error_deg":round(key_error,2),"drive_Nm":round(torque,4),
+            "thread_deg":round(angle_diff(rel,st.get("start_yaw",rel)),2),"dwell_frames":st.get("dwell",0)}

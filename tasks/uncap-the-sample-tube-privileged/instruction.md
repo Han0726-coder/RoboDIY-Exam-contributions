@@ -1,4 +1,4 @@
-# Uncap the sample tube with two arms
+# Prepare the filter tube with two arms
 
 You operate two simulated Franka Panda arms in a live episode: you drive them yourself, request by request, and you
 design their tools yourself. A 3D printer at each arm's tool station prints your designs and the station mounts them on
@@ -6,8 +6,7 @@ that arm. Everything you do happens in the scene that is graded: there are no re
 
 ## The task
 
-Unscrew the orange cap of the sample tube in the rack and put the cap in the cap tray; the tube must stay upright in its
-rack hole.
+Uncap the sample tube, peel its seal, install the keyed filter and tighten the replacement cap, then seat the tube in the rotor.
 
 Two robot arms stand side by side on a lab bench in a molecular-biology lab (Isaac Sim 5.1, PhysX: real contacts,
 gravity on), both facing +x: the right arm and, to its left (toward +y), the left arm. `use_arm right` or
@@ -16,7 +15,7 @@ last pose and keeps squeezing whatever its jaws hold. The two arms are real bodi
 
 - In front of the arms, a blue rack holds five 50 mL tubes in one row along world y, close together: only narrow gaps
   separate their bodies. Four tubes are open. One carries an orange, knurled screw cap on its neck.
-- The capped tube stands loose in its hole: it cannot tilt or come out of the rack, but it turns freely about its own
+- The capped tube stands loose in its hole: its sleeve keeps it upright until the new cap is tight, but it turns freely about its own
   axis. Turned on its own, the cap simply drags the tube round with it.
 - The cap's thread is either right-hand (it loosens counter-clockwise seen from above) or left-hand (it loosens
   clockwise), and nothing visible tells them apart. The cap is screwed down to its seat: turned the tightening way it
@@ -29,24 +28,18 @@ last pose and keeps squeezing whatever its jaws hold. The two arms are real bodi
   one of your designs printed and mounted (`request_tool D:<name>`): the active arm goes to its own station. The prints
   of both arms count toward one limit; a design used on both arms is printed twice.
 
-Success is judged on the episode:
+The foil has a raised hem at one edge. The waste bin is deeper than the green cap tray. A narrow teal filter hangs in a stand by its smooth collar. Its amber index shows the key direction. A violet cap sits low in a nest. Its sides are smooth and its recessed face has two opposite notches. The rotor has an inclined bore with a spring clip and an uphill index. The tube carries a white side mark.
 
-- **Cap unscrewed:** the thread has let go (the cap turned at least 540° relative to the tube in its loosening
-  direction).
-- **Cap in the cap tray:** its centre inside the tray's inner footprint and below the tray's rim, its lowest point
-  within 4 mm of the tray's floor (in any orientation).
-- **Tube upright in its rack hole:** the tube's axis within 1.5 mm of its hole's axis, its bottom within 2 mm of where
-  it started, tilted less than 3°.
-- **Released and still:** for at least the last 1 s of the episode all of the above holds, nothing of either arm or its
-  tool touches the cap or the tube, no vacuum is on, and both are still (speed below 1 cm/s, angular speed below
-  0.1 rad/s).
-- **Nothing dropped:** neither the cap nor the tube ever touches the floor.
+Complete these stages in order. A touch counts from 0.4 N. Contact loads use the net push between bodies. For the tube squeeze, add the loads at both jaws and both arms. Each permanent damage limit uses the median over 0.1 s. A fracture leaves a dark line on the failed surface. Damage is permanent and fails the run even if you complete the remaining stages. Park the old cap and the foil before snapping the insert home. The first insert snap, final tightening and rotor capture establish the order of those irreversible assembly stages.
 
-A touch counts from 0.4 N (a little less than either part weighs). The conditions on the cap do not hold at the start.
+1. Hold the tube and unscrew its orange cap. The hidden breakaway torque is 0.12–0.22 N·m. Test for relative rotation to find the hidden hand. The tube cracks permanently above **45 N** of hand load. Its changing jaw opening under command indicates squeeze. Place the released cap with its centre inside the tray and below the rim, its lowest point within 4 mm of the floor.
+2. Keep the tube held with the opposite arm and draw the tab back over the foil towards the opposite edge. The hidden peel load is **3–6 N** along the mouth. Keep the axial load within 0.58 times the lateral peel load (about 30° from the mouth plane). The resistance gives way when the bond releases. The hem carries both the sideways peel load and any upward pull. Pulling up above **9 N** permanently tears the seal. A torn seal comes loose under counterhold. A missed grip can be released and tried again. Leave the disc centre inside the waste bin, between 1 mm below its floor and its rim.
+3. Take the insert from its stand and match its key to the mouth slot within **6°**. A misaligned key meets a stop. Back out and realign before pressing. Centre the insert within 2 mm and bring the underside of the collar within 1.5 mm of the mouth. Press until it clicks home at a hidden **8–14 N** axial load. The collar stays put under a gentle upward tug after it snaps. If it lifts, lower it and press again. A contact load above **40 N** from either the mouth or the hands (both jaw loads added) permanently cracks the insert.
+4. Centre the new cap within 2 mm and bring its base within 1.8 mm of its seat. Starting tilted over **3°** cross-threads it. To clear a bad start, turn at least 10° counter-clockwise from the bad start and then lift more than 4 mm above the seat, then approach squarely. This replacement thread tightens clockwise through 18°. At the seat (within 1° of the stop), maintain **0.40–0.70 N·m for 0.2 s** through the drive face, while the opposite hand touches and counterholds the tube. Measure torque at the wrist and watch the tube mark. The tube may turn at most **5°** from its orientation on reaching the stop. Outside the torque band the dwell restarts. Back away from the stop to reset the angular reference. Tightening releases the rack sleeve.
+5. Move the sealed assembly to the approximately **30°** rotor bore. Seat the bottom within **2.5 mm** of the spring centre with its axis within **3°** of the bore and its white mark facing uphill within **10°**. The spring retains it when all three conditions hold. If it does not catch, withdraw and realign.
+6. Release both arms and both vacuums. For the final **1 s**, keep the old cap in the tray and the foil in its bin. The filter and replacement cap must remain within their centring and seating-depth tolerances relative to the tube, and the clipped tube must remain within the rotor tolerances. All five workpieces must remain free of hand or tool contact, moving below 1 cm/s and 0.1 rad/s. None may touch the room floor during the episode.
 
-What differs from scene to scene: where the rack and the tray stand, which hole holds the capped tube, how the tube is
-turned at the start, the cap's thread hand and its friction torque. The thread hand and the friction torque are hidden:
-they are not reported in either mode.
+The supply poses, fixture positions, capped hole and tube heading vary. The thread hand, breakaway torque, peel resistance and snap force are hidden in both modes. The cameras show the indices and motion, and the wrist senses resistance.
 
 Conventions:
 
@@ -98,10 +91,10 @@ a request runs: between requests the world stands still, however long you think.
 
 ## Rules
 
-- At most 3 prints per episode; each costs 60 s of the episode's simulated time. The episode has 900 s of
+- At most 5 prints per episode; each costs 60 s of the episode's simulated time. The episode has 900 s of
   simulated time.
 - Work only in `/app/output/`. Do not fetch a ready-made solution to this task.
 
 ## Time limit
 
-90 minutes of wall-clock time from the start of your session.
+120 minutes of wall-clock time from the start of your session.

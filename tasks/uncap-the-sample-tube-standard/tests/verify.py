@@ -1,22 +1,4 @@
-#!/usr/bin/env python3
-"""Verifier of uncap-the-sample-tube: judges the recorded live episode from its files, with no learned judge and nothing
-the agent wrote except through the simulator. The platform's verifier (platform/runtime/grade_live.py) calls
-verify(record_dir) on the record the robot service wrote. The scene's extra state in every trace row: cap_turned_deg
-(the cap's rotation relative to the tube, counter-clockwise from above positive), cap_max_deg (the largest progress in
-its loosening direction), thread_engaged, tube_spin_deg.
-
-Success = the cap is unscrewed (the declared thread released: the cap turned >= 540 deg relative to the tube in its
-loosening direction) AND the cap is in the cap tray (its centre inside the tray's inner footprint and below its rim, its
-lowest point within 4 mm of the tray floor) AND the tube stands upright in its rack hole (axis within 1.5 mm of the
-hole's axis, bottom within 2 mm of its start height, tilt < 3 deg) AND, for the last >= 1 s, all of this holds, nothing
-of either robot arm or its tool touches the cap or the tube (from 0.4 N), no vacuum hold, and both are still (pose finite
-differences: |v| < 1 cm/s, |w| < 0.1 rad/s) AND neither ever touched the floor (from 0.4 N) AND physics integrity (parts dynamic with
-gravity at the end; every joint on a part is declared).
-
-Stages (in order, each a state of the world): cap loosening (turned 90 deg its loosening way relative to the tube),
-cap unscrewed, cap off the tube (its bottom 10 mm above the tube's shoulder), cap in the tray, done.
-usage: python3 verify.py <episode_dir>   (prints the result; exit code 0 = success)
-"""
+"""Grade the physical assembly, its handling history and its final rest."""
 import json
 import math
 import sys
@@ -25,11 +7,12 @@ from pathlib import Path
 import numpy as np
 
 # every threshold, the same numbers as instruction.md
-TOL = {"tube_axis_mm": 1.5, "tube_height_mm": 2.0, "tube_tilt_deg": 3.0, "cap_floor_mm": 4.0, "still_lin_mps": 0.01,
-       "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.4, "loosening_deg": 90.0, "cap_off_mm": 10.0}
-STAGES = ["cap loosening", "cap unscrewed", "cap off the tube", "cap in the tray", "done"]
-CAP_R, CAP_H = 0.0155, 0.016
-PARTS = ("cap", "tube")
+TOL = {"cap_floor_mm":4, "still_lin_mps":.01, "still_ang_rps":.10, "hold_s":1., "touch_N":.4,
+       "squeeze_N":45, "foil_lift_N":9, "insert_N":40, "key_deg":6, "thread_tilt_deg":3,
+       "torque_Nm":[.4,.7], "dwell_s":.2, "spin_deg":5, "rotor_mm":2.5, "rotor_deg":3, "index_deg":10}
+STAGES = ["cap in the tray","foil in the bin","insert home","new cap tight","tube in the rack","done"]
+CAP_R, CAP_H = .0155, .016
+PARTS = ("tube","cap","foil","insert","newcap")
 
 
 def tilt_deg(q):
@@ -57,22 +40,38 @@ def cap_in_tray(row, spec):
 
 def state_preds(row, spec):
     out = {}
-    r = spec["rack"]; hx, hy = r["holes_xy"][r["target_index"]]
-    out["cap_unscrewed"] = {"ok": bool(not row.get("thread_engaged", True)), "cap_turned_deg": row.get("cap_turned_deg"),
-                            "tube_spin_deg": row.get("tube_spin_deg"), "release_after_deg": spec["cap"]["release_deg"]}
-    out["cap_in_tray"] = cap_in_tray(row, spec)
-    t = row["parts"]["tube"]; p = np.array(t["pos"])
-    lat = math.hypot(p[0] - hx, p[1] - hy) * 1000; dz = (p[2] - spec["tube"]["bottom_z"]) * 1000; tl = tilt_deg(t["quat_wxyz"])
-    out["tube_upright_in_rack"] = {"ok": bool(lat <= TOL["tube_axis_mm"] and abs(dz) <= TOL["tube_height_mm"] and tl < TOL["tube_tilt_deg"]),
-                                   "axis_offset_mm": round(lat, 3), "bottom_rise_mm": round(dz, 3), "tilt_deg": round(tl, 3)}
+    out["cap_unscrewed"] = {"ok": not row.get("thread_engaged",True), "turned_deg":row.get("cap_turned_deg")}
+    out["cap_in_tray"] = cap_in_tray(row,spec)
+    foil = np.asarray(row["parts"]["foil"]["pos"])
+    center = np.asarray(spec["prep"]["bin_xy"])
+    out["foil_in_bin"] = {"ok": bool(row.get("peeled") and np.max(np.abs(foil[:2]-center))<=.0305 and .803<=foil[2]<=.834)}
+    tube = row["parts"]["tube"]
+    w,x,y,z = tube["quat_wxyz"]
+    axis = np.array([2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)])
+    mark = -np.array([1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y)])
+    rotor = np.array([.5,0,math.sqrt(.75)])
+    uphill = np.array([-rotor[2],0,rotor[0]])
+    bottom = np.asarray(tube["pos"])
+    off = 1000*np.linalg.norm(bottom-spec["prep"]["rotor_xyz"])
+    angle = lambda v: math.degrees(math.acos(float(np.clip(v,-1,1))))
+    tilt, index = angle(axis @ rotor), angle(mark @ uphill)
+    out["rotor_clip"] = {"ok":bool(row.get("racked") and off<=2.5 and tilt<=3 and index<=10),
+                         "bottom_offset_mm":round(off,3),"tilt_deg":round(tilt,2),"index_deg":round(index,2)}
+    for part,flag,height,predicate in (("insert","home",.08615,"insert_home"),("newcap","tight",.10955,"cap_tight")):
+        delta=np.asarray(row["parts"][part]["pos"])-bottom
+        axial=float(delta @ axis)
+        lateral=1000*np.linalg.norm(delta-axial*axis)
+        depth_error=1000*abs(axial-height)
+        out[predicate]={"ok":bool(row.get(flag) and lateral<=2 and depth_error<=(1.5 if part=="insert" else 1.8)),
+                        "axis_offset_mm":round(lateral,3),"depth_error_mm":round(depth_error,3)}
     return out
 
 
 def robot_contacts(row):
-    """Contact pairs of either arm (or its tool) with the cap or the tube, from 0.4 N (each part weighs 0.44 N or more).
-    Whole names: a tool called tube_clamp is not the tube."""
+    if row.get("max_hand_contact_N",0)>=TOL["touch_N"]:
+        return ["hand or tool on workpiece"]
     return [k for k, v in row.get("contacts", {}).items()
-            if set(k.split("|")) & set(PARTS) and any(n.startswith(("tool:", "robot:")) for n in k.split("|")) and v["F"] >= TOL["touch_N"]]
+            if set(k.split("|")) & set(PARTS) and any(n.startswith(("tool:", "robot:")) for n in k.split("|")) and v["N"] >= TOL["touch_N"]]
 
 
 def verify(ep_dir):
@@ -88,38 +87,47 @@ def verify(ep_dir):
         for k in PARTS:
             q0, q1 = np.array(r0["parts"][k]["quat_wxyz"]), np.array(r1["parts"][k]["quat_wxyz"])
             lin = max(lin, float(np.linalg.norm(np.array(r1["parts"][k]["pos"]) - np.array(r0["parts"][k]["pos"]))) / dt)
-            ang = max(ang, 2 * math.acos(min(1.0, abs(float(q0 @ q1)))) / dt)
+            ang = max(ang, 2 * math.acos(min(1.0, abs(float(q0 @ q1)) / max(float(np.linalg.norm(q0)*np.linalg.norm(q1)),1e-12))) / dt)
         r1["_lin"], r1["_ang"] = lin, ang
     final = state_preds(trace[-1], spec)
     tch = robot_contacts(trace[-1])
-    final["released"] = {"ok": bool(not tch and not trace[-1].get("vacuum") and not trace[-1].get("attached")), "tool_contacts": tch}
+    def vacuum(row):
+        return any(a.get("vacuum") or a.get("attached") for a in (row,row.get("other_arm",{})))
+    final["released"] = {"ok": bool(not tch and not vacuum(trace[-1])), "tool_contacts": tch}
     final["still"] = {"ok": bool(trace[-1].get("_lin", 0) < TOL["still_lin_mps"] and trace[-1].get("_ang", 0) < TOL["still_ang_rps"]),
                       "lin_mps": round(trace[-1].get("_lin", 0), 5), "ang_rps": round(trace[-1].get("_ang", 0), 5)}
     tf = trace[-1]["t"]; win = [r for r in trace if r["t"] >= tf - TOL["hold_s"] - 1e-6]
     span = win[-1]["t"] - win[0]["t"]; hold_ok = span >= TOL["hold_s"] - 0.04; bad = None
     for r in win:
         sp_ = state_preds(r, spec)
-        if robot_contacts(r) or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"] or not all(v["ok"] for v in sp_.values()):
+        if vacuum(r) or robot_contacts(r) or r.get("_lin", 0) >= TOL["still_lin_mps"] or r.get("_ang", 0) >= TOL["still_ang_rps"] or not all(v["ok"] for v in sp_.values()):
             hold_ok = False; bad = {"t": r["t"], "failed": [k for k, v in sp_.items() if not v["ok"]], "contacts": robot_contacts(r)}; break
     final["hold_1s_final"] = {"ok": bool(hold_ok), "window_s": round(span, 3), "first_violation": bad}
     floor = sorted({k for r in trace for k, v in r.get("contacts", {}).items()
-                    if set(k.split("|")) & set(PARTS) and "floor" in k.split("|") and v["F"] >= TOL["touch_N"]})
+                    if set(k.split("|")) & set(PARTS) and "floor" in k.split("|") and v["N"] >= TOL["touch_N"]})
     final["nothing_dropped"] = {"ok": bool(not floor), "floor_contacts": floor}
     parts = audit.get("parts", {}); joints = audit.get("joints_referencing_parts", [])
-    final["physics_integrity"] = {"ok": bool(parts) and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())
+    final["physics_integrity"] = {"ok": set(parts)==set(PARTS) and not audit.get("pose_writes_to_parts_after_reset") and all(not v["kinematic"] and not v["gravity_disabled"] and v.get("rigid_body_enabled", True) for v in parts.values())
                                   and all(j.get("declared") and (j.get("kind") != "suction" or not j.get("enabled")) for j in joints),
                                   "parts": parts, "joints": joints, "declared_joint_changes": audit.get("declared_joint_changes")}
-    success = bool(all(v["ok"] for v in final.values()))
-    shoulder = spec["tube"]["shoulder_z"]
-    conds = [lambda r: float(r.get("cap_max_deg", 0.0)) >= TOL["loosening_deg"],
-             lambda r: not r.get("thread_engaged", True),
-             lambda r: not r.get("thread_engaged", True) and r["parts"]["cap"]["pos"][2] - shoulder >= TOL["cap_off_mm"] / 1000,
-             lambda r: cap_in_tray(r, spec)["ok"]]
-    stages, t_prev = [], 0.0
-    for name, cond in zip(STAGES[:-1], conds):
-        t = next((r["t"] for r in trace if r["t"] >= t_prev and cond(r)), None) if t_prev is not None else None
-        stages.append({"name": name, "ok": t is not None, "t": t}); t_prev = t
-    stages.append({"name": "done", "ok": bool(success and t_prev is not None), "t": tf if success and t_prev is not None else None})
+    for part, flag, load, limit in (("tube","tube_cracked","squeeze_N",45),("foil","foil_torn","foil_lift_N",9),("filter","filter_cracked","filter_load_N",40)):
+        samples = [r.get(load,0.) for r in trace]
+        peak = float(np.max(np.median(np.lib.stride_tricks.sliding_window_view(samples,3),axis=1)))
+        final[part+"_intact"] = {"ok": not any(r.get(flag,False) for r in trace) and peak<=limit,
+                                 "peak_median_N":round(peak,3),"limit_N":limit}
+    cap_time=next((r["t"] for r in trace if not r.get("thread_engaged",True) and cap_in_tray(r,spec)["ok"]),None)
+    bin_time=next((r["t"] for r in trace if cap_time is not None and r["t"]>=cap_time and r.get("peeled")
+                   and state_preds(r,spec)["foil_in_bin"]["ok"]),None)
+    stages = [{"name":name,"ok":t is not None,"t":t} for name,t in zip(STAGES[:2],(cap_time,bin_time))]
+    previous=bin_time
+    for name,flag in zip(STAGES[2:5],("home","tight","racked")):
+        first=next((r["t"] for r in trace if r.get(flag)),None)
+        ok=previous is not None and first is not None and first>=previous
+        stages.append({"name":name,"ok":ok,"t":first if ok else None})
+        previous=first if ok else None
+    final["stage_order"]={"ok":all(s["ok"] for s in stages)}
+    success=all(v["ok"] for v in final.values())
+    stages.append({"name":"done","ok":success,"t":tf if success else None})
     return {"success": success, "predicates": final, "stages": stages, "tolerances": TOL, "final_time_s": tf}
 
 

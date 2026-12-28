@@ -26,7 +26,8 @@ import numpy as np
 TOL = {"bin_floor_mm": 6.0, "fuse_axis_mm": 1.0, "fuse_height_mm": 0.8, "fuse_tilt_deg": 3.0, "fuse_yaw_deg": 5.0,
        "cell_axis_mm": 1.0, "cell_tilt_deg": 5.0, "cell_height_mm": 0.5, "pad_mm": 0.1, "knob_end_mm": 0.8, "travel_mm": 4.0,
        "plug_depth_mm": 8.0, "plug_axis_mm": 1.0, "plug_tilt_deg": 3.0, "lid_height_mm": 0.5, "lid_axis_mm": 2.5, "lid_tilt_deg": 1.0,
-       "lid_yaw_deg": 2.0, "lid_off_mm": 100.0, "screw_tight_deg": 30.0, "cell_force_N": 30.0, "switch_force_N": 20.0, "button_force_N": 20.0,
+       "lid_yaw_deg": 2.0, "lid_off_mm": 100.0, "screw_tight_deg": 30.0, "cell_force_N": 30.0, "switch_force_N": 20.0, "button_force_N": 5.0, "test_leaf_N": 2.0, "insert_torque_Nm": 1.2,
+       "pin_force_N": 12., "old_fuse_tilt_deg": 5., "spare_head_N": 45., "seat_force_N": [15., 25.],
        "force_window_s": 0.1, "still_lin_mps": 0.01, "still_ang_rps": 0.10, "hold_s": 1.0, "touch_N": 0.08}   # a cell weighs 0.1 N
 STAGES = ["screws loosened", "lid off", "blown fuse in the bin", "new fuse seated", "old cell in the tray", "new cell seated", "address set",
           "connector in", "controller started", "lid closed", "screws tight", "done"]
@@ -83,7 +84,7 @@ def state_preds(r, spec):
     out["address_set"] = {"ok": bool(all(s == c and abs(m - TOL["travel_mm"] * c) <= TOL["knob_end_mm"] for s, c, m in zip(r["switches"], code, r["knob_mm"]))),
                           "switches": r["switches"], "label": code, "knob_mm": r["knob_mm"]}
     d, lat, tl = r["plug"]
-    out["connector_in"] = {"ok": bool(d >= TOL["plug_depth_mm"] and lat <= TOL["plug_axis_mm"] and tl < TOL["plug_tilt_deg"]), "depth_mm": d, "axis_offset_mm": lat, "tilt_deg": tl}
+    out["connector_in"] = {"ok": bool(r["mated"] and d >= TOL["plug_depth_mm"] and lat <= TOL["plug_axis_mm"] and tl < TOL["plug_tilt_deg"]), "depth_mm": d, "axis_offset_mm": lat, "tilt_deg": tl}
     c = P["lid"]; p = c["pos"]; e = spec["enclosure"]["center_xy"]
     lat, dz, tl, dw = 1000 * math.hypot(p[0] - e[0], p[1] - e[1]), 1000 * (p[2] - spec["lid"]["seat_z"]), tilt_deg(c["quat_wxyz"]), yaw_off(c["quat_wxyz"], 0.0)
     out["lid_closed"] = {"ok": bool(lat <= TOL["lid_axis_mm"] and abs(dz) <= TOL["lid_height_mm"] and tl < TOL["lid_tilt_deg"] and dw <= TOL["lid_yaw_deg"]),
@@ -102,10 +103,8 @@ def touches(row, names):
     return [k for k, v in robot_on(row, names).items() if v["F"] > TOL["touch_N"]]
 
 
-def load(row, names, kind):
-    """The robot's force on `names`: "N" the push (vector sum, averaged over the row's 1/30 s), "F" all contact forces added
-    up (both jaws of a squeeze). A record older than platform 0.5.0 has only F, which is never less than N."""
-    return sum(v.get(kind, v["F"]) for v in robot_on(row, names).values())
+def load(row, name):
+    return sum(pair["N"] for pair in robot_on(row, (name,)).values())
 
 
 def lid_away_mm(row, spec):
@@ -118,24 +117,42 @@ def verify(ep_dir):
     spec = json.loads((ep / "scene_spec.json").read_text())
     trace = [json.loads(l) for l in (ep / "trace.jsonl").read_text().splitlines() if l.strip()]
     audit = json.loads((ep / "audit.json").read_text()) if (ep / "audit.json").exists() else {}
-    if len(trace) < 40:
-        return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace)}},
+    required = {"seat_torque_Nm", "test_leaf_N", "reset_cap_N"}
+    missing = sorted(required.difference(trace[-1])) if trace else sorted(required)
+    if len(trace) < 40 or missing:
+        return {"success": False, "predicates": {"trace": {"ok": False, "rows": len(trace), "missing_service_fields": missing}},
                 "stages": [{"name": n, "ok": False, "t": None} for n in STAGES], "tolerances": TOL}
     parts = [k for k in trace[-1]["parts"] if k != "clip"]
-    hands_off = set(parts) | {"clip", "screw0", "screw1", "button"} | set(SWITCHES)
+    hands_off = set(parts) | {"clip", "screw0", "screw1", "service_plunger0", "service_plunger1", "service_plunger2"} | set(SWITCHES)
     states = [state_preds(r, spec) for r in trace]
     last, final = trace[-1], dict(states[-1])
     final["controller_started"] = {"ok": bool(last["started"]), "t": next((r["t"] for r in trace if r["started"]), None)}
     final["lid_was_off"] = {"ok": bool(any(lid_away_mm(r, spec) >= TOL["lid_off_mm"] for r in trace))}
-    # the median over every 0.1 s window (3 rows at 30 Hz) of the squeeze on a cell and of the push on a knob or the button
-    n = max(1, int(round(TOL["force_window_s"] * 30)))
-    for name, each, lim, kind in (("cells_not_crushed", ("old_cell", "new_cell"), "cell_force_N", "F"), ("switches_not_broken", SWITCHES, "switch_force_N", "N"),
-                                  ("button_not_broken", ("button",), "button_force_N", "N")):
-        peak = 0.0
-        for one in each:
-            fs = [load(r, (one,), kind) for r in trace]
-            peak = max(peak, max(float(np.median(fs[i:i + n])) for i in range(len(fs) - n + 1)))
-        final[name] = {"ok": bool(peak <= TOL[lim]), "peak_median_force_N": round(peak, 2)}
+    # Three consecutive 30 Hz samples, including windows straddling two actions.
+    def peak_median(values):
+        return max(sorted(triple)[1] for triple in zip(values, values[1:], values[2:]))
+
+    damage = last["damage"]
+    for name, key, lim, flag in (("connector_pins_intact", "unsafe_pin_N", "pin_force_N", "pins"),
+                                 ("new_fuse_intact", "spare_head_N", "spare_head_N", "new_fuse")):
+        peak = peak_median([r[key] for r in trace])
+        final[name] = {"ok": peak <= TOL[lim] and flag not in damage, "peak_median_force_N": round(peak, 3)}
+    for name, field, limit, count, flag in (
+            ("thread_inserts_intact", "seat_torque_Nm", "insert_torque_Nm", 2, "insert"),
+            ("test_contacts_intact", "test_leaf_N", "test_leaf_N", 3, "leaf")):
+        peaks = [peak_median([r[field][i] for r in trace]) for i in range(count)]
+        final[name] = {"ok": max(peaks) <= TOL[limit] and all(flag+str(i) not in damage for i in range(count)),
+                       "peak_medians": [round(v, 4) for v in peaks]}
+    tilt = max(r["old_fuse_clip_tilt_deg"] for r in trace)
+    final["old_fuse_intact"] = {"ok": tilt <= TOL["old_fuse_tilt_deg"] and "old_fuse" not in damage,
+                                "max_tilt_in_clips_deg": round(tilt, 3)}
+    peak = max(peak_median([r["cell_load_N"][i] for r in trace]) for i in (0, 1))
+    final["cells_not_crushed"] = {"ok": peak <= TOL["cell_force_N"], "peak_median_force_N": round(peak, 2)}
+    peak = max(peak_median([load(r, one) for r in trace]) for one in SWITCHES)
+    final["switches_not_broken"] = {"ok": peak <= TOL["switch_force_N"], "peak_median_force_N": round(peak, 2)}
+    peak = peak_median([r["reset_cap_N"] for r in trace])
+    final["button_not_broken"] = {"ok": peak <= TOL["button_force_N"] and "button" not in damage,
+                                  "peak_median_force_N": round(peak, 3)}
     # released, still, and all of it held for the last second
     tf = last["t"]; i0 = next(i for i, r in enumerate(trace) if r["t"] >= tf - TOL["hold_s"] - 1e-6); bad = None; vmax = wmax = 0.0
     for i in range(max(i0, 1), len(trace)):

@@ -4,8 +4,8 @@
  "platform": "0.5.0",
  "protocol": "robodiy/0.2",
  "public_seed": 11,
- "started": "2026-12-25T21:18:17",
- "finished": "2026-12-25T21:30:39",
+ "started": "2026-12-27T18:56:28",
+ "finished": "2026-12-27T19:22:06",
  "machine": {
   "gpu": "NVIDIA RTX 6000 Ada Generation, 580.196.07\nNVIDIA RTX 6000 Ada Generation, 580.196.07",
   "cpu": "AMD Ryzen Threadripper PRO 5955WX 16-Cores",
@@ -26,7 +26,13 @@
   "stages of verify.py = [metadata] stages": {
    "ok": true
   },
+  "control previous_reference.py (privileged): fails": {
+   "ok": true
+  },
   "control stock_only.py (privileged): fails": {
+   "ok": true
+  },
+  "control trial_seat_turn.py (privileged): fails": {
    "ok": true
   },
   "control wrong_tool.py (privileged): fails": {
@@ -40,14 +46,14 @@
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 4.4
+   "trial_minutes": 8.9
   },
   {
    "label": "oracle2",
    "check": "reference solution (privileged): succeeds twice, same final state",
    "reward": 1.0,
    "stage_progress": 1.0,
-   "trial_minutes": 4.1
+   "trial_minutes": 7.7
   },
   {
    "label": "nop",
@@ -57,11 +63,25 @@
    "trial_minutes": 0.8
   },
   {
+   "label": "previous_reference",
+   "check": "control previous_reference.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.333,
+   "trial_minutes": 3.9
+  },
+  {
    "label": "stock_only",
    "check": "control stock_only.py (privileged): fails",
    "reward": 0.0,
    "stage_progress": 0.0,
    "trial_minutes": 1.4
+  },
+  {
+   "label": "trial_seat_turn",
+   "check": "control trial_seat_turn.py (privileged): fails",
+   "reward": 0.0,
+   "stage_progress": 0.0,
+   "trial_minutes": 1.0
   },
   {
    "label": "wrong_tool",
@@ -71,5 +91,5 @@
    "trial_minutes": 1.2
   }
  ],
- "private_digest": "fefd6e69aa386c8613dc7ff53c03d6a0c787007538371a6e643486dbe7737bc9"
+ "private_digest": "1180fe7dd1b215b11ef2f808c07164b650167b0b3f1f2e3b24c979d88bf31684"
 }
